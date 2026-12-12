@@ -1777,9 +1777,9 @@
             <div style="display:flex;align-items:center;gap:4px;margin-bottom:8px;" id="weaponTierTabs">
               <button type="button" class="btn-primary" data-wtier="dr" style="flex:1;padding:6px 4px;font-size:11px;">🐉 드래곤 (기본)</button>
               <span style="color:var(--gold-bright);font-weight:900;font-size:12px;">➔</span>
-              <button type="button" class="btn-secondary" data-wtier="rv" style="flex:1;padding:6px 4px;font-size:11px;">🔮 리버스 (🪙10)</button>
+              <button type="button" class="btn-secondary" data-wtier="rv" style="flex:1;padding:6px 4px;font-size:11px;">🔮 리버스 (🪙50)</button>
               <span style="color:var(--gold-bright);font-weight:900;font-size:12px;">➔</span>
-              <button type="button" class="btn-secondary" data-wtier="tl" style="flex:1;padding:6px 4px;font-size:11px;">⏳ 타임리스 (🪙30)</button>
+              <button type="button" class="btn-secondary" data-wtier="tl" style="flex:1;padding:6px 4px;font-size:11px;">⏳ 타임리스 (🪙100)</button>
             </div>
             <div class="tl-jobs">
               <div class="tl-job-box full">
@@ -4296,10 +4296,10 @@
         const slot = eqKey.slice(3);
         if (isTl && !unlockedWeapons.includes('rv_' + slot)) {
           scrollMsgEl.className = 'scroll-msg fail';
-          scrollMsgEl.textContent = '🔒 먼저 [리버스] 단계(🪙10)를 해금해야 타임리스를 열 수 있어요!';
+          scrollMsgEl.textContent = '🔒 먼저 [리버스] 단계(🪙50)를 해금해야 타임리스를 열 수 있어요!';
           return;
         }
-        const cost = isTl ? 30 : 10;
+        const cost = isTl ? 100 : 50;
         if (bossCoins < cost) {
           scrollMsgEl.className = 'scroll-msg fail';
           scrollMsgEl.textContent = '🪙 보스 코인이 부족해요! (' + EQUIPS[eqKey].name + ' 해금: 🪙' + cost + '개 필요 / 보유: ' + bossCoins + '개)';

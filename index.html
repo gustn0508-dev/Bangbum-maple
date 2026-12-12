@@ -2550,7 +2550,7 @@
   });
 
   // === 주문서 강화 시뮬레이터 ===
-  const STAT_ORDER = ['STR', 'DEX', 'INT', 'LUK', '공격력', '마력', '물리방어력', '마법방어력', '명중률', '회피율', '이동속도'];
+  const STAT_ORDER = ['STR', 'DEX', 'INT', 'LUK', '공격력', '마력', '크리티컬', '물리방어력', '마법방어력', '명중률', '회피율', '이동속도'];
   const EQUIPS = {
     goddess:    { name: '여신의 팔찌',                img: 'items/goddess.png',    req: 'REQ LEV : 50 · 장갑',    mainStat: '공격력', slots: 5,  base: { 공격력: 1, 마력: 1, 물리방어력: 20, 마법방어력: 10 } },
     friends:    { name: '판타스틱 프렌즈 팔찌',       img: 'items/friends.png',    req: 'REQ LEV : 105 · 장갑',   mainStat: '공격력', slots: 5,  base: { STR: 6, DEX: 6, INT: 6, LUK: 6, 공격력: 1, 마력: 1, 물리방어력: 45, 마법방어력: 45 } },
@@ -3663,8 +3663,9 @@
       const bonVal = curItem.bonus[st] || 0;
       const tot = Math.max(0, baseVal + bonVal);
       if (tot > 0 || bonVal !== 0) {
-        const bText = bonVal > 0 ? ' <span class="stat-bonus">(+' + bonVal + ')</span>' : (bonVal < 0 ? ' <span style="color:#ff8f8f;">(' + bonVal + ')</span>' : '');
-        lines += '<div>' + st + ' : <strong>+' + tot + '</strong>' + bText + '</div>';
+        const pct = st === '크리티컬' ? '%' : '';
+        const bText = bonVal > 0 ? ' <span class="stat-bonus">(+' + bonVal + pct + ')</span>' : (bonVal < 0 ? ' <span style="color:#ff8f8f;">(' + bonVal + pct + ')</span>' : '');
+        lines += '<div>' + st + ' : <strong>+' + tot + pct + '</strong>' + bText + '</div>';
       }
     });
     if (Array.isArray(t.fixedLines)) {
@@ -3940,6 +3941,7 @@
       if (rate === 'chaos') {
         const changes = [];
         STAT_ORDER.forEach(st => {
+          if (st === '크리티컬') return;
           const baseVal = t.base[st] || 0;
           const curBon = curItem.bonus[st] || 0;
           if (baseVal + curBon > 0) {
@@ -4357,6 +4359,13 @@
     return Math.max(120, Math.round(120 + score * 42));
   }
 
+  function getPresetCritChance(presetIdx) {
+    const p = avatarPresets[presetIdx] || avatarPresets[0];
+    const gMap = (p && p.gear) ? p.gear : {};
+    const totals = getEquippedTotals(gMap);
+    return Math.min(1.0, 0.22 + (totals['크리티컬'] || 0) * 0.01);
+  }
+
   function getMyBaseHitDmg() {
     return getPresetHitDmg(raidState === 'running' ? raidChosenPresetIdx : activePresetIdx);
   }
@@ -4383,7 +4392,8 @@
   function renderRaidUI() {
     const b = RAID_BOSSES[curRaidBossKey];
     const baseDmg = getMyBaseHitDmg();
-    if (raidSpecLabelEl) raidSpecLabelEl.innerHTML = '내 예상 평타: <strong style="color:var(--gold-bright);">' + baseDmg.toLocaleString() + '</strong> <span style="color:var(--muted);">(크리 ×1.8)</span>';
+    const critPct = Math.round(getPresetCritChance(raidState === 'running' ? raidChosenPresetIdx : activePresetIdx) * 100);
+    if (raidSpecLabelEl) raidSpecLabelEl.innerHTML = '내 예상 평타: <strong style="color:var(--gold-bright);">' + baseDmg.toLocaleString() + '</strong> <span style="color:var(--muted);">(크리 ' + critPct + '% · ×1.8)</span>';
     if (raidBossNameEl) raidBossNameEl.textContent = b.name;
     if (raidRecPowerLabelEl) {
       const ok = baseDmg >= b.recDmg;
@@ -4510,8 +4520,17 @@
         const atkKey = Math.random() < 0.7 ? '공격력' : '마력';
         bonus[atkKey] = rollWeightedBonus(atkTier);
       }
+      if (bossKey === 'zakum' && Math.random() < 0.25) {
+        bonus['크리티컬'] = 1;
+      } else if (bossKey === 'horntail' && Math.random() < 0.55) {
+        const cr = Math.random();
+        bonus['크리티컬'] = cr < 0.60 ? 1 : (cr < 0.90 ? 2 : 3);
+      } else if (bossKey === 'pinkbean' && Math.random() < 0.75) {
+        const cr = Math.random();
+        bonus['크리티컬'] = cr < 0.45 ? 1 : (cr < 0.70 ? 2 : (cr < 0.85 ? 3 : (cr < 0.95 ? 4 : 5)));
+      }
     }
-    const bonusText = Object.keys(bonus).map(k => k + ' +' + bonus[k]).join(' · ');
+    const bonusText = Object.keys(bonus).map(k => k + ' +' + bonus[k] + (k === '크리티컬' ? '%' : '')).join(' · ');
     return { eqKey: eqKey, eqName: eq.name, img: eq.img, bonus: bonus, bonusText: bonusText, bossName: RAID_BOSSES[bossKey].name };
   }
 
@@ -4647,7 +4666,7 @@
         return;
       }
       const base = getMyBaseHitDmg();
-      const isCrit = Math.random() < 0.22;
+      const isCrit = Math.random() < getPresetCritChance(raidChosenPresetIdx);
       const variance = 0.9 + Math.random() * 0.2;
       const dmg = Math.round(base * variance * (isCrit ? 1.8 : 1));
       const actual = Math.min(raidHpLeft, dmg);

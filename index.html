@@ -2677,8 +2677,8 @@
     wand:   { mult: 1.02, label: '시전 보정 : 마법 데미지 +2%' },
     bow:    { mult: 1.03, label: '속사 보정 : 데미지 +3%' },
     claw:   { mult: 1.85, label: '표창 2타 : 최종 데미지 ×1.85' },
-    knuckle:{ mult: 1.25, label: '연타 보정 : 최종 데미지 ×1.25' },
-    gun:    { mult: 1.25, label: '속사 보정 : 최종 데미지 ×1.25' }
+    knuckle:{ mult: 1.38, label: '연타 보정 : 최종 데미지 ×1.38' },
+    gun:    { mult: 1.25, label: '속사 보정 : 데미지 ×1.25 · 자동공속 +35%' }
   };
   Object.keys(DRAGON_NAMES).forEach(sl => {
     const tl = EQUIPS['tl_' + sl];
@@ -4923,7 +4923,9 @@
       if (raidTimeLeft <= 0) finishRaid(false);
     }, 100);
     if (raidAutoInterval) clearInterval(raidAutoInterval);
-    raidAutoInterval = setInterval(() => hitSoloBoss(true), 200);
+    const pGear = (avatarPresets[raidChosenPresetIdx] && avatarPresets[raidChosenPresetIdx].gear) || {};
+    const isGun = !!(pGear.weapon && pGear.weapon.eqKey && pGear.weapon.eqKey.endsWith('_gun'));
+    raidAutoInterval = setInterval(() => hitSoloBoss(true), isGun ? 135 : 200);
     renderRaidUI();
   }
 
@@ -5775,6 +5777,8 @@
         coopAutoBtnEl.textContent = coopAutoOn ? '🤖 자동 사냥 ON' : '🤖 자동 사냥 OFF';
         if (coopAutoTimer) { clearInterval(coopAutoTimer); coopAutoTimer = null; }
         if (coopAutoOn) {
+          const pGear = (avatarPresets[activePresetIdx] && avatarPresets[activePresetIdx].gear) || {};
+          const isGun = !!(pGear.weapon && pGear.weapon.eqKey && pGear.weapon.eqKey.endsWith('_gun'));
           coopAutoTimer = setInterval(() => {
             if (coopKilled) {
               coopAutoOn = false;
@@ -5784,7 +5788,7 @@
               return;
             }
             sendCoopAttack(true);
-          }, 450);
+          }, isGun ? 310 : 450);
         }
       });
     }

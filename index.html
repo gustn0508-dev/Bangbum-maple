@@ -1897,7 +1897,7 @@
   <!-- ══ 4. 직업별 스펙 랭킹 탭 ══ -->
   <div class="tab-pane" id="tab-jobrank">
     <section class="card">
-      <div class="card-title"><span>🏆 직업별 스펙 랭킹</span></div>
+      <div class="card-title"><span>🏆 직업별 스펙 랭킹 (TOP 10)</span></div>
       <div class="chip-row" id="jobRankTabs" style="margin-bottom:8px;">
         <button type="button" class="chip active" data-jrank="0">⚔️ 전사</button>
         <button type="button" class="chip" data-jrank="1">🔮 마법사</button>
@@ -1905,7 +1905,7 @@
         <button type="button" class="chip" data-jrank="3">🗡️ 도적</button>
         <button type="button" class="chip" data-jrank="4">🏴‍☠️ 해적</button>
       </div>
-      <div class="history-list" id="jobRankList" style="max-height:280px;"></div>
+      <div class="history-list" id="jobRankList" style="max-height:420px;"></div>
       <div id="jobRankInspectBox" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
         <div class="gear-hero" style="margin-bottom:10px;">
           <div class="av-preview-box" id="jrInspectAvatar"></div>
@@ -3205,7 +3205,7 @@
     const raw = Array.isArray(jobRankings[String(curJobRankTab)]) ? jobRankings[String(curJobRankTab)] : [];
     const sorted = raw.slice().sort((a, b) =>
       getJobSpecSummary(b.totals, curJobRankTab).score - getJobSpecSummary(a.totals, curJobRankTab).score
-    ).slice(0, 3);
+    ).slice(0, 10);
     jobRankListEl.innerHTML = '';
     if (!sorted.length) {
       jobRankListEl.innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0;">아직 ' + AV_JOBS[curJobRankTab] + ' 장비를 장착한 기록이 없어요!</div>';
@@ -3216,12 +3216,13 @@
     sorted.forEach((r, idx) => {
       const spec = getJobSpecSummary(r.totals, curJobRankTab);
       const row = document.createElement('div');
-      row.className = 'rank-row rank-' + (idx + 1);
+      row.className = 'rank-row ' + (idx < 3 ? 'rank-' + (idx + 1) : '');
       row.style.cursor = 'pointer';
       if (selectedJrRankIdx === idx) row.style.outline = '1.5px solid var(--gold-bright)';
       const avHtml = '<span class="av-inline" style="width:22px;height:22px;margin-right:5px;">' + renderAvatarSVG(r.avatar || savedAvatar, 22) + '</span>';
+      const badgeTxt = idx < 3 ? medals[idx] : ('<span style="font-size:12px;font-weight:900;color:var(--muted);">' + (idx + 1) + '</span>');
       row.innerHTML =
-        '<div class="rank-badge">' + medals[idx] + '</div>' +
+        '<div class="rank-badge">' + badgeTxt + '</div>' +
         '<div class="rank-info">' +
           '<div class="rank-title">' + avHtml + (idx + 1) + '위 · <span style="color:#ffd875;">' + escapeHtml(r.nick || '익명') + '</span></div>' +
           '<div class="rank-stat">' + (spec.html || escapeHtml(spec.text)) + '</div>' +
@@ -3249,7 +3250,7 @@
       const raw = Array.isArray(jobRankings[String(curJobRankTab)]) ? jobRankings[String(curJobRankTab)] : [];
       const sorted = raw.slice().sort((a, b) =>
         getJobSpecSummary(b.totals, curJobRankTab).score - getJobSpecSummary(a.totals, curJobRankTab).score
-      ).slice(0, 3);
+      ).slice(0, 10);
       if (selectedJrRankIdx >= 0 && sorted[selectedJrRankIdx]) {
         renderJobRankInspector(sorted[selectedJrRankIdx]);
       }

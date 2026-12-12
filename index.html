@@ -2618,6 +2618,21 @@
   const KEY_BEST_BY_EQ = 'maple_scroll_best_by_eq_v1';
   const KEY_SCROLL_NICK = 'maple_scroll_nick_v1';
   let bestByEq = loadJSON(KEY_BEST_BY_EQ, {});
+  const KEY_CLEARED_BOSSES = 'maple_scroll_cleared_bosses_v1';
+  let clearedBosses = loadJSON(KEY_CLEARED_BOSSES, []);
+  if (!Array.isArray(clearedBosses)) clearedBosses = [];
+  const EQUIP_UNLOCK_REQ = {
+    friends: { boss: 'jrbalrog', label: '😈 주니어 발록' },
+    anego: { boss: 'anego', label: '💃 여두목' },
+    czhelm: { boss: 'zakum', label: '🗿 자쿰' },
+    chtp: { boss: 'horntail', label: '🐲 혼테일' }
+  };
+  function isEquipUnlocked(eqKey) {
+    const req = EQUIP_UNLOCK_REQ[eqKey];
+    if (!req) return true;
+    return clearedBosses.includes(req.boss);
+  }
+
   let curEqKey = 'goddess';
   let curItem = createFreshItem('goddess');
 
@@ -3738,6 +3753,13 @@
     });
     Array.from(equipChipsEl.querySelectorAll('.eq-slot')).forEach(c => {
       c.classList.toggle('active', c.dataset.eq === curEqKey);
+      const sp = c.querySelector('span');
+      if (sp) {
+        if (!c.dataset.origLabel) c.dataset.origLabel = sp.textContent;
+        const unlocked = isEquipUnlocked(c.dataset.eq);
+        c.style.opacity = unlocked ? '1' : '0.45';
+        sp.textContent = unlocked ? c.dataset.origLabel : ('🔒' + c.dataset.origLabel);
+      }
     });
 
     if (saveToInvBtn) {
@@ -4092,6 +4114,12 @@
   equipChipsEl.addEventListener('click', e => {
     const btn = e.target.closest('.eq-slot');
     if (!btn) return;
+    if (!isEquipUnlocked(btn.dataset.eq)) {
+      const req = EQUIP_UNLOCK_REQ[btn.dataset.eq];
+      scrollMsgEl.className = 'scroll-msg fail';
+      scrollMsgEl.textContent = '🔒 [' + EQUIPS[btn.dataset.eq].name + ']은(는) ' + req.label + ' 처치 시 해금돼요!';
+      return;
+    }
     curEqKey = btn.dataset.eq;
     curItem = createFreshItem(curEqKey);
     scrollMsgEl.className = 'scroll-msg';
@@ -4593,6 +4621,15 @@
     }
     if (cleared) {
       playWin();
+      if (!clearedBosses.includes(curRaidBossKey)) {
+        clearedBosses.push(curRaidBossKey);
+        localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
+        renderItem();
+        const unlockedKey = Object.keys(EQUIP_UNLOCK_REQ).find(k => EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey);
+        if (unlockedKey && raidResultBannerEl) {
+          raidResultBannerEl.textContent += ' · 🔓 [' + EQUIPS[unlockedKey].name + '] 해금!';
+        }
+      }
       lastBossDrop = rollBossDrop(curRaidBossKey);
       if (raidDropBoxEl && lastBossDrop) {
         raidDropBoxEl.style.display = 'block';

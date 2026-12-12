@@ -1676,6 +1676,7 @@
     <button class="tab-btn" data-tab="jobrank">🏆 직업 랭킹</button>
     <button class="tab-btn" data-tab="raid">⚔️ 보스 레이드</button>
     <button class="tab-btn" data-tab="event">🎉 길드 이벤트</button>
+    <button class="tab-btn" data-tab="rates">📊 확률표</button>
     <button class="tab-btn" data-tab="roulette">🪙 메소 룰렛</button>
   </nav>
 
@@ -2032,15 +2033,58 @@
       <div class="history-list" id="evRankList" style="max-height:240px;"></div>
     </section>
   </div>
+
+  <!-- ══ 7. 보스·주문서 확률표 탭 ══ -->
+  <div class="tab-pane" id="tab-rates">
+    <section class="card">
+      <div class="card-title"><span>🎁 보스별 드랍 & 추가옵션 확률표</span></div>
+      <div style="font-size:12.5px;line-height:1.6;color:#e8dfd2;">
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+          <strong style="color:#ffd875;">1. 보스별 드랍 장비 & 스탯 상옵</strong><br>
+          • <b>마노 · 스텀피</b>: 여신의 팔찌 (주스탯 +1~+5)<br>
+          • <b>다일 · 킹크랑</b>: 여팔 · 판프 · 카자투 · 카혼목 (+1~+5)<br>
+          • <b>머쉬맘 · 발록 · 레비아탄</b>: 전 장비 + 타임리스 무기 (중급 +1~+7)<br>
+          • <b>여두목 · 자쿰</b>: 전 장비 (여두목은 여두목 목걸이 고확률, 상급 +1~+9)<br>
+          • <b>혼테일 · 핑크빈</b>: 전 장비 (최상급 +2~+10)
+        </div>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+          <strong style="color:#6ee7b7;">2. 보스 장신구 크리티컬(%) 드랍 확률</strong><br>
+          • <b>자쿰</b>: <b>25%</b> 확률로 <b>크리티컬 +1%</b><br>
+          • <b>혼테일</b>: <b>55%</b> 확률로 <b>+1%</b>(60%) / <b>+2%</b>(30%) / <b>+3%</b>(10%)<br>
+          • <b>핑크빈</b>: <b>75%</b> 확률로 <b>+1%</b>(45%) / <b>+2%</b>(25%) / <b>+3%</b>(15%) / <b>+4%</b>(10%) / <b>+5%</b>(5%)<br>
+          <span style="font-size:11.5px;color:var(--muted);">※ 기본 크리티컬 22%에 장착한 장비 크리%가 그대로 합산됩니다. (크리 시 1.8배)</span>
+        </div>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+          <strong style="color:#5ce1e6;">3. 주문서 강화 확률</strong><br>
+          • <b>타임리스 10%</b>: 성공 10% (공/마 +5)<br>
+          • <b>타임리스 60%</b>: 성공 60% (공/마 +2)<br>
+          • <b>혼돈의 주문서 60%</b>: 성공 60% (보유 옵션 각각 -5 ~ +5, 크리% 제외)<br>
+          • <b>순백의 주문서 1%</b>: 복구 1% · <b>파괴 2%</b> · 실패 97%
+        </div>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+          <strong style="color:#fbbf24;">4. 추옵 총합 등급 색상</strong><br>
+          • <span style="color:#ff9d42;">주황</span>(+0~5) → <span style="color:#69b3ff;">파랑</span>(+6~22) → <span style="color:#c98cff;">보라</span>(+23~39) → <span style="color:#ffe45c;">노랑</span>(+40~56) → <span style="color:#8dff6b;">연두</span>(+57~73) → <span style="color:#ff5b5b;">빨강</span>(+74~)<br>
+          <span style="font-size:11.5px;color:var(--muted);">※ 타임리스 무기는 +0~5 / +6~15 / +16~26 / +27~38 / +39~51 / +52~ 기준</span>
+        </div>
+      </div>
+    </section>
+  </div>
 </div>
 
 <div class="confetti-layer" id="confetti"></div>
 
 <div class="nick-modal-backdrop" id="welcomeModal">
-  <div class="nick-modal-card" style="max-width:340px;text-align:center;">
-    <div id="welcomeAvSlot" class="av-preview-box" style="margin:0 auto 12px;width:76px;height:76px;"></div>
-    <h2 id="welcomeModalTitle" style="margin-bottom:8px;">🍁 환영합니다!</h2>
-    <p id="welcomeModalSub" style="font-size:14.5px;font-weight:800;color:var(--gold-bright);margin-bottom:16px;">오늘의 지작 아이템은 ?!?!?!</p>
+  <div class="nick-modal-card" style="max-width:350px;text-align:center;">
+    <div id="welcomeAvSlot" class="av-preview-box" style="margin:0 auto 10px;width:72px;height:72px;"></div>
+    <h2 id="welcomeModalTitle" style="margin-bottom:6px;">🍁 환영합니다!</h2>
+    <p id="welcomeModalSub" style="font-size:14px;font-weight:800;color:var(--gold-bright);margin-bottom:10px;">오늘의 지작 아이템은 ?!?!?!</p>
+    <div style="text-align:left;background:rgba(0,0,0,0.32);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:14px;font-size:12px;line-height:1.55;color:#e8dfd2;">
+      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 DEMO v1.0 패치노트</div>
+      • 실시간 동접자 & 15분 공용 랭킹 오픈<br>
+      • 길드 이벤트 (시간제 / 목표 공·마 선착순 3명)<br>
+      • 자쿰·혼테일·핑크빈 크리(%) 드랍 & 레이드 반영<br>
+      • 장신구 혼줌·순백 전용 / 무기 순수 공·마 작 개편
+    </div>
     <button type="button" class="nick-modal-start" id="welcomeModalClose">가즈아! 🔥</button>
   </div>
 </div>

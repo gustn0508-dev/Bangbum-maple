@@ -1971,6 +1971,24 @@
       <div class="card-title"><span>🏆 보스별 DPS 랭킹 (TOP 5)</span></div>
       <div class="history-list" id="raidRankList" style="max-height:240px;"></div>
     </section>
+
+    <section class="card" style="margin-top:12px;" id="coopRaidCard">
+      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span>🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
+        <button type="button" class="btn-secondary" id="coopResetBtn" style="padding:5px 10px;font-size:11.5px;">🔥 소환/리셋</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="coopStatusText">접속 중인 길드원이 동시에 때려서 반레온을 잡아보세요! (딜 기여도 실시간 집계)</div>
+      <div class="raid-arena" id="coopArena" style="cursor:pointer;min-height:175px;">
+        <div class="raid-boss-name">🦁 사자왕 반레온 (협동)</div>
+        <div class="raid-boss-visual" id="coopBossVisual"><img src="bosses/vonleon.png" alt="반레온" style="max-width:104px;max-height:104px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.65));"></div>
+        <div class="raid-hp-wrap"><div class="raid-hp-fill" id="coopHpFill" style="width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div></div>
+        <div class="raid-hp-text" id="coopHpText">50,000,000 / 50,000,000</div>
+        <div style="font-size:12px;color:#ffd875;font-weight:700;margin-top:4px;" id="coopHintText">👆 터치해서 합동 공격!</div>
+      </div>
+      <div id="coopDropBox" style="display:none;margin-top:10px;background:rgba(16,185,129,0.12);border:1.5px solid #10b981;border-radius:12px;padding:10px;"></div>
+      <div style="margin-top:10px;font-size:12px;font-weight:800;color:var(--gold-bright);">⚔️ 실시간 딜 기여도 TOP 5</div>
+      <div class="history-list" id="coopContribList" style="max-height:180px;margin-top:6px;"></div>
+    </section>
   </div>
 
   <!-- ══ 6. 길드 이벤트 타임어택 탭 ══ -->
@@ -2052,13 +2070,15 @@
           • <b>자쿰</b>: <b>25%</b> 확률로 <b>크리티컬 +1%</b><br>
           • <b>혼테일</b>: <b>55%</b> 확률로 <b>+1%</b>(60%) / <b>+2%</b>(30%) / <b>+3%</b>(10%)<br>
           • <b>핑크빈</b>: <b>75%</b> 확률로 <b>+1%</b>(45%) / <b>+2%</b>(25%) / <b>+3%</b>(15%) / <b>+4%</b>(10%) / <b>+5%</b>(5%)<br>
+          • <b>🦁 반레온 (동접자 협동)</b>: 동접자 실시간 합동 토벌 (딜 기여도 TOP 5 집계)<br>
           <span style="font-size:11.5px;color:var(--muted);">※ 기본 크리티컬 22%에 장착한 장비 크리%가 그대로 합산됩니다. (크리 시 1.8배)</span>
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
           <strong style="color:#5ce1e6;">3. 주문서 강화 확률</strong><br>
           • <b>타임리스 10%</b>: 성공 10% (공/마 +5)<br>
           • <b>타임리스 60%</b>: 성공 60% (공/마 +2)<br>
-          • <b>혼돈의 주문서 60%</b>: 성공 60% (보유 옵션 각각 -5 ~ +5, 크리% 제외)<br>
+          • <b>혼돈의 주문서 60%</b>: 성공 60% (크리% 제외 보유 옵션 각각 변동)<br>
+          &nbsp;&nbsp;└ 변동 가중치: <b>0</b>(16%) · <b>±1</b>(각 14%) · <b>±2</b>(각 12%) · <b>±3</b>(각 9%) · <b>±4</b>(각 5%) · <b>±5</b>(각 2%)<br>
           • <b>순백의 주문서 1%</b>: 복구 1% · <b>파괴 2%</b> · 실패 97%
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
@@ -3951,6 +3971,21 @@
     setTimeout(() => itemTooltipEl.classList.remove(cls), 600);
   }
 
+  function rollChaosDelta() {
+    const r = Math.random() * 100;
+    if (r < 16) return 0;
+    if (r < 30) return 1;
+    if (r < 44) return -1;
+    if (r < 56) return 2;
+    if (r < 68) return -2;
+    if (r < 77) return 3;
+    if (r < 86) return -3;
+    if (r < 91) return 4;
+    if (r < 96) return -4;
+    if (r < 98) return 5;
+    return -5;
+  }
+
   function applyScroll(rate) {
     if (curItem.destroyed) return;
     if (rate === 'white') {
@@ -3996,7 +4031,7 @@
     else if (rate === '70') { prob = 0.70; delta = 2; boomOnFail = true; }
     else if (rate === 'chaos') {
       prob = 0.60;
-      delta = Math.floor(Math.random() * 11) - 5; // -5 ~ +5
+      delta = rollChaosDelta();
     }
 
     const ok = Math.random() < prob;
@@ -4012,7 +4047,7 @@
           const baseVal = t.base[st] || 0;
           const curBon = curItem.bonus[st] || 0;
           if (baseVal + curBon > 0) {
-            const d = Math.floor(Math.random() * 11) - 5;
+            const d = rollChaosDelta();
             const nextTot = Math.max(0, baseVal + curBon + d);
             const actualD = nextTot - (baseVal + curBon);
             curItem.bonus[st] = nextTot - baseVal;
@@ -5166,10 +5201,11 @@
         evMsgEl.className = 'scroll-msg ok';
         if (rate === 'chaos') {
           STAT_ORDER.forEach(st => {
+            if (st === '크리티컬') return;
             const baseVal = t.base[st] || 0;
             const curBon = evItem.bonus[st] || 0;
             if (baseVal + curBon > 0) {
-              const d = Math.floor(Math.random() * 11) - 5;
+              const d = rollChaosDelta();
               const nextTot = Math.max(0, baseVal + curBon + d);
               evItem.bonus[st] = nextTot - baseVal;
             }
@@ -5397,6 +5433,105 @@
     if (cloudSyncNowBtnEl) cloudSyncNowBtnEl.addEventListener('click', () => syncAllFromCloud(true));
     syncAllFromCloud(false);
     setInterval(() => syncAllFromCloud(false), 15 * 60 * 1000);
+
+    /* ── 🦁 동접자 실시간 협동 레이드 · 반레온 ── */
+    const COOP_MAX_HP = 50000000;
+    const coopArenaEl = document.getElementById('coopArena');
+    const coopHpFillEl = document.getElementById('coopHpFill');
+    const coopHpTextEl = document.getElementById('coopHpText');
+    const coopHintTextEl = document.getElementById('coopHintText');
+    const coopResetBtnEl = document.getElementById('coopResetBtn');
+    const coopDropBoxEl = document.getElementById('coopDropBox');
+    const coopContribListEl = document.getElementById('coopContribList');
+
+    let coopHp = COOP_MAX_HP;
+    let coopKilled = false;
+    let coopContrib = {};
+
+    function renderCoopRaidUI() {
+      const pct = Math.max(0, Math.min(100, (coopHp / COOP_MAX_HP) * 100));
+      if (coopHpFillEl) coopHpFillEl.style.width = pct.toFixed(1) + '%';
+      if (coopHpTextEl) coopHpTextEl.textContent = coopHp.toLocaleString() + ' / ' + COOP_MAX_HP.toLocaleString();
+      if (coopHintTextEl) coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료! 상단 리셋으로 재소환 가능!' : '👆 터치해서 합동 공격! (모든 동접자에게 실시간 반영)';
+      if (coopContribListEl) {
+        const list = Object.keys(coopContrib).map(n => ({ nick: n, dmg: coopContrib[n] }))
+          .sort((a, b) => b.dmg - a.dmg).slice(0, 5);
+        if (!list.length) {
+          coopContribListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px 0;">아직 공격한 길드원이 없어요!</div>';
+        } else {
+          coopContribListEl.innerHTML = list.map((x, i) =>
+            '<div class="rank-row ' + (i < 3 ? 'rank-' + (i + 1) : '') + '" style="padding:6px 10px;">' +
+              '<div class="rank-badge">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</div>' +
+              '<div class="rank-info"><div class="rank-title">' + escapeHtml(x.nick) + '</div></div>' +
+              '<div class="history-time" style="color:#ffd875;font-weight:800;">' + x.dmg.toLocaleString() + '</div>' +
+            '</div>'
+          ).join('');
+        }
+      }
+    }
+
+    function spawnCoopFloat(nick, dmg, isCrit) {
+      if (!coopArenaEl) return;
+      const el = document.createElement('div');
+      el.className = 'raid-dmg-float' + (isCrit ? ' crit' : '');
+      el.textContent = '[' + nick + '] ' + dmg.toLocaleString() + (isCrit ? '!' : '');
+      el.style.left = (20 + Math.random() * 60) + '%';
+      el.style.top = (22 + Math.random() * 38) + '%';
+      coopArenaEl.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 650);
+    }
+
+    function applyCoopHit(nick, dmg, isCrit) {
+      if (coopKilled) return;
+      const actual = Math.min(coopHp, dmg);
+      coopHp = Math.max(0, coopHp - actual);
+      coopContrib[nick] = (coopContrib[nick] || 0) + actual;
+      spawnCoopFloat(nick, actual, isCrit);
+      if (coopHp <= 0 && !coopKilled) {
+        coopKilled = true;
+        playWin();
+      }
+      renderCoopRaidUI();
+    }
+
+    const coopCh = sb.channel('bangbum-coop-vleon');
+    coopCh
+      .on('broadcast', { event: 'hit' }, p => {
+        if (p && p.payload) applyCoopHit(p.payload.nick || '익명', p.payload.dmg || 0, !!p.payload.crit);
+      })
+      .on('broadcast', { event: 'reset' }, () => {
+        coopHp = COOP_MAX_HP;
+        coopKilled = false;
+        coopContrib = {};
+        if (coopDropBoxEl) coopDropBoxEl.style.display = 'none';
+        renderCoopRaidUI();
+      })
+      .subscribe();
+
+    if (coopArenaEl) {
+      coopArenaEl.addEventListener('click', () => {
+        if (coopKilled) return;
+        unlockAudio();
+        const base = getPresetHitDmg(activePresetIdx);
+        const isCrit = Math.random() < getPresetCritChance(activePresetIdx);
+        const dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+        const nick = savedNick || '익명';
+        playTick();
+        applyCoopHit(nick, dmg, isCrit);
+        coopCh.send({ type: 'broadcast', event: 'hit', payload: { nick: nick, dmg: dmg, crit: isCrit } });
+      });
+    }
+    if (coopResetBtnEl) {
+      coopResetBtnEl.addEventListener('click', () => {
+        coopHp = COOP_MAX_HP;
+        coopKilled = false;
+        coopContrib = {};
+        if (coopDropBoxEl) coopDropBoxEl.style.display = 'none';
+        renderCoopRaidUI();
+        coopCh.send({ type: 'broadcast', event: 'reset', payload: {} });
+      });
+    }
+    renderCoopRaidUI();
   }
 })();
 </script>

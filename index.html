@@ -1988,9 +1988,12 @@
     </section>
 
     <section class="card" style="margin-top:12px;" id="coopRaidCard">
-      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <span>🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
-        <button type="button" class="btn-secondary" id="coopResetBtn" style="padding:5px 10px;font-size:11.5px;">🔥 소환/리셋</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-secondary" id="coopAutoBtn" style="padding:5px 10px;font-size:11.5px;">🤖 자동 사냥 OFF</button>
+          <button type="button" class="btn-secondary" id="coopResetBtn" style="padding:5px 10px;font-size:11.5px;">🔥 소환/리셋</button>
+        </div>
       </div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="coopStatusText">접속 중인 길드원이 동시에 때려서 반레온을 잡아보세요! (딜 기여도 실시간 집계)</div>
       <div class="raid-arena" id="coopArena" style="cursor:pointer;min-height:175px;">
@@ -2668,11 +2671,21 @@
     dagger: ['LUK', 'DEX'], claw: ['LUK', 'DEX'],
     knuckle: ['STR', 'DEX'], gun: ['DEX', 'STR']
   };
+  const WEAPON_PASSIVES = {
+    sword1: { mult: 1.04, label: '공속 보정 : 데미지 +4%' },
+    sword2: { mult: 1.02, label: '대검 보정 : 데미지 +2%' },
+    wand:   { mult: 1.02, label: '시전 보정 : 마법 데미지 +2%' },
+    bow:    { mult: 1.03, label: '속사 보정 : 데미지 +3%' },
+    claw:   { mult: 1.85, label: '표창 2타 : 최종 데미지 ×1.85' },
+    knuckle:{ mult: 1.25, label: '연타 보정 : 최종 데미지 ×1.25' },
+    gun:    { mult: 1.25, label: '속사 보정 : 최종 데미지 ×1.25' }
+  };
   Object.keys(DRAGON_NAMES).forEach(sl => {
     const tl = EQUIPS['tl_' + sl];
     const [mSt, sSt] = WEAPON_JOB_STATS[sl];
     tl.base[mSt] = (tl.base[mSt] || 0) + 8;
     tl.base[sSt] = (tl.base[sSt] || 0) + 4;
+    if (WEAPON_PASSIVES[sl]) tl.fixedLines = [WEAPON_PASSIVES[sl].label];
 
     const isClaw = sl === 'claw';
     const drBase = Object.assign({}, tl.base);
@@ -2682,7 +2695,8 @@
     if (drBase['마력']) drBase['마력'] = Math.max(1, drBase['마력'] - 23);
     EQUIPS['dr_' + sl] = {
       name: DRAGON_NAMES[sl], img: 'items/dr_' + sl + '.png', req: tl.req.replace('120', '110'),
-      mainStat: tl.mainStat, subStat: tl.subStat, isWeapon: true, slots: 7, base: drBase
+      mainStat: tl.mainStat, subStat: tl.subStat, isWeapon: true, slots: 7, base: drBase,
+      fixedLines: WEAPON_PASSIVES[sl] ? [WEAPON_PASSIVES[sl].label] : undefined
     };
     const rvBase = Object.assign({}, tl.base);
     rvBase[mSt] = (rvBase[mSt] || 0) - 2; // +6
@@ -2691,7 +2705,8 @@
     if (rvBase['마력']) rvBase['마력'] = Math.max(1, rvBase['마력'] - 10);
     EQUIPS['rv_' + sl] = {
       name: REVERSE_NAMES[sl], img: 'items/rv_' + sl + '.png', req: tl.req,
-      mainStat: tl.mainStat, subStat: tl.subStat, isWeapon: true, slots: 7, base: rvBase
+      mainStat: tl.mainStat, subStat: tl.subStat, isWeapon: true, slots: 7, base: rvBase,
+      fixedLines: WEAPON_PASSIVES[sl] ? [WEAPON_PASSIVES[sl].label] : undefined
     };
   });
 
@@ -4610,7 +4625,12 @@
     const jobIdx = (av.job || 0) % AV_JOBS.length;
     const totals = getEquippedTotals(gMap);
     const score = getJobSpecSummary(totals, jobIdx).score;
-    return Math.max(120, Math.round(120 + score * 42));
+    let wMult = 1.0;
+    if (gMap.weapon && gMap.weapon.eqKey) {
+      const wSlot = gMap.weapon.eqKey.replace(/^(dr_|rv_|tl_)/, '');
+      if (WEAPON_PASSIVES[wSlot]) wMult = WEAPON_PASSIVES[wSlot].mult;
+    }
+    return Math.max(120, Math.round((120 + score * 42) * wMult));
   }
 
   function getPresetCritChance(presetIdx) {
@@ -4792,6 +4812,7 @@
     if (raidState === 'done') return;
     raidState = 'done';
     if (raidInterval) { clearInterval(raidInterval); raidInterval = null; }
+    if (raidAutoInterval) { clearInterval(raidAutoInterval); raidAutoInterval = null; }
     const elapsed = raidStartTs ? Math.max(0.05, Math.min(15.0, (Date.now() - raidStartTs) / 1000)) : Math.max(0.2, 15.0 - raidTimeLeft);
     const dps = Math.round(raidTotalDmg / elapsed);
     if (raidHitHintEl) raidHitHintEl.textContent = cleared ? '🎉 처치 성공!' : '⏱️ 시간 종료!';
@@ -4872,16 +4893,37 @@
     renderRaidRankList();
   }
 
+  let raidAutoInterval = null;
+  function hitSoloBoss(silentSound) {
+    if (raidState !== 'running') return;
+    const base = getPresetHitDmg(raidChosenPresetIdx);
+    const isCrit = Math.random() < getPresetCritChance(raidChosenPresetIdx);
+    const dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+    raidTotalDmg += dmg;
+    raidHpLeft = Math.max(0, raidHpLeft - dmg);
+    if (!silentSound) playTick();
+    if (raidBossVisualEl) {
+      raidBossVisualEl.classList.remove('hit');
+      void raidBossVisualEl.offsetWidth;
+      raidBossVisualEl.classList.add('hit');
+    }
+    spawnRaidDmg(dmg, isCrit);
+    renderRaidUI();
+    if (raidHpLeft <= 0) finishRaid(true);
+  }
+
   function startRaidBattle() {
     raidState = 'running';
     raidStartTs = Date.now();
-    if (raidHitHintEl) raidHitHintEl.textContent = '연타! 연타! 🔥';
+    if (raidHitHintEl) raidHitHintEl.textContent = '🤖 자동 사냥 중! (터치로 추가타 가능)';
     raidInterval = setInterval(() => {
       const passed = (Date.now() - raidStartTs) / 1000;
       raidTimeLeft = Math.max(0, 15.0 - passed);
       renderRaidUI();
       if (raidTimeLeft <= 0) finishRaid(false);
     }, 100);
+    if (raidAutoInterval) clearInterval(raidAutoInterval);
+    raidAutoInterval = setInterval(() => hitSoloBoss(true), 200);
     renderRaidUI();
   }
 
@@ -5712,18 +5754,45 @@
       })
       .subscribe();
 
+    let coopAutoOn = false;
+    let coopAutoTimer = null;
+    const coopAutoBtnEl = document.getElementById('coopAutoBtn');
+    function sendCoopAttack(silentSound) {
+      if ((!coopActive && currentOnlineCount < 5) || coopKilled) return;
+      coopActive = true;
+      const base = getPresetHitDmg(activePresetIdx);
+      const isCrit = Math.random() < getPresetCritChance(activePresetIdx);
+      const dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+      const nick = savedNick || '익명';
+      if (!silentSound) playTick();
+      applyCoopHit(nick, dmg, isCrit);
+      coopCh.send({ type: 'broadcast', event: 'hit', payload: { nick: nick, dmg: dmg, crit: isCrit } });
+    }
+    if (coopAutoBtnEl) {
+      coopAutoBtnEl.addEventListener('click', () => {
+        coopAutoOn = !coopAutoOn;
+        coopAutoBtnEl.className = coopAutoOn ? 'btn-primary' : 'btn-secondary';
+        coopAutoBtnEl.textContent = coopAutoOn ? '🤖 자동 사냥 ON' : '🤖 자동 사냥 OFF';
+        if (coopAutoTimer) { clearInterval(coopAutoTimer); coopAutoTimer = null; }
+        if (coopAutoOn) {
+          coopAutoTimer = setInterval(() => {
+            if (coopKilled) {
+              coopAutoOn = false;
+              coopAutoBtnEl.className = 'btn-secondary';
+              coopAutoBtnEl.textContent = '🤖 자동 사냥 OFF';
+              clearInterval(coopAutoTimer); coopAutoTimer = null;
+              return;
+            }
+            sendCoopAttack(true);
+          }, 450);
+        }
+      });
+    }
+
     if (coopArenaEl) {
       coopArenaEl.addEventListener('click', () => {
-        if ((!coopActive && currentOnlineCount < 5) || coopKilled) return;
-        coopActive = true;
         unlockAudio();
-        const base = getPresetHitDmg(activePresetIdx);
-        const isCrit = Math.random() < getPresetCritChance(activePresetIdx);
-        const dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
-        const nick = savedNick || '익명';
-        playTick();
-        applyCoopHit(nick, dmg, isCrit);
-        coopCh.send({ type: 'broadcast', event: 'hit', payload: { nick: nick, dmg: dmg, crit: isCrit } });
+        sendCoopAttack(false);
       });
     }
     if (coopResetBtnEl) {

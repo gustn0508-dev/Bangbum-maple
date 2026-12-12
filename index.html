@@ -4941,8 +4941,6 @@
     }
     if (evItem.slots > 0) return;
     evItem._evRecorded = true;
-    const k = guildEvent.eqKey || 'goddess';
-    const t = EQUIPS[k];
     const parts = [];
     let totSum = 0;
     STAT_ORDER.forEach(st => {

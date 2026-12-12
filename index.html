@@ -1774,10 +1774,12 @@
           </div>
 
           <div class="eq-cat-panel" data-cat-panel="timeless">
-            <div style="display:flex;gap:6px;margin-bottom:8px;" id="weaponTierTabs">
-              <button type="button" class="btn-primary" data-wtier="dr" style="flex:1;padding:6px 4px;font-size:11.5px;">🐉 드래곤 (기본)</button>
-              <button type="button" class="btn-secondary" data-wtier="rv" style="flex:1;padding:6px 4px;font-size:11.5px;">🔮 리버스 (🪙10)</button>
-              <button type="button" class="btn-secondary" data-wtier="tl" style="flex:1;padding:6px 4px;font-size:11.5px;">⏳ 타임리스 (🪙30)</button>
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:8px;" id="weaponTierTabs">
+              <button type="button" class="btn-primary" data-wtier="dr" style="flex:1;padding:6px 4px;font-size:11px;">🐉 드래곤 (기본)</button>
+              <span style="color:var(--gold-bright);font-weight:900;font-size:12px;">➔</span>
+              <button type="button" class="btn-secondary" data-wtier="rv" style="flex:1;padding:6px 4px;font-size:11px;">🔮 리버스 (🪙10)</button>
+              <span style="color:var(--gold-bright);font-weight:900;font-size:12px;">➔</span>
+              <button type="button" class="btn-secondary" data-wtier="tl" style="flex:1;padding:6px 4px;font-size:11px;">⏳ 타임리스 (🪙30)</button>
             </div>
             <div class="tl-jobs">
               <div class="tl-job-box full">
@@ -2666,14 +2668,14 @@
     if (drBase['공격력']) drBase['공격력'] = Math.max(1, drBase['공격력'] - (isClaw ? 10 : 20));
     if (drBase['마력']) drBase['마력'] = Math.max(1, drBase['마력'] - 23);
     EQUIPS['dr_' + sl] = {
-      name: DRAGON_NAMES[sl], img: tl.img, req: tl.req.replace('120', '110'),
+      name: DRAGON_NAMES[sl], img: 'items/dr_' + sl + '.png', req: tl.req.replace('120', '110'),
       mainStat: tl.mainStat, subStat: tl.subStat, isWeapon: true, slots: 7, base: drBase
     };
     const rvBase = Object.assign({}, tl.base);
     if (rvBase['공격력']) rvBase['공격력'] = Math.max(1, rvBase['공격력'] - (isClaw ? 5 : 10));
     if (rvBase['마력']) rvBase['마력'] = Math.max(1, rvBase['마력'] - 10);
     EQUIPS['rv_' + sl] = {
-      name: REVERSE_NAMES[sl], img: tl.img, req: tl.req,
+      name: REVERSE_NAMES[sl], img: 'items/rv_' + sl + '.png', req: tl.req,
       mainStat: tl.mainStat, subStat: tl.subStat, isWeapon: true, slots: 7, base: rvBase
     };
   });
@@ -4229,7 +4231,10 @@
       });
     }
     Array.from(equipChipsEl.querySelectorAll('.eq-slot[data-wslot]')).forEach(btn => {
-      btn.dataset.eq = curWeaponTier + '_' + btn.dataset.wslot;
+      const k = curWeaponTier + '_' + btn.dataset.wslot;
+      btn.dataset.eq = k;
+      const im = btn.querySelector('img');
+      if (im) im.src = 'items/' + k + '.png';
     });
   }
   if (weaponTierTabsEl) {

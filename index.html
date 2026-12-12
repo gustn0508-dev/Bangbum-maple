@@ -1857,6 +1857,10 @@
             <strong>🌀 혼돈의 주문서 60%</strong>
             <span>성공 시 전옵션 -5~+5!</span>
           </button>
+          <button class="scroll-btn" data-rate="chaos_pos" id="scrollBtnChaosPos" style="border-color:rgba(245,158,11,0.55);background:linear-gradient(180deg,rgba(245,158,11,0.16),rgba(180,83,9,0.14));">
+            <strong>🌈 놀긍혼 60% (🪙100)</strong>
+            <span>무기 전용 · 성공 시 +1~+5!</span>
+          </button>
           <button class="scroll-btn" data-rate="white" id="whiteScrollBtn">
             <strong>🤍 순백의 주문서 1%</strong>
             <span>1% 업횟 1 복구 · 2% 파괴</span>
@@ -2098,6 +2102,8 @@
           • <b>타임리스 60%</b>: 성공 60% (공/마 +2)<br>
           • <b>혼돈의 주문서 60%</b>: 성공 60% (크리% 제외 보유 옵션 각각 변동)<br>
           &nbsp;&nbsp;└ 변동 가중치: <b>0</b>(16%) · <b>±1</b>(각 14%) · <b>±2</b>(각 12%) · <b>±3</b>(각 9%) · <b>±4</b>(각 5%) · <b>±5</b>(각 2%)<br>
+          • <b>놀라운 긍정의 혼돈 60% (무기 전용 · 🪙100)</b>: 성공 60% (+1~+5만 상승)<br>
+          &nbsp;&nbsp;└ 상승 가중치: <b>+1</b>(32%) · <b>+2</b>(28%) · <b>+3</b>(20%) · <b>+4</b>(12%) · <b>+5</b>(8%)<br>
           • <b>순백의 주문서 1%</b>: 복구 1% · <b>파괴 2%</b> · 실패 97%
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
@@ -2786,6 +2792,7 @@
   const scrollDoneResetBtn = document.getElementById('scrollDoneResetBtn');
   const scrollBtn10El = document.getElementById('scrollBtn10');
   const scrollBtn60El = document.getElementById('scrollBtn60');
+  const scrollBtnChaosPosEl = document.getElementById('scrollBtnChaosPos');
   const scrollDesc10El = document.getElementById('scrollDesc10');
   const scrollDesc60El = document.getElementById('scrollDesc60');
   const equipToAvatarBtn = document.getElementById('equipToAvatarBtn');
@@ -3881,6 +3888,8 @@
             ? ('1% 복구 · 2% 파괴 (' + curItem.whiteUsed + '장째)')
             : '1% 업횟 1 복구 · 2% 파괴';
         }
+      } else if (b.dataset.rate === 'chaos_pos') {
+        b.disabled = curItem.slots <= 0 || curItem.destroyed || bossCoins < 100;
       } else {
         b.disabled = curItem.slots <= 0 || curItem.destroyed;
       }
@@ -3909,6 +3918,7 @@
     }
     if (scrollBtn10El) scrollBtn10El.style.display = t.isWeapon ? 'flex' : 'none';
     if (scrollBtn60El) scrollBtn60El.style.display = t.isWeapon ? 'flex' : 'none';
+    if (scrollBtnChaosPosEl) scrollBtnChaosPosEl.style.display = t.isWeapon ? 'flex' : 'none';
     if (t.isWeapon) {
       if (scrollDesc10El) scrollDesc10El.textContent = '성공 시 ' + t.mainStat + ' +5';
       if (scrollDesc60El) scrollDesc60El.textContent = '성공 시 ' + t.mainStat + ' +2';
@@ -4100,6 +4110,15 @@
     return -5;
   }
 
+  function rollPosChaosDelta() {
+    const r = Math.random() * 100;
+    if (r < 32) return 1;
+    if (r < 60) return 2;
+    if (r < 80) return 3;
+    if (r < 92) return 4;
+    return 5;
+  }
+
   function applyScroll(rate) {
     if (curItem.destroyed) return;
     if (rate === 'white') {
@@ -4133,6 +4152,21 @@
     if (curItem.slots <= 0) return;
     unlockAudio();
     const t = EQUIPS[curItem.key];
+    if (rate === 'chaos_pos') {
+      if (!t.isWeapon) {
+        scrollMsgEl.className = 'scroll-msg fail';
+        scrollMsgEl.textContent = '🔒 놀긍혼은 무기에만 바를 수 있어요!';
+        return;
+      }
+      if (bossCoins < 100) {
+        scrollMsgEl.className = 'scroll-msg fail';
+        scrollMsgEl.textContent = '🪙 보스 코인이 부족해요! (100개 필요 / 보유: ' + bossCoins + '개)';
+        return;
+      }
+      bossCoins -= 100;
+      localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+      updateCoinBadge();
+    }
     curItem.slots -= 1;
     curItem.used += 1;
 
@@ -4146,6 +4180,8 @@
     else if (rate === 'chaos') {
       prob = 0.60;
       delta = rollChaosDelta();
+    } else if (rate === 'chaos_pos') {
+      prob = 0.60;
     }
 
     const ok = Math.random() < prob;
@@ -4154,21 +4190,21 @@
       playAudio(scrollOkAudio);
       flashTooltip('flash-ok');
       scrollMsgEl.className = 'scroll-msg ok';
-      if (rate === 'chaos') {
+      if (rate === 'chaos' || rate === 'chaos_pos') {
         const changes = [];
         STAT_ORDER.forEach(st => {
           if (st === '크리티컬') return;
           const baseVal = t.base[st] || 0;
           const curBon = curItem.bonus[st] || 0;
           if (baseVal + curBon > 0) {
-            const d = rollChaosDelta();
+            const d = rate === 'chaos_pos' ? rollPosChaosDelta() : rollChaosDelta();
             const nextTot = Math.max(0, baseVal + curBon + d);
             const actualD = nextTot - (baseVal + curBon);
             curItem.bonus[st] = nextTot - baseVal;
             if (actualD !== 0) changes.push(st + ' ' + (actualD > 0 ? '+' + actualD : actualD));
           }
         });
-        scrollMsgEl.textContent = '✅ [성공] 혼돈 성공! ' + (changes.length ? changes.join(', ') : '변동 없음');
+        scrollMsgEl.textContent = (rate === 'chaos_pos' ? '🌈 [성공] 놀긍혼 대박! ' : '✅ [성공] 혼돈 성공! ') + (changes.length ? changes.join(', ') : '변동 없음');
       } else if (t.isWeapon) {
         const ms = t.mainStat;
         const mAdd = rate === '10' ? 5 : 2;

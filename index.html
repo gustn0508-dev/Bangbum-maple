@@ -2652,19 +2652,32 @@
 
   // 드래곤(110제)·리버스(120제) 무기 자동 생성 (이 게임 성장 밸런스 기준 공/마 단계별 상승)
   const DRAGON_NAMES = {
-    sword1: '드래곤 카라벨라', sword2: '드래곤 클레이모어', spear: '드래곤 파르티잔', pole: '드래곤 핼버드',
+    sword1: '드래곤 카라벨라', sword2: '드래곤 클레이모어', spear: '드래곤 팔티잔', pole: '드래곤 핼버드',
     wand: '드래곤 완드', staff: '드래곤 스태프', bow: '드래곤 샤인보우', xbow: '드래곤 샤인크로스',
-    dagger: '드래곤 크리스', claw: '드래곤 그린 슬레브', knuckle: '드래곤 슬래시', gun: '드래곤 피스톨'
+    dagger: '드래곤 크리스', claw: '드래곤 그린 슬레브', knuckle: '용아주조', gun: '드래곤 세인트'
   };
   const REVERSE_NAMES = {
     sword1: '리버스 엑서큐서너스', sword2: '리버스 니플하임', spear: '리버스 알슈피스', pole: '리버스 디에스이라에',
     wand: '리버스 엔릴티어', staff: '리버스 에아스핸드', bow: '리버스 엔가우', xbow: '리버스 블랙뷰티',
     dagger: '리버스 킬릭', claw: '리버스 람피온', knuckle: '리버스 에퀴녹스', gun: '리버스 블라인드니스'
   };
+  const WEAPON_JOB_STATS = {
+    sword1: ['STR', 'DEX'], sword2: ['STR', 'DEX'], spear: ['STR', 'DEX'], pole: ['STR', 'DEX'],
+    wand: ['INT', 'LUK'], staff: ['INT', 'LUK'],
+    bow: ['DEX', 'STR'], xbow: ['DEX', 'STR'],
+    dagger: ['LUK', 'DEX'], claw: ['LUK', 'DEX'],
+    knuckle: ['STR', 'DEX'], gun: ['DEX', 'STR']
+  };
   Object.keys(DRAGON_NAMES).forEach(sl => {
     const tl = EQUIPS['tl_' + sl];
+    const [mSt, sSt] = WEAPON_JOB_STATS[sl];
+    tl.base[mSt] = (tl.base[mSt] || 0) + 8;
+    tl.base[sSt] = (tl.base[sSt] || 0) + 4;
+
     const isClaw = sl === 'claw';
     const drBase = Object.assign({}, tl.base);
+    drBase[mSt] = (drBase[mSt] || 0) - 4; // +4
+    drBase[sSt] = (drBase[sSt] || 0) - 2; // +2
     if (drBase['공격력']) drBase['공격력'] = Math.max(1, drBase['공격력'] - (isClaw ? 10 : 20));
     if (drBase['마력']) drBase['마력'] = Math.max(1, drBase['마력'] - 23);
     EQUIPS['dr_' + sl] = {
@@ -2672,6 +2685,8 @@
       mainStat: tl.mainStat, subStat: tl.subStat, isWeapon: true, slots: 7, base: drBase
     };
     const rvBase = Object.assign({}, tl.base);
+    rvBase[mSt] = (rvBase[mSt] || 0) - 2; // +6
+    rvBase[sSt] = (rvBase[sSt] || 0) - 1; // +3
     if (rvBase['공격력']) rvBase['공격력'] = Math.max(1, rvBase['공격력'] - (isClaw ? 5 : 10));
     if (rvBase['마력']) rvBase['마력'] = Math.max(1, rvBase['마력'] - 10);
     EQUIPS['rv_' + sl] = {

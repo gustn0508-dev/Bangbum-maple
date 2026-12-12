@@ -5455,27 +5455,32 @@
     const coopJoinBtnEl = document.getElementById('coopJoinBtn');
 
     let currentOnlineCount = 1;
+    let coopActive = false;
     let coopHp = COOP_MAX_HP;
     let coopKilled = false;
     let coopContrib = {};
 
     function syncCoopGateUI() {
-      const unlocked = currentOnlineCount >= 5;
-      if (coopCallBannerEl) coopCallBannerEl.style.display = unlocked ? 'flex' : 'none';
+      const canStart = currentOnlineCount >= 5;
+      const canHit = coopActive || canStart;
+      if (canStart && !coopActive) {
+        coopActive = true;
+      }
+      if (coopCallBannerEl) coopCallBannerEl.style.display = (coopActive || canStart) && !coopKilled ? 'flex' : 'none';
       if (coopBannerCntEl) coopBannerCntEl.textContent = String(currentOnlineCount);
       if (coopResetBtnEl) {
-        coopResetBtnEl.disabled = !unlocked;
-        coopResetBtnEl.style.opacity = unlocked ? '1' : '0.45';
+        coopResetBtnEl.disabled = !canStart;
+        coopResetBtnEl.style.opacity = canStart ? '1' : '0.45';
       }
       if (coopArenaEl) {
-        coopArenaEl.style.opacity = unlocked ? '1' : '0.5';
-        coopArenaEl.style.pointerEvents = unlocked ? 'auto' : 'none';
+        coopArenaEl.style.opacity = canHit ? '1' : '0.5';
+        coopArenaEl.style.pointerEvents = canHit ? 'auto' : 'none';
       }
       if (coopHintTextEl) {
-        if (!unlocked) {
-          coopHintTextEl.textContent = '🔒 동접자 5명 이상일 때 열려요! (현재 ' + currentOnlineCount + '/5명)';
+        if (!canHit) {
+          coopHintTextEl.textContent = '🔒 동접자 5명 이상일 때 시작할 수 있어요! (현재 ' + currentOnlineCount + '/5명)';
         } else {
-          coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료! 상단 리셋으로 재소환 가능!' : '👆 터치해서 합동 공격! (모든 동접자에게 실시간 반영)';
+          coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료! (동접 5명 이상일 때 리셋 가능)' : '👆 터치해서 합동 공격! (모든 동접자에게 실시간 반영)';
         }
       }
     }
@@ -5496,10 +5501,10 @@
       if (coopHpFillEl) coopHpFillEl.style.width = pct.toFixed(1) + '%';
       if (coopHpTextEl) coopHpTextEl.textContent = coopHp.toLocaleString() + ' / ' + COOP_MAX_HP.toLocaleString();
       if (coopHintTextEl) {
-        if (currentOnlineCount < 5) {
-          coopHintTextEl.textContent = '🔒 동접자 5명 이상일 때 열려요! (현재 ' + currentOnlineCount + '/5명)';
+        if (!coopActive && currentOnlineCount < 5) {
+          coopHintTextEl.textContent = '🔒 동접자 5명 이상일 때 시작할 수 있어요! (현재 ' + currentOnlineCount + '/5명)';
         } else {
-          coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료! 상단 리셋으로 재소환 가능!' : '👆 터치해서 합동 공격! (모든 동접자에게 실시간 반영)';
+          coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료! (동접 5명 이상일 때 리셋 가능)' : '👆 터치해서 합동 공격! (모든 동접자에게 실시간 반영)';
         }
       }
       if (coopContribListEl) {
@@ -5549,17 +5554,20 @@
         if (p && p.payload) applyCoopHit(p.payload.nick || '익명', p.payload.dmg || 0, !!p.payload.crit);
       })
       .on('broadcast', { event: 'reset' }, () => {
+        coopActive = currentOnlineCount >= 5;
         coopHp = COOP_MAX_HP;
         coopKilled = false;
         coopContrib = {};
         if (coopDropBoxEl) coopDropBoxEl.style.display = 'none';
+        syncCoopGateUI();
         renderCoopRaidUI();
       })
       .subscribe();
 
     if (coopArenaEl) {
       coopArenaEl.addEventListener('click', () => {
-        if (currentOnlineCount < 5 || coopKilled) return;
+        if ((!coopActive && currentOnlineCount < 5) || coopKilled) return;
+        coopActive = true;
         unlockAudio();
         const base = getPresetHitDmg(activePresetIdx);
         const isCrit = Math.random() < getPresetCritChance(activePresetIdx);
@@ -5573,10 +5581,12 @@
     if (coopResetBtnEl) {
       coopResetBtnEl.addEventListener('click', () => {
         if (currentOnlineCount < 5) return;
+        coopActive = true;
         coopHp = COOP_MAX_HP;
         coopKilled = false;
         coopContrib = {};
         if (coopDropBoxEl) coopDropBoxEl.style.display = 'none';
+        syncCoopGateUI();
         renderCoopRaidUI();
         coopCh.send({ type: 'broadcast', event: 'reset', payload: {} });
       });

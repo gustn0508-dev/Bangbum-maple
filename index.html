@@ -1751,12 +1751,15 @@
       <section class="card">
         <div class="card-title">
           <span>⚔️ 장비 선택 & 작하기</span>
-          <button class="muted-btn" id="resetItemBtn">🔄 새 템 꺼내기</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="bossCoinBadge" style="font-size:12px;font-weight:800;color:#ffe27a;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);border-radius:999px;padding:3px 9px;">🪙 0개</span>
+            <button class="muted-btn" id="resetItemBtn">🔄 새 템 꺼내기</button>
+          </div>
         </div>
 
         <div class="eq-cat-tabs" id="eqCatTabs">
           <button class="eq-cat-tab active" data-cat="boss">👑 보스 장신구</button>
-          <button class="eq-cat-tab" data-cat="timeless">⚔️ 타임리스 (무기)</button>
+          <button class="eq-cat-tab" data-cat="timeless">⚔️ 무기 (드래곤→타임리스)</button>
         </div>
 
         <div id="equipChips">
@@ -1771,42 +1774,47 @@
           </div>
 
           <div class="eq-cat-panel" data-cat-panel="timeless">
+            <div style="display:flex;gap:6px;margin-bottom:8px;" id="weaponTierTabs">
+              <button type="button" class="btn-primary" data-wtier="dr" style="flex:1;padding:6px 4px;font-size:11.5px;">🐉 드래곤 (기본)</button>
+              <button type="button" class="btn-secondary" data-wtier="rv" style="flex:1;padding:6px 4px;font-size:11.5px;">🔮 리버스 (🪙10)</button>
+              <button type="button" class="btn-secondary" data-wtier="tl" style="flex:1;padding:6px 4px;font-size:11.5px;">⏳ 타임리스 (🪙30)</button>
+            </div>
             <div class="tl-jobs">
               <div class="tl-job-box full">
                 <div class="tl-job-title">⚔️ 전사</div>
                 <div class="tl-job-slots">
-                  <button class="eq-slot" data-eq="tl_sword1"><img src="items/tl_sword1.png" alt=""><span>한손검</span></button>
-                  <button class="eq-slot" data-eq="tl_sword2"><img src="items/tl_sword2.png" alt=""><span>두손검</span></button>
-                  <button class="eq-slot" data-eq="tl_spear"><img src="items/tl_spear.png" alt=""><span>창</span></button>
-                  <button class="eq-slot" data-eq="tl_pole"><img src="items/tl_pole.png" alt=""><span>폴암</span></button>
+                  <button class="eq-slot" data-wslot="sword1" data-eq="dr_sword1"><img src="items/tl_sword1.png" alt=""><span>한손검</span></button>
+                  <button class="eq-slot" data-wslot="sword2" data-eq="dr_sword2"><img src="items/tl_sword2.png" alt=""><span>두손검</span></button>
+                  <button class="eq-slot" data-wslot="spear" data-eq="dr_spear"><img src="items/tl_spear.png" alt=""><span>창</span></button>
+                  <button class="eq-slot" data-wslot="pole" data-eq="dr_pole"><img src="items/tl_pole.png" alt=""><span>폴암</span></button>
                 </div>
               </div>
               <div class="tl-job-box">
                 <div class="tl-job-title">🪄 마법사</div>
                 <div class="tl-job-slots">
-                  <button class="eq-slot" data-eq="tl_wand"><img src="items/tl_wand.png" alt=""><span>완드</span></button>
-                  <button class="eq-slot" data-eq="tl_staff"><img src="items/tl_staff.png" alt=""><span>스태프</span></button>
+                  <button class="eq-slot" data-wslot="wand" data-eq="dr_wand"><img src="items/tl_wand.png" alt=""><span>완드</span></button>
+                  <button class="eq-slot" data-wslot="staff" data-eq="dr_staff"><img src="items/tl_staff.png" alt=""><span>스태프</span></button>
                 </div>
               </div>
               <div class="tl-job-box">
                 <div class="tl-job-title">🏹 궁수</div>
                 <div class="tl-job-slots">
-                  <button class="eq-slot" data-eq="tl_bow"><img src="items/tl_bow.png" alt=""><span>활</span></button>
-                  <button class="eq-slot" data-eq="tl_xbow"><img src="items/tl_xbow.png" alt=""><span>석궁</span></button>
+                  <button class="eq-slot" data-wslot="bow" data-eq="dr_bow"><img src="items/tl_bow.png" alt=""><span>활</span></button>
+                  <button class="eq-slot" data-wslot="xbow" data-eq="dr_xbow"><img src="items/tl_xbow.png" alt=""><span>석궁</span></button>
                 </div>
               </div>
               <div class="tl-job-box">
                 <div class="tl-job-title">🗡️ 도적</div>
                 <div class="tl-job-slots">
-                  <button class="eq-slot" data-eq="tl_dagger"><img src="items/tl_dagger.png" alt=""><span>단검</span></button>
-                  <button class="eq-slot" data-eq="tl_claw"><img src="items/tl_claw.png" alt=""><span>아대</span></button>
+                  <button class="eq-slot" data-wslot="dagger" data-eq="dr_dagger"><img src="items/tl_dagger.png" alt=""><span>단검</span></button>
+                  <button class="eq-slot" data-wslot="claw" data-eq="dr_claw"><img src="items/tl_claw.png" alt=""><span>아대</span></button>
                 </div>
               </div>
               <div class="tl-job-box">
                 <div class="tl-job-title">🔫 해적</div>
                 <div class="tl-job-slots">
-                  <button class="eq-slot" data-eq="tl_knuckle"><img src="items/tl_knuckle.png" alt=""><span>너클</span></button>
-                  <button class="eq-slot" data-eq="tl_gun"><img src="items/tl_gun.png" alt=""><span>건</span></button>
+                  <button class="eq-slot" data-wslot="knuckle" data-eq="dr_knuckle"><img src="items/tl_knuckle.png" alt=""><span>너클</span></button>
+                  <button class="eq-slot" data-wslot="gun" data-eq="dr_gun"><img src="items/tl_gun.png" alt=""><span>건</span></button>
                 </div>
               </div>
             </div>
@@ -2640,6 +2648,36 @@
     tl_gun:     { name: '타임리스 블라인드니스',     img: 'items/tl_gun.png',     req: 'REQ LEV : 120 · 건',     mainStat: '공격력', subStat: 'DEX', isWeapon: true, slots: 7,  base: { 공격력: 84 } }
   };
 
+  // 드래곤(110제)·리버스(120제) 무기 자동 생성 (이 게임 성장 밸런스 기준 공/마 단계별 상승)
+  const DRAGON_NAMES = {
+    sword1: '드래곤 카라벨라', sword2: '드래곤 클레이모어', spear: '드래곤 파르티잔', pole: '드래곤 핼버드',
+    wand: '드래곤 완드', staff: '드래곤 스태프', bow: '드래곤 샤인보우', xbow: '드래곤 아쿠아리스',
+    dagger: '드래곤 크리스', claw: '드래곤 스론즈', knuckle: '드래곤 슬래시', gun: '드래곤 피스톨'
+  };
+  const REVERSE_NAMES = {
+    sword1: '리버스 엑서큐서너스', sword2: '리버스 니플하임', spear: '리버스 알슈피스', pole: '리버스 디에스이라에',
+    wand: '리버스 엔릴티어', staff: '리버스 에아스핸드', bow: '리버스 엔가우', xbow: '리버스 블랙뷰티',
+    dagger: '리버스 킬릭', claw: '리버스 람피온', knuckle: '리버스 에퀴녹스', gun: '리버스 블라인드니스'
+  };
+  Object.keys(DRAGON_NAMES).forEach(sl => {
+    const tl = EQUIPS['tl_' + sl];
+    const isClaw = sl === 'claw';
+    const drBase = Object.assign({}, tl.base);
+    if (drBase['공격력']) drBase['공격력'] = Math.max(1, drBase['공격력'] - (isClaw ? 10 : 20));
+    if (drBase['마력']) drBase['마력'] = Math.max(1, drBase['마력'] - 23);
+    EQUIPS['dr_' + sl] = {
+      name: DRAGON_NAMES[sl], img: tl.img, req: tl.req.replace('120', '110'),
+      mainStat: tl.mainStat, subStat: tl.subStat, isWeapon: true, slots: 7, base: drBase
+    };
+    const rvBase = Object.assign({}, tl.base);
+    if (rvBase['공격력']) rvBase['공격력'] = Math.max(1, rvBase['공격력'] - (isClaw ? 5 : 10));
+    if (rvBase['마력']) rvBase['마력'] = Math.max(1, rvBase['마력'] - 10);
+    EQUIPS['rv_' + sl] = {
+      name: REVERSE_NAMES[sl], img: tl.img, req: tl.req,
+      mainStat: tl.mainStat, subStat: tl.subStat, isWeapon: true, slots: 7, base: rvBase
+    };
+  });
+
   const KEY_BEST_BY_EQ = 'maple_scroll_best_by_eq_v1';
   const KEY_SCROLL_NICK = 'maple_scroll_nick_v1';
   let bestByEq = loadJSON(KEY_BEST_BY_EQ, {});
@@ -2652,10 +2690,31 @@
     czhelm: { boss: 'zakum', label: '🗿 자쿰' },
     chtp: { boss: 'horntail', label: '🐲 혼테일' }
   };
+  const KEY_BOSS_COINS = 'maple_scroll_boss_coins_v1';
+  const KEY_UNLOCKED_WEAPONS = 'maple_scroll_unlocked_weapons_v1';
+  let bossCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || '0', 10) || 0;
+  let unlockedWeapons = loadJSON(KEY_UNLOCKED_WEAPONS, []);
+  if (!Array.isArray(unlockedWeapons)) unlockedWeapons = [];
+  let curWeaponTier = 'dr';
+
+  const BOSS_COIN_REWARD = {
+    mano: 2, stumpy: 3, dyle: 4, kingclang: 5, mushmom: 6,
+    jrbalrog: 10, leviathan: 12, anego: 15, zakum: 20, horntail: 25, pinkbean: 35
+  };
+
+  function updateCoinBadge() {
+    const el = document.getElementById('bossCoinBadge');
+    if (el) el.textContent = '🪙 ' + bossCoins + '개';
+  }
+  updateCoinBadge();
+
   function isEquipUnlocked(eqKey) {
     const req = EQUIP_UNLOCK_REQ[eqKey];
-    if (!req) return true;
-    return clearedBosses.includes(req.boss);
+    if (req) return clearedBosses.includes(req.boss);
+    if (eqKey && (eqKey.startsWith('rv_') || eqKey.startsWith('tl_'))) {
+      return unlockedWeapons.includes(eqKey);
+    }
+    return true;
   }
 
   let curEqKey = 'goddess';
@@ -2961,7 +3020,17 @@
     tl_wand: 1, tl_staff: 1,
     tl_bow: 2, tl_xbow: 2,
     tl_dagger: 3, tl_claw: 3,
-    tl_knuckle: 4, tl_gun: 4
+    tl_knuckle: 4, tl_gun: 4,
+    rv_sword1: 0, rv_sword2: 0, rv_spear: 0, rv_pole: 0,
+    rv_wand: 1, rv_staff: 1,
+    rv_bow: 2, rv_xbow: 2,
+    rv_dagger: 3, rv_claw: 3,
+    rv_knuckle: 4, rv_gun: 4,
+    dr_sword1: 0, dr_sword2: 0, dr_spear: 0, dr_pole: 0,
+    dr_wand: 1, dr_staff: 1,
+    dr_bow: 2, dr_xbow: 2,
+    dr_dagger: 3, dr_claw: 3,
+    dr_knuckle: 4, dr_gun: 4
   };
   function canPresetEquipItem(presetIdx, eqKey) {
     if (!eqKey || !(eqKey in WEAPON_JOB_MAP)) return { ok: true };
@@ -4151,16 +4220,68 @@
     });
   }
 
+  const weaponTierTabsEl = document.getElementById('weaponTierTabs');
+  function syncWeaponTierUI() {
+    if (weaponTierTabsEl) {
+      Array.from(weaponTierTabsEl.querySelectorAll('button[data-wtier]')).forEach(b => {
+        const active = b.dataset.wtier === curWeaponTier;
+        b.className = active ? 'btn-primary' : 'btn-secondary';
+      });
+    }
+    Array.from(equipChipsEl.querySelectorAll('.eq-slot[data-wslot]')).forEach(btn => {
+      btn.dataset.eq = curWeaponTier + '_' + btn.dataset.wslot;
+    });
+  }
+  if (weaponTierTabsEl) {
+    weaponTierTabsEl.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-wtier]');
+      if (!btn) return;
+      curWeaponTier = btn.dataset.wtier;
+      syncWeaponTierUI();
+      renderItem();
+    });
+  }
+  syncWeaponTierUI();
+
   equipChipsEl.addEventListener('click', e => {
     const btn = e.target.closest('.eq-slot');
     if (!btn) return;
-    if (!isEquipUnlocked(btn.dataset.eq)) {
-      const req = EQUIP_UNLOCK_REQ[btn.dataset.eq];
+    const eqKey = btn.dataset.eq;
+    if (!isEquipUnlocked(eqKey)) {
+      if (eqKey.startsWith('rv_') || eqKey.startsWith('tl_')) {
+        const isTl = eqKey.startsWith('tl_');
+        const slot = eqKey.slice(3);
+        if (isTl && !unlockedWeapons.includes('rv_' + slot)) {
+          scrollMsgEl.className = 'scroll-msg fail';
+          scrollMsgEl.textContent = '🔒 먼저 [리버스] 단계(🪙10)를 해금해야 타임리스를 열 수 있어요!';
+          return;
+        }
+        const cost = isTl ? 30 : 10;
+        if (bossCoins < cost) {
+          scrollMsgEl.className = 'scroll-msg fail';
+          scrollMsgEl.textContent = '🪙 보스 코인이 부족해요! (' + EQUIPS[eqKey].name + ' 해금: 🪙' + cost + '개 필요 / 보유: ' + bossCoins + '개)';
+          return;
+        }
+        bossCoins -= cost;
+        localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+        unlockedWeapons.push(eqKey);
+        localStorage.setItem(KEY_UNLOCKED_WEAPONS, JSON.stringify(unlockedWeapons));
+        updateCoinBadge();
+        playWin();
+        curEqKey = eqKey;
+        curItem = createFreshItem(curEqKey);
+        scrollMsgEl.className = 'scroll-msg ok';
+        scrollMsgEl.textContent = '🔓 [' + EQUIPS[eqKey].name + '] 해금 완료! (-🪙' + cost + ')';
+        renderItem();
+        renderBestList();
+        return;
+      }
+      const req = EQUIP_UNLOCK_REQ[eqKey];
       scrollMsgEl.className = 'scroll-msg fail';
-      scrollMsgEl.textContent = '🔒 [' + EQUIPS[btn.dataset.eq].name + ']은(는) ' + req.label + ' 처치 시 해금돼요!';
+      scrollMsgEl.textContent = '🔒 [' + EQUIPS[eqKey].name + ']은(는) ' + req.label + ' 처치 시 해금돼요!';
       return;
     }
-    curEqKey = btn.dataset.eq;
+    curEqKey = eqKey;
     curItem = createFreshItem(curEqKey);
     scrollMsgEl.className = 'scroll-msg';
     scrollMsgEl.textContent = '원하는 주문서를 눌러 강화를 시작하세요!';
@@ -4661,6 +4782,13 @@
     }
     if (cleared) {
       playWin();
+      const coinGain = BOSS_COIN_REWARD[curRaidBossKey] || 3;
+      bossCoins += coinGain;
+      localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+      updateCoinBadge();
+      if (raidResultBannerEl) {
+        raidResultBannerEl.textContent += ' · 🪙 +' + coinGain + '코인';
+      }
       if (!clearedBosses.includes(curRaidBossKey)) {
         clearedBosses.push(curRaidBossKey);
         localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));

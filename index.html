@@ -5463,6 +5463,10 @@
       const unlocked = currentOnlineCount >= 5;
       if (coopCallBannerEl) coopCallBannerEl.style.display = unlocked ? 'flex' : 'none';
       if (coopBannerCntEl) coopBannerCntEl.textContent = String(currentOnlineCount);
+      if (coopResetBtnEl) {
+        coopResetBtnEl.disabled = !unlocked;
+        coopResetBtnEl.style.opacity = unlocked ? '1' : '0.45';
+      }
       if (coopArenaEl) {
         coopArenaEl.style.opacity = unlocked ? '1' : '0.5';
         coopArenaEl.style.pointerEvents = unlocked ? 'auto' : 'none';
@@ -5568,6 +5572,7 @@
     }
     if (coopResetBtnEl) {
       coopResetBtnEl.addEventListener('click', () => {
+        if (currentOnlineCount < 5) return;
         coopHp = COOP_MAX_HP;
         coopKilled = false;
         coopContrib = {};

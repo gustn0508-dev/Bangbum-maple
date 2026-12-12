@@ -2089,6 +2089,7 @@
           • <b>혼테일</b>: <b>55%</b> 확률로 <b>+1%</b>(60%) / <b>+2%</b>(30%) / <b>+3%</b>(10%)<br>
           • <b>핑크빈</b>: <b>75%</b> 확률로 <b>+1%</b>(45%) / <b>+2%</b>(25%) / <b>+3%</b>(15%) / <b>+4%</b>(10%) / <b>+5%</b>(5%)<br>
           • <b>🦁 반레온 (동접자 협동)</b>: 동접자 실시간 합동 토벌 (딜 기여도 TOP 5 집계)<br>
+          • <b>🪙 보스 코인 드랍률</b>: 마노~킹크랑 <b>10%</b> · 머쉬맘 <b>20%</b> · 발록/레비 <b>30%</b> · 여두목~핑크빈 <b>50%</b><br>
           <span style="font-size:11.5px;color:var(--muted);">※ 기본 크리티컬 22%에 장착한 장비 크리%가 그대로 합산됩니다. (크리 시 1.8배)</span>
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
@@ -2732,6 +2733,12 @@
   const BOSS_COIN_REWARD = {
     mano: 2, stumpy: 3, dyle: 4, kingclang: 5, mushmom: 6,
     jrbalrog: 10, leviathan: 12, anego: 15, zakum: 20, horntail: 25, pinkbean: 35
+  };
+  const BOSS_COIN_CHANCE = {
+    mano: 0.10, stumpy: 0.10, dyle: 0.10, kingclang: 0.10,
+    mushmom: 0.20,
+    jrbalrog: 0.30, leviathan: 0.30,
+    anego: 0.50, zakum: 0.50, horntail: 0.50, pinkbean: 0.50
   };
 
   function updateCoinBadge() {
@@ -4823,12 +4830,17 @@
     }
     if (cleared) {
       playWin();
-      const coinGain = BOSS_COIN_REWARD[curRaidBossKey] || 3;
-      bossCoins += coinGain;
-      localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
-      updateCoinBadge();
-      if (raidResultBannerEl) {
-        raidResultBannerEl.textContent += ' · 🪙 +' + coinGain + '코인';
+      const cProb = BOSS_COIN_CHANCE[curRaidBossKey] || 0.10;
+      if (Math.random() < cProb) {
+        const coinGain = BOSS_COIN_REWARD[curRaidBossKey] || 3;
+        bossCoins += coinGain;
+        localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+        updateCoinBadge();
+        if (raidResultBannerEl) {
+          raidResultBannerEl.textContent += ' · 🪙 +' + coinGain + '코인 획득!';
+        }
+      } else if (raidResultBannerEl) {
+        raidResultBannerEl.textContent += ' · 🪙 코인 미드랍 (' + Math.round(cProb * 100) + '%)';
       }
       if (!clearedBosses.includes(curRaidBossKey)) {
         clearedBosses.push(curRaidBossKey);

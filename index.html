@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132235';
+  var APP_VER = '202612132245';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2989,6 +2989,11 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(168,85,247,0.75);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#e9d5ff;font-size:13.5px;margin-bottom:5px;">🛡️ 패치노트 v1.31 (하드·카오스 반레온 방어 버프 &amp; 도적 궁모 방무)</div>
+          • <b>🛡️ 하드·카오스 반레온 철벽 방어</b>: 20초마다 7초간 방어력 강화(받는 데미지 50% 감소) 발동!<br>
+          • <b>🥷 도적 궁모 · 섀도우 파트너</b>: 5초간 데미지 +50% + <b>방어력 무시 25%</b> 적용 (쿨타임 15초)
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.75);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">🛡️ 패치노트 v1.30 (견장 슬롯 오픈 &amp; 견장 4종 추가)</div>
           • <b>🐯 검정호랑이 발톱</b>: 기본 해금 (올스탯 +1 · 공/마 +1)<br>
@@ -6684,6 +6689,7 @@
     if (jobIdx === 4 && wKey.endsWith('_knuckle')) return { id: 'useful_rage', name: '쓸만한 분노', icon: 'items/skill_useful_rage.png', durMs: 5000, cdMs: 15000, desc: '5초 공격력 +50' };
     if (jobIdx === 4 && wKey.endsWith('_gun')) return { id: 'battleship', name: '배틀쉽 강화', icon: 'items/skill_battleship.png', durMs: 10000, cdMs: 20000, desc: '10초 배틀쉽(뎀퍼+300%)' };
     if (jobIdx === 1) return { id: 'magic_booster', name: '매직 부스터', icon: 'items/skill_magic_booster.png', durMs: 10000, cdMs: 20000, desc: '10초 뎀퍼+150%·공속2배' };
+    if (jobIdx === 3) return { id: 'shadow_partner', name: '섀도우 파트너', icon: 'items/skill_shadow_partner.png', durMs: 5000, cdMs: 15000, desc: '5초 뎀+50%·방무25%' };
     return null;
   }
 
@@ -7543,6 +7549,7 @@
     if (Date.now() < soloShipActiveUntil) {
       if (soloUltActiveId === 'battleship') dmg = Math.round(dmg * 4.0);
       else if (soloUltActiveId === 'magic_booster') dmg = Math.round(dmg * 2.5);
+      else if (soloUltActiveId === 'shadow_partner') dmg = Math.round(dmg * 1.5);
     }
     let overrideCfg = null;
 
@@ -9680,6 +9687,8 @@
     let coopKilled = false;
     let coopRaidEndAt = 0;
     let lastCoopKillAt = 0;
+    let coopBossArmorUntil = 0;
+    let coopBossArmorNextAt = 0;
     let coopCooldownUntil = parseInt(localStorage.getItem(KEY_COOP_COOLDOWN) || '0', 10) || 0;
     let coopContrib = {};
     let coopParty = {};
@@ -9816,7 +9825,12 @@
       const maxHp = getCoopMaxHp();
       const pct = Math.max(0, Math.min(100, (coopHp / maxHp) * 100));
       if (coopHpFillEl) coopHpFillEl.style.width = pct.toFixed(1) + '%';
-      if (coopHpTextEl) coopHpTextEl.textContent = coopHp.toLocaleString() + ' / ' + maxHp.toLocaleString();
+      if (coopHpTextEl) {
+        const armorLeft = (coopActive && !coopKilled && (curCoopDiff === 'hard' || curCoopDiff === 'chaos') && Date.now() < coopBossArmorUntil)
+          ? (' 🛡️철벽방어(' + ((coopBossArmorUntil - Date.now()) / 1000).toFixed(1) + 's)')
+          : '';
+        coopHpTextEl.textContent = coopHp.toLocaleString() + ' / ' + maxHp.toLocaleString() + armorLeft;
+      }
       const bossNameEl = document.querySelector('#coopArena .raid-boss-name');
       if (bossNameEl) bossNameEl.textContent = '🦁 사자왕 반레온 (' + (COOP_DIFFS[curCoopDiff] ? COOP_DIFFS[curCoopDiff].label : '초급') + ')';
       if (coopDiffTabsEl) {
@@ -10239,6 +10253,20 @@
       if (Date.now() < coopShipActiveUntil) {
         if (coopUltActiveId === 'battleship') dmg = Math.round(dmg * 4.0);
         else if (coopUltActiveId === 'magic_booster') dmg = Math.round(dmg * 2.5);
+        else if (coopUltActiveId === 'shadow_partner') dmg = Math.round(dmg * 1.5);
+      }
+      if ((curCoopDiff === 'hard' || curCoopDiff === 'chaos') && !coopKilled) {
+        const nowB = Date.now();
+        if (!coopBossArmorNextAt) coopBossArmorNextAt = nowB + 12000;
+        if (nowB >= coopBossArmorNextAt && nowB >= coopBossArmorUntil) {
+          coopBossArmorUntil = nowB + 7000;
+          coopBossArmorNextAt = nowB + 20000;
+        }
+        if (nowB < coopBossArmorUntil) {
+          const hasIgnoreDef = (nowB < coopShipActiveUntil && coopUltActiveId === 'shadow_partner');
+          const defFactor = hasIgnoreDef ? 0.625 : 0.50;
+          dmg = Math.round(dmg * defFactor);
+        }
       }
       if (jobIdx === 0) dmg = Math.round(dmg * 1.28);
       if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit && Date.now() - lastCoopSnipingTs >= 5000) {

@@ -2758,6 +2758,30 @@
 
 <div class="confetti-layer" id="confetti"></div>
 
+<div class="nick-modal-backdrop" id="rankItemModal">
+  <div class="nick-modal-card" style="max-width:340px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div id="riAvatar" style="flex-shrink:0;"></div>
+      <div style="text-align:left;min-width:0;">
+        <div id="riOwner" style="font-size:13px;font-weight:900;color:#ffd875;"></div>
+        <div id="riTime" style="font-size:11px;color:var(--muted);"></div>
+      </div>
+    </div>
+    <div style="background:#0f0d15;border:1.5px solid #594b3b;border-radius:12px;padding:12px;text-align:left;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <div id="riIcon" style="width:44px;height:44px;background:#1c1726;border:1px solid #493f59;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"></div>
+        <div style="min-width:0;">
+          <div id="riTitle" style="font-size:14px;font-weight:900;line-height:1.3;"></div>
+          <div id="riReq" style="font-size:11px;color:#b8b0c8;margin-top:2px;"></div>
+        </div>
+      </div>
+      <div id="riScrollState" style="font-size:11.5px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);border-radius:7px;padding:5px 8px;margin-bottom:8px;"></div>
+      <div id="riStats" style="font-size:12px;line-height:1.65;color:#e8dfd2;"></div>
+    </div>
+    <button type="button" class="nick-modal-start" id="rankItemCloseBtn" style="padding:10px;font-size:13px;">닫기</button>
+  </div>
+</div>
+
 <div class="nick-modal-backdrop" id="onlineUsersModal">
   <div class="nick-modal-card" style="max-width:340px;">
     <h2 style="margin-bottom:6px;">🟢 현재 접속 중인 길드원</h2>
@@ -4297,9 +4321,16 @@
       } else {
         const gSuf = getGradeSuffix(g.bonusSum || 0, g.used || 1, g.eqKey);
         const gCls = gSuf ? ('rank-grade-' + gSuf) : '';
+        const eqMeta = EQUIPS[g.eqKey] || {};
+        const totalSlots = eqMeta.slots || 0;
+        const succN = g.success || 0;
+        const usedN = g.used || succN;
+        const failN = Math.max(0, usedN - succN);
+        const leftN = Math.max(0, totalSlots - usedN);
         jrMapleSlotInspectorEl.innerHTML =
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
             '<span class="' + gCls + '" style="font-weight:800;">' + escapeHtml(g.title) + '</span>' +
+            '<span style="font-size:11px;font-weight:800;color:#6ee7b7;">성공 ' + succN + ' · 실패 ' + failN + ' · 잔여 ' + leftN + '</span>' +
           '</div>' +
           '<div style="color:#e0d7ca;">' + escapeHtml(formatGearStatsShort(g)) + '</div>';
       }
@@ -5173,6 +5204,7 @@
     list.slice(0, 3).forEach((b, idx) => {
       const row = document.createElement('div');
       row.className = 'rank-row rank-' + (idx + 1);
+      row.style.cursor = 'pointer';
       const bSum = typeof b.bonus === 'number' ? b.bonus : 0;
       const gSuf = getGradeSuffix(bSum, 1, curEqKey);
       const rGrade = gSuf ? ('rank-grade-' + gSuf) : '';
@@ -5191,9 +5223,56 @@
           '<div class="rank-title">' + avHtml + (idx + 1) + '위 · ' + nickTag + '<span class="' + rGrade + '">' + escapeHtml(b.title) + '</span></div>' +
           '<div class="rank-stat">' + statHtml + '</div>' +
         '</div>' +
-        '<div class="history-time">' + escapeHtml(b.time) + '</div>';
+        '<div class="history-time" style="color:var(--gold-bright);font-weight:700;">작 보기 ›</div>';
+      row.addEventListener('click', () => openRankItemModal(b, curEqKey, rGrade));
       bestListEl.appendChild(row);
     });
+  }
+
+  const rankItemModalEl = document.getElementById('rankItemModal');
+  const rankItemCloseBtnEl = document.getElementById('rankItemCloseBtn');
+  if (rankItemCloseBtnEl && rankItemModalEl) {
+    rankItemCloseBtnEl.addEventListener('click', () => rankItemModalEl.classList.remove('open'));
+    rankItemModalEl.addEventListener('click', e => {
+      if (e.target === rankItemModalEl) rankItemModalEl.classList.remove('open');
+    });
+  }
+  function openRankItemModal(b, eqKey, rGrade) {
+    if (!rankItemModalEl || !b) return;
+    const eq = EQUIPS[eqKey] || {};
+    const riAv = document.getElementById('riAvatar');
+    const riOwner = document.getElementById('riOwner');
+    const riTime = document.getElementById('riTime');
+    const riIcon = document.getElementById('riIcon');
+    const riTitle = document.getElementById('riTitle');
+    const riReq = document.getElementById('riReq');
+    const riScrollState = document.getElementById('riScrollState');
+    const riStats = document.getElementById('riStats');
+    if (riAv) riAv.innerHTML = renderAvatarSVG(b.avatar || savedAvatar, 38);
+    if (riOwner) riOwner.textContent = (b.nick || '익명') + ' 님의 장비';
+    if (riTime) riTime.textContent = '달성 시각: ' + (b.time || '-');
+    if (riIcon) riIcon.innerHTML = eq.img ? ('<img src="' + eq.img + '" alt="" style="width:32px;height:32px;object-fit:contain;image-rendering:pixelated;">') : '🛡️';
+    if (riTitle) {
+      riTitle.className = rGrade || '';
+      riTitle.textContent = b.title || eq.name || '';
+    }
+    if (riReq) riReq.textContent = eq.req || '';
+    const succN = typeof b.success === 'number' ? b.success : ((String(b.title || '').match(/\(\+(\d+)\)/) || [])[1] ? parseInt(String(b.title || '').match(/\(\+(\d+)\)/)[1], 10) : 0);
+    const totalSlots = eq.slots || 0;
+    const usedN = typeof b.used === 'number' ? b.used : totalSlots;
+    const failN = Math.max(0, usedN - succN);
+    const leftN = Math.max(0, totalSlots - usedN);
+    if (riScrollState) {
+      riScrollState.textContent = '📜 작 현황: 성공 ' + succN + '회 · 실패 ' + failN + '회 · 잔여 업횟 ' + leftN + '회 (총 ' + totalSlots + '업)';
+    }
+    if (riStats) {
+      const lines = String(b.statText || '').split(' · ').filter(Boolean);
+      riStats.innerHTML = lines.map(line => {
+        const safe = escapeHtml(line).replace(/(\([^)]*\))/, '<span style="color:#6ee7b7;font-weight:800;">$1</span>');
+        return '<div>• ' + safe + '</div>';
+      }).join('');
+    }
+    rankItemModalEl.classList.add('open');
   }
 
   function flashTooltip(cls) {

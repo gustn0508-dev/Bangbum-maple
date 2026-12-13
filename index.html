@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140120';
+  var APP_VER = '202612140135';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -10169,12 +10169,13 @@
         }
       }
       if (coopHintTextEl) {
+        const bTitle = curCoopBoss === 'arkarium' ? '아카이럼' : '반레온';
         if (inCd) {
-          coopHintTextEl.textContent = '⏳ 반레온 재도전 쿨타임 중! (' + fmtMMSS(coopCooldownUntil - now) + ' 후 재등장)';
+          coopHintTextEl.textContent = '⏳ ' + bTitle + ' 재도전 쿨타임 중! (' + fmtMMSS(coopCooldownUntil - now) + ' 후 재등장)';
         } else if (!canHit) {
           coopHintTextEl.textContent = '🔒 동접자 3명 이상일 때 시작할 수 있어요! (현재 ' + currentOnlineCount + '/3명)';
         } else {
-          coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료!' : '👆 터치해서 합동 공격! (3분 내 토벌)';
+          coopHintTextEl.textContent = coopKilled ? '🎉 ' + bTitle + ' 토벌 완료!' : '👆 터치해서 합동 공격! (3분 내 토벌)';
         }
       }
     }
@@ -10532,8 +10533,10 @@
       })
       .on('broadcast', { event: 'cooldown' }, p => {
         if (p && p.payload && p.payload.until) {
+          if (p.payload.boss && p.payload.boss !== curCoopBoss) return;
+          if (coopActive && !coopKilled && coopHp > 0 && coopRaidEndAt > Date.now() + 2000) return;
           coopCooldownUntil = p.payload.until;
-          localStorage.setItem(KEY_COOP_COOLDOWN, String(coopCooldownUntil));
+          localStorage.setItem(getCurCoopCdKey(), String(coopCooldownUntil));
           coopActive = false;
           stopCoopAuto();
           syncCoopGateUI();
@@ -10542,6 +10545,7 @@
       .on('broadcast', { event: 'sync_state' }, p => {
         const pl = p && p.payload;
         if (!pl || !pl.active || coopActive || (pl.hp || 0) <= 0) return;
+        if (pl.boss && pl.boss !== curCoopBoss) return;
         if (Date.now() - lastCoopKillAt < 8000) return;
         if (pl.diff && COOP_DIFFS[pl.diff]) curCoopDiff = pl.diff;
         if (typeof pl.hp === 'number') coopHp = Math.min(coopHp, pl.hp);
@@ -10605,6 +10609,7 @@
         if (!window.__coopBossStates) window.__coopBossStates = {};
         window.__coopBossStates[curCoopBoss] = {
           diff: curCoopDiff, hp: coopHp, active: coopActive, killed: coopKilled,
+          boss: curCoopBoss,
           raidEndAt: coopRaidEndAt, cooldownUntil: coopCooldownUntil,
           contrib: Object.assign({}, coopContrib), party: Object.assign({}, coopParty)
         };
@@ -10685,6 +10690,10 @@
         stopCoopAuto();
         coopCh.send({ type: 'broadcast', event: 'cooldown', payload: { until: coopCooldownUntil, boss: curCoopBoss } });
         if (coopHintTextEl) coopHintTextEl.textContent = '⏰ 3분 레이드 시간 종료! (' + (curCoopBoss === 'arkarium' ? '15분' : '5분') + ' 후 재도전 가능)';
+      }
+      if (coopActive && !coopKilled && now >= coopCooldownUntil && localStorage.getItem('maple_coop_auto_pref_v1') !== '0' && !coopAutoTimer && coopAutoBtnEl) {
+        coopAutoOn = false;
+        coopAutoBtnEl.click();
       }
       syncCoopGateUI();
     }, 1000);

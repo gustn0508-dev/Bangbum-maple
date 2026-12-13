@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140055';
+  var APP_VER = '202612140100';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2420,8 +2420,12 @@
       </section>
 
       <section class="card">
-        <div class="card-title">
+        <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
           <span id="bestRankEqTitle">🏆 여신의 팔찌 랭킹 TOP 3</span>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn-secondary" id="bestAllEqBtn" style="padding:4px 8px;font-size:11px;color:#fde68a;">🏆 전체 장비 1등</button>
+            <button type="button" class="btn-secondary" id="bestRankRefreshBtn" style="padding:4px 8px;font-size:11px;color:#6ee7b7;">🔄 최신화</button>
+          </div>
         </div>
         <div class="chip-row" id="friendsJobTabs" style="display:none;margin-bottom:8px;">
           <button class="chip active" data-fjob="warrior">⚔️ 전사</button>
@@ -2470,7 +2474,10 @@
   <!-- ══ 4. 직업별 스펙 랭킹 탭 ══ -->
   <div class="tab-pane" id="tab-jobrank">
     <section class="card">
-      <div class="card-title"><span>🏆 직업별 스펙 랭킹 (TOP 10)</span></div>
+      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <span>🏆 직업별 스펙 랭킹 (TOP 10)</span>
+        <button type="button" class="btn-secondary" id="jobRankRefreshBtn" style="padding:4px 8px;font-size:11px;color:#6ee7b7;">🔄 최신화</button>
+      </div>
       <div class="chip-row" id="jobRankTabs" style="margin-bottom:8px;">
         <button type="button" class="chip active" data-jrank="0">⚔️ 전사</button>
         <button type="button" class="chip" data-jrank="1">🔮 마법사</button>
@@ -3884,7 +3891,7 @@
   });
 
   // === 주문서 강화 시뮬레이터 ===
-  const STAT_ORDER = ['STR', 'DEX', 'INT', 'LUK', '공격력', '마력', '공격력%', '마력%', '크리티컬', '물리방어력', '마법방어력', '명중률', '회피율', '이동속도'];
+  const STAT_ORDER = ['STR', 'DEX', 'INT', 'LUK', '공격력', '마력', '공격력%', '마력%', '크리티컬', '크리티컬 데미지', '데미지', '보스 데미지', '방어력 무시', '공격속도', '물리방어력', '마법방어력', '명중률', '회피율', '이동속도'];
   const EQUIPS = {
     goddess:    { name: '여신의 팔찌',                img: 'items/goddess.png',    req: 'REQ LEV : 50 · 장갑',    mainStat: '공격력', slots: 5,  base: { 공격력: 1, 마력: 1, 물리방어력: 20, 마법방어력: 10 } },
     friends:    { name: '판타스틱 프렌즈 팔찌',       img: 'items/friends.png',    req: 'REQ LEV : 105 · 장갑',   mainStat: '공격력', slots: 5,  base: { STR: 6, DEX: 6, INT: 6, LUK: 6, 공격력: 1, 마력: 1, 물리방어력: 45, 마법방어력: 45 } },
@@ -4818,13 +4825,29 @@
     const luk = t.LUK || 0;
     const atk = t['공격력'] || 0;
     const matk = t['마력'] || 0;
+    const atkPct = (jobIdx === 1 ? (t['마력%'] || 0) : (t['공격력%'] || 0));
+    const crit = t['크리티컬'] || 0;
+    const critDmg = t['크리티컬 데미지'] || 0;
+    const dmgPct = t['데미지'] || 0;
+    const bossDmg = t['보스 데미지'] || 0;
+    const defIg = t['방어력 무시'] || 0;
     const mk = (mainL, mainV, subL, subV, atkL, atkV) => {
-      const text = mainL + ' +' + mainV + ' · ' + subL + ' +' + subV + ' · ' + atkL + ' +' + atkV;
+      const extras = [];
+      if (atkPct) extras.push((jobIdx === 1 ? '마' : '공') + '+' + atkPct + '%');
+      if (crit) extras.push('크확+' + crit + '%');
+      if (critDmg) extras.push('크뎀+' + critDmg + '%');
+      if (dmgPct) extras.push('뎀+' + dmgPct + '%');
+      if (bossDmg) extras.push('보공+' + bossDmg + '%');
+      if (defIg) extras.push('방무+' + defIg + '%');
+      const extraTxt = extras.length ? (' · ' + extras.join(' · ')) : '';
+      const extraHtml = extras.length ? (' · <span style="color:#fde68a;font-weight:700;">' + extras.join(' · ') + '</span>') : '';
+      const text = mainL + ' +' + mainV + ' · ' + subL + ' +' + subV + ' · ' + atkL + ' +' + atkV + extraTxt;
       const html =
         '<span style="color:#4ade80;font-weight:800;">' + mainL + ' +' + mainV + '</span> · ' +
         '<span style="color:#5ce1e6;font-weight:800;">' + subL + ' +' + subV + '</span> · ' +
-        '<span style="color:#ff8a65;font-weight:800;">' + atkL + ' +' + atkV + '</span>';
-      return { score: mainV * 1 + subV * 0.5 + atkV * 2, text: text, html: html };
+        '<span style="color:#ff8a65;font-weight:800;">' + atkL + ' +' + atkV + '</span>' + extraHtml;
+      const score = mainV * 1 + subV * 0.5 + atkV * 2 + atkPct * 8 + crit * 3 + critDmg * 3 + dmgPct * 4 + bossDmg * 3 + defIg * 3;
+      return { score: score, text: text, html: html };
     };
     if (jobIdx === 0) return mk('STR', str, 'DEX', dex, '공격력', atk);
     if (jobIdx === 1) return mk('INT', intel, 'LUK', luk, '마력', matk);
@@ -5953,20 +5976,54 @@
     );
   }
 
+  let bestAllEqMode = false;
   function renderBestList() {
     const eqName = EQUIPS[curEqKey] ? EQUIPS[curEqKey].name : '장비';
     const isBossJobAcc = isJobRankedBossAcc(curEqKey);
     if (friendsJobTabsEl) {
-      friendsJobTabsEl.style.display = isBossJobAcc ? 'flex' : 'none';
+      friendsJobTabsEl.style.display = (!bestAllEqMode && isBossJobAcc) ? 'flex' : 'none';
       Array.from(friendsJobTabsEl.querySelectorAll('.chip')).forEach(b => {
         b.classList.toggle('active', b.dataset.fjob === curFriendsJob);
       });
     }
+    const allBtn = document.getElementById('bestAllEqBtn');
+    if (allBtn) {
+      allBtn.style.borderColor = bestAllEqMode ? '#fde68a' : '';
+      allBtn.style.background = bestAllEqMode ? 'rgba(245,185,53,0.22)' : '';
+    }
     const jobObj = isBossJobAcc ? FRIENDS_JOBS.find(j => j.key === curFriendsJob) : null;
     if (bestRankEqTitleEl) {
-      bestRankEqTitleEl.textContent = jobObj
-        ? ('🏆 ' + eqName + ' (' + jobObj.label + ' · ' + jobObj.statLabel + ') TOP 3')
-        : ('🏆 ' + eqName + ' 랭킹 TOP 3');
+      bestRankEqTitleEl.textContent = bestAllEqMode
+        ? '🏆 전체 장비별 1등 모아보기'
+        : (jobObj ? ('🏆 ' + eqName + ' (' + jobObj.label + ' · ' + jobObj.statLabel + ') TOP 3') : ('🏆 ' + eqName + ' 랭킹 TOP 3'));
+    }
+    if (bestAllEqMode) {
+      const items = collectHofItems();
+      bestListEl.innerHTML = '';
+      if (!items.length) {
+        bestListEl.innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0;">아직 등록된 장비 랭킹이 없어요!</div>';
+        return;
+      }
+      items.forEach(entry => {
+        const b = entry.top;
+        const row = document.createElement('div');
+        row.className = 'rank-row rank-1';
+        const bSum = typeof b.bonus === 'number' ? b.bonus : 0;
+        const gSuf = getGradeSuffix(bSum, 1, entry.eqKey);
+        const rGrade = gSuf ? ('rank-grade-' + gSuf) : '';
+        const jobTag = entry.jobLabel ? '<span style="font-size:10.5px;color:' + entry.jobColor + ';margin-right:4px;">[' + escapeHtml(entry.jobLabel) + ']</span>' : '';
+        const avHtml = '<span class="av-inline" style="width:20px;height:20px;margin-right:4px;">' + renderAvatarSVG(b.avatar || savedAvatar, 20) + '</span>';
+        row.innerHTML =
+          '<div class="rank-badge">🥇</div>' +
+          '<img class="rank-thumb" src="' + entry.eq.img + '" alt="">' +
+          '<div class="rank-info">' +
+            '<div class="rank-title">' + jobTag + avHtml + '<span style="color:#ffd875;margin-right:4px;">[' + escapeHtml(b.nick || '익명') + ']</span><span class="' + rGrade + '">' + escapeHtml(b.title || entry.eq.name) + '</span></div>' +
+            '<div class="rank-stats">' + escapeHtml(b.statText || '') + '</div>' +
+          '</div>' +
+          '<div class="rank-time">' + escapeHtml(b.time || '') + '</div>';
+        bestListEl.appendChild(row);
+      });
+      return;
     }
     const rawList = Array.isArray(bestByEq[curEqKey]) ? bestByEq[curEqKey] : [];
     const list = sortRankList(rawList, curEqKey, curFriendsJob);
@@ -9568,7 +9625,10 @@
         const mainK = jobNum === 0 ? 'STR' : (jobNum === 1 ? 'INT' : (jobNum === 3 ? 'LUK' : 'DEX'));
         const subK = jobNum === 0 ? 'DEX' : (jobNum === 1 ? 'LUK' : (jobNum === 3 ? 'DEX' : 'STR'));
         const atkK = jobNum === 1 ? '마력' : '공격력';
-        const score = (t[mainK] || 0) + (t[subK] || 0) * 0.5 + (t[atkK] || 0) * 2;
+        const atkPct = jobNum === 1 ? (t['마력%'] || 0) : (t['공격력%'] || 0);
+        const score = (t[mainK] || 0) + (t[subK] || 0) * 0.5 + (t[atkK] || 0) * 2
+          + atkPct * 8 + (t['크리티컬'] || 0) * 3 + (t['크리티컬 데미지'] || 0) * 3
+          + (t['데미지'] || 0) * 4 + (t['보스 데미지'] || 0) * 3 + (t['방어력 무시'] || 0) * 3;
         await sb.from('maple_job_ranks').upsert({
           id: (entry.nick || '익명') + '::' + jobKey,
           nick: entry.nick || '익명',
@@ -11593,6 +11653,19 @@
         }
       });
     })();
+
+    syncCurrentPresetToJobRanking();
+    document.getElementById('bestAllEqBtn')?.addEventListener('click', () => {
+      bestAllEqMode = !bestAllEqMode;
+      renderBestList();
+    });
+    document.getElementById('bestRankRefreshBtn')?.addEventListener('click', () => {
+      syncAllFromCloud(true);
+    });
+    document.getElementById('jobRankRefreshBtn')?.addEventListener('click', () => {
+      syncCurrentPresetToJobRanking();
+      syncAllFromCloud(true);
+    });
 
     syncCoopGateUI();
     renderCoopRaidUI();

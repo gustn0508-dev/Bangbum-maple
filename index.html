@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140040';
+  var APP_VER = '202612140045';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -11364,6 +11364,7 @@
 
     // 클라우드 데이터 이전 (닉네임 + PIN 저장/불러오기, id=94)
     (function initCloudSave() {
+      const escHtml = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const modal = document.createElement('div');
       modal.className = 'nick-modal-backdrop';
       modal.id = 'cloudSaveModal';

@@ -2400,6 +2400,12 @@
           <button type="button" class="btn-primary" id="raceOpenBtn" style="flex:1;min-width:110px;padding:8px 10px;font-size:12.5px;">🏁 배팅 열기 (30초)</button>
           <button type="button" class="btn-primary" id="raceStartNowBtn" style="flex:1;min-width:100px;padding:8px 10px;font-size:12.5px;background:linear-gradient(135deg,#059669,#10b981);color:#ffffff;border-color:#6ee7b7;">🚀 바로 출발!</button>
           <button type="button" class="btn-secondary" id="raceResetBtn" style="padding:8px 12px;font-size:12.5px;">🔄 초기화</button>
+          <div style="width:100%;display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px;">
+            <span style="font-size:11.5px;color:#ffd875;font-weight:800;">⚙️ 방장 속도:</span>
+            <button type="button" class="btn-secondary race-spd-btn" data-racespd="20" style="padding:4px 8px;font-size:11px;">🐌 0.5x (20초)</button>
+            <button type="button" class="btn-primary race-spd-btn" data-racespd="10" style="padding:4px 8px;font-size:11px;">⚡ 1.0x (10초)</button>
+            <button type="button" class="btn-secondary race-spd-btn" data-racespd="6.5" style="padding:4px 8px;font-size:11px;">🚀 1.5x (빠름)</button>
+          </div>
         </div>
         <div id="raceGuestNotice" style="display:none;background:rgba(0,0,0,0.28);border:1px dashed var(--border);border-radius:10px;padding:7px 10px;margin-bottom:8px;font-size:12px;color:var(--muted);text-align:center;">
           👑 방장(야동·신짱구)이 경주를 열면 보스 코인을 걸거나 0코인으로 응원할 수 있어요!
@@ -2457,6 +2463,13 @@
           <button type="button" class="btn-primary" id="pbZoomFollowBtn" style="flex:1;padding:6px 6px;font-size:12px;">🎥 확대 중계 (카메라 추적)</button>
           <button type="button" class="btn-secondary" id="pbZoomOverviewBtn" style="flex:1;padding:6px 6px;font-size:12px;">🔭 전체 축소 (전체 코스)</button>
         </div>
+        <div id="pbAdminSpeedPanel" style="display:none;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px;padding:6px 9px;background:#1c1510;border:1px solid rgba(255,216,117,0.3);border-radius:10px;">
+          <span style="font-size:11.5px;color:#ffd875;font-weight:800;">⚙️ 방장 속도:</span>
+          <button type="button" class="btn-secondary pb-spd-btn" data-pbspd="0.35" style="padding:4px 8px;font-size:11px;">🐌 0.35x</button>
+          <button type="button" class="btn-primary pb-spd-btn" data-pbspd="0.5" style="padding:4px 8px;font-size:11px;">🚶 0.5x (기본)</button>
+          <button type="button" class="btn-secondary pb-spd-btn" data-pbspd="0.8" style="padding:4px 8px;font-size:11px;">⚡ 0.8x</button>
+          <button type="button" class="btn-secondary pb-spd-btn" data-pbspd="1.15" style="padding:4px 8px;font-size:11px;">🚀 1.15x</button>
+        </div>
         <div id="pbCommentary" style="margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#1c1510;border:1px solid rgba(167,139,250,0.4);font-size:12px;font-weight:800;color:#e9d5ff;text-align:center;">🎙️ 중계 대기 중: 6구슬 동시 낙하를 눌러보세요!</div>
         <div style="text-align:center;margin-bottom:8px;">
           <canvas id="pinballCanvas" width="330" height="440" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border-radius:14px;border:2px solid #5b4682;background:radial-gradient(circle at 50% 15%, #23183d, #0f0b18);box-shadow:0 8px 24px rgba(0,0,0,0.45);"></canvas>
@@ -2496,14 +2509,14 @@
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
           <strong style="color:#ffd875;">1. 보스별 전용 장비 획득 (개수 소모제) & 코인</strong><br>
           <span style="font-size:11.5px;color:#fca5a5;">※ 보스 전용 장비는 영구 해금이 아니라 처치 시 <b>+1개</b> 획득, 작 시작/새 템 꺼내기 시 <b>1개 소모</b>됩니다!</span><br>
-          • <b>마노 ~ 킹크랑</b>: 킹크랑 처치 시 <b>파란색 벨트 +1개</b> (코인: 마노 2·스텀피 3·다일 4·킹크랑 5개 · 각 <b>10%</b>)<br>
-          • <b>머쉬맘 · 레비아탄</b>: 코인 파밍 (머쉬맘 6개 <b>20%</b> · 레비아탄 12개 <b>30%</b>)<br>
-          • <b>😈 주니어 발록</b>: <b>판타스틱 프렌즈 팔찌 +1개 · 검정색 벨트 +1개</b> (코인 10개 · <b>30%</b>)<br>
-          • <b>💃 여두목</b>: <b>여두목의 목걸이 +1개</b> (코인 15개 · <b>50%</b>)<br>
-          • <b>⏰ 파풀라투스</b>: <b>25% 확률로 파풀라투스 마크 +1개</b> (코인 18개 · <b>40%</b>)<br>
-          • <b>🗿 자쿰 / 🐉 혼테일</b>: 각각 <b>카자투 +1개</b> / <b>카혼목 +1개</b> (코인 20개·25개 · 각 <b>50%</b>)<br>
-          • <b>🌸 핑크빈</b>: 처치 시 <b>40% 확률로 🖤 히든 스트리트 [블랙빈]</b> 등장! (코인 35개 · <b>50%</b>)<br>
-          • <b>🖤 [히든] 블랙빈</b>: <b>블랙빈 마크 +1개</b> (코인 45개 · <b>60%</b>)<br>
+          • <b>마노 ~ 킹크랑</b>: 킹크랑 처치 시 <b>파란색 벨트 +1개</b> (코인: 마노 1(10%)·스텀피 1(15%)·다일 2(20%)·킹크랑 2개(25%))<br>
+          • <b>머쉬맘 · 레비아탄</b>: 코인 파밍 (머쉬맘 2개 <b>30%</b> · 레비아탄 3개 <b>45%</b>)<br>
+          • <b>😈 주니어 발록</b>: <b>판타스틱 프렌즈 팔찌 +1개 · 검정색 벨트 +1개</b> (코인 3개 · <b>40%</b>)<br>
+          • <b>💃 여두목</b>: <b>여두목의 목걸이 +1개</b> (코인 3개 · <b>55%</b>)<br>
+          • <b>⏰ 파풀라투스</b>: <b>25% 확률로 파풀라투스 마크 +1개</b> (코인 4개 · <b>60%</b>)<br>
+          • <b>🗿 자쿰 / 🐉 혼테일</b>: 각각 <b>카자투 +1개</b> / <b>카혼목 +1개</b> (코인 자쿰 4개 <b>70%</b> · 혼테일 5개 <b>80%</b>)<br>
+          • <b>🌸 핑크빈</b>: 처치 시 <b>40% 확률로 🖤 히든 스트리트 [블랙빈]</b> 등장! (코인 5개 · <b>90%</b>)<br>
+          • <b>🖤 [히든] 블랙빈</b>: <b>블랙빈 마크 +1개</b> (코인 5개 · <b>100% 확정!</b>)<br>
           • <b>🦁 반레온 (동접 5명+ · 3분 레이드 · 5분 쿨타임)</b>: 토벌 시 <b>이피아 반지 · 이피아 귀고리 · 반 레온 벨트 각 +1개!</b><br>
           <span style="font-size:11.5px;color:#93c5fd;">※ 기본 해금 장신구 업횟: 연금술사의 반지(<b>1</b>) · 알테어 이어링(<b>5</b>) · 아쿠아틱 레터(<b>3</b>) · 하얀색 벨트(<b>3</b>)</span>
         </div>
@@ -3326,15 +3339,14 @@
   let curWeaponTier = 'dr';
 
   const BOSS_COIN_REWARD = {
-    mano: 2, stumpy: 3, dyle: 4, kingclang: 5, mushmom: 6,
-    jrbalrog: 10, leviathan: 12, anego: 15, papulatus: 18, zakum: 20, horntail: 25, pinkbean: 35, blackbean: 45
+    mano: 1, stumpy: 1, dyle: 2, kingclang: 2, mushmom: 2,
+    jrbalrog: 3, leviathan: 3, anego: 3, papulatus: 4, zakum: 4, horntail: 5, pinkbean: 5, blackbean: 5
   };
   const BOSS_COIN_CHANCE = {
-    mano: 0.10, stumpy: 0.10, dyle: 0.10, kingclang: 0.10,
-    mushmom: 0.20,
-    jrbalrog: 0.30, leviathan: 0.30,
-    papulatus: 0.40,
-    anego: 0.50, zakum: 0.50, horntail: 0.50, pinkbean: 0.50, blackbean: 0.60
+    mano: 0.10, stumpy: 0.15, dyle: 0.20, kingclang: 0.25,
+    mushmom: 0.30,
+    jrbalrog: 0.40, leviathan: 0.45,
+    anego: 0.55, papulatus: 0.60, zakum: 0.70, horntail: 0.80, pinkbean: 0.90, blackbean: 1.00
   };
 
   function updateCoinBadge() {
@@ -6482,10 +6494,30 @@
     return pts.map((v, idx) => (v / maxRaw) * 100 * (idx === 0 ? 0 : finishScale));
   }
 
+  let raceDurationSec = 10.0;
+  function getRaceDurSec() {
+    return (raceState && raceState.durationSec) ? Number(raceState.durationSec) : raceDurationSec;
+  }
+  document.querySelectorAll('.race-spd-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!isEventAdmin()) return;
+      const d = parseFloat(btn.dataset.racespd || '10') || 10;
+      raceDurationSec = d;
+      if (raceState) {
+        raceState.durationSec = d;
+        saveRaceState(true);
+      }
+      document.querySelectorAll('.race-spd-btn').forEach(b => {
+        b.className = (parseFloat(b.dataset.racespd) === d ? 'btn-primary' : 'btn-secondary') + ' race-spd-btn';
+      });
+    });
+  });
+
   function getLaneProgressAt(seed, laneIdx, elapsedSec) {
+    const dur = getRaceDurSec();
     const curve = buildRaceCurve(seed, laneIdx);
-    const t = Math.max(0, Math.min(RACE_DURATION_SEC, elapsedSec));
-    const segLen = RACE_DURATION_SEC / 5;
+    const t = Math.max(0, Math.min(dur, elapsedSec));
+    const segLen = dur / 5;
     const seg = Math.min(4, Math.floor(t / segLen));
     const localT = (t - seg * segLen) / segLen;
     const p0 = curve[seg];
@@ -6661,8 +6693,9 @@
     }
 
     if (raceState.status === 'racing') {
+      const dur = getRaceDurSec();
       const elapsed = Math.max(0, (now - raceState.raceStartAt) / 1000);
-      const leftSec = Math.max(0, Math.ceil(RACE_DURATION_SEC - elapsed));
+      const leftSec = Math.max(0, Math.ceil(dur - elapsed));
       if (raceStatusLabelEl) raceStatusLabelEl.textContent = '🏃‍♂️ 경주 진행 중! 누가 1등일까?!';
       if (raceTimerLabelEl) raceTimerLabelEl.textContent = leftSec + '초';
       if (raceResultBannerEl) raceResultBannerEl.style.display = 'none';
@@ -6706,7 +6739,7 @@
         }
       }
 
-      if (elapsed >= RACE_DURATION_SEC) {
+      if (elapsed >= dur) {
         raceState.status = 'finished';
         if (raceState.winnerLane < 0) raceState.winnerLane = computeWinnerLane(raceState.seed);
         saveRaceState(true);
@@ -6716,12 +6749,13 @@
     }
 
     if (raceState.status === 'finished') {
+      const dur = getRaceDurSec();
       const winIdx = raceState.winnerLane >= 0 ? raceState.winnerLane : computeWinnerLane(raceState.seed);
       const winMob = RACE_MOBS[winIdx] || RACE_MOBS[0];
       if (raceStatusLabelEl) raceStatusLabelEl.innerHTML = '🏆 우승: <b style="color:' + winMob.color + ';">' + (winIdx + 1) + '. ' + winMob.name + '</b>!';
       if (raceTimerLabelEl) raceTimerLabelEl.textContent = '종료';
       const progresses = [];
-      for (let i = 0; i < 6; i++) progresses.push({ idx: i, p: getLaneProgressAt(raceState.seed, i, RACE_DURATION_SEC) });
+      for (let i = 0; i < 6; i++) progresses.push({ idx: i, p: getLaneProgressAt(raceState.seed, i, dur) });
       const sorted = [...progresses].sort((a, b) => b.p - a.p);
       const rankMap = {};
       sorted.forEach((it, r) => { rankMap[it.idx] = r + 1; });
@@ -6900,8 +6934,24 @@
 
   let pbMode = 'first'; // 'first' | 'last'
   let pbZoomMode = 'follow'; // 'follow' | 'overview'
+  let pbSpeedMult = 0.5;
   let pbCamY = 0;
   let pbSelectedMob = 0;
+
+  const pbAdminSpeedPanelEl = document.getElementById('pbAdminSpeedPanel');
+  function syncPbAdminUI() {
+    if (pbAdminSpeedPanelEl) pbAdminSpeedPanelEl.style.display = isEventAdmin() ? 'flex' : 'none';
+  }
+  syncPbAdminUI();
+  document.querySelectorAll('.pb-spd-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!isEventAdmin()) return;
+      pbSpeedMult = parseFloat(btn.dataset.pbspd || '0.5') || 0.5;
+      document.querySelectorAll('.pb-spd-btn').forEach(b => {
+        b.className = (parseFloat(b.dataset.pbspd) === pbSpeedMult ? 'btn-primary' : 'btn-secondary') + ' pb-spd-btn';
+      });
+    });
+  });
 
   const pbMobImgs = RACE_MOBS.map(m => {
     const im = new Image();
@@ -7133,10 +7183,10 @@
       for (let i = 0; i < pbBalls.length; i++) {
         const b = pbBalls[i];
         if (b.finished) continue;
-        b.vy += 0.13;
-        b.vx *= 0.995;
-        b.x += b.vx / subSteps;
-        b.y += b.vy / subSteps;
+        b.vy += 0.13 * pbSpeedMult;
+        b.vx *= Math.pow(0.995, pbSpeedMult);
+        b.x += (b.vx * pbSpeedMult) / subSteps;
+        b.y += (b.vy * pbSpeedMult) / subSteps;
 
         if (b.x < b.r + 3) { b.x = b.r + 3; b.vx = Math.abs(b.vx) * 0.78; }
         else if (b.x > W - b.r - 3) { b.x = W - b.r - 3; b.vx = -Math.abs(b.vx) * 0.78; }
@@ -7208,17 +7258,17 @@
         if (b.finished) continue;
         if (s === 0) {
           const moved = Math.hypot(b.x - (b.prevX || b.x), b.y - (b.prevY || b.y));
-          if (moved < 0.7) b.stuckTicks = (b.stuckTicks || 0) + 1;
+          if (moved < 0.7 * pbSpeedMult) b.stuckTicks = (b.stuckTicks || 0) + 1;
           else b.stuckTicks = 0;
           b.prevX = b.x;
           b.prevY = b.y;
           if (b.y > (b.bestY || 0) + 4) { b.bestY = b.y; b.stallTicks = 0; }
           else { b.stallTicks = (b.stallTicks || 0) + 1; }
-          if (b.stuckTicks >= 15) {
+          if (b.stuckTicks >= Math.round(18 / pbSpeedMult)) {
             b.vx = (Math.random() < 0.5 ? -3.4 : 3.4);
             b.vy = -2.4;
             b.stuckTicks = 0;
-          } else if (b.stallTicks >= 95) {
+          } else if (b.stallTicks >= Math.round(110 / pbSpeedMult)) {
             b.vx = (b.x < W / 2 ? 3.2 : -3.2);
             b.vy = 2.6;
             b.stallTicks = 0;

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132155';
+  var APP_VER = '202612132200';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2009,6 +2009,53 @@
     background: rgba(255, 216, 117, 0.14);
     box-shadow: 0 0 8px rgba(255, 216, 117, 0.25);
   }
+  .ult-skill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(251,191,36,0.72);
+    background: linear-gradient(180deg,#2c1f14,#1a120b);
+    color: #fff5e6;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+  }
+  .ult-skill-btn.is-active {
+    border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56,189,248,0.65);
+  }
+  .ult-skill-btn:disabled { cursor: default; }
+  .ult-skill-slot {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1.5px solid rgba(255,255,255,0.28);
+    background: #120d09;
+    flex-shrink: 0;
+  }
+  .ult-skill-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    display: block;
+  }
+  .ult-cd-sweep {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 3px #000;
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2478,7 +2525,7 @@
         <div id="raidResultBanner" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,0.52);border:1px solid rgba(242,193,78,0.35);font-size:13px;font-weight:800;color:#fff5e6;"></div>
         <div id="raidDropBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(48,36,20,0.95),rgba(28,22,16,0.95));border:1.5px solid var(--gold);text-align:left;"></div>
         <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap;">
-          <button type="button" class="btn-primary" id="soloShipBtn" style="display:none;padding:7px 14px;font-size:12px;">🚢 배틀쉽 탑승! (200%)</button>
+          <button type="button" class="ult-skill-btn" id="soloShipBtn" style="display:none;"><span class="ult-skill-slot"><img id="soloSkillImg" src="" alt=""><span class="ult-cd-sweep" id="soloSkillSweep"></span></span><span id="soloSkillTxt">궁모 스킬</span></button>
           <button type="button" class="btn-secondary" id="raidResetBtn" style="padding:7px 14px;font-size:12px;">🔄 다시 도전하기</button>
           <button type="button" class="btn-secondary" id="raidAutoRepeatBtn" style="padding:7px 14px;font-size:12px;">🔁 무한 반복 OFF</button>
         </div>
@@ -2499,7 +2546,7 @@
         <span>🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
         <div style="display:flex;gap:6px;align-items:center;">
           <span id="coopTimerBadge" style="font-size:11.5px;font-weight:800;color:#ffd875;background:rgba(245,185,53,0.14);border:1px solid rgba(245,185,53,0.4);padding:4px 8px;border-radius:8px;">대기중</span>
-          <button type="button" class="btn-primary" id="coopShipBtn" style="display:none;padding:5px 10px;font-size:11.5px;">🚢 배틀쉽 (200%)</button>
+          <button type="button" class="ult-skill-btn" id="coopShipBtn" style="display:none;"><span class="ult-skill-slot"><img id="coopSkillImg" src="" alt=""><span class="ult-cd-sweep" id="coopSkillSweep"></span></span><span id="coopSkillTxt">궁모 스킬</span></button>
           <button type="button" class="btn-secondary" id="coopAutoBtn" style="padding:5px 10px;font-size:11.5px;">🤖 자동 사냥 OFF</button>
           <button type="button" class="btn-secondary" id="coopResetBtn" style="padding:5px 10px;font-size:11.5px;">🔥 소환/리셋</button>
         </div>
@@ -2938,6 +2985,15 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.75);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">🌟 패치노트 v1.29 (궁모 전용 스킬 5종 + 보물상자 럭키드로우)</div>
+          • <b>⚡ 전사 · 바이퍼 윈드 부스터</b>: 5초간 공격속도 +500% (쿨타임 15초)<br>
+          • <b>🎯 궁수 · 하이퍼 샵</b>: 5초간 크리티컬 확률 +50% · 크리티컬 데미지 +200% (쿨타임 15초)<br>
+          • <b>🔥 해적(너클) · 쓸만한 분노</b>: 5초간 공격력 +50 (쿨타임 15초)<br>
+          • <b>🚢 해적(총) · 배틀쉽 강화</b>: 10초간 배틀쉽 공격 전환 · 데미지 +300% (쿨타임 20초)<br>
+          • <b>🔮 마법사 · 매직 부스터</b>: 10초간 데미지 +150% · 공격속도 2배 (쿨타임 20초)<br>
+          • <b>🧰 보물상자 럭키드로우</b>: 방장 우편함에서 접속자 추첨 보물상자 개봉 &amp; 자동 우편 지급!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.7);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">📬 패치노트 v1.28 (전체/개인 우편함 도입)</div>
           • <b>📬 상단 바 우편함 버튼</b>: 안 읽은 우편·미수령 코인 알림 배지 표시!<br>
@@ -6598,6 +6654,27 @@
     return found.size;
   }
 
+  function getUltActiveSkillSpec(pIdx) {
+    if (!isPresetUltAdv(pIdx)) return null;
+    const p = avatarPresets[pIdx] || avatarPresets[0] || {};
+    const av = p.avatar || savedAvatar;
+    const jobIdx = ((av && av.job) || 0) % 5;
+    const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
+    if (jobIdx === 0) return { id: 'wind_booster', name: '바이퍼 윈드 부스터', icon: 'items/skill_wind_booster.png', durMs: 5000, cdMs: 15000, desc: '5초 공속 +500%' };
+    if (jobIdx === 2) return { id: 'hyper_sharp', name: '하이퍼 샵', icon: 'items/skill_hyper_sharp.png', durMs: 5000, cdMs: 15000, desc: '5초 크확+50%·크뎀+200%' };
+    if (jobIdx === 4 && wKey.endsWith('_knuckle')) return { id: 'useful_rage', name: '쓸만한 분노', icon: 'items/skill_useful_rage.png', durMs: 5000, cdMs: 15000, desc: '5초 공격력 +50' };
+    if (jobIdx === 4 && wKey.endsWith('_gun')) return { id: 'battleship', name: '배틀쉽 강화', icon: 'items/skill_battleship.png', durMs: 10000, cdMs: 20000, desc: '10초 배틀쉽(뎀퍼+300%)' };
+    if (jobIdx === 1) return { id: 'magic_booster', name: '매직 부스터', icon: 'items/skill_magic_booster.png', durMs: 10000, cdMs: 20000, desc: '10초 뎀퍼+150%·공속2배' };
+    return null;
+  }
+
+  let soloUltActiveId = '';
+  let soloShipActiveUntil = 0;
+  let soloShipCooldownUntil = 0;
+  let soloShipCdTotalMs = 15000;
+  let coopUltActiveId = '';
+  let coopUltActiveUntil = 0;
+
   function getPresetHitDmg(pIdx) {
     const p = avatarPresets[pIdx] || avatarPresets[0];
     const av = p && p.avatar ? p.avatar : savedAvatar;
@@ -6605,7 +6682,9 @@
     const jobIdx = (av.job || 0) % AV_JOBS.length;
     const totals = Object.assign({}, getEquippedTotals(gMap));
     const hsAll = (hyperStats.allStat || 0) * 3 + (isPresetUltAdv(pIdx) ? 15 : 0);
-    const hsAtk = (hyperStats.atk || 0) * 2;
+    const nowTs = Date.now();
+    const rageBonus = ((nowTs < soloShipActiveUntil && soloUltActiveId === 'useful_rage') || (nowTs < coopUltActiveUntil && coopUltActiveId === 'useful_rage')) ? 50 : 0;
+    const hsAtk = (hyperStats.atk || 0) * 2 + rageBonus;
     totals.STR = (totals.STR || 0) + hsAll;
     totals.DEX = (totals.DEX || 0) + hsAll;
     totals.INT = (totals.INT || 0) + hsAll;
@@ -6633,7 +6712,9 @@
     const wKey = (gMap.weapon && gMap.weapon.eqKey) || '';
     const clawCrit = wKey.endsWith('_claw') ? 5 : 0;
     const vlCrit = getVonLeonSetCount(gMap) >= 1 ? 5 : 0;
-    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0) + (isPresetUltAdv(presetIdx) ? 10 : 0) + clawCrit + vlCrit) * 0.01);
+    const nowTs = Date.now();
+    const sharpCrit = ((nowTs < soloShipActiveUntil && soloUltActiveId === 'hyper_sharp') || (nowTs < coopUltActiveUntil && coopUltActiveId === 'hyper_sharp')) ? 50 : 0;
+    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0) + (isPresetUltAdv(presetIdx) ? 10 : 0) + clawCrit + vlCrit + sharpCrit) * 0.01);
   }
 
   function getMyBaseHitDmg() {
@@ -6662,36 +6743,43 @@
     if (raidStartDmgTextEl) raidStartDmgTextEl.innerHTML = '내 예상 평타: <strong style="color:' + (recOk ? '#4ade80' : '#ff8a80') + ';">' + myHit.toLocaleString() + '</strong> · 권장 <strong style="color:#ffd875;">' + b.recDmg.toLocaleString() + '+</strong> ' + (recOk ? '<span style="color:#4ade80;">(적정)</span>' : '<span style="color:#ff8a80;">(스펙 부족)</span>');
   }
 
-  let soloShipActiveUntil = 0;
-  let soloShipCooldownUntil = 0;
   const soloShipBtnEl = document.getElementById('soloShipBtn');
-  function isGunPreset(pIdx) {
-    const p = avatarPresets[pIdx] || avatarPresets[0] || {};
-    const av = p.avatar || savedAvatar;
-    const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
-    return (((av && av.job) || 0) % 5 === 4) && wKey.endsWith('_gun');
-  }
+  const soloSkillImgEl = document.getElementById('soloSkillImg');
+  const soloSkillSweepEl = document.getElementById('soloSkillSweep');
+  const soloSkillTxtEl = document.getElementById('soloSkillTxt');
   function updateSoloShipBtn() {
     if (!soloShipBtnEl) return;
     const pIdx = raidState === 'running' ? raidChosenPresetIdx : activePresetIdx;
-    if (!isGunPreset(pIdx)) { soloShipBtnEl.style.display = 'none'; return; }
-    soloShipBtnEl.style.display = 'inline-block';
+    const spec = getUltActiveSkillSpec(pIdx);
+    if (!spec) { soloShipBtnEl.style.display = 'none'; return; }
+    soloShipBtnEl.style.display = 'inline-flex';
+    if (soloSkillImgEl && soloSkillImgEl.getAttribute('src') !== spec.icon) soloSkillImgEl.src = spec.icon;
     const now = Date.now();
-    const durSec = isPresetUltAdv(pIdx) ? 10 : 5;
     if (now < soloShipActiveUntil) {
       soloShipBtnEl.disabled = true;
-      soloShipBtnEl.textContent = '🚢 배틀쉽 탑승 중! (' + ((soloShipActiveUntil - now) / 1000).toFixed(1) + '초)';
+      soloShipBtnEl.classList.add('is-active');
+      if (soloSkillSweepEl) soloSkillSweepEl.style.display = 'none';
+      if (soloSkillTxtEl) soloSkillTxtEl.textContent = spec.name + ' 발동! (' + ((soloShipActiveUntil - now) / 1000).toFixed(1) + 's)';
       soloShipBtnEl.style.opacity = '1';
-      if (raidPlayerAvatarBoxEl) raidPlayerAvatarBoxEl.style.filter = 'drop-shadow(0 0 10px #f97316)';
+      if (raidPlayerAvatarBoxEl) raidPlayerAvatarBoxEl.style.filter = 'drop-shadow(0 0 10px #38bdf8)';
     } else {
+      soloShipBtnEl.classList.remove('is-active');
       if (raidPlayerAvatarBoxEl) raidPlayerAvatarBoxEl.style.filter = 'drop-shadow(0 4px 6px rgba(0,0,0,0.5))';
       if (now < soloShipCooldownUntil) {
         soloShipBtnEl.disabled = true;
-        soloShipBtnEl.textContent = '🚢 배틀쉽 쿨타임 (' + Math.ceil((soloShipCooldownUntil - now) / 1000) + '초)';
-        soloShipBtnEl.style.opacity = '0.55';
+        const leftMs = soloShipCooldownUntil - now;
+        const pct = Math.max(0, Math.min(100, (leftMs / (soloShipCdTotalMs || spec.cdMs)) * 100));
+        if (soloSkillSweepEl) {
+          soloSkillSweepEl.style.display = 'flex';
+          soloSkillSweepEl.style.background = 'conic-gradient(rgba(0,0,0,0.78) ' + pct + '%, rgba(0,0,0,0.12) ' + pct + '% 100%)';
+          soloSkillSweepEl.textContent = Math.ceil(leftMs / 1000);
+        }
+        if (soloSkillTxtEl) soloSkillTxtEl.textContent = spec.name + ' (' + Math.ceil(leftMs / 1000) + 's)';
+        soloShipBtnEl.style.opacity = '0.88';
       } else {
         soloShipBtnEl.disabled = false;
-        soloShipBtnEl.textContent = '🚢 배틀쉽 탑승! (200% · ' + durSec + '초)';
+        if (soloSkillSweepEl) soloSkillSweepEl.style.display = 'none';
+        if (soloSkillTxtEl) soloSkillTxtEl.textContent = spec.name + ' · ' + spec.desc;
         soloShipBtnEl.style.opacity = '1';
       }
     }
@@ -6699,11 +6787,18 @@
   if (soloShipBtnEl) {
     soloShipBtnEl.addEventListener('click', () => {
       const now = Date.now();
-      if (now < soloShipActiveUntil || now < soloShipCooldownUntil) return;
-      const durMs = isPresetUltAdv(raidState === 'running' ? raidChosenPresetIdx : activePresetIdx) ? 10000 : 5000;
-      soloShipActiveUntil = now + durMs;
-      soloShipCooldownUntil = now + 15000;
+      const pIdx = raidState === 'running' ? raidChosenPresetIdx : activePresetIdx;
+      const spec = getUltActiveSkillSpec(pIdx);
+      if (!spec || now < soloShipActiveUntil || now < soloShipCooldownUntil) return;
+      soloUltActiveId = spec.id;
+      soloShipActiveUntil = now + spec.durMs;
+      soloShipCdTotalMs = spec.cdMs;
+      soloShipCooldownUntil = now + spec.cdMs;
       updateSoloShipBtn();
+      if (raidAutoInterval) { clearInterval(raidAutoInterval); raidAutoInterval = setInterval(() => { if (raidState === 'running') hitSoloBoss(true); }, getPresetAttackIntervalMs(raidChosenPresetIdx, false)); }
+      setTimeout(() => {
+        if (raidAutoInterval) { clearInterval(raidAutoInterval); raidAutoInterval = setInterval(() => { if (raidState === 'running') hitSoloBoss(true); }, getPresetAttackIntervalMs(raidChosenPresetIdx, false)); }
+      }, spec.durMs + 50);
     });
   }
 
@@ -7391,7 +7486,12 @@
     else if (wKey.endsWith('_gun')) baseMs = isCoop ? 310 : 135;
     else if (wKey.endsWith('_knuckle')) baseMs = isCoop ? 360 : 160;
     else if (wKey.endsWith('_claw')) baseMs = isCoop ? 370 : 165;
-    return Math.round(baseMs * subMult);
+    let ms = Math.round(baseMs * subMult);
+    const nowTs = Date.now();
+    const activeId = isCoop ? (nowTs < coopUltActiveUntil ? coopUltActiveId : '') : (nowTs < soloShipActiveUntil ? soloUltActiveId : '');
+    if (activeId === 'wind_booster') ms = Math.max(35, Math.round(ms / 6));
+    else if (activeId === 'magic_booster') ms = Math.max(35, Math.round(ms / 2));
+    return ms;
   }
 
   let raidAutoInterval = null;
@@ -7408,9 +7508,13 @@
     const gSolo = (p && p.gear) || {};
     const vlSetSolo = getVonLeonSetCount(gSolo);
     const arcSubCritSolo = (gSolo.subweapon && gSolo.subweapon.eqKey === 'sub_arc_quiver') ? 0.10 : 0;
-    const critMultSolo = 1.8 + (vlSetSolo >= 3 ? 0.05 : 0) + arcSubCritSolo;
+    const sharpCritDmgSolo = (Date.now() < soloShipActiveUntil && soloUltActiveId === 'hyper_sharp') ? 2.0 : 0;
+    const critMultSolo = 1.8 + (vlSetSolo >= 3 ? 0.05 : 0) + arcSubCritSolo + sharpCritDmgSolo;
     let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultSolo : 1));
-    if (Date.now() < soloShipActiveUntil) dmg = Math.round(dmg * 2.0);
+    if (Date.now() < soloShipActiveUntil) {
+      if (soloUltActiveId === 'battleship') dmg = Math.round(dmg * 4.0);
+      else if (soloUltActiveId === 'magic_booster') dmg = Math.round(dmg * 2.5);
+    }
     let overrideCfg = null;
 
     if (jobIdx === 0) {
@@ -10022,36 +10126,61 @@
     let coopAutoTimer = null;
     const coopAutoBtnEl = document.getElementById('coopAutoBtn');
     const coopShipBtnEl = document.getElementById('coopShipBtn');
+    const coopSkillImgEl = document.getElementById('coopSkillImg');
+    const coopSkillSweepEl = document.getElementById('coopSkillSweep');
+    const coopSkillTxtEl = document.getElementById('coopSkillTxt');
     let coopShipActiveUntil = 0;
     let coopShipCooldownUntil = 0;
+    let coopShipCdTotalMs = 15000;
     function updateCoopShipBtn() {
       if (!coopShipBtnEl) return;
-      if (!isGunPreset(activePresetIdx)) { coopShipBtnEl.style.display = 'none'; return; }
-      coopShipBtnEl.style.display = 'inline-block';
+      const spec = getUltActiveSkillSpec(activePresetIdx);
+      if (!spec) { coopShipBtnEl.style.display = 'none'; return; }
+      coopShipBtnEl.style.display = 'inline-flex';
+      if (coopSkillImgEl && coopSkillImgEl.getAttribute('src') !== spec.icon) coopSkillImgEl.src = spec.icon;
       const now = Date.now();
-      const durSec = isPresetUltAdv(activePresetIdx) ? 10 : 5;
       if (now < coopShipActiveUntil) {
         coopShipBtnEl.disabled = true;
-        coopShipBtnEl.textContent = '🚢 탑승 중 (' + ((coopShipActiveUntil - now) / 1000).toFixed(1) + 's)';
+        coopShipBtnEl.classList.add('is-active');
+        if (coopSkillSweepEl) coopSkillSweepEl.style.display = 'none';
+        if (coopSkillTxtEl) coopSkillTxtEl.textContent = spec.name + ' (' + ((coopShipActiveUntil - now) / 1000).toFixed(1) + 's)';
         coopShipBtnEl.style.opacity = '1';
-      } else if (now < coopShipCooldownUntil) {
-        coopShipBtnEl.disabled = true;
-        coopShipBtnEl.textContent = '🚢 쿨타임 (' + Math.ceil((coopShipCooldownUntil - now) / 1000) + 's)';
-        coopShipBtnEl.style.opacity = '0.55';
       } else {
-        coopShipBtnEl.disabled = false;
-        coopShipBtnEl.textContent = '🚢 배틀쉽 (200% · ' + durSec + 's)';
-        coopShipBtnEl.style.opacity = '1';
+        coopShipBtnEl.classList.remove('is-active');
+        if (now < coopShipCooldownUntil) {
+          coopShipBtnEl.disabled = true;
+          const leftMs = coopShipCooldownUntil - now;
+          const pct = Math.max(0, Math.min(100, (leftMs / (coopShipCdTotalMs || spec.cdMs)) * 100));
+          if (coopSkillSweepEl) {
+            coopSkillSweepEl.style.display = 'flex';
+            coopSkillSweepEl.style.background = 'conic-gradient(rgba(0,0,0,0.78) ' + pct + '%, rgba(0,0,0,0.12) ' + pct + '% 100%)';
+            coopSkillSweepEl.textContent = Math.ceil(leftMs / 1000);
+          }
+          if (coopSkillTxtEl) coopSkillTxtEl.textContent = spec.name + ' (' + Math.ceil(leftMs / 1000) + 's)';
+          coopShipBtnEl.style.opacity = '0.88';
+        } else {
+          coopShipBtnEl.disabled = false;
+          if (coopSkillSweepEl) coopSkillSweepEl.style.display = 'none';
+          if (coopSkillTxtEl) coopSkillTxtEl.textContent = spec.name;
+          coopShipBtnEl.style.opacity = '1';
+        }
       }
     }
     if (coopShipBtnEl) {
       coopShipBtnEl.addEventListener('click', () => {
         const now = Date.now();
-        if (now < coopShipActiveUntil || now < coopShipCooldownUntil) return;
-        const durMs = isPresetUltAdv(activePresetIdx) ? 10000 : 5000;
-        coopShipActiveUntil = now + durMs;
-        coopShipCooldownUntil = now + 15000;
+        const spec = getUltActiveSkillSpec(activePresetIdx);
+        if (!spec || now < coopShipActiveUntil || now < coopShipCooldownUntil) return;
+        coopUltActiveId = spec.id;
+        coopUltActiveUntil = now + spec.durMs;
+        coopShipActiveUntil = now + spec.durMs;
+        coopShipCdTotalMs = spec.cdMs;
+        coopShipCooldownUntil = now + spec.cdMs;
         updateCoopShipBtn();
+        if (coopAutoTimer) { clearInterval(coopAutoTimer); coopAutoTimer = setInterval(() => { if (!coopKilled) sendCoopAttack(true); }, getPresetAttackIntervalMs(activePresetIdx, true)); }
+        setTimeout(() => {
+          if (coopAutoTimer) { clearInterval(coopAutoTimer); coopAutoTimer = setInterval(() => { if (!coopKilled) sendCoopAttack(true); }, getPresetAttackIntervalMs(activePresetIdx, true)); }
+        }, spec.durMs + 50);
       });
     }
     setInterval(updateCoopShipBtn, 200);
@@ -10059,7 +10188,7 @@
     let lastCoopCannonTs = 0;
     function sendCoopAttack(silentSound, isBonusChainHit) {
       if (Date.now() < coopCooldownUntil) return;
-      if ((!coopActive && currentOnlineCount < 5) || coopKilled) return;
+      if ((!coopActive && currentOnlineCount < 3) || coopKilled) return;
       if (!coopActive) {
         coopActive = true;
         coopRaidEndAt = Date.now() + COOP_RAID_MS;
@@ -10562,7 +10691,10 @@
               '<input type="number" id="mailCoinsInput" class="input" placeholder="코인" value="0" min="0" max="999" style="width:76px;padding:6px 8px;font-size:12px;">' +
             '</div>' +
             '<input type="text" id="mailMsgInput" class="input" placeholder="우편 내용 입력..." style="width:100%;padding:7px 9px;font-size:12px;margin-bottom:6px;">' +
-            '<button type="button" class="btn-primary" id="mailSendBtn" style="width:100%;padding:8px;font-size:12.5px;">📤 우편 보내기</button>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="btn-primary" id="mailSendBtn" style="flex:1;padding:8px;font-size:12.5px;">📤 우편 보내기</button>' +
+              '<button type="button" class="btn-primary" id="luckyDrawBtn" style="flex:1;padding:8px;font-size:12.5px;background:linear-gradient(180deg,#f59e0b,#d97706);color:#1c1004;">🧰 보물상자 럭키드로우!</button>' +
+            '</div>' +
           '</div>' +
         '</div>';
       document.body.appendChild(modal);

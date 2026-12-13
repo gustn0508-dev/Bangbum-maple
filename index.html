@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131012';
+  var APP_VER = '202612131017';
   function checkVer(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -1927,6 +1927,9 @@
             <strong><img class="scroll-dot-icon" src="scrolls/scroll_white.png" alt="">순백의 주문서 1%</strong>
             <span>1% 업횟 1 복구 · 2% 파괴</span>
           </button>
+        </div>
+        <div style="margin-top:8px;">
+          <button type="button" class="muted-btn" id="midDiscardBtn" style="width:100%;padding:9px 12px;border-color:rgba(248,113,113,0.45);background:rgba(239,68,68,0.12);color:#fca5a5;font-weight:800;">🗑️ 작 도중 중도 폐기 (현재 장비 버리기)</button>
         </div>
       </section>
 
@@ -4650,24 +4653,35 @@
   }
 
   const discardItemBtn = document.getElementById('discardItemBtn');
+  const midDiscardBtn = document.getElementById('midDiscardBtn');
   const scrollDoneDiscardBtn = document.getElementById('scrollDoneDiscardBtn');
   function discardCurrentEquip() {
     if (isBossDropConsumable(curEqKey)) {
       const oldName = EQUIPS[curEqKey].name;
-      curEqKey = 'goddess';
-      curItem = createFreshItem(curEqKey);
-      scrollMsgEl.className = 'scroll-msg fail';
-      scrollMsgEl.textContent = '🗑️ [' + oldName + '] 폐기 완료! (보유분에서 꺼내거나 보스 처치 시 다시 획득하세요)';
+      const leftCnt = bossDrops[curEqKey] || 0;
+      if (leftCnt > 0) {
+        bossDrops[curEqKey] = leftCnt - 1;
+        localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+        curItem = createFreshItem(curEqKey);
+        scrollMsgEl.className = 'scroll-msg fail';
+        scrollMsgEl.textContent = '🗑️ [' + oldName + '] 중도 폐기! 보유분 1개를 새로 꺼냈어요 (남은 보유: ' + bossDrops[curEqKey] + '개)';
+      } else {
+        curEqKey = 'goddess';
+        curItem = createFreshItem(curEqKey);
+        scrollMsgEl.className = 'scroll-msg fail';
+        scrollMsgEl.textContent = '🗑️ [' + oldName + '] 중도 폐기 완료! 남은 보유 개수가 0개라 기본 장갑으로 돌아왔어요.';
+      }
       renderItem();
       renderBestList();
       return;
     }
     curItem = createFreshItem(curEqKey);
     scrollMsgEl.className = 'scroll-msg fail';
-    scrollMsgEl.textContent = '🗑️ 첫 작이 맘에 안 들어 장비를 폐기했어요! 새로 시작해 보세요!';
+    scrollMsgEl.textContent = '🗑️ 중도 폐기 완료! 새 장비로 다시 시작하세요!';
     renderItem();
   }
   if (discardItemBtn) discardItemBtn.addEventListener('click', discardCurrentEquip);
+  if (midDiscardBtn) midDiscardBtn.addEventListener('click', discardCurrentEquip);
   if (scrollDoneDiscardBtn) scrollDoneDiscardBtn.addEventListener('click', discardCurrentEquip);
 
   resetItemBtn.addEventListener('click', resetCurrentEquip);

@@ -3527,13 +3527,25 @@
   const AV_HATS = ['없음', '주황버섯', '자투', '리본', '선글라스'];
   const AV_WEAPONS = ['없음', '대검', '지팡이', '활', '표창'];
   const AV_JOBS = ['⚔️ 전사', '🔮 마법사', '🏹 궁수', '🗡️ 도적', '🏴‍☠️ 해적'];
+  const AI_AVATARS = [
+    { id: 'warrior_m', job: 0, label: '전사 남', img: 'avatars/warrior_m.png' },
+    { id: 'warrior_f', job: 0, label: '전사 여', img: 'avatars/warrior_f.png' },
+    { id: 'mage_m',    job: 1, label: '법사 남', img: 'avatars/mage_m.png' },
+    { id: 'mage_f',    job: 1, label: '법사 여', img: 'avatars/mage_f.png' },
+    { id: 'archer_m',  job: 2, label: '궁수 남', img: 'avatars/archer_m.png' },
+    { id: 'archer_f',  job: 2, label: '궁수 여', img: 'avatars/archer_f.png' },
+    { id: 'thief_m',   job: 3, label: '도적 남', img: 'avatars/thief_m.png' },
+    { id: 'thief_f',   job: 3, label: '도적 여', img: 'avatars/thief_f.png' },
+    { id: 'pirate_m',  job: 4, label: '해적 남', img: 'avatars/pirate_m.png' },
+    { id: 'pirate_f',  job: 4, label: '해적 여', img: 'avatars/pirate_f.png' }
+  ];
 
   const DEFAULT_PRESETS = [
-    { unlocked: true,  avatar: { hair: 1, hairColor: 3, eyes: 3, hat: 2, weapon: 1, bg: 0, job: 0 }, gear: {} },
-    { unlocked: false, avatar: { hair: 3, hairColor: 4, eyes: 1, hat: 1, weapon: 2, bg: 1, job: 1 }, gear: {} },
-    { unlocked: false, avatar: { hair: 2, hairColor: 2, eyes: 2, hat: 3, weapon: 3, bg: 3, job: 2 }, gear: {} },
-    { unlocked: false, avatar: { hair: 0, hairColor: 0, eyes: 3, hat: 4, weapon: 4, bg: 4, job: 3 }, gear: {} },
-    { unlocked: false, avatar: { hair: 4, hairColor: 1, eyes: 0, hat: 0, weapon: 0, bg: 2, job: 4 }, gear: {} }
+    { unlocked: true,  avatar: { hair: 1, hairColor: 3, eyes: 3, hat: 2, weapon: 1, bg: 0, job: 0, aiImg: 'avatars/warrior_m.png' }, gear: {} },
+    { unlocked: false, avatar: { hair: 3, hairColor: 4, eyes: 1, hat: 1, weapon: 2, bg: 1, job: 1, aiImg: 'avatars/mage_f.png' }, gear: {} },
+    { unlocked: false, avatar: { hair: 2, hairColor: 2, eyes: 2, hat: 3, weapon: 3, bg: 3, job: 2, aiImg: 'avatars/archer_m.png' }, gear: {} },
+    { unlocked: false, avatar: { hair: 0, hairColor: 0, eyes: 3, hat: 4, weapon: 4, bg: 4, job: 3, aiImg: 'avatars/thief_m.png' }, gear: {} },
+    { unlocked: false, avatar: { hair: 4, hairColor: 1, eyes: 0, hat: 0, weapon: 0, bg: 2, job: 4, aiImg: 'avatars/pirate_f.png' }, gear: {} }
   ];
   let activePresetIdx = parseInt(localStorage.getItem(KEY_ACTIVE_PRESET) || '0', 10);
   if (isNaN(activePresetIdx) || activePresetIdx < 0 || activePresetIdx >= 5) activePresetIdx = 0;
@@ -3568,6 +3580,10 @@
 
   function renderAvatarSVG(cfg, size) {
     const c = cfg || { hair: 0, hairColor: 0, eyes: 0, hat: 0, weapon: 0, bg: 0 };
+    if (c && c.aiImg) {
+      const rPx = Math.max(6, Math.round(size * 0.2));
+      return '<img src="' + escapeHtml(c.aiImg) + '" alt="아바타" style="width:' + size + 'px;height:' + size + 'px;border-radius:' + rPx + 'px;object-fit:cover;display:block;border:1.5px solid rgba(255,216,117,0.55);box-shadow:0 2px 6px rgba(0,0,0,0.45);">';
+    }
     const bg = AV_BGS[c.bg % AV_BGS.length] || AV_BGS[0];
     const hc = AV_HAIR_COLORS[c.hairColor % AV_HAIR_COLORS.length] || AV_HAIR_COLORS[0];
     let body = '';
@@ -3632,8 +3648,31 @@
   function renderAvatarControls() {
     if (avPreviewBoxEl) avPreviewBoxEl.innerHTML = renderAvatarSVG(draftAvatar, 68);
     if (!avCustomGridEl) return;
+    const isAiMode = !!draftAvatar.aiImg;
+    const modeBar = '<div style="display:flex;gap:6px;margin-bottom:4px;">' +
+      '<button type="button" class="av-opt-btn' + (isAiMode ? ' active' : '') + '" data-avmode="ai" style="padding:6px 4px;font-size:11.5px;">🎨 SD AI 일러스트</button>' +
+      '<button type="button" class="av-opt-btn' + (!isAiMode ? ' active' : '') + '" data-avmode="dot" style="padding:6px 4px;font-size:11.5px;">👾 16px 도트 직접꾸미기</button>' +
+    '</div>';
+    const jobRow = '<div class="av-row"><span class="av-row-label">직업</span><div class="av-btns-wrap">' +
+      AV_JOBS.map((name, idx) =>
+        '<button type="button" class="av-opt-btn' + ((draftAvatar.job || 0) === idx ? ' active' : '') + '" data-avkey="job" data-avval="' + idx + '">' + name + '</button>'
+      ).join('') + '</div></div>';
+
+    if (isAiMode) {
+      const gallery = '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:4px;">' +
+        AI_AVATARS.map(a => {
+          const active = draftAvatar.aiImg === a.img;
+          return '<button type="button" data-aiimg="' + a.img + '" data-aijob="' + a.job + '" style="background:' + (active ? 'rgba(242,193,78,0.25)' : 'rgba(255,255,255,0.05)') + ';border:1.5px solid ' + (active ? '#ffd875' : 'rgba(255,255,255,0.14)') + ';border-radius:9px;padding:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;">' +
+            '<img src="' + a.img + '" alt="' + a.label + '" style="width:100%;aspect-ratio:1/1;border-radius:6px;object-fit:cover;display:block;">' +
+            '<span style="font-size:9.5px;font-weight:800;color:' + (active ? '#ffd875' : '#d6c7b4') + ';white-space:nowrap;">' + a.label + '</span>' +
+          '</button>';
+        }).join('') +
+      '</div>';
+      avCustomGridEl.innerHTML = modeBar + jobRow + gallery;
+      return;
+    }
+
     const rows = [
-      { label: '직업', key: 'job', items: AV_JOBS },
       { label: '헤어', key: 'hair', items: AV_HAIRS },
       { label: '머리색', key: 'hairColor', colors: AV_HAIR_COLORS },
       { label: '표정', key: 'eyes', items: AV_EYES },
@@ -3641,7 +3680,7 @@
       { label: '무기', key: 'weapon', items: AV_WEAPONS },
       { label: '배경', key: 'bg', colors: AV_BGS }
     ];
-    avCustomGridEl.innerHTML = rows.map(r => {
+    avCustomGridEl.innerHTML = modeBar + jobRow + rows.map(r => {
       let btns = '';
       if (r.colors) {
         btns = r.colors.map((col, idx) =>
@@ -3658,23 +3697,55 @@
 
   if (avCustomGridEl) {
     avCustomGridEl.addEventListener('click', e => {
+      const modeBtn = e.target.closest('[data-avmode]');
+      if (modeBtn) {
+        if (modeBtn.dataset.avmode === 'ai') {
+          const j = draftAvatar.job || 0;
+          const match = AI_AVATARS.find(a => a.job === j) || AI_AVATARS[0];
+          draftAvatar.aiImg = match.img;
+        } else {
+          draftAvatar.aiImg = '';
+        }
+        renderAvatarControls();
+        return;
+      }
+      const aiBtn = e.target.closest('[data-aiimg]');
+      if (aiBtn) {
+        draftAvatar.aiImg = aiBtn.dataset.aiimg;
+        draftAvatar.job = parseInt(aiBtn.dataset.aijob || '0', 10) || 0;
+        renderAvatarControls();
+        return;
+      }
       const btn = e.target.closest('[data-avkey]');
       if (!btn) return;
-      draftAvatar[btn.dataset.avkey] = parseInt(btn.dataset.avval, 10) || 0;
+      const k = btn.dataset.avkey;
+      const v = parseInt(btn.dataset.avval, 10) || 0;
+      draftAvatar[k] = v;
+      if (k === 'job' && draftAvatar.aiImg) {
+        const match = AI_AVATARS.find(a => a.job === v);
+        if (match) draftAvatar.aiImg = match.img;
+      }
       renderAvatarControls();
     });
   }
   if (avRandBtnEl) {
     avRandBtnEl.addEventListener('click', () => {
-      draftAvatar = {
-        job: typeof draftAvatar.job === 'number' ? draftAvatar.job : 0,
-        hair: Math.floor(Math.random() * AV_HAIRS.length),
-        hairColor: Math.floor(Math.random() * AV_HAIR_COLORS.length),
-        eyes: Math.floor(Math.random() * AV_EYES.length),
-        hat: Math.floor(Math.random() * AV_HATS.length),
-        weapon: Math.floor(Math.random() * AV_WEAPONS.length),
-        bg: Math.floor(Math.random() * AV_BGS.length)
-      };
+      if (draftAvatar.aiImg) {
+        const pick = AI_AVATARS[Math.floor(Math.random() * AI_AVATARS.length)];
+        draftAvatar.aiImg = pick.img;
+        draftAvatar.job = pick.job;
+      } else {
+        draftAvatar = {
+          job: typeof draftAvatar.job === 'number' ? draftAvatar.job : 0,
+          hair: Math.floor(Math.random() * AV_HAIRS.length),
+          hairColor: Math.floor(Math.random() * AV_HAIR_COLORS.length),
+          eyes: Math.floor(Math.random() * AV_EYES.length),
+          hat: Math.floor(Math.random() * AV_HATS.length),
+          weapon: Math.floor(Math.random() * AV_WEAPONS.length),
+          bg: Math.floor(Math.random() * AV_BGS.length),
+          aiImg: ''
+        };
+      }
       renderAvatarControls();
     });
   }
@@ -4372,6 +4443,8 @@
       if (typeof renderBossCoinsUI === 'function') renderBossCoinsUI();
       avatarPresets[puTargetIdx].unlocked = true;
       avatarPresets[puTargetIdx].avatar.job = puChosenJob;
+      const aiMatch = AI_AVATARS.find(a => a.job === puChosenJob);
+      if (aiMatch) avatarPresets[puTargetIdx].avatar.aiImg = aiMatch.img;
       activePresetIdx = puTargetIdx;
       savedAvatar = avatarPresets[activePresetIdx].avatar;
       draftAvatar = Object.assign({}, savedAvatar);
@@ -5960,11 +6033,18 @@
   }
 
   function triggerMapleSkillEffect(dmg, isCrit) {
-    if (raidPlayerAvatarBoxEl) {
-      raidPlayerAvatarBoxEl.style.transform = 'translateX(10px) scale(1.08)';
-      setTimeout(() => { if (raidPlayerAvatarBoxEl) raidPlayerAvatarBoxEl.style.transform = ''; }, 100);
-    }
     const cfg = getMapleSkillConfig();
+    if (raidPlayerAvatarBoxEl) {
+      raidPlayerAvatarBoxEl.style.transition = 'transform 0.09s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease';
+      raidPlayerAvatarBoxEl.style.transform = 'translateX(12px) translateY(-3px) rotate(5deg) scale(1.06)';
+      raidPlayerAvatarBoxEl.style.filter = 'drop-shadow(0 0 12px ' + cfg.color + ')';
+      setTimeout(() => {
+        if (raidPlayerAvatarBoxEl) {
+          raidPlayerAvatarBoxEl.style.transform = '';
+          raidPlayerAvatarBoxEl.style.filter = 'drop-shadow(0 4px 6px rgba(0,0,0,0.5))';
+        }
+      }, 115);
+    }
     if (raidSkillBadgeEl) {
       raidSkillBadgeEl.textContent = cfg.name;
       raidSkillBadgeEl.style.color = cfg.color;

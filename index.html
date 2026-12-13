@@ -2611,8 +2611,15 @@
   <!-- ══ 8. 전체 패치노트 탭 ══ -->
   <div class="tab-pane" id="tab-patchnotes">
     <section class="card">
-      <div class="card-title"><span>📢 [정식출시] V.1</span></div>
+      <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(255,216,117,0.45);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#ffd875;font-size:13.5px;margin-bottom:5px;">🔧 패치노트 v1.1 (밸런스 & 편의성 업데이트)</div>
+          • <b>🔮 완드/스태프 주문서</b>: 10% (<b>INT +3 · 마력 +5</b>) / 60% (<b>INT +1 · 마력 +2</b>) 적용!<br>
+          • <b>💎 귀장식 지력 주문서</b>: 10% (<b>INT +3 · 마력 +2</b>) / 60% (<b>INT +2 · 마력 +1</b>) 적용!<br>
+          • <b>⚔️ 보스 난이도 상향</b>: 스텀피(60만) ~ 히든 블랙빈(6,000만) 체력 및 권장 전투력 전체 상향.<br>
+          • <b>📥 인벤토리 보관하기</b>: 작 도중/완료 장비를 버리지 않고 인벤토리에 바로 보관 가능!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(110,231,183,0.45);border-radius:10px;padding:12px 13px;">
           <div style="font-weight:900;color:#6ee7b7;font-size:14px;margin-bottom:6px;">🎉 떡잎방범대 지작 랭킹쇼 [정식출시] V.1</div>
           <div style="color:#fde68a;font-size:11.5px;margin-bottom:10px;">※ 정식 출시 기념 전체 하드리셋이 완료되었습니다. 캐릭터와 랭킹을 새로 시작해 보세요!</div>
@@ -4856,8 +4863,13 @@
     document.querySelectorAll('.ear-scroll-btn').forEach(b => { b.style.display = isEarring ? 'flex' : 'none'; });
     if (scrollBtnChaosPosEl) scrollBtnChaosPosEl.style.display = t.isWeapon ? 'flex' : 'none';
     if (t.isWeapon) {
-      if (scrollDesc10El) scrollDesc10El.textContent = '성공 시 ' + t.mainStat + ' +5';
-      if (scrollDesc60El) scrollDesc60El.textContent = '성공 시 ' + t.mainStat + ' +2';
+      if (t.mainStat === '마력') {
+        if (scrollDesc10El) scrollDesc10El.textContent = '성공 시 INT +3, 마력 +5';
+        if (scrollDesc60El) scrollDesc60El.textContent = '성공 시 INT +1, 마력 +2';
+      } else {
+        if (scrollDesc10El) scrollDesc10El.textContent = '성공 시 ' + t.mainStat + ' +5';
+        if (scrollDesc60El) scrollDesc60El.textContent = '성공 시 ' + t.mainStat + ' +2';
+      }
     } else if (curItem.key === 'goddess') {
       if (scrollDesc10El) scrollDesc10El.textContent = '장공 10% (공격력 +3)';
       if (scrollDesc60El) scrollDesc60El.textContent = '장공 60% (공격력 +2)';
@@ -5170,7 +5182,13 @@
         const ms = t.mainStat;
         const mAdd = rate === '10' ? 5 : 2;
         curItem.bonus[ms] = (curItem.bonus[ms] || 0) + mAdd;
-        scrollMsgEl.textContent = '✅ [성공] 신비로운 힘이 전달되었습니다! (' + ms + ' +' + mAdd + ')';
+        if (ms === '마력') {
+          const intAdd = rate === '10' ? 3 : 1;
+          curItem.bonus['INT'] = (curItem.bonus['INT'] || 0) + intAdd;
+          scrollMsgEl.textContent = '✅ [성공] 신비로운 힘이 전달되었습니다! (INT +' + intAdd + ', 마력 +' + mAdd + ')';
+        } else {
+          scrollMsgEl.textContent = '✅ [성공] 신비로운 힘이 전달되었습니다! (' + ms + ' +' + mAdd + ')';
+        }
       } else {
         const ms = t.mainStat;
         curItem.bonus[ms] = (curItem.bonus[ms] || 0) + delta;

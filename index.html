@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612130956';
+  var APP_VER = '202612131003';
   function checkVer(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -1305,7 +1305,8 @@
 
   .scroll-btn:active:not(:disabled) { transform: scale(0.97); }
   .scroll-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .scroll-btn strong { display: block; font-size: 14px; color: var(--gold-bright); }
+  .scroll-btn strong { display: flex; align-items: center; font-size: 13.5px; color: var(--gold-bright); gap: 5px; }
+  .scroll-dot-icon { width: 22px; height: 22px; image-rendering: pixelated; flex-shrink: 0; }
   .scroll-btn span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
   .scroll-msg {
@@ -1899,23 +1900,31 @@
 
         <div class="scroll-grid">
           <button class="scroll-btn" data-rate="10" id="scrollBtn10">
-            <strong>📜 10% 주문서</strong>
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_10.png" alt="">10% 주문서</strong>
             <span id="scrollDesc10">성공 시 공/마 +5</span>
           </button>
           <button class="scroll-btn" data-rate="60" id="scrollBtn60">
-            <strong>📜 60% 주문서</strong>
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_60.png" alt="">60% 주문서</strong>
             <span id="scrollDesc60">성공 시 공/마 +2</span>
           </button>
+          <button class="scroll-btn" data-rate="ma10" id="scrollBtnMa10" style="display:none;">
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_ma10.png" alt="">장갑 마력 10%</strong>
+            <span>성공 시 마력 +3</span>
+          </button>
+          <button class="scroll-btn" data-rate="ma60" id="scrollBtnMa60" style="display:none;">
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_ma60.png" alt="">장갑 마력 60%</strong>
+            <span>성공 시 마력 +2</span>
+          </button>
           <button class="scroll-btn" data-rate="chaos">
-            <strong>🌀 혼돈의 주문서 60%</strong>
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_chaos.png" alt="">혼돈의 주문서 60%</strong>
             <span>성공 시 전옵션 -5~+5!</span>
           </button>
           <button class="scroll-btn" data-rate="chaos_pos" id="scrollBtnChaosPos" style="border-color:rgba(245,158,11,0.55);background:linear-gradient(180deg,rgba(245,158,11,0.16),rgba(180,83,9,0.14));">
-            <strong>🌈 놀긍혼 60% (🪙100)</strong>
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_incredible.png" alt="">놀긍혼 60% (🪙100)</strong>
             <span>무기 전용 · 성공 시 +1~+5!</span>
           </button>
           <button class="scroll-btn" data-rate="white" id="whiteScrollBtn">
-            <strong>🤍 순백의 주문서 1%</strong>
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_white.png" alt="">순백의 주문서 1%</strong>
             <span>1% 업횟 1 복구 · 2% 파괴</span>
           </button>
         </div>
@@ -2177,7 +2186,12 @@
       <div class="card-title"><span>📢 떡잎방범대 지작 랭킹쇼 전체 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.65;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
         <div style="background:#1c1510;border:1px solid rgba(110,231,183,0.4);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.3 · 보스 파밍 소모제 & 장비 폐기 (최신)</div>
+          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.4 · 여신의 팔찌 장마 & 실제 주문서 도트 (최신)</div>
+          • <b>여신의 팔찌 장갑 마력 주문서 추가</b>: 기존 장공 10%(+3)·60%(+2) 외 <b>장갑 마력 10%(마력+3)·60%(마력+2)</b> 추가!<br>
+          • <b>실제 메이플 주문서 도트 아이콘 적용</b>: 10% · 60% · 장마 · 혼줌 · 놀긍혼 · 순백 주문서 전부 실제 도트 이미지로 교체!
+        </div>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fca5a5;font-size:13.5px;margin-bottom:4px;">📦 v1.3 · 보스 파밍 소모제 & 장비 폐기</div>
           • <b>보스 전용 장비 개수 소모제 개편</b>: 기존 영구 해금에서 <b>보스 처치 시 +1개 획득 · 작 시작/새 템 꺼내기 시 1개 소모</b> 방식으로 변경! (망하거나 터지면 다시 보스 파밍)<br>
           • <b>🗑️ 장비 폐기 시스템</b>: 첫 작이나 중간 작이 맘에 안 들면 바로 <b>폐기</b>하고 다시 시작 가능!<br>
           • <b>📢 패치노트 전용 탭 신설</b>: 지금까지 업데이트된 모든 시스템을 한눈에 볼 수 있도록 정리
@@ -2227,11 +2241,10 @@
     <h2 id="welcomeModalTitle" style="margin-bottom:6px;">🍁 환영합니다!</h2>
     <p id="welcomeModalSub" style="font-size:14px;font-weight:800;color:var(--gold-bright);margin-bottom:10px;">오늘의 지작 아이템은 ?!?!?!</p>
     <div style="text-align:left;background:rgba(0,0,0,0.32);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:14px;font-size:11.5px;line-height:1.5;color:#e8dfd2;max-height:185px;overflow-y:auto;">
-      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.3 패치노트 (최신)</div>
-      • <b>보스 파밍 소모제</b>: 보스 전용 장비는 처치 시 <b>+1개 획득 · 작 시작 시 1개 소모</b>!<br>
-      • <b>🗑️ 장비 폐기</b>: 첫 작/중간 작 맘에 안 들면 바로 폐기 가능 & <b>📢 패치노트 탭</b> 신설!<br>
-      • <b>파풀라투스 & 히든 블랙빈</b>: 파풀마(25%) · 핑크빈 클리어 시 🖤 <b>히든 블랙빈</b>(블빈마) 등장!<br>
-      • <b>여팔 장공 & 동접자 목록</b>: 여신의 팔찌 장공 10%/60% · 상단 <code>🟢 N명</code> 클릭 시 길드원 목록 확인!
+      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.4 패치노트 (최신)</div>
+      • <b>여신의 팔찌 & 주문서 도트</b>: <b>장갑 마력 10%(+3)·60%(+2)</b> 추가 & 전체 주문서 실제 메이플 도트 적용!<br>
+      • <b>보스 파밍 소모제 & 폐기</b>: 보스 전용 장비는 처치 시 <b>+1개 획득 · 작 시작 시 1개 소모</b> & <b>🗑️ 폐기</b> 가능!<br>
+      • <b>전체 패치노트 탭</b>: 상단 <code>📢 패치노트</code>에서 v1.0~v1.4 전체 내역 열람 가능!
     </div>
     <button type="button" class="nick-modal-start" id="welcomeModalClose">가즈아! 🔥</button>
   </div>
@@ -2937,6 +2950,8 @@
   const scrollDoneResetBtn = document.getElementById('scrollDoneResetBtn');
   const scrollBtn10El = document.getElementById('scrollBtn10');
   const scrollBtn60El = document.getElementById('scrollBtn60');
+  const scrollBtnMa10El = document.getElementById('scrollBtnMa10');
+  const scrollBtnMa60El = document.getElementById('scrollBtnMa60');
   const scrollBtnChaosPosEl = document.getElementById('scrollBtnChaosPos');
   const scrollDesc10El = document.getElementById('scrollDesc10');
   const scrollDesc60El = document.getElementById('scrollDesc60');
@@ -4121,9 +4136,12 @@
         saveToInvBtn.style.opacity = '1';
       }
     }
-    const show1060 = t.isWeapon || curItem.key === 'goddess';
+    const isGoddess = (curItem.key === 'goddess');
+    const show1060 = t.isWeapon || isGoddess;
     if (scrollBtn10El) scrollBtn10El.style.display = show1060 ? 'flex' : 'none';
     if (scrollBtn60El) scrollBtn60El.style.display = show1060 ? 'flex' : 'none';
+    if (scrollBtnMa10El) scrollBtnMa10El.style.display = isGoddess ? 'flex' : 'none';
+    if (scrollBtnMa60El) scrollBtnMa60El.style.display = isGoddess ? 'flex' : 'none';
     if (scrollBtnChaosPosEl) scrollBtnChaosPosEl.style.display = t.isWeapon ? 'flex' : 'none';
     if (t.isWeapon) {
       if (scrollDesc10El) scrollDesc10El.textContent = '성공 시 ' + t.mainStat + ' +5';
@@ -4384,6 +4402,8 @@
     let boomOnFail = false;
     if (rate === '10') { prob = 0.10; delta = 3; }
     else if (rate === '60') { prob = 0.60; delta = 2; }
+    else if (rate === 'ma10') { prob = 0.10; delta = 3; }
+    else if (rate === 'ma60') { prob = 0.60; delta = 2; }
     else if (rate === '30') { prob = 0.30; delta = 3; boomOnFail = true; }
     else if (rate === '70') { prob = 0.70; delta = 2; boomOnFail = true; }
     else if (rate === 'chaos') {
@@ -4414,6 +4434,9 @@
           }
         });
         scrollMsgEl.textContent = (rate === 'chaos_pos' ? '🌈 [성공] 놀긍혼 대박! ' : '✅ [성공] 혼돈 성공! ') + (changes.length ? changes.join(', ') : '변동 없음');
+      } else if (rate === 'ma10' || rate === 'ma60') {
+        curItem.bonus['마력'] = (curItem.bonus['마력'] || 0) + delta;
+        scrollMsgEl.textContent = '✅ [성공] 신비로운 마력이 전달되었습니다! (마력 +' + delta + ')';
       } else if (t.isWeapon) {
         const ms = t.mainStat;
         const mAdd = rate === '10' ? 5 : 2;

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132340';
+  var APP_VER = '202612132350';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -3845,6 +3845,10 @@
       const target = btn.dataset.tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + target));
+      if (target === 'growth') {
+        try { if (typeof renderHyperStats === 'function') renderHyperStats(); } catch (_) {}
+        try { if (typeof renderUltimateAdvBox === 'function') renderUltimateAdvBox(); } catch (_) {}
+      }
     });
   });
 
@@ -4022,6 +4026,7 @@
     const gCoin = document.getElementById('growthCoinTag');
     if (gCoin) gCoin.textContent = '🪙 ' + bossCoins.toLocaleString() + '개';
     try { if (typeof renderUltimateAdvBox === 'function') renderUltimateAdvBox(); } catch (_) {}
+    try { if (typeof renderHyperStats === 'function') renderHyperStats(); } catch (_) {}
   }
   updateCoinBadge();
 
@@ -6663,7 +6668,7 @@
     if (tag) tag.textContent = '🪙 ' + bossCoins.toLocaleString() + '개';
     if (!grid) return;
     grid.innerHTML = HYPER_META.map(m => {
-      const lv = Math.min(m.max, hyperStats[m.key] || 0);
+      const lv = Math.max(0, Math.min(m.max, Number(hyperStats[m.key]) || 0));
       const isMax = lv >= m.max;
       const cost = getHyperCost(m, lv);
       const canBuy = !isMax && bossCoins >= cost;

@@ -2448,10 +2448,15 @@
     <div id="evPinballPanel" style="display:none;">
       <section class="card">
         <div class="card-title"><span>🔮 6마리 몬스터 우르르 핀볼 (맞히면 4배!)</span></div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
           <button type="button" class="btn-primary" id="pbModeFirstBtn" style="flex:1;padding:8px 6px;font-size:12.5px;">⚡ 선착순 (1등 도착)</button>
           <button type="button" class="btn-secondary" id="pbModeLastBtn" style="flex:1;padding:8px 6px;font-size:12.5px;">🐢 꼴찌 우승 (마지막 도착)</button>
         </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="btn-primary" id="pbZoomFollowBtn" style="flex:1;padding:6px 6px;font-size:12px;">🎥 확대 중계 (카메라 추적)</button>
+          <button type="button" class="btn-secondary" id="pbZoomOverviewBtn" style="flex:1;padding:6px 6px;font-size:12px;">🔭 전체 축소 (전체 코스)</button>
+        </div>
+        <div id="pbCommentary" style="margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#1c1510;border:1px solid rgba(167,139,250,0.4);font-size:12px;font-weight:800;color:#e9d5ff;text-align:center;">🎙️ 중계 대기 중: 6구슬 동시 낙하를 눌러보세요!</div>
         <div style="text-align:center;margin-bottom:8px;">
           <canvas id="pinballCanvas" width="330" height="440" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border-radius:14px;border:2px solid #5b4682;background:radial-gradient(circle at 50% 15%, #23183d, #0f0b18);box-shadow:0 8px 24px rgba(0,0,0,0.45);"></canvas>
         </div>
@@ -6734,11 +6739,16 @@
   renderRacePickersAndBets();
   renderRaceFrame();
 
-  /* ── 🔮 길드 이벤트 · 6마리 몬스터 우르르 핀볼 ── */
+  /* ── 🔮 길드 이벤트 · 6마리 몬스터 우르르 핀볼 (롱코스 + 확대/축소 중계) ── */
+  const PB_WORLD_W = 330;
+  const PB_WORLD_H = 1120;
   const pbCanvas = document.getElementById('pinballCanvas');
   const pbCtx = pbCanvas ? pbCanvas.getContext('2d') : null;
   const pbModeFirstBtnEl = document.getElementById('pbModeFirstBtn');
   const pbModeLastBtnEl = document.getElementById('pbModeLastBtn');
+  const pbZoomFollowBtnEl = document.getElementById('pbZoomFollowBtn');
+  const pbZoomOverviewBtnEl = document.getElementById('pbZoomOverviewBtn');
+  const pbCommentaryEl = document.getElementById('pbCommentary');
   const pbOrderStripEl = document.getElementById('pbOrderStrip');
   const pbPickGridEl = document.getElementById('pbPickGrid');
   const pbBetInputEl = document.getElementById('pbBetInput');
@@ -6751,6 +6761,8 @@
   if (!Array.isArray(pbLogs)) pbLogs = [];
 
   let pbMode = 'first'; // 'first' | 'last'
+  let pbZoomMode = 'follow'; // 'follow' | 'overview'
+  let pbCamY = 0;
   let pbSelectedMob = 0;
 
   const pbMobImgs = RACE_MOBS.map(m => {
@@ -6758,6 +6770,14 @@
     im.src = m.img;
     return im;
   });
+
+  function renderPbZoomBtns() {
+    if (pbZoomFollowBtnEl) pbZoomFollowBtnEl.className = pbZoomMode === 'follow' ? 'btn-primary' : 'btn-secondary';
+    if (pbZoomOverviewBtnEl) pbZoomOverviewBtnEl.className = pbZoomMode === 'overview' ? 'btn-primary' : 'btn-secondary';
+  }
+  if (pbZoomFollowBtnEl) pbZoomFollowBtnEl.addEventListener('click', () => { pbZoomMode = 'follow'; renderPbZoomBtns(); drawPinballBoard(); });
+  if (pbZoomOverviewBtnEl) pbZoomOverviewBtnEl.addEventListener('click', () => { pbZoomMode = 'overview'; renderPbZoomBtns(); drawPinballBoard(); });
+  renderPbZoomBtns();
 
   function renderPbModeAndPick() {
     if (pbModeFirstBtnEl) pbModeFirstBtnEl.className = pbMode === 'first' ? 'btn-primary' : 'btn-secondary';
@@ -6771,8 +6791,8 @@
       ).join('');
     }
   }
-  if (pbModeFirstBtnEl) pbModeFirstBtnEl.addEventListener('click', () => { pbMode = 'first'; renderPbModeAndPick(); });
-  if (pbModeLastBtnEl) pbModeLastBtnEl.addEventListener('click', () => { pbMode = 'last'; renderPbModeAndPick(); });
+  if (pbModeFirstBtnEl) pbModeFirstBtnEl.addEventListener('click', () => { pbMode = 'first'; renderPbModeAndPick(); drawPinballBoard(); });
+  if (pbModeLastBtnEl) pbModeLastBtnEl.addEventListener('click', () => { pbMode = 'last'; renderPbModeAndPick(); drawPinballBoard(); });
   if (pbPickGridEl) {
     pbPickGridEl.addEventListener('click', e => {
       const btn = e.target.closest('.race-pick-btn');
@@ -6785,19 +6805,23 @@
 
   const pbPegs = [];
   if (pbCanvas) {
-    const W = pbCanvas.width;
-    for (let row = 0; row < 6; row++) {
+    const W = PB_WORLD_W;
+    for (let row = 0; row < 20; row++) {
       const cols = row % 2 === 0 ? 6 : 5;
-      const y = 92 + row * 42;
+      const y = 92 + row * 46;
       const spacing = 46;
       const startX = W / 2 - ((cols - 1) * spacing) / 2;
       for (let c = 0; c < cols; c++) {
-        pbPegs.push({ x: startX + c * spacing, y, r: 5.5, isBumper: false, flash: 0 });
+        pbPegs.push({ x: startX + c * spacing, y, r: 4, isBumper: false, flash: 0 });
       }
     }
-    pbPegs.push({ x: 82,  y: 196, r: 12, isBumper: true, flash: 0, color: '#ec4899' });
-    pbPegs.push({ x: 248, y: 196, r: 12, isBumper: true, flash: 0, color: '#ec4899' });
-    pbPegs.push({ x: 165, y: 284, r: 13, isBumper: true, flash: 0, color: '#10b981' });
+    pbPegs.push({ x: 82,  y: 210, r: 10, isBumper: true, flash: 0, color: '#ec4899' });
+    pbPegs.push({ x: 248, y: 210, r: 10, isBumper: true, flash: 0, color: '#ec4899' });
+    pbPegs.push({ x: 165, y: 390, r: 11, isBumper: true, flash: 0, color: '#10b981' });
+    pbPegs.push({ x: 88,  y: 580, r: 10, isBumper: true, flash: 0, color: '#f59e0b' });
+    pbPegs.push({ x: 242, y: 580, r: 10, isBumper: true, flash: 0, color: '#f59e0b' });
+    pbPegs.push({ x: 165, y: 765, r: 11, isBumper: true, flash: 0, color: '#ec4899' });
+    pbPegs.push({ x: 165, y: 950, r: 11, isBumper: true, flash: 0, color: '#10b981' });
   }
 
   let pbBalls = [];
@@ -6822,9 +6846,49 @@
 
   function drawPinballBoard() {
     if (!pbCtx || !pbCanvas) return;
-    const W = pbCanvas.width;
-    const H = pbCanvas.height;
-    pbCtx.clearRect(0, 0, W, H);
+    const CW = pbCanvas.width;
+    const CH = pbCanvas.height;
+    const W = PB_WORLD_W;
+    const H = PB_WORLD_H;
+    pbCtx.clearRect(0, 0, CW, CH);
+
+    pbCtx.save();
+    if (pbZoomMode === 'overview') {
+      const scale = CH / H;
+      const offsetX = (CW - W * scale) / 2;
+      pbCtx.translate(offsetX, 0);
+      pbCtx.scale(scale, scale);
+      // subtle course border in overview mode
+      pbCtx.strokeStyle = 'rgba(167,139,250,0.35)';
+      pbCtx.lineWidth = 3;
+      pbCtx.strokeRect(0, 0, W, H);
+    } else {
+      const zoom = 1.18;
+      let targetY = 0;
+      const active = pbBalls.filter(b => !b.finished);
+      if (active.length) {
+        active.sort((a, b) => pbActiveMode === 'last' ? (a.y - b.y) : (b.y - a.y));
+        targetY = active[0].y - (CH / zoom) * 0.45;
+      } else if (pbFinishOrder.length) {
+        targetY = H - CH / zoom;
+      }
+      const maxCamY = Math.max(0, H - CH / zoom);
+      targetY = Math.max(0, Math.min(maxCamY, targetY));
+      pbCamY += (targetY - pbCamY) * 0.14;
+      const offsetX = (CW - W * zoom) / 2;
+      pbCtx.translate(offsetX, -pbCamY * zoom);
+      pbCtx.scale(zoom, zoom);
+    }
+
+    // Distance markers
+    pbCtx.save();
+    pbCtx.font = 'bold 10px Jua, sans-serif';
+    pbCtx.fillStyle = 'rgba(255,255,255,0.22)';
+    for (let m = 200; m < H - 100; m += 200) {
+      pbCtx.fillRect(10, m, W - 20, 1);
+      pbCtx.fillText(Math.round((m / H) * 100) + '%', 14, m - 4);
+    }
+    pbCtx.restore();
 
     // Side funnel walls at bottom
     pbCtx.save();
@@ -6881,7 +6945,7 @@
       idx,
       x: 45 + idx * 48,
       y: 32,
-      r: 14,
+      r: 10.5,
       finished: false
     }));
 
@@ -6892,18 +6956,19 @@
       pbCtx.save();
       pbCtx.fillStyle = 'rgba(15, 11, 24, 0.85)';
       pbCtx.strokeStyle = m.color;
-      pbCtx.lineWidth = 2.2;
+      pbCtx.lineWidth = 2;
       pbCtx.shadowColor = m.color;
-      pbCtx.shadowBlur = 8;
+      pbCtx.shadowBlur = 7;
       pbCtx.beginPath();
       pbCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       pbCtx.fill();
       pbCtx.stroke();
       if (img && img.complete && img.naturalWidth > 0) {
-        pbCtx.drawImage(img, b.x - 11, b.y - 11, 22, 22);
+        pbCtx.drawImage(img, b.x - 8.5, b.y - 8.5, 17, 17);
       }
       pbCtx.restore();
     });
+    pbCtx.restore();
   }
   drawPinballBoard();
   pbMobImgs.forEach(im => { im.onload = drawPinballBoard; });
@@ -6916,8 +6981,8 @@
 
   function stepPinball() {
     if (!pbRunning || !pbCanvas) return;
-    const W = pbCanvas.width;
-    const H = pbCanvas.height;
+    const W = PB_WORLD_W;
+    const H = PB_WORLD_H;
     const subSteps = 3;
 
     for (let s = 0; s < subSteps; s++) {
@@ -6934,10 +6999,12 @@
         else if (b.x > W - b.r - 3) { b.x = W - b.r - 3; b.vx = -Math.abs(b.vx) * 0.78; }
 
         // Bottom funnel deflection
-        if (b.y > H - 72 && b.x < 88) {
-          b.vx += 0.35;
-        } else if (b.y > H - 72 && b.x > W - 88) {
-          b.vx -= 0.35;
+        if (b.y > H - 74 && b.x < 92) {
+          b.vx += 0.65;
+          b.vy += 0.14;
+        } else if (b.y > H - 74 && b.x > W - 92) {
+          b.vx -= 0.65;
+          b.vy += 0.14;
         }
 
         for (let pIdx = 0; pIdx < pbPegs.length; pIdx++) {
@@ -6991,6 +7058,24 @@
         }
       }
 
+      // Anti-stuck watchdog per frame
+      for (let i = 0; i < pbBalls.length; i++) {
+        const b = pbBalls[i];
+        if (b.finished) continue;
+        if (s === 0) {
+          const moved = Math.hypot(b.x - (b.prevX || b.x), b.y - (b.prevY || b.y));
+          if (moved < 0.7) b.stuckTicks = (b.stuckTicks || 0) + 1;
+          else b.stuckTicks = 0;
+          b.prevX = b.x;
+          b.prevY = b.y;
+          if (b.stuckTicks >= 16) {
+            b.vx = (Math.random() < 0.5 ? -3.4 : 3.4);
+            b.vy = -2.4;
+            b.stuckTicks = 0;
+          }
+        }
+      }
+
       // Check finish
       for (let i = 0; i < pbBalls.length; i++) {
         const b = pbBalls[i];
@@ -7008,6 +7093,21 @@
       }
     }
 
+    // Live commentary update
+    if (pbCommentaryEl && pbRunning) {
+      const active = pbBalls.filter(b => !b.finished);
+      if (active.length) {
+        const sorted = [...active].sort((a, b) => pbActiveMode === 'last' ? (a.y - b.y) : (b.y - a.y));
+        const leadMob = RACE_MOBS[sorted[0].idx];
+        const secondMob = sorted[1] ? RACE_MOBS[sorted[1].idx] : null;
+        if (pbActiveMode === 'last') {
+          pbCommentaryEl.innerHTML = '🎙️ 중계: <b style="color:' + leadMob.color + ';">' + leadMob.name + '</b> 꼴찌 수성 중!' + (secondMob ? (' (<span style="color:' + secondMob.color + ';">' + secondMob.name + '</span> 뒤따르는 중)') : '');
+        } else {
+          pbCommentaryEl.innerHTML = '🎙️ 중계: <b style="color:' + leadMob.color + ';">' + leadMob.name + '</b> 선두 질주!' + (secondMob ? (' (<span style="color:' + secondMob.color + ';">' + secondMob.name + '</span> 바짝 추격!)') : '');
+        }
+      }
+    }
+
     drawPinballBoard();
 
     if (pbFinishOrder.length >= RACE_MOBS.length) {
@@ -7018,6 +7118,10 @@
       const winMob = RACE_MOBS[winIdx];
       const won = pbActivePick === winIdx;
       const gain = (won && pbActiveBet > 0) ? (pbActiveBet * 4) : 0;
+
+      if (pbCommentaryEl) {
+        pbCommentaryEl.innerHTML = '🎙️ 중계 종료: 🏆 <b style="color:' + winMob.color + ';">' + winMob.name + '</b> 최종 우승!!';
+      }
 
       if (gain > 0) {
         bossCoins += gain;
@@ -7083,13 +7187,17 @@
         y: 26 + (Math.random() - 0.5) * 8,
         vx: (Math.random() - 0.5) * 2.2,
         vy: 0.6 + Math.random() * 0.8,
-        r: 14,
+        r: 10.5,
+        prevX: 0,
+        prevY: 0,
+        stuckTicks: 0,
         finished: false
       }));
       pbFinishOrder = [];
       pbActiveBet = bet;
       pbActivePick = pbSelectedMob;
       pbActiveMode = pbMode;
+      pbCamY = 0;
       pbRunning = true;
       pbLaunchBtnEl.disabled = true;
       if (pbAnimId) cancelAnimationFrame(pbAnimId);

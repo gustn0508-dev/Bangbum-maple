@@ -607,6 +607,45 @@
     box-shadow: 0 2px 10px rgba(245, 185, 53, 0.32);
   }
 
+  .btn-primary {
+    background: linear-gradient(135deg, #f5b935, #d97706);
+    color: #241407;
+    border: 1.5px solid #fde68a;
+    border-radius: 12px;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(245, 185, 53, 0.25);
+    transition: 0.15s;
+    -webkit-appearance: none;
+  }
+  .btn-secondary {
+    background: linear-gradient(180deg, #2d2118, #1c1510);
+    color: #f3e8d8;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    transition: 0.15s;
+    -webkit-appearance: none;
+  }
+  .btn-primary:active, .btn-secondary:active {
+    transform: scale(0.97);
+  }
+  .btn-primary:disabled, .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  select.input, input.input {
+    background: #1c1510;
+    color: #f3e8d8;
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    font-family: "Jua", "Pretendard", sans-serif;
+  }
+
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
 
@@ -2330,7 +2369,7 @@
         <div class="card-title"><span>🐌🍄 떡잎방범대 몬스터 경마 (6레인)</span></div>
         <div id="raceAdminPanel" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
           <button type="button" class="btn-primary" id="raceOpenBtn" style="flex:1;min-width:110px;padding:8px 10px;font-size:12.5px;">🏁 배팅 열기 (30초)</button>
-          <button type="button" class="btn-primary" id="raceStartNowBtn" style="flex:1;min-width:100px;padding:8px 10px;font-size:12.5px;background:linear-gradient(135deg,#059669,#10b981);">🚀 바로 출발!</button>
+          <button type="button" class="btn-primary" id="raceStartNowBtn" style="flex:1;min-width:100px;padding:8px 10px;font-size:12.5px;background:linear-gradient(135deg,#059669,#10b981);color:#ffffff;border-color:#6ee7b7;">🚀 바로 출발!</button>
           <button type="button" class="btn-secondary" id="raceResetBtn" style="padding:8px 12px;font-size:12.5px;">🔄 초기화</button>
         </div>
         <div id="raceGuestNotice" style="display:none;background:rgba(0,0,0,0.28);border:1px dashed var(--border);border-radius:10px;padding:7px 10px;margin-bottom:8px;font-size:12px;color:var(--muted);text-align:center;">
@@ -2380,29 +2419,31 @@
 
     <div id="evPinballPanel" style="display:none;">
       <section class="card">
-        <div class="card-title"><span>🔮 보스 코인 핀볼 (최대 10배 잭팟!)</span></div>
+        <div class="card-title"><span>🔮 6마리 몬스터 우르르 핀볼 (맞히면 4배!)</span></div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="btn-primary" id="pbModeFirstBtn" style="flex:1;padding:8px 6px;font-size:12.5px;">⚡ 선착순 (1등 도착)</button>
+          <button type="button" class="btn-secondary" id="pbModeLastBtn" style="flex:1;padding:8px 6px;font-size:12.5px;">🐢 꼴찌 우승 (마지막 도착)</button>
+        </div>
         <div style="text-align:center;margin-bottom:8px;">
-          <canvas id="pinballCanvas" width="330" height="430" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border-radius:14px;border:2px solid #5b4682;background:radial-gradient(circle at 50% 15%, #23183d, #0f0b18);box-shadow:0 8px 24px rgba(0,0,0,0.45);"></canvas>
+          <canvas id="pinballCanvas" width="330" height="440" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border-radius:14px;border:2px solid #5b4682;background:radial-gradient(circle at 50% 15%, #23183d, #0f0b18);box-shadow:0 8px 24px rgba(0,0,0,0.45);"></canvas>
         </div>
 
+        <div id="pbOrderStrip" style="display:none;margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#1c1510;border:1px solid var(--border);font-size:12px;color:#e8dfd2;text-align:center;line-height:1.5;"></div>
         <div id="pbResultBanner" style="display:none;margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,216,117,0.14);border:1px solid rgba(255,216,117,0.45);font-size:13px;font-weight:800;color:#ffd875;text-align:center;"></div>
 
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px;">
-            <span style="color:#c4b5fd;font-weight:800;">🎯 발사 위치 조절 (좌 ↔ 우)</span>
-            <span id="pbDropPosText" style="color:var(--gold-bright);font-weight:800;">중앙 (50%)</span>
-          </div>
-          <input type="range" id="pbDropRange" min="12" max="88" value="50" style="width:100%;accent-color:#f5b935;margin-bottom:8px;" />
+          <div style="font-size:12.5px;font-weight:800;color:#ffd875;margin-bottom:4px;">🎟️ 1~6번 몬스터 구슬 선택 (0코인 무료도 가능!)</div>
+          <div class="race-pick-grid" id="pbPickGrid"></div>
 
-          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px;">
+          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0;">
             <button type="button" class="btn-secondary pb-amt-btn" data-amt="0" style="padding:6px 9px;font-size:11.5px;">0개(무료)</button>
             <button type="button" class="btn-secondary pb-amt-btn" data-amt="5" style="padding:6px 9px;font-size:11.5px;">5🪙</button>
             <button type="button" class="btn-secondary pb-amt-btn" data-amt="10" style="padding:6px 9px;font-size:11.5px;">10🪙</button>
             <button type="button" class="btn-secondary pb-amt-btn" data-amt="20" style="padding:6px 9px;font-size:11.5px;">20🪙</button>
             <button type="button" class="btn-secondary pb-amt-btn" data-amt="50" style="padding:6px 9px;font-size:11.5px;">50🪙</button>
-            <input type="number" id="pbBetInput" class="input" min="0" max="99999" value="5" style="width:66px;padding:5px 7px;font-size:12px;text-align:center;" />
+            <input type="number" id="pbBetInput" class="input" min="0" max="99999" value="0" style="width:66px;padding:5px 7px;font-size:12px;text-align:center;" />
           </div>
-          <button type="button" class="btn-primary" id="pbLaunchBtn" style="width:100%;padding:10px;font-size:13.5px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;">🔮 구슬 발사하기!</button>
+          <button type="button" class="btn-primary" id="pbLaunchBtn" style="width:100%;padding:10px;font-size:13.5px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;">🔮 6구슬 동시 낙하!</button>
         </div>
       </section>
 
@@ -6595,11 +6636,13 @@
   renderRacePickersAndBets();
   renderRaceFrame();
 
-  /* ── 🔮 길드 이벤트 · 보스 코인 핀볼 ── */
+  /* ── 🔮 길드 이벤트 · 6마리 몬스터 우르르 핀볼 ── */
   const pbCanvas = document.getElementById('pinballCanvas');
   const pbCtx = pbCanvas ? pbCanvas.getContext('2d') : null;
-  const pbDropRangeEl = document.getElementById('pbDropRange');
-  const pbDropPosTextEl = document.getElementById('pbDropPosText');
+  const pbModeFirstBtnEl = document.getElementById('pbModeFirstBtn');
+  const pbModeLastBtnEl = document.getElementById('pbModeLastBtn');
+  const pbOrderStripEl = document.getElementById('pbOrderStrip');
+  const pbPickGridEl = document.getElementById('pbPickGrid');
   const pbBetInputEl = document.getElementById('pbBetInput');
   const pbLaunchBtnEl = document.getElementById('pbLaunchBtn');
   const pbResultBannerEl = document.getElementById('pbResultBanner');
@@ -6609,42 +6652,68 @@
   let pbLogs = loadJSON(KEY_PB_LOGS, []);
   if (!Array.isArray(pbLogs)) pbLogs = [];
 
-  const PB_SLOTS = [
-    { mult: 0,   label: '0x',   color: '#475569' },
-    { mult: 1.5, label: '1.5x', color: '#3b82f6' },
-    { mult: 0.5, label: '0.5x', color: '#64748b' },
-    { mult: 10,  label: '10x👑', color: '#f59e0b' },
-    { mult: 0.5, label: '0.5x', color: '#64748b' },
-    { mult: 1.5, label: '1.5x', color: '#3b82f6' },
-    { mult: 0,   label: '0x',   color: '#475569' }
-  ];
+  let pbMode = 'first'; // 'first' | 'last'
+  let pbSelectedMob = 0;
+
+  const pbMobImgs = RACE_MOBS.map(m => {
+    const im = new Image();
+    im.src = m.img;
+    return im;
+  });
+
+  function renderPbModeAndPick() {
+    if (pbModeFirstBtnEl) pbModeFirstBtnEl.className = pbMode === 'first' ? 'btn-primary' : 'btn-secondary';
+    if (pbModeLastBtnEl) pbModeLastBtnEl.className = pbMode === 'last' ? 'btn-primary' : 'btn-secondary';
+    if (pbPickGridEl) {
+      pbPickGridEl.innerHTML = RACE_MOBS.map((m, idx) =>
+        '<button type="button" class="race-pick-btn' + (pbSelectedMob === idx ? ' active' : '') + '" data-pbmob="' + idx + '">' +
+          '<img src="' + m.img + '" alt="">' +
+          '<span style="color:' + m.color + ';">' + (idx + 1) + '. ' + m.name + '</span>' +
+        '</button>'
+      ).join('');
+    }
+  }
+  if (pbModeFirstBtnEl) pbModeFirstBtnEl.addEventListener('click', () => { pbMode = 'first'; renderPbModeAndPick(); });
+  if (pbModeLastBtnEl) pbModeLastBtnEl.addEventListener('click', () => { pbMode = 'last'; renderPbModeAndPick(); });
+  if (pbPickGridEl) {
+    pbPickGridEl.addEventListener('click', e => {
+      const btn = e.target.closest('.race-pick-btn');
+      if (!btn) return;
+      pbSelectedMob = parseInt(btn.dataset.pbmob || '0', 10) || 0;
+      renderPbModeAndPick();
+    });
+  }
+  renderPbModeAndPick();
 
   const pbPegs = [];
   if (pbCanvas) {
     const W = pbCanvas.width;
-    // 7 rows of staggered pegs
-    for (let row = 0; row < 7; row++) {
-      const cols = row % 2 === 0 ? 7 : 6;
-      const y = 86 + row * 38;
-      const spacing = 42;
+    for (let row = 0; row < 6; row++) {
+      const cols = row % 2 === 0 ? 6 : 5;
+      const y = 92 + row * 42;
+      const spacing = 46;
       const startX = W / 2 - ((cols - 1) * spacing) / 2;
       for (let c = 0; c < cols; c++) {
         pbPegs.push({ x: startX + c * spacing, y, r: 5.5, isBumper: false, flash: 0 });
       }
     }
-    // 3 bouncy bonus bumpers in mid-board
-    pbPegs.push({ x: 85,  y: 185, r: 12, isBumper: true, flash: 0, color: '#ec4899' });
-    pbPegs.push({ x: 245, y: 185, r: 12, isBumper: true, flash: 0, color: '#ec4899' });
-    pbPegs.push({ x: 165, y: 260, r: 13, isBumper: true, flash: 0, color: '#10b981' });
+    pbPegs.push({ x: 82,  y: 196, r: 12, isBumper: true, flash: 0, color: '#ec4899' });
+    pbPegs.push({ x: 248, y: 196, r: 12, isBumper: true, flash: 0, color: '#ec4899' });
+    pbPegs.push({ x: 165, y: 284, r: 13, isBumper: true, flash: 0, color: '#10b981' });
   }
 
-  let pbBall = null;
+  let pbBalls = [];
+  let pbFinishOrder = [];
+  let pbActiveBet = 0;
+  let pbActivePick = 0;
+  let pbActiveMode = 'first';
+  let pbRunning = false;
   let pbAnimId = null;
 
   function renderPbLogs() {
     if (!pbLogListEl) return;
     if (!pbLogs.length) {
-      pbLogListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px;">아직 핀볼 기록이 없어요. 첫 구슬을 쏴보세요!</div>';
+      pbLogListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px;">아직 핀볼 기록이 없어요. 6구슬을 떨어트려 보세요!</div>';
       return;
     }
     pbLogListEl.innerHTML = pbLogs.slice(0, 12).map(it =>
@@ -6659,23 +6728,30 @@
     const H = pbCanvas.height;
     pbCtx.clearRect(0, 0, W, H);
 
-    // Drop preview marker
-    const dropPct = pbDropRangeEl ? (parseInt(pbDropRangeEl.value, 10) || 50) : 50;
-    const dropX = (dropPct / 100) * W;
-    if (!pbBall) {
-      pbCtx.save();
-      pbCtx.strokeStyle = 'rgba(245,185,53,0.45)';
-      pbCtx.setLineDash([4, 4]);
-      pbCtx.beginPath();
-      pbCtx.moveTo(dropX, 26);
-      pbCtx.lineTo(dropX, 66);
-      pbCtx.stroke();
-      pbCtx.fillStyle = '#fde68a';
-      pbCtx.beginPath();
-      pbCtx.arc(dropX, 24, 7, 0, Math.PI * 2);
-      pbCtx.fill();
-      pbCtx.restore();
-    }
+    // Side funnel walls at bottom
+    pbCtx.save();
+    pbCtx.strokeStyle = 'rgba(167,139,250,0.45)';
+    pbCtx.lineWidth = 4;
+    pbCtx.beginPath();
+    pbCtx.moveTo(0, H - 72);
+    pbCtx.lineTo(84, H - 36);
+    pbCtx.moveTo(W, H - 72);
+    pbCtx.lineTo(W - 84, H - 36);
+    pbCtx.stroke();
+    pbCtx.restore();
+
+    // Goal finish line
+    pbCtx.save();
+    pbCtx.fillStyle = 'rgba(245,185,53,0.16)';
+    pbCtx.fillRect(84, H - 36, W - 168, 32);
+    pbCtx.strokeStyle = '#ffd875';
+    pbCtx.lineWidth = 2;
+    pbCtx.strokeRect(84, H - 36, W - 168, 32);
+    pbCtx.fillStyle = '#fde68a';
+    pbCtx.font = 'bold 12px Jua, sans-serif';
+    pbCtx.textAlign = 'center';
+    pbCtx.fillText('🏁 GOAL · ' + (pbMode === 'first' ? '선착순 1등' : '꼴찌 우승'), W / 2, H - 15);
+    pbCtx.restore();
 
     // Pegs & bumpers
     pbPegs.forEach(p => {
@@ -6702,47 +6778,38 @@
       pbCtx.restore();
     });
 
-    // Bottom 7 slots
-    const slotW = W / PB_SLOTS.length;
-    const slotY = H - 46;
-    PB_SLOTS.forEach((s, idx) => {
-      const sx = idx * slotW;
-      pbCtx.fillStyle = s.color;
-      pbCtx.globalAlpha = 0.85;
-      pbCtx.fillRect(sx + 2, slotY, slotW - 4, 40);
-      pbCtx.globalAlpha = 1;
-      pbCtx.strokeStyle = 'rgba(255,255,255,0.25)';
-      pbCtx.strokeRect(sx + 2, slotY, slotW - 4, 40);
-      pbCtx.fillStyle = '#ffffff';
-      pbCtx.font = 'bold 11.5px Jua, sans-serif';
-      pbCtx.textAlign = 'center';
-      pbCtx.fillText(s.label, sx + slotW / 2, slotY + 24);
-    });
+    // Draw 6 monster marbles (preview at top if idle, or live positions)
+    const list = pbBalls.length ? pbBalls : RACE_MOBS.map((m, idx) => ({
+      idx,
+      x: 45 + idx * 48,
+      y: 32,
+      r: 14,
+      finished: false
+    }));
 
-    // Active ball
-    if (pbBall) {
+    list.forEach(b => {
+      if (b.finished) return;
+      const m = RACE_MOBS[b.idx];
+      const img = pbMobImgs[b.idx];
       pbCtx.save();
-      pbCtx.fillStyle = '#ffd875';
-      pbCtx.shadowColor = '#f59e0b';
-      pbCtx.shadowBlur = 12;
+      pbCtx.fillStyle = 'rgba(15, 11, 24, 0.85)';
+      pbCtx.strokeStyle = m.color;
+      pbCtx.lineWidth = 2.2;
+      pbCtx.shadowColor = m.color;
+      pbCtx.shadowBlur = 8;
       pbCtx.beginPath();
-      pbCtx.arc(pbBall.x, pbBall.y, pbBall.r, 0, Math.PI * 2);
+      pbCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       pbCtx.fill();
-      pbCtx.strokeStyle = '#ffffff';
-      pbCtx.lineWidth = 1.5;
       pbCtx.stroke();
+      if (img && img.complete && img.naturalWidth > 0) {
+        pbCtx.drawImage(img, b.x - 11, b.y - 11, 22, 22);
+      }
       pbCtx.restore();
-    }
+    });
   }
   drawPinballBoard();
+  pbMobImgs.forEach(im => { im.onload = drawPinballBoard; });
 
-  if (pbDropRangeEl) {
-    pbDropRangeEl.addEventListener('input', () => {
-      const v = parseInt(pbDropRangeEl.value, 10) || 50;
-      if (pbDropPosTextEl) pbDropPosTextEl.textContent = (v < 38 ? '왼쪽' : (v > 62 ? '오른쪽' : '중앙')) + ' (' + v + '%)';
-      drawPinballBoard();
-    });
-  }
   document.querySelectorAll('.pb-amt-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       if (pbBetInputEl) pbBetInputEl.value = btn.dataset.amt || '0';
@@ -6750,81 +6817,133 @@
   });
 
   function stepPinball() {
-    if (!pbBall || !pbCanvas) return;
+    if (!pbRunning || !pbCanvas) return;
     const W = pbCanvas.width;
     const H = pbCanvas.height;
     const subSteps = 3;
-    for (let s = 0; s < subSteps; s++) {
-      pbBall.vy += 0.14;
-      pbBall.vx *= 0.996;
-      pbBall.x += pbBall.vx / subSteps;
-      pbBall.y += pbBall.vy / subSteps;
 
-      if (pbBall.x < pbBall.r + 4) {
-        pbBall.x = pbBall.r + 4;
-        pbBall.vx = Math.abs(pbBall.vx) * 0.78;
-      } else if (pbBall.x > W - pbBall.r - 4) {
-        pbBall.x = W - pbBall.r - 4;
-        pbBall.vx = -Math.abs(pbBall.vx) * 0.78;
+    for (let s = 0; s < subSteps; s++) {
+      // Move & wall/peg collide each active ball
+      for (let i = 0; i < pbBalls.length; i++) {
+        const b = pbBalls[i];
+        if (b.finished) continue;
+        b.vy += 0.13;
+        b.vx *= 0.995;
+        b.x += b.vx / subSteps;
+        b.y += b.vy / subSteps;
+
+        if (b.x < b.r + 3) { b.x = b.r + 3; b.vx = Math.abs(b.vx) * 0.78; }
+        else if (b.x > W - b.r - 3) { b.x = W - b.r - 3; b.vx = -Math.abs(b.vx) * 0.78; }
+
+        // Bottom funnel deflection
+        if (b.y > H - 72 && b.x < 88) {
+          b.vx += 0.35;
+        } else if (b.y > H - 72 && b.x > W - 88) {
+          b.vx -= 0.35;
+        }
+
+        for (let pIdx = 0; pIdx < pbPegs.length; pIdx++) {
+          const p = pbPegs[pIdx];
+          const dx = b.x - p.x;
+          const dy = b.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = b.r + p.r;
+          if (dist < minDist && dist > 0.001) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            b.x = p.x + nx * (minDist + 0.5);
+            b.y = p.y + ny * (minDist + 0.5);
+            const dot = b.vx * nx + b.vy * ny;
+            const rest = p.isBumper ? 1.15 : 0.72;
+            b.vx = (b.vx - 2 * dot * nx) * rest + (Math.random() - 0.5) * 0.5;
+            b.vy = (b.vy - 2 * dot * ny) * rest;
+            if (Math.hypot(b.vx, b.vy) < 0.45) b.vx += (Math.random() < 0.5 ? -1.3 : 1.3);
+            p.flash = 8;
+            if (p.isBumper && s === 0) playTick();
+          }
+        }
       }
 
-      pbPegs.forEach(p => {
-        const dx = pbBall.x - p.x;
-        const dy = pbBall.y - p.y;
-        const dist = Math.hypot(dx, dy);
-        const minDist = pbBall.r + p.r;
-        if (dist < minDist && dist > 0.001) {
-          const nx = dx / dist;
-          const ny = dy / dist;
-          pbBall.x = p.x + nx * (minDist + 0.5);
-          pbBall.y = p.y + ny * (minDist + 0.5);
-          const dot = pbBall.vx * nx + pbBall.vy * ny;
-          const restitution = p.isBumper ? 1.15 : 0.72;
-          pbBall.vx = (pbBall.vx - 2 * dot * nx) * restitution + (Math.random() - 0.5) * 0.45;
-          pbBall.vy = (pbBall.vy - 2 * dot * ny) * restitution;
-          if (Math.abs(pbBall.vx) < 0.25 && Math.abs(pbBall.vy) < 0.4) {
-            pbBall.vx += (Math.random() < 0.5 ? -1.2 : 1.2);
+      // Ball-to-ball elastic collision
+      for (let i = 0; i < pbBalls.length; i++) {
+        const a = pbBalls[i];
+        if (a.finished) continue;
+        for (let j = i + 1; j < pbBalls.length; j++) {
+          const b = pbBalls[j];
+          if (b.finished) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = a.r + b.r;
+          if (dist < minDist && dist > 0.001) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = (minDist - dist) * 0.5 + 0.2;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            b.x += nx * overlap; b.y += ny * overlap;
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+            if (velAlongNormal < 0) {
+              const imp = -1.75 * velAlongNormal * 0.5;
+              a.vx -= imp * nx; a.vy -= imp * ny;
+              b.vx += imp * nx; b.vy += imp * ny;
+            }
           }
-          p.flash = 8;
-          if (p.isBumper) playTick();
         }
-      });
+      }
+
+      // Check finish
+      for (let i = 0; i < pbBalls.length; i++) {
+        const b = pbBalls[i];
+        if (!b.finished && b.y >= H - 36) {
+          b.finished = true;
+          pbFinishOrder.push(b.idx);
+          playTick();
+          if (pbOrderStripEl) {
+            pbOrderStripEl.style.display = '';
+            pbOrderStripEl.innerHTML = '도착 순위: ' + pbFinishOrder.map((idx, r) =>
+              '<b style="color:' + RACE_MOBS[idx].color + ';">' + (r + 1) + '등 ' + RACE_MOBS[idx].name + '</b>'
+            ).join(' → ');
+          }
+        }
+      }
     }
 
     drawPinballBoard();
 
-    if (pbBall.y >= H - 46) {
-      const slotW = W / PB_SLOTS.length;
-      const idx = Math.max(0, Math.min(PB_SLOTS.length - 1, Math.floor(pbBall.x / slotW)));
-      const slot = PB_SLOTS[idx];
-      const bet = pbBall.bet;
-      const gain = bet > 0 ? Math.floor(bet * slot.mult) : 0;
-      pbBall = null;
+    if (pbFinishOrder.length >= RACE_MOBS.length) {
+      pbRunning = false;
       if (pbLaunchBtnEl) pbLaunchBtnEl.disabled = false;
+
+      const winIdx = pbActiveMode === 'last' ? pbFinishOrder[pbFinishOrder.length - 1] : pbFinishOrder[0];
+      const winMob = RACE_MOBS[winIdx];
+      const won = pbActivePick === winIdx;
+      const gain = (won && pbActiveBet > 0) ? (pbActiveBet * 4) : 0;
 
       if (gain > 0) {
         bossCoins += gain;
         localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
         updateCoinBadge();
       }
-      if (slot.mult >= 2) playWin();
-      else playTick();
+      if (won) playWin();
 
+      const modeTxt = pbActiveMode === 'last' ? '🐢 꼴찌 우승' : '⚡ 선착순 1등';
       if (pbResultBannerEl) {
         pbResultBannerEl.style.display = '';
-        if (bet > 0) {
-          pbResultBannerEl.textContent = slot.mult >= 1
-            ? ('🎉 [' + slot.label + '] 당첨! +' + gain + '🪙 획득! (보유: ' + bossCoins + '개)')
-            : ('😢 [' + slot.label + '] ' + (gain > 0 ? ('+' + gain + '🪙 회수') : '꽝...') + ' (보유: ' + bossCoins + '개)');
+        if (pbActiveBet > 0) {
+          pbResultBannerEl.textContent = won
+            ? ('🎉 [' + modeTxt + '] ' + winMob.name + ' 적중!! +' + gain + '🪙 획득! (보유: ' + bossCoins + '개)')
+            : ('😢 [' + modeTxt + '] 우승은 ' + winMob.name + '! (-' + pbActiveBet + '🪙)');
         } else {
-          pbResultBannerEl.textContent = '🔮 무료 연습 결과: [' + slot.label + '] 칸 도착!';
+          pbResultBannerEl.textContent = '🔮 [' + modeTxt + '] 우승: ' + winMob.name + (won ? ' (무료 응원 적중! 🎉)' : '');
         }
       }
 
       const logItem = {
         nick: (savedNick || '익명').trim(),
-        label: slot.label,
-        bet,
+        label: modeTxt + ' · ' + winMob.name + (won ? ' 적중' : ''),
+        bet: pbActiveBet,
         gain,
         time: nowStr()
       };
@@ -6833,7 +6952,6 @@
       localStorage.setItem(KEY_PB_LOGS, JSON.stringify(pbLogs));
       renderPbLogs();
       if (typeof window.__pushPinballLog === 'function') window.__pushPinballLog(pbLogs);
-      drawPinballBoard();
       return;
     }
 
@@ -6842,7 +6960,7 @@
 
   if (pbLaunchBtnEl) {
     pbLaunchBtnEl.addEventListener('click', () => {
-      if (pbBall || !pbCanvas) return;
+      if (pbRunning || !pbCanvas) return;
       const bet = Math.max(0, parseInt((pbBetInputEl && pbBetInputEl.value) || '0', 10) || 0);
       if (bet > bossCoins) {
         if (pbResultBannerEl) {
@@ -6857,9 +6975,24 @@
         updateCoinBadge();
       }
       if (pbResultBannerEl) pbResultBannerEl.style.display = 'none';
-      const dropPct = pbDropRangeEl ? (parseInt(pbDropRangeEl.value, 10) || 50) : 50;
-      const startX = (dropPct / 100) * pbCanvas.width + (Math.random() - 0.5) * 4;
-      pbBall = { x: startX, y: 24, vx: (Math.random() - 0.5) * 0.9, vy: 1.2, r: 7.5, bet };
+      if (pbOrderStripEl) { pbOrderStripEl.style.display = 'none'; pbOrderStripEl.innerHTML = ''; }
+
+      // Shuffle starting slots slightly so positions are fair every round
+      const slots = [45, 93, 141, 189, 237, 285].sort(() => Math.random() - 0.5);
+      pbBalls = RACE_MOBS.map((_, idx) => ({
+        idx,
+        x: slots[idx] + (Math.random() - 0.5) * 8,
+        y: 26 + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: 0.6 + Math.random() * 0.8,
+        r: 14,
+        finished: false
+      }));
+      pbFinishOrder = [];
+      pbActiveBet = bet;
+      pbActivePick = pbSelectedMob;
+      pbActiveMode = pbMode;
+      pbRunning = true;
       pbLaunchBtnEl.disabled = true;
       if (pbAnimId) cancelAnimationFrame(pbAnimId);
       pbAnimId = requestAnimationFrame(stepPinball);

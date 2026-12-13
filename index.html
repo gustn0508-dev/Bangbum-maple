@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131920';
+  var APP_VER = '202612131930';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2020,8 +2020,13 @@
   </header>
 
   <div id="coopCallBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,rgba(245,158,11,0.22),rgba(239,68,68,0.22));border:1.5px solid #f59e0b;border-radius:12px;padding:9px 12px;margin-bottom:10px;">
-    <div style="font-size:12.5px;font-weight:800;color:#ffe27a;">🦁 동접자 <span id="coopBannerCnt">5</span>명 돌파! 사자왕 반레온 출현!</div>
+    <div id="coopBannerMsg" style="font-size:12.5px;font-weight:800;color:#ffe27a;">🦁 동접자 <span id="coopBannerCnt">3</span>명 돌파! 사자왕 반레온 출현!</div>
     <button type="button" class="btn-primary" id="coopJoinBtn" style="padding:7px 12px;font-size:12px;white-space:nowrap;">🦁 반레온 보스 참여하기 !</button>
+  </div>
+
+  <div id="idleRewardBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,rgba(16,185,129,0.2),rgba(56,189,248,0.18));border:1.5px solid #34d399;border-radius:12px;padding:9px 12px;margin-bottom:10px;">
+    <div id="idleRewardMsg" style="font-size:12.5px;font-weight:800;color:#6ee7b7;">⏳ 방치 보상 도착!</div>
+    <button type="button" class="btn-primary" id="idleClaimBtn" style="padding:7px 12px;font-size:12px;white-space:nowrap;">🪙 보상 받기</button>
   </div>
 
   <div class="top1-alert" id="top1Alert">
@@ -2860,6 +2865,11 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.65);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">⏳ 패치노트 v1.21 (반레온 실시간 전체 알림 &amp; 방치 보상)</div>
+          • <b>🦁 반레온 진행 중 전체 알림</b>: 반레온 레이드가 진행 중이면 다른 탭을 보거나 새로 접속한 유저에게도 상단 실시간 참여 배너 표시!<br>
+          • <b>⏳ 방치 보상 (최대 12시간)</b>: 1분 이상 자리를 비웠다 돌아오면 진행 보스 수·방치 시간에 따라 <b>🪙 보스 코인</b> 지급!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.6);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">🔧 패치노트 v1.20 (강화 중인 장비 자동 저장)</div>
           • <b>💾 강화 상태 자동 저장</b>: 작 도중 반레온·보스 레이드를 다녀오거나 패치 새로고침이 되어도 <b>강화 중이던 장비와 작 현황이 그대로 유지</b>됩니다!
@@ -9314,6 +9324,16 @@
         openVonLeonInviteModal();
       }
       if (coopCallBannerEl) coopCallBannerEl.style.display = (coopActive || canStart) && !coopKilled && !inCd ? 'flex' : 'none';
+      const coopBannerMsgEl = document.getElementById('coopBannerMsg');
+      if (coopBannerMsgEl) {
+        if (coopActive && !coopKilled) {
+          const hpPct = Math.max(0, Math.min(100, (coopHp / getCoopMaxHp()) * 100)).toFixed(0);
+          const diffLbl = (COOP_DIFFS[curCoopDiff] && COOP_DIFFS[curCoopDiff].label) || '초급';
+          coopBannerMsgEl.innerHTML = '🦁 <b>' + diffLbl + ' 반레온 레이드 진행 중!</b> (남은 HP ' + hpPct + '% · 동접 ' + currentOnlineCount + '명)';
+        } else {
+          coopBannerMsgEl.innerHTML = '🦁 동접자 <span id="coopBannerCnt">' + currentOnlineCount + '</span>명 돌파! 사자왕 반레온 출현!';
+        }
+      }
       if (coopBannerCntEl) coopBannerCntEl.textContent = String(currentOnlineCount);
       if (coopResetBtnEl) {
         const myN = (savedNick || '익명').trim();
@@ -9550,6 +9570,17 @@
           syncCoopGateUI();
         }
       })
+      .on('broadcast', { event: 'sync_state' }, p => {
+        const pl = p && p.payload;
+        if (!pl || !pl.active || coopActive) return;
+        if (pl.diff && COOP_DIFFS[pl.diff]) curCoopDiff = pl.diff;
+        if (typeof pl.hp === 'number') coopHp = Math.min(coopHp, pl.hp);
+        if (typeof pl.raidEndAt === 'number' && pl.raidEndAt > Date.now()) coopRaidEndAt = pl.raidEndAt;
+        coopActive = true;
+        coopKilled = false;
+        syncCoopGateUI();
+        renderCoopRaidUI();
+      })
       .on('broadcast', { event: 'reset' }, p => {
         if (p && p.payload && p.payload.diff && COOP_DIFFS[p.payload.diff]) curCoopDiff = p.payload.diff;
         coopCooldownUntil = 0;
@@ -9749,6 +9780,43 @@
         coopCh.send({ type: 'broadcast', event: 'reset', payload: { diff: curCoopDiff, raidEndAt: coopRaidEndAt } });
       });
     }
+    setInterval(() => {
+      if (coopActive && !coopKilled && coopHp > 0 && coopRaidEndAt > Date.now()) {
+        coopCh.send({ type: 'broadcast', event: 'sync_state', payload: { active: true, diff: curCoopDiff, hp: coopHp, raidEndAt: coopRaidEndAt } });
+      }
+    }, 4000);
+
+    (function initIdleReward() {
+      const KEY_IDLE_TS = 'maple_idle_last_ts_v1';
+      const now = Date.now();
+      const prevTs = Number(localStorage.getItem(KEY_IDLE_TS) || 0);
+      localStorage.setItem(KEY_IDLE_TS, String(now));
+      setInterval(() => { localStorage.setItem(KEY_IDLE_TS, String(Date.now())); }, 5000);
+      if (!prevTs || now - prevTs < 60000) return;
+      const awayMs = Math.min(12 * 3600 * 1000, now - prevTs);
+      const awayMin = Math.floor(awayMs / 60000);
+      const myPower = getPresetHitDmg(activePresetIdx);
+      const ratePer15m = Math.min(5, Math.max(1, 1 + Math.floor(Math.log10(Math.max(500, myPower) / 500) * 1.8)));
+      const rewardCoins = Math.max(1, Math.min(80, Math.round((awayMin / 15) * ratePer15m) || 1));
+      const banner = document.getElementById('idleRewardBanner');
+      const msgEl = document.getElementById('idleRewardMsg');
+      const claimBtn = document.getElementById('idleClaimBtn');
+      if (banner && msgEl && claimBtn) {
+        const hrs = Math.floor(awayMin / 60);
+        const mins = awayMin % 60;
+        const timeTxt = hrs > 0 ? (hrs + '시간 ' + mins + '분') : (mins + '분');
+        msgEl.innerHTML = '⏳ <b>' + timeTxt + ' 방치 보상</b> (전투력 ' + myPower.toLocaleString() + ' 비례) → <b>🪙 보스 코인 +' + rewardCoins + '개</b>';
+        banner.style.display = 'flex';
+        claimBtn.addEventListener('click', () => {
+          banner.style.display = 'none';
+          bossCoins += rewardCoins;
+          localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+          updateCoinBadge();
+          try { spawnCoins(); } catch (_) {}
+        });
+      }
+    })();
+
     syncCoopGateUI();
     renderCoopRaidUI();
   }

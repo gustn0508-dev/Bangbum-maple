@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131815';
+  var APP_VER = '202612131820';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -3728,9 +3728,13 @@
     localStorage.setItem('maple_cape_backfill_v1', '1');
   }
   function isBossDropConsumable(eqKey) {
+    if (eqKey === 'cape_icarus' || eqKey === 'cape_dokkaebi') return false;
     return !!(eqKey && (eqKey in EQUIP_UNLOCK_REQ));
   }
   function isEquipUnlocked(eqKey) {
+    if (eqKey === 'cape_icarus' || eqKey === 'cape_dokkaebi') {
+      return clearedBosses.includes(EQUIP_UNLOCK_REQ[eqKey].boss);
+    }
     if (isBossDropConsumable(eqKey)) return (bossDrops[eqKey] || 0) > 0;
     if (eqKey && (eqKey.startsWith('rv_') || eqKey.startsWith('tl_'))) {
       return unlockedWeapons.includes(eqKey);
@@ -6554,7 +6558,7 @@
           raidResultBannerEl.textContent += ' · ⏰ 파풀마 미드랍 (25%)';
         }
       }
-      const bossOwnKeys = Object.keys(EQUIP_UNLOCK_REQ).filter(k => EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey);
+      const bossOwnKeys = Object.keys(EQUIP_UNLOCK_REQ).filter(k => EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey && isBossDropConsumable(k));
       if (bossOwnKeys.length) {
         const keysToGrant = (curRaidBossKey === 'jrbalrog')
           ? [bossOwnKeys[Math.floor(Math.random() * bossOwnKeys.length)]]

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132055';
+  var APP_VER = '202612132100';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2934,6 +2934,11 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.65);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">🎒 패치노트 v1.27 (장비창 4×5 슬롯 재배치 &amp; 어깨·칭호칸 추가)</div>
+          • <b>🎒 장비창 4×5 배치 개편</b>: 눈/모자/어깨/귀 · 얼굴/상의/목1/무기 · 망토/하의/목2/보조 · 장갑/허리/반1/반2 · 칭호/신발/반3/반4!<br>
+          • <b>🏅 칭호칸 추가</b>: 장비창 5행 1칸에서 내가 모은 칭호(최초/최단/전쟁광/최초의 정점) 확인·장착 가능!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.7);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">🛡️ 패치노트 v1.26 (보조무기 슬롯 &amp; 머쉬맘 최초 처치 직업별 보조무기 5종)</div>
           • <b>🛡️ 장비창 보조무기 슬롯 오픈</b>: 전 직업 공통으로 무기 아래 보조무기 슬롯 활성화!<br>
@@ -4293,30 +4298,32 @@
   const GEAR_SLOT_META = [
     { slot: 'hat',      label: '🧢 모자',     icon: '🧢', active: true },
     { slot: 'eye',      label: '👓 눈장식',   icon: '👓', active: true },
+    { slot: 'shoulder', label: '🛡️ 견장',     icon: '🛡️', active: false },
     { slot: 'face',     label: '❄️ 얼굴장식', icon: '❄️', active: true },
     { slot: 'ear',      label: '💎 귀고리',   icon: '💎', active: true },
     { slot: 'pendant1', label: '📿 목걸이 1', icon: '📿', active: true },
     { slot: 'pendant2', label: '📿 목걸이 2', icon: '📿', active: true },
     { slot: 'top',      label: '👕 상의·전신', icon: '👕', active: false },
     { slot: 'bottom',   label: '👖 하의',     icon: '👖', active: false },
-    { slot: 'cape',      label: '🦇 망토',     icon: '🦇', active: true },
-    { slot: 'weapon',    label: '⚔️ 무기',     icon: '⚔️', active: true },
+    { slot: 'cape',     label: '🦇 망토',     icon: '🦇', active: true },
+    { slot: 'weapon',   label: '⚔️ 무기',     icon: '⚔️', active: true },
     { slot: 'subweapon', label: '🛡️ 보조무기', icon: '🛡️', active: true },
-    { slot: 'glove',     label: '🧤 장갑',     icon: '🧤', active: true },
+    { slot: 'glove',    label: '🧤 장갑',     icon: '🧤', active: true },
     { slot: 'shoes',    label: '🥾 신발',     icon: '🥾', active: true },
     { slot: 'belt',     label: '🎗️ 허리띠',   icon: '🎗️', active: true },
+    { slot: 'title',    label: '🏅 칭호',     icon: '🏅', active: true },
     { slot: 'ring1',    label: '💍 반지 1',   icon: '💍', active: true },
     { slot: 'ring2',    label: '💍 반지 2',   icon: '💍', active: true },
     { slot: 'ring3',    label: '💍 반지 3',   icon: '💍', active: true },
     { slot: 'ring4',    label: '💍 반지 4',   icon: '💍', active: true }
   ];
-  // 4열 × 5행 실제 메이플 장비창 배열 (null = 빈 여백 칸)
+  // 4열 × 5행 실제 메이플 장비창 배열
   const MAPLE_EQ_LAYOUT = [
-    'hat',      null,     'eye',     'ear',
-    'pendant1', 'top',    'face',    'weapon',
-    'pendant2', 'bottom', 'cape',    'subweapon',
-    'belt',     'glove',  'shoes',   null,
-    'ring1',    'ring2',  'ring3',   'ring4'
+    'eye',      'hat',    'shoulder', 'ear',
+    'face',     'top',    'pendant1', 'weapon',
+    'cape',     'bottom', 'pendant2', 'subweapon',
+    'glove',    'belt',   'ring1',    'ring2',
+    'title',    'shoes',  'ring3',    'ring4'
   ];
   const KEY_INVENTORY = 'maple_scroll_inventory_v1';
   let gearInventory = loadJSON(KEY_INVENTORY, []);
@@ -4970,7 +4977,8 @@
     }
     if (gearNickTitleEl) {
       const ft = loadJSON('maple_first_clear_titles_v1', []);
-      const badgeTxt = Array.isArray(ft) && ft.length ? (' 🏅' + ft[ft.length - 1]) : '';
+      const activeTitle = localStorage.getItem('maple_active_title_v1') || (Array.isArray(ft) && ft.length ? ft[ft.length - 1] : '');
+      const badgeTxt = activeTitle ? (' 🏅' + activeTitle) : '';
       gearNickTitleEl.textContent = (savedNick || '익명') + badgeTxt;
     }
     if (gearJobBadgeEl) {

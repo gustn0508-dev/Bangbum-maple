@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131750';
+  var APP_VER = '202612131800';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2797,6 +2797,10 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.55);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">⏱️ 패치노트 v1.14 (무한 반복 드랍 10초 카운트다운 바)</div>
+          • <b>⏱️ 장비 드랍 10초 대기</b>: 무한 반복 중 보스 장비가 드랍되면 하단에 <b>10초 카운트다운 바</b>가 표시되어 천천히 확인 후 작하러 갈 수 있어요! (`⏭️ 바로 다음`으로 스킵 가능)
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.55);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">👥 패치노트 v1.13 (반레온 입장 인원 완화)</div>
           • <b>🦁 반레온 협동 레이드 입장 인원</b>: 동접 <b>5명 → 3명 이상</b>으로 완화! 이제 3명만 모여도 바로 도전 가능!
@@ -6566,7 +6570,18 @@
               '</div>' +
             '</div>' +
             '<button type="button" class="btn-primary" id="useBossDropBtn" style="padding:8px 12px;font-size:12px;white-space:nowrap;">📜 이 템 작하러 가기</button>' +
-          '</div>';
+          '</div>' +
+          (raidAutoRepeatOn ? (
+            '<div id="raidDropCountdownWrap" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,216,117,0.2);">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">' +
+                '<span id="raidDropCdText" style="font-size:11.5px;font-weight:800;color:#ffd875;">⏱️ 10.0초 뒤 다음 전투 시작...</span>' +
+                '<button type="button" class="btn-secondary" id="skipDropWaitBtn" style="padding:3px 9px;font-size:11px;">⏭️ 바로 다음</button>' +
+              '</div>' +
+              '<div style="height:6px;background:rgba(0,0,0,0.45);border-radius:999px;overflow:hidden;">' +
+                '<div id="raidDropCdBar" style="height:100%;width:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b);transition:width 0.1s linear;"></div>' +
+              '</div>' +
+            '</div>'
+          ) : '');
       }
     } else if (raidDropBoxEl) {
       raidDropBoxEl.style.display = 'none';
@@ -6592,11 +6607,28 @@
     renderRaidRankList();
     if (raidAutoRepeatOn) {
       if (raidRepeatTimer) clearTimeout(raidRepeatTimer);
+      if (window.__raidDropCdInterval) { clearInterval(window.__raidDropCdInterval); window.__raidDropCdInterval = null; }
+      const waitMs = lastBossDrop ? 10000 : 1200;
+      if (lastBossDrop) {
+        const startedAt = Date.now();
+        window.__raidDropCdInterval = setInterval(() => {
+          const left = Math.max(0, waitMs - (Date.now() - startedAt));
+          const txtEl = document.getElementById('raidDropCdText');
+          const barEl = document.getElementById('raidDropCdBar');
+          if (txtEl) txtEl.textContent = '⏱️ ' + (left / 1000).toFixed(1) + '초 뒤 다음 전투 시작...';
+          if (barEl) barEl.style.width = ((left / waitMs) * 100).toFixed(1) + '%';
+          if (left <= 0 && window.__raidDropCdInterval) {
+            clearInterval(window.__raidDropCdInterval);
+            window.__raidDropCdInterval = null;
+          }
+        }, 100);
+      }
       raidRepeatTimer = setTimeout(() => {
+        if (window.__raidDropCdInterval) { clearInterval(window.__raidDropCdInterval); window.__raidDropCdInterval = null; }
         if (!raidAutoRepeatOn) return;
         resetRaid();
         startRaidBattle();
-      }, 1200);
+      }, waitMs);
     }
   }
 
@@ -6977,8 +7009,18 @@
 
   if (raidDropBoxEl) {
     raidDropBoxEl.addEventListener('click', e => {
+      const skipBtn = e.target.closest('#skipDropWaitBtn');
+      if (skipBtn) {
+        if (raidRepeatTimer) { clearTimeout(raidRepeatTimer); raidRepeatTimer = null; }
+        if (window.__raidDropCdInterval) { clearInterval(window.__raidDropCdInterval); window.__raidDropCdInterval = null; }
+        resetRaid();
+        startRaidBattle();
+        return;
+      }
       const btn = e.target.closest('#useBossDropBtn');
       if (!btn || !lastBossDrop) return;
+      if (raidRepeatTimer) { clearTimeout(raidRepeatTimer); raidRepeatTimer = null; }
+      if (window.__raidDropCdInterval) { clearInterval(window.__raidDropCdInterval); window.__raidDropCdInterval = null; }
       const drop = lastBossDrop;
       lastBossDrop = null;
       raidDropBoxEl.style.display = 'none';

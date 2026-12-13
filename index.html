@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131850';
+  var APP_VER = '202612131900';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2803,6 +2803,12 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.6);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">🦁 패치노트 v1.18 (반레온 망토 드랍률 상향 &amp; 반레온 세트 효과)</div>
+          • <b>🧥 반레온 망토 드랍률 상향</b>: 반레온 처치 시 <b>반 레온 망토 40%</b> (반지/귀고리/벨트 각 20%)로 드랍!<br>
+          • <b>🦁 반레온 세트 효과</b> (이피아 반지·귀고리·반레온 벨트·망토 중 장착):<br>
+          &nbsp;&nbsp;- <b>1세트</b>: 크리티컬 확률 <b>+5%</b> · <b>2세트</b>: 보스 공격력 <b>+5%</b> · <b>3세트</b>: 크리티컬 데미지 <b>+5%</b>
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,146,60,0.6);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fed7aa;font-size:13.5px;margin-bottom:5px;">🚢 패치노트 v1.17 (캡틴 배틀쉽 탑승 폼 버튼 추가)</div>
           • <b>🚢 배틀쉽 탑승 폼</b>: 해적(건) 착용 시 개인 보스·반레온에 <b>🚢 배틀쉽 탑승!</b> 버튼 활성화!<br>
@@ -4809,7 +4815,16 @@
         });
         if (hpPct) lines.push('<span>MaxHP <strong style="color:#6ee7b7;">+' + hpPct + '%</strong></span>');
         if (mpPct) lines.push('<span>MaxMP <strong style="color:#5ce1e6;">+' + mpPct + '%</strong></span>');
-        gearTotalBoxEl.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;">' + lines.join('') + '</div>';
+        const vlCnt = getVonLeonSetCount(equippedGear);
+        const vlSetHtml = vlCnt > 0
+          ? '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,216,117,0.2);font-size:11.5px;color:#fde68a;">' +
+              '🦁 <b>반레온 세트 (' + vlCnt + '부위)</b>: ' +
+              '<span style="color:#6ee7b7;">1셋 크확+5%</span>' +
+              (vlCnt >= 2 ? ' · <span style="color:#6ee7b7;">2셋 보공+5%</span>' : '') +
+              (vlCnt >= 3 ? ' · <span style="color:#6ee7b7;">3셋 크뎀+5%</span>' : '') +
+            '</div>'
+          : '';
+        gearTotalBoxEl.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;">' + lines.join('') + '</div>' + vlSetHtml;
       }
     }
   }
@@ -6269,6 +6284,16 @@
   renderUltimateAdvBox();
   renderHyperStats();
 
+  function getVonLeonSetCount(gMap) {
+    if (!gMap) return 0;
+    const vlKeys = new Set(['ifia_ring', 'ifia_ear', 'vl_belt', 'cape_vl']);
+    const found = new Set();
+    Object.values(gMap).forEach(g => {
+      if (g && g.eqKey && vlKeys.has(g.eqKey)) found.add(g.eqKey);
+    });
+    return found.size;
+  }
+
   function getPresetHitDmg(pIdx) {
     const p = avatarPresets[pIdx] || avatarPresets[0];
     const av = p && p.avatar ? p.avatar : savedAvatar;
@@ -6289,7 +6314,8 @@
       const wSlot = gMap.weapon.eqKey.replace(/^(dr_|rv_|tl_)/, '');
       if (WEAPON_PASSIVES[wSlot]) wMult = WEAPON_PASSIVES[wSlot].mult;
     }
-    const bossMult = 1 + ((hyperStats.bossDmg || 0) * 0.02);
+    const vlSet = getVonLeonSetCount(gMap);
+    const bossMult = 1 + ((hyperStats.bossDmg || 0) * 0.02) + (vlSet >= 2 ? 0.05 : 0);
     const ultMult = isUltimateAdv ? 1.50 : 1.0;
     return Math.max(120, Math.round((120 + score * 42) * wMult * bossMult * ultMult));
   }
@@ -6300,7 +6326,8 @@
     const totals = getEquippedTotals(gMap);
     const wKey = (gMap.weapon && gMap.weapon.eqKey) || '';
     const clawCrit = wKey.endsWith('_claw') ? 5 : 0;
-    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0) + (isUltimateAdv ? 10 : 0) + clawCrit) * 0.01);
+    const vlCrit = getVonLeonSetCount(gMap) >= 1 ? 5 : 0;
+    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0) + (isUltimateAdv ? 10 : 0) + clawCrit + vlCrit) * 0.01);
   }
 
   function getMyBaseHitDmg() {
@@ -6997,7 +7024,9 @@
     const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
     const base = getPresetHitDmg(raidChosenPresetIdx);
     const isCrit = Math.random() < getPresetCritChance(raidChosenPresetIdx);
-    let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+    const vlSetSolo = getVonLeonSetCount((p && p.gear) || {});
+    const critMultSolo = 1.8 + (vlSetSolo >= 3 ? 0.05 : 0);
+    let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultSolo : 1));
     if (Date.now() < soloShipActiveUntil) dmg = Math.round(dmg * 2.0);
     let overrideCfg = null;
 
@@ -9276,7 +9305,7 @@
         }
         stopCoopAuto();
         playWin();
-        const vlPool = ['ifia_ring', 'ifia_ear', 'vl_belt', 'cape_vl'];
+        const vlPool = ['cape_vl', 'cape_vl', 'ifia_ring', 'ifia_ear', 'vl_belt'];
         const vlPick = vlPool[Math.floor(Math.random() * vlPool.length)];
         bossDrops[vlPick] = (bossDrops[vlPick] || 0) + 1;
         localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
@@ -9517,7 +9546,10 @@
       const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
       const base = getPresetHitDmg(activePresetIdx);
       const isCrit = Math.random() < getPresetCritChance(activePresetIdx);
-      let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+      const pCur = avatarPresets[activePresetIdx] || avatarPresets[0] || {};
+      const vlSetCoop = getVonLeonSetCount((pCur && pCur.gear) || {});
+      const critMultCoop = 1.8 + (vlSetCoop >= 3 ? 0.05 : 0);
+      let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultCoop : 1));
       if (Date.now() < coopShipActiveUntil) dmg = Math.round(dmg * 2.0);
       if (jobIdx === 0) dmg = Math.round(dmg * 1.28);
       if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit && Date.now() - lastCoopSnipingTs >= 5000) {

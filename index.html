@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612130948';
+  var APP_VER = '202612130952';
   function checkVer(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -2189,6 +2189,7 @@
       <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.2 패치노트 (최신)</div>
       • <b>자동 사냥 & 레이드</b>: 솔로 11종(체력 대폭 상향) + 핑크빈 클리어 시 🖤 <b>히든 블랙빈</b> · 동접 5인+ 🦁 <b>반레온 협동</b><br>
       • <b>무기 성장 트리</b>: 🐉 드래곤 ➔ 🔮 리버스(🪙50) ➔ ⏳ 타임리스(🪙100)<br>
+      • <b>보스 파밍 소모제</b>: 보스 전용 장비는 영구 해금이 아닌 <b>처치 시 +1개 획득 · 작할 때 1개 소모</b>!<br>
       • <b>주문서 시스템</b>: 🌈 놀긍혼 60% (무기 전용 · 🪙100 · +1~+5) · <b>여신의 팔찌 장공 10%/60%</b> & 혼줌 가중치 개편<br>
       • <b>장신구 & 슬롯 확장</b>: 반지 <b>4칸</b> 확장 · 벨트 3종 · 눈장식 3종(아쿠아·파풀마 25%·블빈마) · 반레온 전용 3종<br>
       • <b>실시간 길드</b>: 상단 <code>🟢 N명</code> 누르면 <b>접속 중인 길드원 목록</b> 확인 가능!<br>
@@ -2849,9 +2850,20 @@
   }
   updateCoinBadge();
 
+  const KEY_BOSS_DROPS = 'maple_scroll_boss_drops_v1';
+  let bossDrops = loadJSON(KEY_BOSS_DROPS, null);
+  if (!bossDrops || typeof bossDrops !== 'object') {
+    bossDrops = {};
+    Object.keys(EQUIP_UNLOCK_REQ).forEach(k => {
+      bossDrops[k] = clearedBosses.includes(EQUIP_UNLOCK_REQ[k].boss) ? 1 : 0;
+    });
+    localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+  }
+  function isBossDropConsumable(eqKey) {
+    return !!(eqKey && (eqKey in EQUIP_UNLOCK_REQ));
+  }
   function isEquipUnlocked(eqKey) {
-    const req = EQUIP_UNLOCK_REQ[eqKey];
-    if (req) return clearedBosses.includes(req.boss);
+    if (isBossDropConsumable(eqKey)) return (bossDrops[eqKey] || 0) > 0;
     if (eqKey && (eqKey.startsWith('rv_') || eqKey.startsWith('tl_'))) {
       return unlockedWeapons.includes(eqKey);
     }
@@ -4047,9 +4059,16 @@
       const sp = c.querySelector('span');
       if (sp) {
         if (!c.dataset.origLabel) c.dataset.origLabel = sp.textContent;
-        const unlocked = isEquipUnlocked(c.dataset.eq);
-        c.style.opacity = unlocked ? '1' : '0.45';
-        sp.textContent = unlocked ? c.dataset.origLabel : ('🔒' + c.dataset.origLabel);
+        const eqk = c.dataset.eq;
+        if (isBossDropConsumable(eqk)) {
+          const cnt = bossDrops[eqk] || 0;
+          c.style.opacity = cnt > 0 ? '1' : '0.45';
+          sp.textContent = (cnt > 0 ? '' : '🔒') + c.dataset.origLabel + ' (' + cnt + ')';
+        } else {
+          const unlocked = isEquipUnlocked(eqk);
+          c.style.opacity = unlocked ? '1' : '0.45';
+          sp.textContent = unlocked ? c.dataset.origLabel : ('🔒' + c.dataset.origLabel);
+        }
       }
     });
 
@@ -4478,6 +4497,24 @@
     const btn = e.target.closest('.eq-slot');
     if (!btn) return;
     const eqKey = btn.dataset.eq;
+    if (isBossDropConsumable(eqKey)) {
+      const cnt = bossDrops[eqKey] || 0;
+      if (cnt <= 0) {
+        const req = EQUIP_UNLOCK_REQ[eqKey];
+        scrollMsgEl.className = 'scroll-msg fail';
+        scrollMsgEl.textContent = '🔒 [' + EQUIPS[eqKey].name + '] 보유 0개! ' + req.label + ' 처치 시 1개 획득해요!';
+        return;
+      }
+      bossDrops[eqKey] = cnt - 1;
+      localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+      curEqKey = eqKey;
+      curItem = createFreshItem(curEqKey);
+      scrollMsgEl.className = 'scroll-msg ok';
+      scrollMsgEl.textContent = '📦 [' + EQUIPS[eqKey].name + '] 1개 꺼냈어요! (남은 보유: ' + bossDrops[eqKey] + '개)';
+      renderItem();
+      renderBestList();
+      return;
+    }
     if (!isEquipUnlocked(eqKey)) {
       if (eqKey.startsWith('rv_') || eqKey.startsWith('tl_')) {
         const isTl = eqKey.startsWith('tl_');
@@ -4525,6 +4562,22 @@
   });
 
   function resetCurrentEquip() {
+    if (isBossDropConsumable(curEqKey)) {
+      const cnt = bossDrops[curEqKey] || 0;
+      if (cnt <= 0) {
+        const req = EQUIP_UNLOCK_REQ[curEqKey];
+        scrollMsgEl.className = 'scroll-msg fail';
+        scrollMsgEl.textContent = '🔒 [' + EQUIPS[curEqKey].name + '] 남은 개수가 0개예요! ' + req.label + ' 잡아서 파밍해 오세요!';
+        return;
+      }
+      bossDrops[curEqKey] = cnt - 1;
+      localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+      curItem = createFreshItem(curEqKey);
+      scrollMsgEl.className = 'scroll-msg ok';
+      scrollMsgEl.textContent = '📦 [' + EQUIPS[curEqKey].name + '] 1개 새로 꺼냈어요! (남은 보유: ' + bossDrops[curEqKey] + '개)';
+      renderItem();
+      return;
+    }
     curItem = createFreshItem(curEqKey);
     scrollMsgEl.className = 'scroll-msg';
     scrollMsgEl.textContent = '새 장비를 꺼냈습니다! 10% 대박작 가보자고!';
@@ -5048,29 +5101,34 @@
       } else if (raidResultBannerEl) {
         raidResultBannerEl.textContent += ' · 🪙 코인 미드랍 (' + Math.round(cProb * 100) + '%)';
       }
-      if (curRaidBossKey === 'papulatus' && !clearedBosses.includes('pap_eye')) {
+      if (curRaidBossKey === 'papulatus') {
         if (Math.random() < 0.25) {
-          clearedBosses.push('pap_eye');
+          bossDrops['eye_pap'] = (bossDrops['eye_pap'] || 0) + 1;
+          localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+          if (!clearedBosses.includes('pap_eye')) clearedBosses.push('pap_eye');
           localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
           renderItem();
-          if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🔓 [눈장식] 파풀라투스 마크 해금!';
+          if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🎁 파풀라투스 마크 +1개 (보유 ' + bossDrops['eye_pap'] + '개)!';
         } else if (raidResultBannerEl) {
           raidResultBannerEl.textContent += ' · ⏰ 파풀마 미드랍 (25%)';
         }
       }
+      Object.keys(EQUIP_UNLOCK_REQ).forEach(k => {
+        if (EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey) {
+          bossDrops[k] = (bossDrops[k] || 0) + 1;
+          localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+          if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🎁 [' + EQUIPS[k].name + '] +1개 (보유 ' + bossDrops[k] + '개)';
+        }
+      });
       if (!clearedBosses.includes(curRaidBossKey)) {
         clearedBosses.push(curRaidBossKey);
         localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
-        renderItem();
         syncHiddenBlackbeanUI();
         if (curRaidBossKey === 'pinkbean' && raidResultBannerEl) {
           raidResultBannerEl.textContent += ' · 🌀 히든 스트리트 [블랙빈] 오픈!';
         }
-        const unlockedKey = Object.keys(EQUIP_UNLOCK_REQ).find(k => EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey);
-        if (unlockedKey && raidResultBannerEl) {
-          raidResultBannerEl.textContent += ' · 🔓 [' + EQUIPS[unlockedKey].name + '] 해금!';
-        }
       }
+      renderItem();
       lastBossDrop = rollBossDrop(curRaidBossKey);
       if (raidDropBoxEl && lastBossDrop) {
         raidDropBoxEl.style.display = 'block';
@@ -5998,12 +6056,16 @@
       if (coopHp <= 0 && !coopKilled) {
         coopKilled = true;
         playWin();
+        ['ifia_ring', 'ifia_ear', 'vl_belt'].forEach(k => {
+          bossDrops[k] = (bossDrops[k] || 0) + 1;
+        });
+        localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
         if (!clearedBosses.includes('vonleon')) {
           clearedBosses.push('vonleon');
           localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
-          renderItem();
-          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 반레온 토벌 완료! 🔓 [반레온 전용 장신구 3종] 해금!';
         }
+        renderItem();
+        if (coopHintTextEl) coopHintTextEl.textContent = '🎉 반레온 토벌 완료! 🎁 [반레온 전용 장신구 3종] 각 +1개 획득!';
       }
       renderCoopRaidUI();
     }

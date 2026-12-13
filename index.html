@@ -10067,9 +10067,13 @@
       const gCoop = (pCur && pCur.gear) || {};
       const vlSetCoop = getVonLeonSetCount(gCoop);
       const arcSubCritCoop = (gCoop.subweapon && gCoop.subweapon.eqKey === 'sub_arc_quiver') ? 0.10 : 0;
-      const critMultCoop = 1.8 + (vlSetCoop >= 3 ? 0.05 : 0) + arcSubCritCoop;
+      const sharpCritDmgCoop = (Date.now() < coopShipActiveUntil && coopUltActiveId === 'hyper_sharp') ? 2.0 : 0;
+      const critMultCoop = 1.8 + (vlSetCoop >= 3 ? 0.05 : 0) + arcSubCritCoop + sharpCritDmgCoop;
       let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultCoop : 1));
-      if (Date.now() < coopShipActiveUntil) dmg = Math.round(dmg * 2.0);
+      if (Date.now() < coopShipActiveUntil) {
+        if (coopUltActiveId === 'battleship') dmg = Math.round(dmg * 4.0);
+        else if (coopUltActiveId === 'magic_booster') dmg = Math.round(dmg * 2.5);
+      }
       if (jobIdx === 0) dmg = Math.round(dmg * 1.28);
       if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit && Date.now() - lastCoopSnipingTs >= 5000) {
         lastCoopSnipingTs = Date.now();
@@ -10583,6 +10587,7 @@
                   '<div style="font-size:11px;color:#7dd3fc;font-weight:800;">' + (m.to === 'ALL' ? '📢 전체 우편' : '💌 개인 우편') + ' · ' + escapeHtml(m.from || '운영자') + ' <span style="color:var(--muted);font-weight:400;">(' + escapeHtml(m.time || '') + ')</span></div>' +
                   '<div style="font-size:12.5px;color:#fff5e6;margin-top:2px;">' + escapeHtml(m.msg || '') + '</div>' +
                   (cVal > 0 ? '<div style="font-size:11.5px;color:#fde68a;font-weight:800;margin-top:2px;">🪙 첨부: 보스 코인 ' + cVal + '개</div>' : '') +
+                  (m.item ? '<div style="font-size:11.5px;color:#86efac;font-weight:800;margin-top:2px;">🎁 첨부 장비: ' + escapeHtml(m.item.title || m.item.name || '장비') + '</div>' : '') +
                 '</div>' +
                 (isClaimed
                   ? '<span style="font-size:11px;color:var(--muted);white-space:nowrap;">✓ 수령</span>'
@@ -10620,6 +10625,9 @@
           updateCoinBadge();
           try { spawnCoins(); } catch (_) {}
         }
+        if (mail.item && typeof saveGearToInventory === 'function') {
+          saveGearToInventory(Object.assign({}, mail.item, { id: 'mail_item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) }));
+        }
         window.__renderMailbox();
       });
 
@@ -10631,6 +10639,9 @@
           if (!claimed.includes(m.id)) {
             claimed.push(m.id);
             addCoins += Number(m.coins || 0);
+            if (m.item && typeof saveGearToInventory === 'function') {
+              saveGearToInventory(Object.assign({}, m.item, { id: 'mail_item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) }));
+            }
             changed = true;
           }
         });

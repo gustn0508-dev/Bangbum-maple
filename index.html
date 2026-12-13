@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132015';
+  var APP_VER = '202612132020';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -9321,6 +9321,7 @@
           Object.keys(jGrouped).forEach(jk => { jobRankings[jk] = jGrouped[jk]; });
           localStorage.setItem(KEY_JOB_RANKINGS, JSON.stringify(jobRankings));
           renderJobRankingList();
+          if (typeof window.__refreshPvpUI === 'function') window.__refreshPvpUI();
         }
         if (r3 && Array.isArray(r3.data) && r3.data.length) {
           const bGrouped = {};
@@ -10167,6 +10168,15 @@
         return ps;
       }
 
+      function calcOppPower(r) {
+        if (!r) return 1000;
+        const t = r.totals || {};
+        const att = (t['공격력'] || 0) + (t['마력'] || 0);
+        const stat = (t['STR'] || 0) + (t['DEX'] || 0) + (t['INT'] || 0) + (t['LUK'] || 0) + (t['올스탯'] || 0) * 4;
+        const score = att * 6 + stat;
+        return Math.max(500, Math.round(120 + score * 42));
+      }
+
       let pvpBusy = false;
 
       window.__refreshPvpUI = function () {
@@ -10194,18 +10204,19 @@
           const curVal = sel.value;
           const myNick = (savedNick || '익명').trim();
           const oppMap = {};
-          Object.values(jobRanks || {}).forEach(arr => {
+          Object.values(jobRankings || {}).forEach(arr => {
             if (!Array.isArray(arr)) return;
             arr.forEach(r => {
               if (!r || !r.nick || r.nick === myNick) return;
-              if (!oppMap[r.nick] || (r.hitDmg || 0) > (oppMap[r.nick].hitDmg || 0)) oppMap[r.nick] = r;
+              const pwr = calcOppPower(r);
+              if (!oppMap[r.nick] || pwr > oppMap[r.nick]._pwr) oppMap[r.nick] = Object.assign({}, r, { _pwr: pwr });
             });
           });
-          const opps = Object.values(oppMap).sort((a, b) => (b.hitDmg || 0) - (a.hitDmg || 0));
+          const opps = Object.values(oppMap).sort((a, b) => (b._pwr || 0) - (a._pwr || 0));
           sel.innerHTML = '<option value="">상대 길드원 선택 (' + opps.length + '명)...</option>' +
             opps.map(o => {
               const pRec = ps.players[o.nick] || { rating: 1000 };
-              return '<option value="' + escapeHtml(o.nick) + '">' + escapeHtml(o.nick) + ' · ' + (pRec.rating || 1000) + '점 (평타 ' + Number(o.hitDmg || 1000).toLocaleString() + ')</option>';
+              return '<option value="' + escapeHtml(o.nick) + '">' + escapeHtml(o.nick) + ' · ' + (pRec.rating || 1000) + '점 (평타 ' + Number(o._pwr || 1000).toLocaleString() + ')</option>';
             }).join('');
           if (curVal && oppMap[curVal]) sel.value = curVal;
         }
@@ -10262,9 +10273,13 @@
             return;
           }
           let oppData = null;
-          Object.values(jobRanks || {}).forEach(arr => {
+          Object.values(jobRankings || {}).forEach(arr => {
             if (!Array.isArray(arr)) return;
-            arr.forEach(r => { if (r && r.nick === oppNick && (!oppData || (r.hitDmg || 0) > (oppData.hitDmg || 0))) oppData = r; });
+            arr.forEach(r => {
+              if (!r || r.nick !== oppNick) return;
+              const pwr = calcOppPower(r);
+              if (!oppData || pwr > oppData._pwr) oppData = Object.assign({}, r, { _pwr: pwr });
+            });
           });
           if (!oppData) return;
 
@@ -10286,7 +10301,7 @@
 
           const myNick = (savedNick || '익명').trim();
           const myPow = Math.max(500, getPresetHitDmg(activePresetIdx));
-          const oppPow = Math.max(500, Number(oppData.hitDmg || 1000));
+          const oppPow = Math.max(500, Number(oppData._pwr || 1000));
           const myMaxHp = Math.max(5000, myPow * 12);
           const oppMaxHp = Math.max(5000, oppPow * 12);
           let myHp = myMaxHp, oppHp = oppMaxHp;

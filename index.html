@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132050';
+  var APP_VER = '202612132055';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -4433,11 +4433,11 @@
   if (avatarInvSortBtnEl) {
     avatarInvSortBtnEl.addEventListener('click', () => {
       if (!Array.isArray(gearInventory) || gearInventory.length < 2) return;
+      const SLOT_ORDER = ['weapon', 'subweapon', 'hat', 'cape', 'glove', 'shoes', 'eye', 'face', 'ear', 'pendant', 'belt', 'ring'];
       gearInventory.sort((a, b) => {
-        const eqA = EQUIPS[a.eqKey] || {};
-        const eqB = EQUIPS[b.eqKey] || {};
-        const slotCmp = String(eqA.slot || '').localeCompare(String(eqB.slot || ''));
-        if (slotCmp !== 0) return slotCmp;
+        const sA = SLOT_ORDER.indexOf(getEquipSlotType(a.eqKey));
+        const sB = SLOT_ORDER.indexOf(getEquipSlotType(b.eqKey));
+        if (sA !== sB) return (sA < 0 ? 99 : sA) - (sB < 0 ? 99 : sB);
         const keyCmp = String(a.eqKey || '').localeCompare(String(b.eqKey || ''));
         if (keyCmp !== 0) return keyCmp;
         return ((b.bonusSum || 0) + (b.success || 0)) - ((a.bonusSum || 0) + (a.success || 0));
@@ -4853,6 +4853,7 @@
     const t = EQUIPS[eqKey];
     if (!t) return 'weapon';
     if (t.isWeapon) return 'weapon';
+    if (t.slot === 'subweapon' || (eqKey && eqKey.startsWith('sub_'))) return 'subweapon';
     if (eqKey === 'czhelm' || eqKey === 'ravana_helm') return 'hat';
     if (eqKey === 'chtp' || eqKey === 'anego' || eqKey === 'spiegel_neck') return 'pendant';
     if (eqKey === 'alch_ring' || eqKey === 'ifia_ring') return 'ring';

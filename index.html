@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132210';
+  var APP_VER = '202612132220';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -10337,14 +10337,20 @@
         soloBox.innerHTML = soloList.map(b => {
           const rec = fc.solo && fc.solo[b.k];
           const fast = fc.fastestSolo && fc.fastestSolo[b.k];
-          return '<div style="background:#18120d;border:1px solid var(--border);border-radius:9px;padding:7px 9px;">' +
-            '<div style="font-weight:800;color:#ffd875;">' + b.n + '</div>' +
-            (rec
-              ? '<div style="color:#6ee7b7;font-weight:700;margin-top:2px;">👑 최초: ' + escapeHtml(rec.nick) + ' <span style="color:var(--muted);font-weight:400;">(' + escapeHtml(rec.time || '') + ')</span></div>'
-              : '<div style="color:var(--muted);margin-top:2px;">👑 최초: 미개척 (50🪙+칭호)</div>') +
-            (fast
-              ? '<div style="color:#7dd3fc;font-weight:700;margin-top:2px;">⚡ 최단: ' + escapeHtml(fast.nick) + ' (' + Number(fast.sec).toFixed(2) + '초)</div>'
-              : '<div style="color:var(--muted);margin-top:2px;">⚡ 최단: 기록 없음</div>') +
+          return '<div style="background:#18120d;border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;">' +
+            '<div style="font-weight:900;color:#ffd875;font-size:13px;">' + b.n + '</div>' +
+            '<div style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.35);border-radius:7px;padding:4px 7px;font-size:11.5px;">' +
+              '<span style="display:inline-block;background:rgba(251,191,36,0.22);color:#fde047;font-weight:900;border-radius:4px;padding:1px 5px;margin-right:5px;font-size:10.5px;">👑 최초 클리어</span>' +
+              (rec
+                ? '<b style="color:#fff5e6;">' + escapeHtml(rec.nick) + '</b> <span style="color:var(--muted);">(' + escapeHtml(rec.time || '') + ')</span>'
+                : '<span style="color:var(--muted);">미개척 (50🪙+칭호)</span>') +
+            '</div>' +
+            '<div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.35);border-radius:7px;padding:4px 7px;font-size:11.5px;">' +
+              '<span style="display:inline-block;background:rgba(56,189,248,0.22);color:#7dd3fc;font-weight:900;border-radius:4px;padding:1px 5px;margin-right:5px;font-size:10.5px;">⚡ 최단 클리어</span>' +
+              (fast
+                ? '<b style="color:#e0f2fe;">' + escapeHtml(fast.nick) + '</b> <span style="color:#7dd3fc;font-weight:800;">(' + Number(fast.sec).toFixed(2) + '초)</span>'
+                : '<span style="color:var(--muted);">기록 없음</span>') +
+            '</div>' +
           '</div>';
         }).join('');
       }
@@ -10352,20 +10358,24 @@
       if (coopBox) {
         const diffs = ['easy', 'normal', 'hard', 'chaos'];
         const labels = { easy: '🟢 초급', normal: '🟡 중급', hard: '🟠 하드', chaos: '🔴 카오스' };
-        coopBox.innerHTML = '<div style="font-weight:900;color:#fde68a;margin-bottom:4px;">👑 반레온 최초 · ⚡ 최단 클리어 파티</div>' +
+        coopBox.innerHTML = '<div style="font-weight:900;color:#fde68a;margin-bottom:6px;">🦁 반레온 명예의 전당 (최초 · 최단 구분)</div>' +
           diffs.map(dk => {
             const rec = fc.coop && fc.coop[dk];
             const fast = fc.fastestCoop && fc.fastestCoop[dk];
-            return '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);">' +
-              '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
-                '<span>' + labels[dk] + '</span>' +
+            return '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;gap:4px;">' +
+              '<div style="font-weight:800;font-size:12px;">' + labels[dk] + '</div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.28);border-radius:6px;padding:3px 7px;font-size:11px;">' +
+                '<span style="color:#fde047;font-weight:900;white-space:nowrap;">👑 최초 클리어</span>' +
                 (rec
-                  ? '<span style="color:#6ee7b7;font-weight:700;">👑 ' + escapeHtml((rec.members || []).join(', ') || '파티') + ' (' + escapeHtml(rec.time || '') + ')</span>'
-                  : '<span style="color:var(--muted);">👑 미개척</span>') +
+                  ? '<span style="color:#fff5e6;font-weight:700;text-align:right;">' + escapeHtml((rec.members || []).join(', ') || '파티') + ' (' + escapeHtml(rec.time || '') + ')</span>'
+                  : '<span style="color:var(--muted);">미개척</span>') +
               '</div>' +
-              (fast
-                ? '<div style="text-align:right;color:#7dd3fc;font-size:11px;font-weight:700;">⚡ 최단 ' + Number(fast.sec).toFixed(1) + '초 · ' + escapeHtml((fast.members || []).join(', ') || '파티') + '</div>'
-                : '') +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);border-radius:6px;padding:3px 7px;font-size:11px;">' +
+                '<span style="color:#7dd3fc;font-weight:900;white-space:nowrap;">⚡ 최단 클리어</span>' +
+                (fast
+                  ? '<span style="color:#e0f2fe;font-weight:800;text-align:right;">' + Number(fast.sec).toFixed(1) + '초 · ' + escapeHtml((fast.members || []).join(', ') || '파티') + '</span>'
+                  : '<span style="color:var(--muted);">기록 없음</span>') +
+              '</div>' +
             '</div>';
           }).join('');
       }

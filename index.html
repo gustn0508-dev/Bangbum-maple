@@ -2782,6 +2782,21 @@
 
 <script>
 (function() {
+  // ── 🔁 시즌 그랜드 리셋 (캐릭터·코인·장비·랭킹 전체 초기화) ──
+  const KEY_GRAND_RESET = 'maple_grand_reset_20261213_v2';
+  if (localStorage.getItem(KEY_GRAND_RESET) !== '1') {
+    [
+      'maple_scroll_nick_v1', 'maple_scroll_presets_v1', 'maple_scroll_active_preset_v1',
+      'maple_scroll_avatar_v1', 'maple_scroll_equipped_v1', 'maple_scroll_inventory_v1',
+      'maple_scroll_boss_coins_v1', 'maple_scroll_boss_drops_v1', 'maple_scroll_cleared_bosses_v1',
+      'maple_scroll_unlocked_weapons_v1', 'maple_scroll_best_by_eq_v1', 'maple_scroll_job_ranks_v1',
+      'maple_scroll_raid_ranks_v1', 'maple_scroll_pb_logs_v1', 'maple_blackbean_portal_open_v1',
+      'maple_vleon_last_clear_v1', 'maple_scroll_race_state_v1', 'maple_scroll_race_settled_v1',
+      'maple_scroll_guild_event_v1'
+    ].forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(KEY_GRAND_RESET, '1');
+  }
+
   const COLORS = [
     '#e86a24', '#3d8be8', '#4fb848', '#a855f7', '#eab308', '#ec4899',
     '#14b8a6', '#f97316'

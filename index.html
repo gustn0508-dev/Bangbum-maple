@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132220';
+  var APP_VER = '202612132230';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2231,6 +2231,10 @@
               <button class="eq-slot" data-eq="cape_icarus"><img src="items/cape_icarus.png" alt=""><span>[망토]이카루스</span></button>
               <button class="eq-slot" data-eq="cape_dokkaebi"><img src="items/cape_dokkaebi.png" alt=""><span>[망토]도깨비</span></button>
               <button class="eq-slot" data-eq="cape_vl"><img src="items/cape_vl.png" alt=""><span>[망토]반레온</span></button>
+              <button class="eq-slot" data-eq="shoulder_tiger"><img src="items/shoulder_black_tiger.png" alt=""><span>[견장]호랑이</span></button>
+              <button class="eq-slot" data-eq="shoulder_broken"><img src="items/shoulder_broken.png" alt=""><span>[견장]부러진</span></button>
+              <button class="eq-slot" data-eq="shoulder_shuriken"><img src="items/shoulder_shuriken.png" alt=""><span>[견장]수리검</span></button>
+              <button class="eq-slot" data-eq="shoulder_zakum"><img src="items/shoulder_zakum.png" alt=""><span>[견장]자쿰</span></button>
             </div>
           </div>
 
@@ -2985,6 +2989,13 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.75);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">🛡️ 패치노트 v1.30 (견장 슬롯 오픈 &amp; 견장 4종 추가)</div>
+          • <b>🐯 검정호랑이 발톱</b>: 기본 해금 (올스탯 +1 · 공/마 +1)<br>
+          • <b>🪨 부러진 견장</b>: 알리샤르 처치 해금 (올스탯 +2 · 공/마 +2)<br>
+          • <b>🥷 수리검 견장</b>: 여두목 처치 해금 (올스탯 +3 · 공/마 +1%)<br>
+          • <b>🌋 자쿰의 견장</b>: 자쿰 처치 시 40% 확률 드랍 (올스탯 +7 · 공/마 +2%)
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.75);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">🌟 패치노트 v1.29 (궁모 전용 스킬 5종 + 보물상자 럭키드로우)</div>
           • <b>⚡ 전사 · 바이퍼 윈드 부스터</b>: 5초간 공격속도 +500% (쿨타임 15초)<br>
@@ -3852,7 +3863,11 @@
     cape_worn:     { name: '[망토] 허름한 망토',         img: 'items/cape_worn.png',   req: 'REQ LEV : 10 · 망토',  mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
     cape_icarus:   { name: '[망토] 이카루스의 망토',     img: 'items/cape_icarus.png', req: 'REQ LEV : 42 · 망토',  mainStat: 'STR', slots: 5, base: { STR: 3, DEX: 3, INT: 3, LUK: 3 } },
     cape_dokkaebi: { name: '[망토] 도깨비 망토',         img: 'items/cape_dokkaebi.png', req: 'REQ LEV : 70 · 망토', mainStat: 'STR', slots: 5, base: { STR: 5, DEX: 5, INT: 5, LUK: 5 } },
-    cape_vl:       { name: '[망토] 반 레온 망토',        img: 'items/cape_vl.png',     req: 'REQ LEV : 120 · 망토', mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
+    cape_vl:           { name: '[망토] 반 레온 망토',        img: 'items/cape_vl.png',          req: 'REQ LEV : 120 · 망토', mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
+    shoulder_tiger:    { name: '[견장] 검정호랑이 발톱',     img: 'items/shoulder_black_tiger.png', req: 'REQ LEV : 20 · 견장', mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1, 공격력: 1, 마력: 1 } },
+    shoulder_broken:   { name: '[견장] 부러진 견장',         img: 'items/shoulder_broken.png',  req: 'REQ LEV : 50 · 견장', mainStat: 'STR', slots: 5, base: { STR: 2, DEX: 2, INT: 2, LUK: 2, 공격력: 2, 마력: 2 } },
+    shoulder_shuriken: { name: '[견장] 수리검 견장',         img: 'items/shoulder_shuriken.png', req: 'REQ LEV : 90 · 견장', mainStat: 'STR', slots: 5, base: { STR: 3, DEX: 3, INT: 3, LUK: 3, '공격력%': 1, '마력%': 1 } },
+    shoulder_zakum:    { name: '[견장] 자쿰의 견장',         img: 'items/shoulder_zakum.png',   req: 'REQ LEV : 110 · 견장', mainStat: 'STR', slots: 5, base: { STR: 7, DEX: 7, INT: 7, LUK: 7, '공격력%': 2, '마력%': 2 } },
     tl_sword1:  { name: '타임리스 엑서큐서너스',     img: 'items/tl_sword1.png',  req: 'REQ LEV : 120 · 한손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 110 } },
     tl_sword2:  { name: '타임리스 니플하임',         img: 'items/tl_sword2.png',  req: 'REQ LEV : 120 · 두손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 112 } },
     tl_spear:   { name: '타임리스 알슈피스',         img: 'items/tl_spear.png',   req: 'REQ LEV : 120 · 창',     mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 114 } },
@@ -3954,7 +3969,10 @@
     slime_shoes: { boss: 'kingslime', label: '👑 킹슬라임' },
     cape_icarus: { boss: 'kingclang', label: '🦀 킹크랑' },
     cape_dokkaebi: { boss: 'anego', label: '💃 여두목' },
-    cape_vl: { boss: 'vonleon', label: '🦁 반레온 협동전' }
+    cape_vl: { boss: 'vonleon', label: '🦁 반레온 협동전' },
+    shoulder_broken: { boss: 'alishar', label: '⏰ 알리샤르' },
+    shoulder_shuriken: { boss: 'anego', label: '💃 여두목' },
+    shoulder_zakum: { boss: 'zakum_shoulder', label: '🗿 자쿰 (40% 확률)' }
   };
   const KEY_BOSS_COINS = 'maple_scroll_boss_coins_v1';
   const KEY_UNLOCKED_WEAPONS = 'maple_scroll_unlocked_weapons_v1';
@@ -4002,11 +4020,11 @@
     localStorage.setItem('maple_cape_backfill_v1', '1');
   }
   function isBossDropConsumable(eqKey) {
-    if (eqKey === 'cape_icarus' || eqKey === 'cape_dokkaebi') return false;
+    if (eqKey === 'cape_icarus' || eqKey === 'cape_dokkaebi' || eqKey === 'shoulder_broken' || eqKey === 'shoulder_shuriken') return false;
     return !!(eqKey && (eqKey in EQUIP_UNLOCK_REQ));
   }
   function isEquipUnlocked(eqKey) {
-    if (eqKey === 'cape_icarus' || eqKey === 'cape_dokkaebi') {
+    if (eqKey === 'cape_icarus' || eqKey === 'cape_dokkaebi' || eqKey === 'shoulder_broken' || eqKey === 'shoulder_shuriken') {
       return clearedBosses.includes(EQUIP_UNLOCK_REQ[eqKey].boss);
     }
     if (isBossDropConsumable(eqKey)) return (bossDrops[eqKey] || 0) > 0;
@@ -4363,7 +4381,7 @@
   const GEAR_SLOT_META = [
     { slot: 'hat',      label: '🧢 모자',     icon: '🧢', active: true },
     { slot: 'eye',      label: '👓 눈장식',   icon: '👓', active: true },
-    { slot: 'shoulder', label: '🛡️ 견장',     icon: '🛡️', active: false },
+    { slot: 'shoulder', label: '🛡️ 견장',     icon: '🛡️', active: true },
     { slot: 'face',     label: '❄️ 얼굴장식', icon: '❄️', active: true },
     { slot: 'ear',      label: '💎 귀고리',   icon: '💎', active: true },
     { slot: 'pendant1', label: '📿 목걸이 1', icon: '📿', active: true },
@@ -4935,6 +4953,7 @@
     if (eqKey === 'face_ice') return 'face';
     if (eqKey === 'slime_shoes') return 'shoes';
     if (eqKey === 'cape_worn' || eqKey === 'cape_icarus' || eqKey === 'cape_dokkaebi' || eqKey === 'cape_vl') return 'cape';
+    if (eqKey && eqKey.startsWith('shoulder_')) return 'shoulder';
     return 'glove';
   }
 
@@ -7046,6 +7065,16 @@
           if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🎁 파풀라투스 마크 +1개 (보유 ' + bossDrops['eye_pap'] + '개)!';
         } else if (raidResultBannerEl) {
           raidResultBannerEl.textContent += ' · ⏰ 파풀마 미드랍 (25%)';
+        }
+      }
+      if (curRaidBossKey === 'zakum') {
+        if (Math.random() < 0.40) {
+          bossDrops['shoulder_zakum'] = (bossDrops['shoulder_zakum'] || 0) + 1;
+          localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+          renderItem();
+          if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🌋 자쿰의 견장 +1개 (보유 ' + bossDrops['shoulder_zakum'] + '개)!';
+        } else if (raidResultBannerEl) {
+          raidResultBannerEl.textContent += ' · 🌋 자쿰의 견장 미드랍 (40%)';
         }
       }
       const bossOwnKeys = Object.keys(EQUIP_UNLOCK_REQ).filter(k => EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey && isBossDropConsumable(k));

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131820';
+  var APP_VER = '202612131830';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2801,6 +2801,10 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.6);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">⭐ 패치노트 v1.16 (아대 도적 상향 밸런스 패치)</div>
+          • <b>⭐ 아대(`claw`) 상향</b>: 무기 최종뎀 배율 <b>×1.85 → ×2.35</b> · 공격 속도 <b>200ms → 165ms</b>(협동 370ms) · <b>크리티컬 +5%</b> 추가!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(167,139,250,0.55);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#ddd6fe;font-size:13.5px;margin-bottom:5px;">🧥 패치노트 v1.15 (망토 슬롯 오픈 &amp; 신규 망토 4종 추가)</div>
           • <b>🦇 망토 슬롯 정식 오픈</b>: 아바타 장비창 망토 칸 활성화!<br>
@@ -3620,7 +3624,7 @@
     wand:   { mult: 1.02, label: '시전 보정 : 마법 데미지 +2%' },
     bow:    { mult: 1.03, label: '속사 보정 : 데미지 +3%' },
     xbow:   { mult: 1.01, label: '관통 보정 : 데미지 +1% · 크리티컬 +2%' },
-    claw:   { mult: 1.85, label: '표창 2타 : 최종 데미지 ×1.85' },
+    claw:   { mult: 2.35, label: '표창 3연타 : 최종 데미지 ×2.35 · 공속 +17.5% · 크리티컬 +5%' },
     knuckle:{ mult: 1.38, label: '연타 보정 : 최종 데미지 ×1.38' },
     gun:    { mult: 1.05, label: '래피드·배틀쉽 : 데미지 ×1.05 · 공속 +35% · 4초마다 캐논 4연타' }
   };
@@ -6287,7 +6291,9 @@
     const p = avatarPresets[presetIdx] || avatarPresets[0];
     const gMap = (p && p.gear) ? p.gear : {};
     const totals = getEquippedTotals(gMap);
-    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0) + (isUltimateAdv ? 10 : 0)) * 0.01);
+    const wKey = (gMap.weapon && gMap.weapon.eqKey) || '';
+    const clawCrit = wKey.endsWith('_claw') ? 5 : 0;
+    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0) + (isUltimateAdv ? 10 : 0) + clawCrit) * 0.01);
   }
 
   function getMyBaseHitDmg() {
@@ -6921,6 +6927,7 @@
     if (wKey.endsWith('_bow') && !wKey.endsWith('_xbow')) return isCoop ? 260 : 115; // 활 폭풍의 시
     if (wKey.endsWith('_gun')) return isCoop ? 310 : 135;
     if (wKey.endsWith('_knuckle')) return isCoop ? 360 : 160; // 너클 공속 +20%
+    if (wKey.endsWith('_claw')) return isCoop ? 370 : 165; // 아대 공속 +17.5%
     return isCoop ? 450 : 200;
   }
 

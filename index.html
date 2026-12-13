@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612130952';
+  var APP_VER = '202612130956';
   function checkVer(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -1709,6 +1709,7 @@
     <button class="tab-btn" data-tab="raid">⚔️ 보스 레이드</button>
     <button class="tab-btn" data-tab="event">🎉 길드 이벤트</button>
     <button class="tab-btn" data-tab="rates">📊 확률표</button>
+    <button class="tab-btn" data-tab="patchnotes">📢 패치노트</button>
     <button class="tab-btn" data-tab="roulette">🪙 메소 룰렛</button>
   </nav>
 
@@ -1780,6 +1781,7 @@
           <span>⚔️ 장비 선택 & 작하기</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span id="bossCoinBadge" style="font-size:12px;font-weight:800;color:#ffe27a;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);border-radius:999px;padding:3px 9px;">🪙 0개</span>
+            <button class="muted-btn" id="discardItemBtn" style="border-color:rgba(248,113,113,0.45);color:#fca5a5;">🗑️ 폐기</button>
             <button class="muted-btn" id="resetItemBtn">🔄 새 템 꺼내기</button>
           </div>
         </div>
@@ -1890,6 +1892,7 @@
           <span class="scroll-done-text" id="scrollDoneText">작이 끝났어요! 새로 고침할까요?</span>
           <div style="display:flex;gap:6px;flex-shrink:0;">
             <button class="scroll-done-btn" id="equipToAvatarBtn" style="background:linear-gradient(180deg,#5ce1e6,#2589bd);color:#092030;">🎒 장착</button>
+            <button class="scroll-done-btn" id="scrollDoneDiscardBtn" style="background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;">🗑️ 폐기</button>
             <button class="scroll-done-btn" id="scrollDoneResetBtn">🔄 새로</button>
           </div>
         </div>
@@ -2167,6 +2170,44 @@
       </div>
     </section>
   </div>
+
+  <!-- ══ 8. 전체 패치노트 탭 ══ -->
+  <div class="tab-pane" id="tab-patchnotes">
+    <section class="card">
+      <div class="card-title"><span>📢 떡잎방범대 지작 랭킹쇼 전체 패치노트</span></div>
+      <div style="font-size:12.5px;line-height:1.65;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1px solid rgba(110,231,183,0.4);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.3 · 보스 파밍 소모제 & 장비 폐기 (최신)</div>
+          • <b>보스 전용 장비 개수 소모제 개편</b>: 기존 영구 해금에서 <b>보스 처치 시 +1개 획득 · 작 시작/새 템 꺼내기 시 1개 소모</b> 방식으로 변경! (망하거나 터지면 다시 보스 파밍)<br>
+          • <b>🗑️ 장비 폐기 시스템</b>: 첫 작이나 중간 작이 맘에 안 들면 바로 <b>폐기</b>하고 다시 시작 가능!<br>
+          • <b>📢 패치노트 전용 탭 신설</b>: 지금까지 업데이트된 모든 시스템을 한눈에 볼 수 있도록 정리
+        </div>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#ffd875;font-size:13.5px;margin-bottom:4px;">✨ v1.2 · 파풀라투스 · 히든 블랙빈 · 실시간 편의</div>
+          • <b>⏰ 파풀라투스 (HP 820만)</b> 추가: 처치 시 <b>25% 확률</b>로 <b>[눈장식] 파풀라투스 마크</b>(+5/공마+2) 획득!<br>
+          • <b>🖤 히든 스트리트 · 블랙빈 (HP 3,200만)</b>: 🌸 핑크빈 처치 시 비밀 보스 해금! 처치 시 <b>블랙빈 마크</b>(+7/공마+3) 획득!<br>
+          • <b>👓 눈장식 3종 & 여팔 장공</b>: 아쿠아틱 레터(기본 · 올스탯+1 · 업횟 3) 추가 & 여신의 팔찌 <b>장공 10%(+3) / 60%(+2)</b> 추가<br>
+          • <b>🟢 동접자 목록 & 자동 패치</b>: 상단 <code>🟢 N명</code> 클릭 시 접속 중인 길드원 닉네임 확인 · 30초 자동 패치 감지 & 홈 화면 앱 아이콘 적용
+        </div>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#93c5fd;font-size:13.5px;margin-bottom:4px;">⚔️ v1.1 · 무기 성장 트리 · 반레온 협동 · 반지 4슬롯</div>
+          • <b>무기 3단 성장 트리</b>: 🐉 드래곤(기본) ➔ 🔮 리버스(🪙50) ➔ ⏳ 타임리스(🪙100) 해금 & 보스 코인 시스템(10%~60% 드랍)<br>
+          • <b>🌈 놀라운 긍정의 혼돈 주문서 60%</b>: 무기 전용 · 🪙100 소모 · +1~+5 확정 상승! (일반 혼줌 -5~+5 가중치 확률 개편)<br>
+          • <b>🦁 반레온 협동 레이드</b>: 동접자 <b>5명 이상</b>일 때 시작 가능(HP 6,000만 · 기여도 TOP 5) · 처치 시 <b>이피아 반지/귀고리 · 반 레온 벨트</b> 획득!<br>
+          • <b>자동 사냥 & 무기 밸런스</b>: 보스 자동 공격 모드 추가 · 무기 12종 고유 보정(너클 ×1.38 · 건 공속+35% · 단검/석궁 크리+2% · 아대 크리+1%×1.85)<br>
+          • <b>슬롯 확장</b>: 아바타 <b>반지 4칸</b> 확장 · 연금술사 반지 · 알테어 이어링 · 벨트 3종 추가
+        </div>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#d8b4fe;font-size:13.5px;margin-bottom:4px;">🍁 v1.0 · 지작 랭킹쇼 오픈 & 핵심 시스템</div>
+          • <b>주문서 강화 시뮬레이터</b>: 10% · 60% · 혼줌 60% · 순백 1%(파괴 2%) · 실제 메이플 효과음 & 스탯 등급 색상<br>
+          • <b>아바타 4×4 장비창 & 프리셋 5종</b>: 직업별 프리셋 분리 · 중복 착용 방지 인벤토리 · 장착 전 스탯 비교<br>
+          • <b>실시간 전광판 & 랭킹</b>: 장비별 1등 3.5초 롤링 전광판 & 1등 갱신 알림 · 직업별 스펙 랭킹 TOP 10<br>
+          • <b>보스 레이드 & 크리티컬</b>: 마노~핑크빈 11종 솔로 보스 & 자쿰/혼테일/핑크빈 크리티컬(%) 추가옵션<br>
+          • <b>🎉 길드 이벤트 & 🪙 메소 룰렛</b>: 방장 전용 타임어택/선착순 3명 이벤트 & 6인 보스돌이 룰렛 · Supabase 실시간 동기화
+        </div>
+      </div>
+    </section>
+  </div>
 </div>
 
 <div class="confetti-layer" id="confetti"></div>
@@ -2186,14 +2227,11 @@
     <h2 id="welcomeModalTitle" style="margin-bottom:6px;">🍁 환영합니다!</h2>
     <p id="welcomeModalSub" style="font-size:14px;font-weight:800;color:var(--gold-bright);margin-bottom:10px;">오늘의 지작 아이템은 ?!?!?!</p>
     <div style="text-align:left;background:rgba(0,0,0,0.32);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:14px;font-size:11.5px;line-height:1.5;color:#e8dfd2;max-height:185px;overflow-y:auto;">
-      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.2 패치노트 (최신)</div>
-      • <b>자동 사냥 & 레이드</b>: 솔로 11종(체력 대폭 상향) + 핑크빈 클리어 시 🖤 <b>히든 블랙빈</b> · 동접 5인+ 🦁 <b>반레온 협동</b><br>
-      • <b>무기 성장 트리</b>: 🐉 드래곤 ➔ 🔮 리버스(🪙50) ➔ ⏳ 타임리스(🪙100)<br>
-      • <b>보스 파밍 소모제</b>: 보스 전용 장비는 영구 해금이 아닌 <b>처치 시 +1개 획득 · 작할 때 1개 소모</b>!<br>
-      • <b>주문서 시스템</b>: 🌈 놀긍혼 60% (무기 전용 · 🪙100 · +1~+5) · <b>여신의 팔찌 장공 10%/60%</b> & 혼줌 가중치 개편<br>
-      • <b>장신구 & 슬롯 확장</b>: 반지 <b>4칸</b> 확장 · 벨트 3종 · 눈장식 3종(아쿠아·파풀마 25%·블빈마) · 반레온 전용 3종<br>
-      • <b>실시간 길드</b>: 상단 <code>🟢 N명</code> 누르면 <b>접속 중인 길드원 목록</b> 확인 가능!<br>
-      • <b>무기 밸런스</b>: 12종 고유 보정(너클 ×1.38 · 건 공속+35% · 단검/석궁 크리+2% · 아대 크리+1%×1.85) & 직업 랭킹 TOP 10
+      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.3 패치노트 (최신)</div>
+      • <b>보스 파밍 소모제</b>: 보스 전용 장비는 처치 시 <b>+1개 획득 · 작 시작 시 1개 소모</b>!<br>
+      • <b>🗑️ 장비 폐기</b>: 첫 작/중간 작 맘에 안 들면 바로 폐기 가능 & <b>📢 패치노트 탭</b> 신설!<br>
+      • <b>파풀라투스 & 히든 블랙빈</b>: 파풀마(25%) · 핑크빈 클리어 시 🖤 <b>히든 블랙빈</b>(블빈마) 등장!<br>
+      • <b>여팔 장공 & 동접자 목록</b>: 여신의 팔찌 장공 10%/60% · 상단 <code>🟢 N명</code> 클릭 시 길드원 목록 확인!
     </div>
     <button type="button" class="nick-modal-start" id="welcomeModalClose">가즈아! 🔥</button>
   </div>
@@ -4584,6 +4622,27 @@
     renderItem();
   }
 
+  const discardItemBtn = document.getElementById('discardItemBtn');
+  const scrollDoneDiscardBtn = document.getElementById('scrollDoneDiscardBtn');
+  function discardCurrentEquip() {
+    if (isBossDropConsumable(curEqKey)) {
+      const oldName = EQUIPS[curEqKey].name;
+      curEqKey = 'goddess';
+      curItem = createFreshItem(curEqKey);
+      scrollMsgEl.className = 'scroll-msg fail';
+      scrollMsgEl.textContent = '🗑️ [' + oldName + '] 폐기 완료! (보유분에서 꺼내거나 보스 처치 시 다시 획득하세요)';
+      renderItem();
+      renderBestList();
+      return;
+    }
+    curItem = createFreshItem(curEqKey);
+    scrollMsgEl.className = 'scroll-msg fail';
+    scrollMsgEl.textContent = '🗑️ 첫 작이 맘에 안 들어 장비를 폐기했어요! 새로 시작해 보세요!';
+    renderItem();
+  }
+  if (discardItemBtn) discardItemBtn.addEventListener('click', discardCurrentEquip);
+  if (scrollDoneDiscardBtn) scrollDoneDiscardBtn.addEventListener('click', discardCurrentEquip);
+
   resetItemBtn.addEventListener('click', resetCurrentEquip);
   scrollDoneResetBtn.addEventListener('click', resetCurrentEquip);
 
@@ -4802,11 +4861,10 @@
   }
 
   const patchNoteBtnEl = document.getElementById('patchNoteBtn');
-  if (patchNoteBtnEl && welcomeModalEl) {
+  if (patchNoteBtnEl) {
     patchNoteBtnEl.addEventListener('click', () => {
-      if (welcomeAvSlotEl) welcomeAvSlotEl.innerHTML = renderAvatarSVG(savedAvatar, 72);
-      if (welcomeModalTitleEl) welcomeModalTitleEl.innerHTML = '🍁 환영합니다 <span style="color:var(--gold-bright);">' + escapeHtml(savedNick || '모험가') + '</span> 님 !';
-      welcomeModalEl.classList.add('open');
+      const tabBtn = document.querySelector('.tab-btn[data-tab="patchnotes"]');
+      if (tabBtn) tabBtn.click();
     });
   }
   if (welcomeModalCloseBtn && welcomeModalEl) {

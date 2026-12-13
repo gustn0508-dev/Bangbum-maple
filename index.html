@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140045';
+  var APP_VER = '202612140050';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -139,6 +139,14 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .hero-top-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .hero-top-right {
@@ -147,6 +155,26 @@
     gap: 5px;
     margin-left: auto;
     flex-shrink: 0;
+  }
+
+  .hero-util-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 7px;
+    padding: 5px 6px;
+    border-radius: 12px;
+    background: rgba(15, 10, 7, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(4px);
+  }
+
+  .hero-util-bar .top-nick-pill {
+    max-width: none;
+    justify-content: center;
+    padding: 5px 6px;
+    font-size: 11.5px;
+    border-radius: 8px;
   }
 
   .top-nick-pill {
@@ -2063,17 +2091,19 @@
 <div class="wrap">
   <header class="hero">
     <div class="hero-top-row">
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button type="button" class="top-nick-pill" id="patchNoteBtn" style="background:rgba(110,231,183,0.14);border-color:rgba(110,231,183,0.4);color:#6ee7b7;">📢 패치노트</button>
-        <button type="button" class="top-nick-pill" id="mailboxBtn" style="background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.45);color:#7dd3fc;">📬 우편함<span id="mailUnreadBadge" style="display:none;margin-left:4px;background:#ef4444;color:#fff;border-radius:999px;padding:0 5px;font-size:10px;font-weight:900;">0</span></button>
-        <button type="button" class="top-nick-pill" id="cloudSaveBtn" style="background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;">☁️ 데이터 이전</button>
+      <div class="hero-top-left">
         <span class="top-nick-pill" id="topCoinBadge" style="background:rgba(245,185,53,0.16);border-color:rgba(245,185,53,0.48);color:#fde68a;font-weight:800;" title="보유 보스 코인"><img src="items/boss_coin.png" alt="코인" style="width:16px;height:16px;vertical-align:-3px;image-rendering:pixelated;margin-right:3px;">0개</span>
+        <button type="button" class="top-nick-pill" id="onlineBadge" style="cursor:pointer;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;" title="접속 중인 길드원 보기">🟢 1명</button>
       </div>
       <div class="hero-top-right">
-        <button type="button" class="top-nick-pill" id="onlineBadge" style="cursor:pointer;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;" title="접속 중인 길드원 보기">🟢 1명</button>
         <button class="top-nick-pill" id="changeNickBtn" title="아바타 · 닉네임 변경"><span id="topAvatarSlot" class="av-inline" style="width:18px;height:18px;margin-right:4px;"></span><span id="nickBadgeName">익명</span></button>
         <button class="sound-btn" id="soundBtn">🔊</button>
       </div>
+    </div>
+    <div class="hero-util-bar">
+      <button type="button" class="top-nick-pill" id="patchNoteBtn" style="background:rgba(110,231,183,0.12);border-color:rgba(110,231,183,0.35);color:#6ee7b7;">📢 패치노트</button>
+      <button type="button" class="top-nick-pill" id="mailboxBtn" style="background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.38);color:#7dd3fc;">📬 우편함<span id="mailUnreadBadge" style="display:none;margin-left:4px;background:#ef4444;color:#fff;border-radius:999px;padding:0 5px;font-size:10px;font-weight:900;">0</span></button>
+      <button type="button" class="top-nick-pill" id="cloudSaveBtn" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.38);color:#6ee7b7;">☁️ 데이터 이전</button>
     </div>
     <div class="hero-brand">
       <div class="big-guild">소소월드 · 떡잎방범대</div>

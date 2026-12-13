@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131935';
+  var APP_VER = '202612131945';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2481,6 +2481,11 @@
       <div class="history-list" id="raidRankList" style="max-height:240px;"></div>
     </section>
 
+    <section class="card" style="margin-top:12px;">
+      <div class="card-title"><span>👑 자쿰+ 최초 클리어 명예의 전당 (칭호 + 🪙 50코인)</span></div>
+      <div id="firstClearSoloBox" style="font-size:12px;color:#e8dfd2;display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+    </section>
+
     <section class="card" style="margin-top:12px;" id="coopRaidCard">
       <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <span>🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
@@ -2509,6 +2514,7 @@
         <div style="font-size:12px;color:#ffd875;font-weight:700;margin-top:4px;" id="coopHintText">👆 터치해서 합동 공격!</div>
       </div>
       <div id="coopDropBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(48,36,20,0.95),rgba(28,22,16,0.95));border:1.5px solid var(--gold);text-align:left;"></div>
+      <div id="coopFirstClearBox" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#18120d;border:1px solid var(--border);font-size:11.5px;color:#e8dfd2;"></div>
       <div id="coopDropBox" style="display:none;margin-top:10px;background:rgba(16,185,129,0.12);border:1.5px solid #10b981;border-radius:12px;padding:10px;"></div>
       <div style="margin-top:10px;font-size:12px;font-weight:800;color:var(--gold-bright);">⚔️ 실시간 딜 기여도 TOP 5</div>
       <div class="history-list" id="coopContribList" style="max-height:180px;margin-top:6px;"></div>
@@ -2875,6 +2881,11 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.7);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">👑 패치노트 v1.22 (최초 클리어 명예의 전당 &amp; 칭호·50코인)</div>
+          • <b>👑 자쿰 이상 최초 클리어 혜택</b>: 자쿰·혼테일·핑크빈·블랙빈 서버 최초 클리어 시 <b>🏅 최초 클리어 칭호 + 🪙 보스코인 50개</b> 즉시 지급!<br>
+          • <b>🦁 반레온 최초 클리어 파티</b>: 초급·중급·하드·카오스별 서버 최초 클리어 파티원 전원 영구 기록!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.65);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">⏳ 패치노트 v1.21 (반레온 실시간 알림 · 전투력 비례 방치 보상 · 클리어 보스 표시)</div>
           • <b>🦁 반레온 진행 중 전체 알림</b>: 반레온 레이드가 진행 중이면 다른 탭을 보거나 새로 접속한 유저에게도 상단 실시간 참여 배너 표시!<br>
@@ -4834,7 +4845,11 @@
         return '<button type="button" class="chip' + (idx === activePresetIdx ? ' active' : '') + '" data-preset="' + idx + '">' + (idx + 1) + '. ' + jName + '</button>';
       }).join('');
     }
-    if (gearNickTitleEl) gearNickTitleEl.textContent = savedNick || '익명';
+    if (gearNickTitleEl) {
+      const ft = loadJSON('maple_first_clear_titles_v1', []);
+      const badgeTxt = Array.isArray(ft) && ft.length ? (' 🏅' + ft[ft.length - 1]) : '';
+      gearNickTitleEl.textContent = (savedNick || '익명') + badgeTxt;
+    }
     if (gearJobBadgeEl) {
       const baseJob = AV_JOBS[(savedAvatar.job || 0) % AV_JOBS.length];
       gearJobBadgeEl.textContent = isUltimateAdv ? ('🌟 궁모 · ' + baseJob) : baseJob;
@@ -6827,6 +6842,26 @@
       if (!clearedBosses.includes(curRaidBossKey)) {
         clearedBosses.push(curRaidBossKey);
         localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
+      }
+      if (['zakum', 'horntail', 'pinkbean', 'blackbean'].includes(curRaidBossKey)) {
+        if (!window.__firstClears) window.__firstClears = { solo: {}, coop: {} };
+        if (!window.__firstClears.solo[curRaidBossKey]) {
+          const fcRec = { nick: savedNick || '익명', bossName: boss.name, time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) };
+          window.__firstClears.solo[curRaidBossKey] = fcRec;
+          bossCoins += 50;
+          localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+          updateCoinBadge();
+          const ft = loadJSON('maple_first_clear_titles_v1', []);
+          const titleTag = boss.name.replace(/^[^\s]+\s/, '') + ' 최초';
+          if (Array.isArray(ft) && !ft.includes(titleTag)) {
+            ft.push(titleTag);
+            localStorage.setItem('maple_first_clear_titles_v1', JSON.stringify(ft));
+          }
+          renderAvatarGearTab();
+          if (typeof window.__saveFirstClears === 'function') window.__saveFirstClears();
+          if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
+          if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 👑 서버 최초 클리어! [🏅 ' + titleTag + ' 칭호 + 🪙 50코인 획득!]';
+        }
       }
       renderItem();
       lastBossDrop = rollBossDrop(curRaidBossKey);
@@ -9119,20 +9154,31 @@
           renderPbLogs();
         }
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'maple_guild_event', filter: 'id=eq.97' }, payload => {
+        if (payload.new && payload.new.state) {
+          window.__firstClears = payload.new.state;
+          if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
+        }
+      })
       .subscribe();
 
     async function syncAllFromCloud(manual) {
       try {
         if (cloudSyncTextEl && manual) cloudSyncTextEl.textContent = '🌐 공용 랭킹 불러오는 중...';
-        const [r1, r2, r3, r4, r5, r6, r7] = await Promise.all([
+        const [r1, r2, r3, r4, r5, r6, r7, r8] = await Promise.all([
           sb.from('maple_ranks').select('*').limit(300),
           sb.from('maple_job_ranks').select('*').limit(200),
           sb.from('maple_raid_ranks').select('*').limit(300),
           sb.from('maple_guild_event').select('state').eq('id', 1).maybeSingle(),
           sb.from('maple_guild_event').select('state').eq('id', 2).maybeSingle(),
           sb.from('maple_guild_event').select('state').eq('id', 3).maybeSingle(),
-          sb.from('maple_guild_event').select('state').eq('id', 99).maybeSingle()
+          sb.from('maple_guild_event').select('state').eq('id', 99).maybeSingle(),
+          sb.from('maple_guild_event').select('state').eq('id', 97).maybeSingle()
         ]);
+        if (r8 && r8.data && r8.data.state) {
+          window.__firstClears = r8.data.state;
+          if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
+        }
         if (r7 && r7.data && r7.data.state && Array.isArray(r7.data.state.messages)) {
           r7.data.state.messages.forEach(m => appendChatMsg(m, false));
         }
@@ -9473,6 +9519,16 @@
         if (!clearedBosses.includes('vonleon')) {
           clearedBosses.push('vonleon');
           localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
+        }
+        if (!window.__firstClears) window.__firstClears = { solo: {}, coop: {} };
+        if (!window.__firstClears.coop[curCoopDiff]) {
+          window.__firstClears.coop[curCoopDiff] = {
+            label: diffMeta.label,
+            members: Object.keys(coopParty),
+            time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+          };
+          if (typeof window.__saveFirstClears === 'function') window.__saveFirstClears();
+          if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
         }
         renderItem();
         const vlEq = EQUIPS[vlPick];
@@ -9830,6 +9886,50 @@
         });
       }
     })();
+
+    window.__firstClears = window.__firstClears || { solo: {}, coop: {} };
+    window.__saveFirstClears = async function () {
+      try {
+        await sb.from('maple_guild_event').upsert({ id: 97, state: window.__firstClears, updated_at: new Date().toISOString() });
+      } catch (_) {}
+    };
+    window.__renderFirstClears = function () {
+      const fc = window.__firstClears || { solo: {}, coop: {} };
+      const soloBox = document.getElementById('firstClearSoloBox');
+      if (soloBox) {
+        const soloList = [
+          { k: 'zakum', n: '🗿 자쿰' },
+          { k: 'horntail', n: '🐉 혼테일' },
+          { k: 'pinkbean', n: '🌸 핑크빈' },
+          { k: 'blackbean', n: '🖤 블랙빈' }
+        ];
+        soloBox.innerHTML = soloList.map(b => {
+          const rec = fc.solo && fc.solo[b.k];
+          return '<div style="background:#18120d;border:1px solid var(--border);border-radius:9px;padding:7px 9px;">' +
+            '<div style="font-weight:800;color:#ffd875;">' + b.n + '</div>' +
+            (rec
+              ? '<div style="color:#6ee7b7;font-weight:700;margin-top:2px;">👑 ' + escapeHtml(rec.nick) + ' <span style="color:var(--muted);font-weight:400;">(' + escapeHtml(rec.time || '') + ')</span></div>'
+              : '<div style="color:var(--muted);margin-top:2px;">미개척 (최초 50🪙+칭호)</div>') +
+          '</div>';
+        }).join('');
+      }
+      const coopBox = document.getElementById('coopFirstClearBox');
+      if (coopBox) {
+        const diffs = ['easy', 'normal', 'hard', 'chaos'];
+        const labels = { easy: '🟢 초급', normal: '🟡 중급', hard: '🟠 하드', chaos: '🔴 카오스' };
+        coopBox.innerHTML = '<div style="font-weight:900;color:#fde68a;margin-bottom:4px;">👑 반레온 난이도별 최초 클리어 파티</div>' +
+          diffs.map(dk => {
+            const rec = fc.coop && fc.coop[dk];
+            return '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:2px 0;">' +
+              '<span>' + labels[dk] + '</span>' +
+              (rec
+                ? '<span style="color:#6ee7b7;font-weight:700;">' + escapeHtml((rec.members || []).join(', ') || '파티') + ' (' + escapeHtml(rec.time || '') + ')</span>'
+                : '<span style="color:var(--muted);">미개척</span>') +
+            '</div>';
+          }).join('');
+      }
+    };
+    window.__renderFirstClears();
 
     syncCoopGateUI();
     renderCoopRaidUI();

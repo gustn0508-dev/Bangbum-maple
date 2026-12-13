@@ -12,18 +12,23 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612130942';
-  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(d){
-      if (d && d.v && d.v !== APP_VER) {
-        var u = new URL(location.href);
-        if (u.searchParams.get('v') !== d.v) {
-          u.searchParams.set('v', d.v);
-          location.replace(u.toString());
+  var APP_VER = '202612130945';
+  function checkVer(){
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (d && d.v && d.v !== APP_VER) {
+          var u = new URL(location.href);
+          if (u.searchParams.get('v') !== d.v) {
+            u.searchParams.set('v', d.v);
+            location.replace(u.toString());
+          }
         }
-      }
-    }).catch(function(){});
+      }).catch(function(){});
+  }
+  checkVer();
+  setInterval(checkVer, 30000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) checkVer(); });
 })();
 </script>
 <meta property="og:type" content="website">

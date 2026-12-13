@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140030';
+  var APP_VER = '202612140035';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -10199,11 +10199,16 @@
           clearedBosses.push('vonleon_chaos');
           localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
         }
-        if (!window.__firstClears) window.__firstClears = { solo: {}, coop: {}, fastestSolo: {}, fastestCoop: {} };
+        if (!window.__firstClears) window.__firstClears = { solo: {}, coop: {}, coopArk: {}, fastestSolo: {}, fastestCoop: {}, fastestCoopArk: {} };
+        const fcCoopKey = curCoopBoss === 'arkarium' ? 'coopArk' : 'coop';
+        const fcFastKey = curCoopBoss === 'arkarium' ? 'fastestCoopArk' : 'fastestCoop';
+        const fcBossLabel = curCoopBoss === 'arkarium' ? '아카이럼' : '반레온';
+        if (!window.__firstClears[fcCoopKey]) window.__firstClears[fcCoopKey] = {};
+        if (!window.__firstClears[fcFastKey]) window.__firstClears[fcFastKey] = {};
         let coopGotFirst = false;
-        if (!window.__firstClears.coop[curCoopDiff]) {
+        if (!window.__firstClears[fcCoopKey][curCoopDiff]) {
           coopGotFirst = true;
-          window.__firstClears.coop[curCoopDiff] = {
+          window.__firstClears[fcCoopKey][curCoopDiff] = {
             label: diffMeta.label,
             members: Object.keys(coopParty),
             time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
@@ -10212,7 +10217,7 @@
           localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
           updateCoinBadge();
           const ft = loadJSON('maple_first_clear_titles_v1', []);
-          const vlTag = '반레온(' + diffMeta.label + ') 최초';
+          const vlTag = fcBossLabel + '(' + diffMeta.label + ') 최초';
           if (Array.isArray(ft) && !ft.includes(vlTag)) {
             ft.push(vlTag);
             localStorage.setItem('maple_first_clear_titles_v1', JSON.stringify(ft));
@@ -10221,13 +10226,12 @@
           if (typeof window.__saveFirstClears === 'function') window.__saveFirstClears();
           if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
         }
-        if (!window.__firstClears.fastestCoop) window.__firstClears.fastestCoop = {};
         const coopStartAt = coopRaidEndAt ? (coopRaidEndAt - COOP_RAID_MS) : Date.now();
         const coopSec = Math.max(0.1, Number(((Date.now() - coopStartAt) / 1000).toFixed(1)));
-        const prevFastCoop = window.__firstClears.fastestCoop[curCoopDiff];
+        const prevFastCoop = window.__firstClears[fcFastKey][curCoopDiff];
         if (!prevFastCoop || coopSec < Number(prevFastCoop.sec || 999999)) {
           const wasExistingCoop = Boolean(prevFastCoop);
-          window.__firstClears.fastestCoop[curCoopDiff] = {
+          window.__firstClears[fcFastKey][curCoopDiff] = {
             sec: coopSec,
             members: Object.keys(coopParty)
           };
@@ -10236,7 +10240,7 @@
             localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
             updateCoinBadge();
             const ft = loadJSON('maple_first_clear_titles_v1', []);
-            const vlFastTag = '반레온(' + diffMeta.label + ') 최단';
+            const vlFastTag = fcBossLabel + '(' + diffMeta.label + ') 최단';
             if (Array.isArray(ft) && !ft.includes(vlFastTag)) {
               ft.push(vlFastTag);
               localStorage.setItem('maple_first_clear_titles_v1', JSON.stringify(ft));
@@ -10802,26 +10806,34 @@
       if (coopBox) {
         const diffs = ['easy', 'normal', 'hard', 'chaos'];
         const labels = { easy: '🟢 초급', normal: '🟡 중급', hard: '🟠 하드', chaos: '🔴 카오스' };
-        coopBox.innerHTML = '<div style="font-weight:900;color:#fde68a;margin-bottom:6px;">🦁 반레온 명예의 전당 (최초 · 최단 구분)</div>' +
-          diffs.map(dk => {
-            const rec = fc.coop && fc.coop[dk];
-            const fast = fc.fastestCoop && fc.fastestCoop[dk];
-            return '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;gap:4px;">' +
-              '<div style="font-weight:800;font-size:12px;">' + labels[dk] + '</div>' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.28);border-radius:6px;padding:3px 7px;font-size:11px;">' +
-                '<span style="color:#fde047;font-weight:900;white-space:nowrap;">👑 최초 클리어</span>' +
-                (rec
-                  ? '<span style="color:#fff5e6;font-weight:700;text-align:right;">' + escapeHtml((rec.members || []).join(', ') || '파티') + ' (' + escapeHtml(rec.time || '') + ')</span>'
-                  : '<span style="color:var(--muted);">미개척</span>') +
-              '</div>' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);border-radius:6px;padding:3px 7px;font-size:11px;">' +
-                '<span style="color:#7dd3fc;font-weight:900;white-space:nowrap;">⚡ 최단 클리어</span>' +
-                (fast
-                  ? '<span style="color:#e0f2fe;font-weight:800;text-align:right;">' + Number(fast.sec).toFixed(1) + '초 · ' + escapeHtml((fast.members || []).join(', ') || '파티') + '</span>'
-                  : '<span style="color:var(--muted);">기록 없음</span>') +
-              '</div>' +
-            '</div>';
-          }).join('');
+        const arkLabels = { easy: '🟢 이지', normal: '🟡 노말', hard: '🟠 하드', chaos: '🔴 카오스' };
+        const renderCoopSection = (title, mapFirst, mapFast, lblMap) => {
+          return '<div style="font-weight:900;color:#fde68a;margin-bottom:6px;">' + title + '</div>' +
+            diffs.map(dk => {
+              const rec = mapFirst && mapFirst[dk];
+              const fast = mapFast && mapFast[dk];
+              return '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;gap:4px;">' +
+                '<div style="font-weight:800;font-size:12px;">' + lblMap[dk] + '</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.28);border-radius:6px;padding:3px 7px;font-size:11px;">' +
+                  '<span style="color:#fde047;font-weight:900;white-space:nowrap;">👑 최초 클리어</span>' +
+                  (rec
+                    ? '<span style="color:#fff5e6;font-weight:700;text-align:right;">' + escapeHtml((rec.members || []).join(', ') || '파티') + ' (' + escapeHtml(rec.time || '') + ')</span>'
+                    : '<span style="color:var(--muted);">미개척</span>') +
+                '</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);border-radius:6px;padding:3px 7px;font-size:11px;">' +
+                  '<span style="color:#7dd3fc;font-weight:900;white-space:nowrap;">⚡ 최단 클리어</span>' +
+                  (fast
+                    ? '<span style="color:#e0f2fe;font-weight:800;text-align:right;">' + Number(fast.sec).toFixed(1) + '초 · ' + escapeHtml((fast.members || []).join(', ') || '파티') + '</span>'
+                    : '<span style="color:var(--muted);">기록 없음</span>') +
+                '</div>' +
+              '</div>';
+            }).join('');
+        };
+        coopBox.innerHTML =
+          renderCoopSection('🦁 반레온 명예의 전당 (최초 · 최단 구분)', fc.coop, fc.fastestCoop, labels) +
+          '<div style="margin-top:12px;padding-top:10px;border-top:1.5px solid rgba(167,139,250,0.3);">' +
+            renderCoopSection('🪨 아카이럼 명예의 전당 (최초 · 최단 구분)', fc.coopArk, fc.fastestCoopArk, arkLabels) +
+          '</div>';
       }
     };
     window.__renderFirstClears();

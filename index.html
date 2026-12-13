@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131830';
+  var APP_VER = '202612131840';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2398,6 +2398,7 @@
         <div id="raidResultBanner" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,0.52);border:1px solid rgba(242,193,78,0.35);font-size:13px;font-weight:800;color:#fff5e6;"></div>
         <div id="raidDropBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(48,36,20,0.95),rgba(28,22,16,0.95));border:1.5px solid var(--gold);text-align:left;"></div>
         <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="soloShipBtn" style="display:none;padding:7px 14px;font-size:12px;">🚢 배틀쉽 탑승! (200%)</button>
           <button type="button" class="btn-secondary" id="raidResetBtn" style="padding:7px 14px;font-size:12px;">🔄 다시 도전하기</button>
           <button type="button" class="btn-secondary" id="raidAutoRepeatBtn" style="padding:7px 14px;font-size:12px;">🔁 무한 반복 OFF</button>
         </div>
@@ -2413,6 +2414,7 @@
         <span>🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
         <div style="display:flex;gap:6px;align-items:center;">
           <span id="coopTimerBadge" style="font-size:11.5px;font-weight:800;color:#ffd875;background:rgba(245,185,53,0.14);border:1px solid rgba(245,185,53,0.4);padding:4px 8px;border-radius:8px;">대기중</span>
+          <button type="button" class="btn-primary" id="coopShipBtn" style="display:none;padding:5px 10px;font-size:11.5px;">🚢 배틀쉽 (200%)</button>
           <button type="button" class="btn-secondary" id="coopAutoBtn" style="padding:5px 10px;font-size:11.5px;">🤖 자동 사냥 OFF</button>
           <button type="button" class="btn-secondary" id="coopResetBtn" style="padding:5px 10px;font-size:11.5px;">🔥 소환/리셋</button>
         </div>
@@ -2801,6 +2803,11 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(251,146,60,0.6);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fed7aa;font-size:13.5px;margin-bottom:5px;">🚢 패치노트 v1.17 (캡틴 배틀쉽 탑승 폼 버튼 추가)</div>
+          • <b>🚢 배틀쉽 탑승 폼</b>: 해적(건) 착용 시 개인 보스·반레온에 <b>🚢 배틀쉽 탑승!</b> 버튼 활성화!<br>
+          • <b>효과</b>: 탑승 중 <b>현재 데미지 200% (×2배)</b> 적용! (지속시간 기본 <b>5초</b> · 🌟 궁극의 모험가 전직 시 <b>10초</b>로 상향!)
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.6);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">⭐ 패치노트 v1.16 (아대 도적 상향 밸런스 패치)</div>
           • <b>⭐ 아대(`claw`) 상향</b>: 무기 최종뎀 배율 <b>×1.85 → ×2.35</b> · 공격 속도 <b>200ms → 165ms</b>(협동 370ms) · <b>크리티컬 +5%</b> 추가!
@@ -6322,7 +6329,53 @@
     if (raidStartDmgTextEl) raidStartDmgTextEl.innerHTML = '내 예상 평타: <strong style="color:' + (recOk ? '#4ade80' : '#ff8a80') + ';">' + myHit.toLocaleString() + '</strong> · 권장 <strong style="color:#ffd875;">' + b.recDmg.toLocaleString() + '+</strong> ' + (recOk ? '<span style="color:#4ade80;">(적정)</span>' : '<span style="color:#ff8a80;">(스펙 부족)</span>');
   }
 
+  let soloShipActiveUntil = 0;
+  let soloShipCooldownUntil = 0;
+  const soloShipBtnEl = document.getElementById('soloShipBtn');
+  function isGunPreset(pIdx) {
+    const p = avatarPresets[pIdx] || avatarPresets[0] || {};
+    const av = p.avatar || savedAvatar;
+    const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
+    return (((av && av.job) || 0) % 5 === 4) && wKey.endsWith('_gun');
+  }
+  function updateSoloShipBtn() {
+    if (!soloShipBtnEl) return;
+    const pIdx = raidState === 'running' ? raidChosenPresetIdx : activePresetIdx;
+    if (!isGunPreset(pIdx)) { soloShipBtnEl.style.display = 'none'; return; }
+    soloShipBtnEl.style.display = 'inline-block';
+    const now = Date.now();
+    const durSec = isUltimateAdv ? 10 : 5;
+    if (now < soloShipActiveUntil) {
+      soloShipBtnEl.disabled = true;
+      soloShipBtnEl.textContent = '🚢 배틀쉽 탑승 중! (' + ((soloShipActiveUntil - now) / 1000).toFixed(1) + '초)';
+      soloShipBtnEl.style.opacity = '1';
+      if (raidPlayerAvatarBoxEl) raidPlayerAvatarBoxEl.style.filter = 'drop-shadow(0 0 10px #f97316)';
+    } else {
+      if (raidPlayerAvatarBoxEl) raidPlayerAvatarBoxEl.style.filter = 'drop-shadow(0 4px 6px rgba(0,0,0,0.5))';
+      if (now < soloShipCooldownUntil) {
+        soloShipBtnEl.disabled = true;
+        soloShipBtnEl.textContent = '🚢 배틀쉽 쿨타임 (' + Math.ceil((soloShipCooldownUntil - now) / 1000) + '초)';
+        soloShipBtnEl.style.opacity = '0.55';
+      } else {
+        soloShipBtnEl.disabled = false;
+        soloShipBtnEl.textContent = '🚢 배틀쉽 탑승! (200% · ' + durSec + '초)';
+        soloShipBtnEl.style.opacity = '1';
+      }
+    }
+  }
+  if (soloShipBtnEl) {
+    soloShipBtnEl.addEventListener('click', () => {
+      const now = Date.now();
+      if (now < soloShipActiveUntil || now < soloShipCooldownUntil) return;
+      const durMs = isUltimateAdv ? 10000 : 5000;
+      soloShipActiveUntil = now + durMs;
+      soloShipCooldownUntil = now + 15000;
+      updateSoloShipBtn();
+    });
+  }
+
   function renderRaidUI() {
+    updateSoloShipBtn();
     const b = RAID_BOSSES[curRaidBossKey];
     const baseDmg = getMyBaseHitDmg();
     const critPct = Math.round(getPresetCritChance(raidState === 'running' ? raidChosenPresetIdx : activePresetIdx) * 100);
@@ -6676,6 +6729,8 @@
 
   function resetRaid() {
     if (raidInterval) { clearInterval(raidInterval); raidInterval = null; }
+    soloShipActiveUntil = 0;
+    soloShipCooldownUntil = 0;
     raidState = 'idle';
     raidHpLeft = RAID_BOSSES[curRaidBossKey].hp;
     raidTotalDmg = 0;
@@ -6943,6 +6998,7 @@
     const base = getPresetHitDmg(raidChosenPresetIdx);
     const isCrit = Math.random() < getPresetCritChance(raidChosenPresetIdx);
     let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+    if (Date.now() < soloShipActiveUntil) dmg = Math.round(dmg * 2.0);
     let overrideCfg = null;
 
     if (jobIdx === 0) {
@@ -9405,6 +9461,40 @@
     let coopAutoOn = false;
     let coopAutoTimer = null;
     const coopAutoBtnEl = document.getElementById('coopAutoBtn');
+    const coopShipBtnEl = document.getElementById('coopShipBtn');
+    let coopShipActiveUntil = 0;
+    let coopShipCooldownUntil = 0;
+    function updateCoopShipBtn() {
+      if (!coopShipBtnEl) return;
+      if (!isGunPreset(activePresetIdx)) { coopShipBtnEl.style.display = 'none'; return; }
+      coopShipBtnEl.style.display = 'inline-block';
+      const now = Date.now();
+      const durSec = isUltimateAdv ? 10 : 5;
+      if (now < coopShipActiveUntil) {
+        coopShipBtnEl.disabled = true;
+        coopShipBtnEl.textContent = '🚢 탑승 중 (' + ((coopShipActiveUntil - now) / 1000).toFixed(1) + 's)';
+        coopShipBtnEl.style.opacity = '1';
+      } else if (now < coopShipCooldownUntil) {
+        coopShipBtnEl.disabled = true;
+        coopShipBtnEl.textContent = '🚢 쿨타임 (' + Math.ceil((coopShipCooldownUntil - now) / 1000) + 's)';
+        coopShipBtnEl.style.opacity = '0.55';
+      } else {
+        coopShipBtnEl.disabled = false;
+        coopShipBtnEl.textContent = '🚢 배틀쉽 (200% · ' + durSec + 's)';
+        coopShipBtnEl.style.opacity = '1';
+      }
+    }
+    if (coopShipBtnEl) {
+      coopShipBtnEl.addEventListener('click', () => {
+        const now = Date.now();
+        if (now < coopShipActiveUntil || now < coopShipCooldownUntil) return;
+        const durMs = isUltimateAdv ? 10000 : 5000;
+        coopShipActiveUntil = now + durMs;
+        coopShipCooldownUntil = now + 15000;
+        updateCoopShipBtn();
+      });
+    }
+    setInterval(updateCoopShipBtn, 200);
     let lastCoopSnipingTs = 0;
     let lastCoopCannonTs = 0;
     function sendCoopAttack(silentSound, isBonusChainHit) {
@@ -9421,6 +9511,7 @@
       const base = getPresetHitDmg(activePresetIdx);
       const isCrit = Math.random() < getPresetCritChance(activePresetIdx);
       let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+      if (Date.now() < coopShipActiveUntil) dmg = Math.round(dmg * 2.0);
       if (jobIdx === 0) dmg = Math.round(dmg * 1.28);
       if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit && Date.now() - lastCoopSnipingTs >= 5000) {
         lastCoopSnipingTs = Date.now();

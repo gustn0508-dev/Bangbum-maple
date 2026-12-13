@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132355';
+  var APP_VER = '202612140000';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -7272,6 +7272,9 @@
           renderAvatarGearTab();
           if (typeof window.__saveFirstClears === 'function') window.__saveFirstClears();
           if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
+          const shoutMsg = '📢 [서버 최초 클리어!] 👑 ' + (savedNick || '익명') + '님이 ' + boss.name + ' 서버 최초 격파! · 영구 칭호 [' + titleTag + '] + 🪙50코인!';
+          if (typeof window.__showServerShout === 'function') window.__showServerShout(shoutMsg);
+          if (typeof window.__broadcastFirstClearShout === 'function') window.__broadcastFirstClearShout(shoutMsg);
           if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 👑 서버 최초 클리어! [🏅 ' + titleTag + ' 칭호 + 🪙 50코인 획득!]';
         }
         if (!window.__firstClears.fastestSolo) window.__firstClears.fastestSolo = {};
@@ -10350,7 +10353,30 @@
         syncCoopGateUI();
         renderCoopRaidUI();
       })
+      .on('broadcast', { event: 'first_clear_shout' }, p => {
+        if (p && p.payload && p.payload.msg && typeof window.__showServerShout === 'function') {
+          window.__showServerShout(p.payload.msg);
+        }
+      })
       .subscribe();
+
+    window.__showServerShout = function (msg) {
+      let el = document.getElementById('serverShoutBanner');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'serverShoutBanner';
+        el.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99999;max-width:92vw;width:max-content;background:linear-gradient(90deg,#92400e,#d97706,#92400e);color:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:10px 18px;font-size:13px;font-weight:900;box-shadow:0 8px 28px rgba(245,158,11,0.55);text-align:center;cursor:pointer;animation:pulse 1.2s infinite;';
+        el.addEventListener('click', () => { el.style.display = 'none'; });
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__shoutHideTimer);
+      window.__shoutHideTimer = setTimeout(() => { el.style.display = 'none'; }, 8500);
+    };
+    window.__broadcastFirstClearShout = function (msg) {
+      try { coopCh.send({ type: 'broadcast', event: 'first_clear_shout', payload: { msg } }); } catch (_) {}
+    };
 
     if (coopBossTabsEl) {
       coopBossTabsEl.addEventListener('click', e => {

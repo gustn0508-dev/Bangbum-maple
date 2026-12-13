@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131720';
+  var APP_VER = '202612131730';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -1998,6 +1998,7 @@
     <button class="tab-btn" data-tab="avatar">🎒 내 아바타</button>
     <button class="tab-btn" data-tab="jobrank">🏆 직업 랭킹</button>
     <button class="tab-btn" data-tab="raid">⚔️ 보스 레이드</button>
+    <button class="tab-btn" data-tab="growth">👑 내실 · 궁모</button>
     <button class="tab-btn tab-btn-event" data-tab="event">🎉 길드 이벤트</button>
     <button class="tab-btn" data-tab="rates">📊 확률표</button>
     <button class="tab-btn" data-tab="patchnotes">📢 패치노트</button>
@@ -2286,8 +2287,6 @@
         <button type="button" class="av-rand-btn" id="gearEditProfileBtn" style="padding:7px 11px;font-size:12px;">✏️ 꾸미기 · 직업</button>
       </div>
 
-      <div id="jobAdvBox" style="background:#18120d;border:1.5px solid #594430;border-radius:11px;padding:9px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"></div>
-
       <div class="maple-eq-window">
         <div class="maple-eq-board" id="mapleEqBoard"></div>
         <div class="m-slot-inspector" id="mapleSlotInspector">장비 슬롯을 눌러 상세 옵션을 확인해 보세요!</div>
@@ -2335,14 +2334,6 @@
 
   <!-- ══ 5. 보스 레이드 미니게임 탭 ══ -->
   <div class="tab-pane" id="tab-raid">
-    <section class="card" style="margin-bottom:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <div class="card-title" style="margin:0;">🪙 하이퍼 스탯 (보스코인 내실)</div>
-        <span class="nick-badge" id="hyperCoinTag" style="cursor:default;">🪙 0개</span>
-      </div>
-      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">전 프리셋 공통 적용 · 보스코인으로 영구 전투력 업그레이드!</div>
-      <div id="hyperStatGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
-    </section>
     <section class="card">
       <div class="card-title"><span>⚔️ 내 지작 스탯으로 보스 잡기 (15초 타임어택)</span></div>
       <div class="chip-row" id="raidBossTabs" style="margin-bottom:10px;">
@@ -2616,6 +2607,26 @@
     </div>
   </div>
 
+  <!-- ══ 5-2. 내실 · 궁모 탭 ══ -->
+  <div class="tab-pane" id="tab-growth">
+    <section class="card" style="margin-bottom:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div class="card-title" style="margin:0;">🌟 궁극의 모험가 전직</div>
+        <span class="nick-badge" id="growthCoinTag" style="cursor:default;">🪙 0개</span>
+      </div>
+      <div id="ultimateAdvBox" style="background:linear-gradient(135deg,#251833,#18120d);border:1.5px solid rgba(192,132,252,0.5);border-radius:12px;padding:14px;"></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div class="card-title" style="margin:0;">🪙 하이퍼 스탯 (보스코인 내실)</div>
+        <span class="nick-badge" id="hyperCoinTag" style="cursor:default;">🪙 0개</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">전 프리셋 공통 적용 · 보스코인으로 영구 전투력 업그레이드!</div>
+      <div id="hyperStatGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+    </section>
+  </div>
+
   <!-- ══ 7. 보스·주문서 확률표 탭 ══ -->
   <div class="tab-pane" id="tab-rates">
     <section class="card">
@@ -2781,12 +2792,9 @@
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
         <div style="background:#1c1510;border:1.5px solid rgba(192,132,252,0.55);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#e9d5ff;font-size:13.5px;margin-bottom:5px;">👑 패치노트 v1.11 (직업별 1~4차 전직 시스템 도입)</div>
-          • <b>👑 프리셋별 1~4차 전직</b>: 내 아바타/장비창에서 무기·직업 트리에 맞춰 전직 가능!<br>
-          &nbsp;&nbsp;- <b>2차 전직</b> (다일 처치 + 10코인): 최종뎀 <b>+10%</b> · 크확 <b>+3%</b><br>
-          &nbsp;&nbsp;- <b>3차 전직</b> (주니어 발록 처치 + 25코인): 최종뎀 <b>+22%</b> · 크확 <b>+6%</b><br>
-          &nbsp;&nbsp;- <b>4차 전직</b> (자쿰 처치 + 50코인): 최종뎀 <b>+40%</b> · 크확 <b>+10%</b><br>
-          • <b>⚔️ 차수별 스킬 진화</b>: 전직 차수에 따라 스킬명·전투 이펙트도 1차→4차로 진화!
+          <div style="font-weight:900;color:#e9d5ff;font-size:13.5px;margin-bottom:5px;">👑 패치노트 v1.11 (내실·궁모 탭 신설 &amp; 궁극의 모험가 전직)</div>
+          • <b>👑 내실 · 궁모 탭 신설</b>: 보스 탭에 있던 <b>🪙 하이퍼 스탯</b>을 전용 탭으로 분리!<br>
+          • <b>🌟 궁극의 모험가 전직</b>: <b>보스코인 100개</b>로 전직 가능! (전 프리셋 공통 <b>최종 데미지 +50% · 크확 +10% · 올스탯 +15</b> 영구 적용!)
         </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.55);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fcd34d;font-size:13.5px;margin-bottom:5px;">🪙 패치노트 v1.10 (보스코인 드랍률 밸런스 개편)</div>
@@ -4607,74 +4615,44 @@
     return parts.join(' · ') || '옵션 없음';
   }
 
-  const JOB_ADV_REQ = {
-    2: { boss: 'dyle',     bossLabel: '다일',        coins: 10, dmgMult: 1.10, critBonus: 0.03 },
-    3: { boss: 'jrbalrog', bossLabel: '주니어 발록', coins: 25, dmgMult: 1.22, critBonus: 0.06 },
-    4: { boss: 'zakum',    bossLabel: '자쿰',        coins: 50, dmgMult: 1.40, critBonus: 0.10 }
-  };
-  function getPresetAdvTier(pIdx) {
-    const p = avatarPresets[pIdx] || avatarPresets[0];
-    const t = p && typeof p.advTier === 'number' ? p.advTier : 1;
-    return Math.max(1, Math.min(4, t));
-  }
-  function getPresetAdvTitle(pIdx) {
-    const p = avatarPresets[pIdx] || avatarPresets[0];
-    const av = p && p.avatar ? p.avatar : savedAvatar;
-    const j = ((av && av.job) || 0) % 5;
-    const wKey = (p && p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
-    const tier = getPresetAdvTier(pIdx);
-    if (j === 0) {
-      const isSpear = wKey.includes('spear') || wKey.includes('pole');
-      return isSpear ? ['전사', '스피어맨', '용기사', '다크나이트'][tier - 1] : ['전사', '파이터', '크루세이더', '히어로'][tier - 1];
-    }
-    if (j === 1) return ['마법사', '위자드(썬,콜)', '메이지(썬,콜)', '아크메이지(썬,콜)'][tier - 1];
-    if (j === 2) {
-      return wKey.includes('xbow') ? ['궁수', '사수', '저격수', '신궁'][tier - 1] : ['궁수', '헌터', '레인저', '보우마스터'][tier - 1];
-    }
-    if (j === 3) {
-      return wKey.includes('dag') ? ['도적', '시프', '시프마스터', '섀도어'][tier - 1] : ['도적', '어쌔신', '허밋', '나이트로드'][tier - 1];
-    }
-    return wKey.includes('gun') ? ['해적', '건슬링거', '발키리', '캡틴'][tier - 1] : ['해적', '인파이터', '버커니어', '바이퍼'][tier - 1];
-  }
-  function renderJobAdvBox() {
-    const box = document.getElementById('jobAdvBox');
+  const KEY_ULTIMATE_ADV = 'maple_ultimate_adv_v1';
+  let isUltimateAdv = localStorage.getItem(KEY_ULTIMATE_ADV) === '1';
+
+  function renderUltimateAdvBox() {
+    const box = document.getElementById('ultimateAdvBox');
+    const gCoin = document.getElementById('growthCoinTag');
+    if (gCoin) gCoin.textContent = '🪙 ' + bossCoins.toLocaleString() + '개';
     if (!box) return;
-    const tier = getPresetAdvTier(activePresetIdx);
-    const title = getPresetAdvTitle(activePresetIdx);
-    const curReq = JOB_ADV_REQ[tier];
-    const bonusTxt = curReq ? ('최종뎀 +' + Math.round((curReq.dmgMult - 1) * 100) + '% · 크확 +' + Math.round(curReq.critBonus * 100) + '%') : '기본 스탯';
-    if (tier >= 4) {
+    if (isUltimateAdv) {
       box.innerHTML =
-        '<div style="font-size:12px;line-height:1.45;">' +
-          '<div style="font-weight:900;color:#e9d5ff;">👑 4차 전직 · ' + escapeHtml(title) + ' (MAX)</div>' +
-          '<div style="color:#6ee7b7;font-size:11px;font-weight:700;">' + bonusTxt + '</div>' +
-        '</div>' +
-        '<span class="nick-badge" style="cursor:default;color:#fcd34d;">✨ 전직 완료</span>';
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+          '<div>' +
+            '<div style="font-size:15px;font-weight:900;color:#e9d5ff;margin-bottom:4px;">🌟 궁극의 모험가 전직 완료!</div>' +
+            '<div style="font-size:12px;color:#6ee7b7;font-weight:700;">시그너스 여제의 축복 적용 중: 최종 데미지 +50% · 크리티컬 +10% · 올스탯 +15</div>' +
+          '</div>' +
+          '<span class="nick-badge" style="cursor:default;color:#fcd34d;">👑 MAX</span>' +
+        '</div>';
       return;
     }
-    const nextTier = tier + 1;
-    const req = JOB_ADV_REQ[nextTier];
-    const hasBoss = clearedBosses.includes(req.boss);
-    const hasCoin = bossCoins >= req.coins;
-    const canAdv = hasBoss && hasCoin;
+    const canBuy = bossCoins >= 100;
     box.innerHTML =
-      '<div style="font-size:12px;line-height:1.45;">' +
-        '<div style="font-weight:900;color:#fff5e6;">👑 ' + tier + '차 · ' + escapeHtml(title) + ' <span style="color:#6ee7b7;font-size:11px;">(' + bonusTxt + ')</span></div>' +
-        '<div style="font-size:11px;color:#b8b0c8;">다음 ' + nextTier + '차 조건: ' +
-          '<span style="color:' + (hasBoss ? '#4ade80' : '#fca5a5') + ';">' + req.bossLabel + ' 처치</span> + ' +
-          '<span style="color:' + (hasCoin ? '#4ade80' : '#fca5a5') + ';">🪙 ' + req.coins + '코인</span>' +
-        '</div>' +
+      '<div style="font-size:13.5px;font-weight:900;color:#fff5e6;margin-bottom:4px;">여제의 축복을 받아 궁극의 모험가로 전직하세요!</div>' +
+      '<div style="font-size:12px;color:#d8b4fe;margin-bottom:10px;line-height:1.5;">' +
+        '• 영구 효과 (전 프리셋 공통): <b>최종 데미지 +50% · 크리티컬 확률 +10% · 올스탯 +15</b>' +
       '</div>' +
-      '<button type="button" id="doJobAdvBtn" class="' + (canAdv ? 'btn-primary' : 'btn-secondary') + '" ' + (canAdv ? '' : 'disabled ') + 'style="padding:6px 11px;font-size:11.5px;opacity:' + (canAdv ? '1' : '0.55') + ';">👑 ' + nextTier + '차 전직</button>';
-    const btn = document.getElementById('doJobAdvBtn');
+      '<button type="button" id="ultimateAdvBtn" class="' + (canBuy ? 'btn-primary' : 'btn-secondary') + '" ' + (canBuy ? '' : 'disabled ') + 'style="width:100%;padding:10px 14px;font-size:13px;font-weight:900;opacity:' + (canBuy ? '1' : '0.55') + ';">' +
+        '🌟 궁극의 모험가 전직하기 (🪙 100코인)' +
+      '</button>';
+    const btn = document.getElementById('ultimateAdvBtn');
     if (btn) {
       btn.addEventListener('click', () => {
-        if (!clearedBosses.includes(req.boss) || bossCoins < req.coins) return;
-        bossCoins -= req.coins;
+        if (isUltimateAdv || bossCoins < 100) return;
+        bossCoins -= 100;
+        isUltimateAdv = true;
         localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
-        avatarPresets[activePresetIdx].advTier = nextTier;
-        savePresets();
+        localStorage.setItem(KEY_ULTIMATE_ADV, '1');
         updateCoinBadge();
+        renderUltimateAdvBox();
         renderHyperStats();
         renderAvatarGearTab();
         renderRaidUI();
@@ -4688,13 +4666,15 @@
         if (!isPresetUnlocked(idx)) {
           return '<button type="button" class="chip" data-preset="' + idx + '" style="opacity:0.75;border-style:dashed;">🔒 ' + (idx + 1) + '번 (30🪙)</button>';
         }
-        const jName = getPresetAdvTitle(idx);
+        const jName = AV_JOBS[(p.avatar && typeof p.avatar.job === 'number' ? p.avatar.job : idx) % AV_JOBS.length];
         return '<button type="button" class="chip' + (idx === activePresetIdx ? ' active' : '') + '" data-preset="' + idx + '">' + (idx + 1) + '. ' + jName + '</button>';
       }).join('');
     }
     if (gearNickTitleEl) gearNickTitleEl.textContent = savedNick || '익명';
-    if (gearJobBadgeEl) gearJobBadgeEl.textContent = getPresetAdvTier(activePresetIdx) + '차 · ' + getPresetAdvTitle(activePresetIdx);
-    renderJobAdvBox();
+    if (gearJobBadgeEl) {
+      const baseJob = AV_JOBS[(savedAvatar.job || 0) % AV_JOBS.length];
+      gearJobBadgeEl.textContent = isUltimateAdv ? ('🌟 궁모 · ' + baseJob) : baseJob;
+    }
 
     if (mapleEqBoardEl) {
       mapleEqBoardEl.innerHTML = MAPLE_EQ_LAYOUT.map(slotKey => {
@@ -6223,6 +6203,7 @@
     });
   }
 
+  renderUltimateAdvBox();
   renderHyperStats();
 
   function getPresetHitDmg(pIdx) {
@@ -6231,7 +6212,7 @@
     const gMap = p && p.gear ? p.gear : {};
     const jobIdx = (av.job || 0) % AV_JOBS.length;
     const totals = Object.assign({}, getEquippedTotals(gMap));
-    const hsAll = (hyperStats.allStat || 0) * 3;
+    const hsAll = (hyperStats.allStat || 0) * 3 + (isUltimateAdv ? 15 : 0);
     const hsAtk = (hyperStats.atk || 0) * 2;
     totals.STR = (totals.STR || 0) + hsAll;
     totals.DEX = (totals.DEX || 0) + hsAll;
@@ -6246,18 +6227,15 @@
       if (WEAPON_PASSIVES[wSlot]) wMult = WEAPON_PASSIVES[wSlot].mult;
     }
     const bossMult = 1 + ((hyperStats.bossDmg || 0) * 0.02);
-    const advTier = getPresetAdvTier(pIdx);
-    const advMult = JOB_ADV_REQ[advTier] ? JOB_ADV_REQ[advTier].dmgMult : 1.0;
-    return Math.max(120, Math.round((120 + score * 42) * wMult * bossMult * advMult));
+    const ultMult = isUltimateAdv ? 1.50 : 1.0;
+    return Math.max(120, Math.round((120 + score * 42) * wMult * bossMult * ultMult));
   }
 
   function getPresetCritChance(presetIdx) {
     const p = avatarPresets[presetIdx] || avatarPresets[0];
     const gMap = (p && p.gear) ? p.gear : {};
     const totals = getEquippedTotals(gMap);
-    const advTier = getPresetAdvTier(presetIdx);
-    const advCrit = JOB_ADV_REQ[advTier] ? JOB_ADV_REQ[advTier].critBonus : 0;
-    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0)) * 0.01 + advCrit);
+    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0) + (isUltimateAdv ? 10 : 0)) * 0.01);
   }
 
   function getMyBaseHitDmg() {
@@ -6623,32 +6601,25 @@
     const jobIdx = ((curPreset && curPreset.avatar && typeof curPreset.avatar.job === 'number') ? curPreset.avatar.job : 0) % 5;
     const pGear = (curPreset && curPreset.gear) || {};
     const wKey = (pGear.weapon && pGear.weapon.eqKey) || '';
-    const advTier = getPresetAdvTier(raidState === 'running' ? raidChosenPresetIdx : activePresetIdx);
 
     if (jobIdx === 0) {
-      if (advTier <= 1) return { name: '🔥 파워 스트라이크!', type: 'slash', color: '#f59e0b' };
-      if (advTier <= 3) return { name: '⚡ 콤보 어택!', type: 'brandish', color: '#fbbf24' };
       return { name: '⚔️ 브랜디시!', type: 'brandish', color: '#f59e0b' };
     } else if (jobIdx === 1) {
-      if (advTier === 1) return { name: '🔮 매직 클로!', type: 'chain', color: '#a855f7' };
-      if (advTier === 2) return { name: '⚡ 선더 볼트!', type: 'chain', color: '#38bdf8' };
-      if (advTier === 3) return { name: '❄️ 아이스 스트라이크!', type: 'chain', color: '#60a5fa' };
       return { name: '⚡ 체인 라이트닝!', type: 'chain', color: '#38bdf8' };
     } else if (jobIdx === 2) {
-      if (wKey.includes('xbow')) {
-        return { name: advTier >= 4 ? '🏹 피어싱!' : (advTier >= 2 ? '🏹 아이언 에로우!' : '🏹 더블 샷!'), type: 'arrow', color: '#10b981' };
-      }
-      return { name: advTier >= 4 ? '🌪️ 폭풍의 시!' : (advTier >= 3 ? '🏹 스트레이프!' : '🏹 더블 샷!'), type: 'hurricane', color: '#34d399' };
+      return wKey.includes('xbow')
+        ? { name: '🏹 피어싱!', type: 'arrow', color: '#10b981' }
+        : { name: '🌪️ 폭풍의 시!', type: 'hurricane', color: '#34d399' };
     } else if (jobIdx === 3) {
       if (wKey.includes('dag')) {
-        return { name: advTier >= 4 ? '🗡️ 부메랑 스텝!' : '🗡️ 새비지 블로우!', type: 'slash', color: '#ef4444' };
+        return { name: '🗡️ 새비지 블로우!', type: 'slash', color: '#ef4444' };
       }
-      return { name: advTier >= 4 ? '⭐ 트리플 스로우!' : (advTier >= 2 ? '⭐ 어벤져!' : '⭐ 럭키 세븐!'), type: 'triple_star', color: '#38bdf8' };
+      return { name: '⭐ 트리플 스로우!', type: 'triple_star', color: '#38bdf8' };
     } else {
       if (wKey.includes('gun')) {
-        return { name: advTier >= 3 ? '💥 래피드 파이어!' : '💥 더블 파이어!', type: 'bullet', color: '#f97316' };
+        return { name: '💥 래피드 파이어!', type: 'bullet', color: '#f97316' };
       }
-      return { name: advTier >= 4 ? '🥊 피스트 인레이지!' : (advTier >= 2 ? '⚡ 에너지 버스트!' : '⚡ 써머솔트 킥!'), type: 'slash', color: '#eab308' };
+      return { name: '⚡ 써머솔트 킥!', type: 'slash', color: '#eab308' };
     }
   }
 

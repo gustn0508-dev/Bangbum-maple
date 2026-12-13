@@ -2559,21 +2559,108 @@
   <!-- ══ 7. 보스·주문서 확률표 탭 ══ -->
   <div class="tab-pane" id="tab-rates">
     <section class="card">
-      <div class="card-title"><span>🎁 보스별 드랍 & 추가옵션 확률표</span></div>
+      <div class="card-title"><span>🎁 보스별 드랍 테이블 & 확률표</span></div>
       <div style="font-size:12.5px;line-height:1.6;color:#e8dfd2;">
-        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
-          <strong style="color:#ffd875;">1. 보스별 전용 장비 획득 (개수 소모제) & 코인</strong><br>
-          <span style="font-size:11.5px;color:#fca5a5;">※ 보스 전용 장비는 영구 해금이 아니라 처치 시 <b>+1개</b> 획득, 작 시작/새 템 꺼내기 시 <b>1개 소모</b>됩니다!</span><br>
-          • <b>마노 ~ 킹크랑</b>: 킹크랑 처치 시 <b>파란색 벨트 +1개</b> (코인: 마노 1(10%)·스텀피 1(15%)·다일 2(20%)·킹크랑 2개(25%))<br>
-          • <b>머쉬맘 · 레비아탄</b>: 코인 파밍 (머쉬맘 2개 <b>30%</b> · 레비아탄 3개 <b>45%</b>)<br>
-          • <b>😈 주니어 발록</b>: <b>판타스틱 프렌즈 팔찌 +1개 · 검정색 벨트 +1개</b> (코인 3개 · <b>40%</b>)<br>
-          • <b>💃 여두목</b>: <b>여두목의 목걸이 +1개</b> (코인 3개 · <b>55%</b>)<br>
-          • <b>⏰ 파풀라투스</b>: <b>25% 확률로 파풀라투스 마크 +1개</b> (코인 4개 · <b>60%</b>)<br>
-          • <b>🗿 자쿰 / 🐉 혼테일</b>: 각각 <b>카자투 +1개</b> / <b>카혼목 +1개</b> (코인 자쿰 4개 <b>70%</b> · 혼테일 5개 <b>80%</b>)<br>
-          • <b>🌸 핑크빈</b>: 처치 시 <b>40% 확률로 🖤 히든 스트리트 [블랙빈]</b> 등장! (코인 5개 · <b>90%</b>)<br>
-          • <b>🖤 [히든] 블랙빈</b>: <b>블랙빈 마크 +1개</b> (코인 5개 · <b>100% 확정!</b>)<br>
-          • <b>🦁 반레온 (동접 5명+ · 3분 레이드 · 5분 쿨타임)</b>: 토벌 시 <b>이피아 반지 · 이피아 귀고리 · 반 레온 벨트 각 +1개!</b><br>
-          <span style="font-size:11.5px;color:#93c5fd;">※ 기본 해금 장신구 업횟: 연금술사의 반지(<b>1</b>) · 알테어 이어링(<b>5</b>) · 아쿠아틱 레터(<b>3</b>) · 하얀색 벨트(<b>3</b>)</span>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 10px;margin-bottom:8px;overflow-x:auto;">
+          <strong style="color:#ffd875;display:block;margin-bottom:6px;">1. 보스별 전체 드랍 테이블</strong>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left;min-width:300px;">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(255,216,117,0.35);color:#ffd875;">
+                <th style="padding:5px 4px;">보스 (HP)</th>
+                <th style="padding:5px 4px;">랜덤 드랍</th>
+                <th style="padding:5px 4px;">전용 템 (+1개)</th>
+                <th style="padding:5px 4px;">코인</th>
+              </tr>
+            </thead>
+            <tbody style="color:#e8dfd2;">
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🐌 마노 (8만)</td>
+                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱</td>
+                <td style="padding:5px 4px;color:var(--muted);">-</td>
+                <td style="padding:5px 4px;white-space:nowrap;">1개 (10%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🌳 스텀피 (60만)</td>
+                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱</td>
+                <td style="padding:5px 4px;color:var(--muted);">-</td>
+                <td style="padding:5px 4px;white-space:nowrap;">1개 (15%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🐊 다일 (120만)</td>
+                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱</td>
+                <td style="padding:5px 4px;color:var(--muted);">-</td>
+                <td style="padding:5px 4px;white-space:nowrap;">2개 (20%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🦀 킹크랑 (220만)</td>
+                <td style="padding:5px 4px;">파란벨트·여팔·연금·알테어·아쿠아틱</td>
+                <td style="padding:5px 4px;color:#93c5fd;">파란색 벨트</td>
+                <td style="padding:5px 4px;white-space:nowrap;">2개 (25%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🍄 머쉬맘 (380만)</td>
+                <td style="padding:5px 4px;">파란벨트·여팔·연금·알테어·아쿠아틱</td>
+                <td style="padding:5px 4px;color:var(--muted);">-</td>
+                <td style="padding:5px 4px;white-space:nowrap;">2개 (30%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">😈 주니어 발록 (650만)</td>
+                <td style="padding:5px 4px;">판프·검정벨트·여팔</td>
+                <td style="padding:5px 4px;color:#fcd34d;">판프 · 검정벨트</td>
+                <td style="padding:5px 4px;white-space:nowrap;">3개 (40%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🌊 레비아탄 (1000만)</td>
+                <td style="padding:5px 4px;">판프·검정벨트·여팔</td>
+                <td style="padding:5px 4px;color:var(--muted);">-</td>
+                <td style="padding:5px 4px;white-space:nowrap;">3개 (45%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">💃 여두목 (1400만)</td>
+                <td style="padding:5px 4px;">여두목 목걸이·판프·검정벨트</td>
+                <td style="padding:5px 4px;color:#f9a8d4;">여두목 목걸이</td>
+                <td style="padding:5px 4px;white-space:nowrap;">3개 (55%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">⏰ 파풀라투스 (1800만)</td>
+                <td style="padding:5px 4px;">파풀마·여두목·판프</td>
+                <td style="padding:5px 4px;color:#fde68a;">파풀마 (25%)</td>
+                <td style="padding:5px 4px;white-space:nowrap;">4개 (60%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🗿 자쿰 (2200만)</td>
+                <td style="padding:5px 4px;">카자투·파풀마·여두목·판프 (+크리)</td>
+                <td style="padding:5px 4px;color:#fb923c;">카자투</td>
+                <td style="padding:5px 4px;white-space:nowrap;">4개 (70%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🐉 혼테일 (3000만)</td>
+                <td style="padding:5px 4px;">카혼목·카자투·파풀마·여두목·판프 (+크리)</td>
+                <td style="padding:5px 4px;color:#f87171;">카혼목</td>
+                <td style="padding:5px 4px;white-space:nowrap;">5개 (80%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🌸 핑크빈 (4500만)</td>
+                <td style="padding:5px 4px;">블빈마·카혼목·카자투·파풀마·여두목·판프 (+크리)</td>
+                <td style="padding:5px 4px;color:#f472b6;">🖤 블랙빈 출현 (40%)</td>
+                <td style="padding:5px 4px;white-space:nowrap;">5개 (90%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">🖤 블랙빈 (6000만)</td>
+                <td style="padding:5px 4px;">블빈마·카혼목·카자투·파풀마·여두목·판프 (+크리)</td>
+                <td style="padding:5px 4px;color:#c084fc;">블빈마</td>
+                <td style="padding:5px 4px;white-space:nowrap;">5개 (100%)</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 4px;white-space:nowrap;">🦁 반레온 (협동)</td>
+                <td style="padding:5px 4px;">동접 5명+ 3분 레이드 (쿨 5분)</td>
+                <td style="padding:5px 4px;color:#fcd34d;">이피아 반지·귀고리·반레온 벨트 각 +1</td>
+                <td style="padding:5px 4px;color:var(--muted);">-</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="font-size:11px;color:#fca5a5;margin-top:6px;">※ 전용 템은 처치 시 <b>+1개</b>씩 쌓이며, 작 시작/새 템 꺼내기 시 <b>1개 소모</b>됩니다.</div>
+          <div style="font-size:11px;color:#93c5fd;">※ 기본 해금 장신구 업횟: 연금술사의 반지(<b>1</b>) · 알테어 이어링(<b>5</b>) · 아쿠아틱 레터(<b>3</b>) · 하얀색 벨트(<b>3</b>)</div>
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
           <strong style="color:#6ee7b7;">2. 보스 드랍 스탯 상옵 & 크리티컬(%) 확률</strong><br>
@@ -2584,9 +2671,11 @@
           <span style="font-size:11.5px;color:var(--muted);">※ 기본 크리티컬 22%에 장착한 장비 크리%가 그대로 합산됩니다. (크리 시 1.8배)</span>
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
-          <strong style="color:#5ce1e6;">3. 주문서 강화 확률 (v1.7 기준)</strong><br>
-          • <b>무기 10% / 60%</b> (드래곤·리버스·타임리스): 성공 시 공/마 <b>+5</b> (10%) · <b>+2</b> (60%)<br>
+          <strong style="color:#5ce1e6;">3. 주문서 강화 확률 (v1.1 기준)</strong><br>
+          • <b>일반 무기 10% / 60%</b> (드래곤·리버스·타임리스): 성공 시 공격력 <b>+5</b> (10%) · <b>+2</b> (60%)<br>
+          • <b>완드·스태프 10% / 60%</b>: 10% (<b>INT +3 · 마력 +5</b>) · 60% (<b>INT +1 · 마력 +2</b>)<br>
           • <b>여신의 팔찌 전용 장공 / 장마</b>: <b>장공</b> 10%(공+3)·60%(공+2) / <b>장갑 마력</b> 10%(마력+3)·60%(마력+2)<br>
+          • <b>귀고리 전용 주문서</b> (알테어·이피아): 민첩/행운 10%(+3)·60%(+2) · <b>지력</b> 10%(INT+3·마력+2)·60%(INT+2·마력+1)<br>
           • <b>귀장식 전용 (민첩/행운/마력)</b>: 알테어 이어링 · 이피아 귀고리에 <b>DEX / LUK / 마력</b> 10%(<b>+3</b>)·60%(<b>+2</b>) 적용!<br>
           • <b>혼돈의 주문서 60%</b>: 성공 60% (크리% 제외 보유 옵션 각각 변동)<br>
           &nbsp;&nbsp;└ 변동 가중치: <b>0</b>(16%) · <b>±1</b>(각 14%) · <b>±2</b>(각 12%) · <b>±3</b>(각 9%) · <b>±4</b>(각 5%) · <b>±5</b>(각 2%)<br>

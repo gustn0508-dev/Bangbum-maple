@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140010';
+  var APP_VER = '202612140020';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2597,11 +2597,11 @@
       </div>
       <div id="pvpFirstChampBox" style="display:none;margin-bottom:8px;padding:7px 10px;border-radius:9px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.45);font-size:12px;color:#fef08a;font-weight:800;"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-        <select id="pvpOppSelect" class="input" style="flex:1;min-width:150px;padding:8px 10px;font-size:13px;">
+        <select id="pvpOppSelect" class="input" style="display:none;">
           <option value="">상대 길드원 선택...</option>
         </select>
-        <button type="button" class="btn-secondary" id="pvpRandomBtn" style="padding:8px 12px;font-size:12px;">🎲 자동 매칭 결투</button>
-        <button type="button" class="btn-primary" id="pvpFightBtn" style="padding:8px 14px;font-size:12.5px;">⚔️ 결투 신청!</button>
+        <button type="button" class="btn-primary" id="pvpRandomBtn" style="flex:1;padding:10px 14px;font-size:13px;font-weight:900;">🎲 랜덤 결투 매칭! (상대 직접 선택 불가)</button>
+        <button type="button" class="btn-primary" id="pvpFightBtn" style="display:none;">⚔️ 결투 신청!</button>
       </div>
 
       <div id="pvpArenaBox" style="display:none;background:#18120d;border:1.5px solid rgba(251,191,36,0.45);border-radius:12px;padding:12px;margin-bottom:10px;">
@@ -5247,7 +5247,16 @@
               (vlCnt >= 4 ? ' · <span style="color:#6ee7b7;">4셋 방무+5%</span>' : '') +
             '</div>'
           : '';
-        gearTotalBoxEl.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;">' + lines.join('') + '</div>' + vlSetHtml;
+        const cbCnt = getChaosBossSetCount(equippedGear);
+        const cbSetHtml = cbCnt > 0
+          ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(167,139,250,0.2);font-size:11.5px;color:#e9d5ff;">' +
+              '👑 <b>카오스·핑크빈 세트 (' + cbCnt + '부위)</b>: ' +
+              '<span style="color:#6ee7b7;">1셋 방무+5%</span>' +
+              (cbCnt >= 2 ? ' · <span style="color:#6ee7b7;">2셋 방무+5%</span>' : '') +
+              (cbCnt >= 3 ? ' · <span style="color:#6ee7b7;">3셋 크뎀+5%</span>' : '') +
+            '</div>'
+          : '';
+        gearTotalBoxEl.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;">' + lines.join('') + '</div>' + vlSetHtml + cbSetHtml;
       }
     }
   }
@@ -6791,6 +6800,25 @@
     });
     return found.size;
   }
+  function getChaosBossSetCount(gMap) {
+    if (!gMap) return 0;
+    const cbKeys = new Set(['czhelm', 'shoulder_zakum', 'chtp', 'eye_blackbean']);
+    const found = new Set();
+    Object.values(gMap).forEach(g => {
+      if (g && g.eqKey && cbKeys.has(g.eqKey)) found.add(g.eqKey);
+    });
+    return found.size;
+  }
+  function fmtDmgKor(n) {
+    const v = Math.floor(Number(n) || 0);
+    if (v >= 100000000) {
+      const eok = Math.floor(v / 100000000);
+      const man = Math.floor((v % 100000000) / 10000);
+      return man > 0 ? (eok + '억 ' + man.toLocaleString() + '만') : (eok + '억');
+    }
+    if (v >= 10000) return Math.floor(v / 10000).toLocaleString() + '만';
+    return v.toLocaleString();
+  }
 
   function getUltActiveSkillSpec(pIdx) {
     if (!isPresetUltAdv(pIdx)) return null;
@@ -7660,9 +7688,10 @@
     const isCrit = Math.random() < getPresetCritChance(raidChosenPresetIdx);
     const gSolo = (p && p.gear) || {};
     const vlSetSolo = getVonLeonSetCount(gSolo);
+    const cbSetSolo = getChaosBossSetCount(gSolo);
     const arcSubCritSolo = (gSolo.subweapon && gSolo.subweapon.eqKey === 'sub_arc_quiver') ? 0.10 : 0;
     const sharpCritDmgSolo = (Date.now() < soloShipActiveUntil && soloUltActiveId === 'hyper_sharp') ? 2.0 : 0;
-    const critMultSolo = 1.8 + (vlSetSolo >= 3 ? 0.05 : 0) + arcSubCritSolo + sharpCritDmgSolo;
+    const critMultSolo = 1.8 + (vlSetSolo >= 3 ? 0.05 : 0) + (cbSetSolo >= 3 ? 0.05 : 0) + arcSubCritSolo + sharpCritDmgSolo;
     let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultSolo : 1));
     if (Date.now() < soloShipActiveUntil) {
       if (soloUltActiveId === 'battleship') dmg = Math.round(dmg * 4.0);
@@ -9878,7 +9907,7 @@
       }
       coopPartyStageEl.innerHTML = members.map(m => {
         const dmg = coopContrib[m.nick] || 0;
-        const dmgTxt = dmg >= 10000 ? (Math.floor(dmg / 10000) + '만') : dmg.toLocaleString();
+        const dmgTxt = fmtDmgKor(dmg);
         const avHtml = typeof renderAvatarSvg === 'function' ? renderAvatarSvg(m.avatar || savedAvatar, 36) : '';
         return '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,216,117,0.28);border-radius:10px;padding:5px 8px;min-width:64px;">' +
           '<div>' + avHtml + '</div>' +
@@ -10565,9 +10594,10 @@
       const pCur = avatarPresets[activePresetIdx] || avatarPresets[0] || {};
       const gCoop = (pCur && pCur.gear) || {};
       const vlSetCoop = getVonLeonSetCount(gCoop);
+      const cbSetCoop = getChaosBossSetCount(gCoop);
       const arcSubCritCoop = (gCoop.subweapon && gCoop.subweapon.eqKey === 'sub_arc_quiver') ? 0.10 : 0;
       const sharpCritDmgCoop = (Date.now() < coopShipActiveUntil && coopUltActiveId === 'hyper_sharp') ? 2.0 : 0;
-      const critMultCoop = 1.8 + (vlSetCoop >= 3 ? 0.05 : 0) + arcSubCritCoop + sharpCritDmgCoop;
+      const critMultCoop = 1.8 + (vlSetCoop >= 3 ? 0.05 : 0) + (cbSetCoop >= 3 ? 0.05 : 0) + arcSubCritCoop + sharpCritDmgCoop;
       let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultCoop : 1));
       if (Date.now() < coopShipActiveUntil) {
         if (coopUltActiveId === 'battleship') dmg = Math.round(dmg * 4.0);
@@ -10583,7 +10613,8 @@
           coopBossArmorNextAt = nowB + 20000;
         }
         if (nowB < coopBossArmorUntil) {
-          const ignoreDefPct = ((nowB < coopShipActiveUntil && coopUltActiveId === 'shadow_partner') ? 0.25 : 0) + (vlSetCoop >= 4 ? 0.05 : 0);
+          const cbIgn = cbSetCoop >= 2 ? 0.10 : (cbSetCoop >= 1 ? 0.05 : 0);
+          const ignoreDefPct = ((nowB < coopShipActiveUntil && coopUltActiveId === 'shadow_partner') ? 0.25 : 0) + (vlSetCoop >= 4 ? 0.05 : 0) + cbIgn;
           const baseRed = curCoopBoss === 'arkarium' ? (curCoopDiff === 'chaos' ? 0.35 : 0.40) : 0.50;
           const defFactor = Math.min(1, baseRed + (1 - baseRed) * Math.min(1, ignoreDefPct));
           dmg = Math.round(dmg * defFactor);

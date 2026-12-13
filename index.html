@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140145';
+  var APP_VER = '202612140155';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -7661,8 +7661,8 @@
       }, 300);
     }
     if (raidFxStageEl) {
-      if (cfg.type === 'star' || cfg.type === 'triple_star') {
-        const starDelays = cfg.type === 'triple_star' ? [0, 45, 90] : [0, 60];
+      if (cfg.type === 'star' || cfg.type === 'triple_star' || cfg.type === 'quadra_star') {
+        const starDelays = cfg.type === 'quadra_star' ? [0, 35, 70, 105] : (cfg.type === 'triple_star' ? [0, 45, 90] : [0, 60]);
         starDelays.forEach((delay, sIdx) => {
           setTimeout(() => {
             const star = document.createElement('div');
@@ -7771,18 +7771,18 @@
       }
     }
     if (raidArenaEl) {
-      if (cfg.type === 'chain' || cfg.type === 'triple_star') {
-        const h1 = Math.max(1, Math.round(dmg * 0.32));
-        const h2 = Math.max(1, Math.round(dmg * 0.34));
-        const h3 = Math.max(1, dmg - h1 - h2);
+      if (cfg.type === 'chain' || cfg.type === 'triple_star' || cfg.type === 'quadra_star') {
+        const partsArr = cfg.type === 'quadra_star'
+          ? (() => { const q = Math.max(1, Math.round(dmg * 0.25)); return [q, q, q, Math.max(1, dmg - q * 3)]; })()
+          : (() => { const h1 = Math.max(1, Math.round(dmg * 0.32)); const h2 = Math.max(1, Math.round(dmg * 0.34)); return [h1, h2, Math.max(1, dmg - h1 - h2)]; })();
         const rx = 64 + Math.random() * 10;
         const baseY = 44 + Math.random() * 8;
-        [h1, h2, h3].forEach((part, cIdx) => {
+        partsArr.forEach((part, cIdx) => {
           setTimeout(() => {
             if (!raidArenaEl) return;
             const floatEl = document.createElement('div');
             floatEl.className = 'raid-dmg-float' + (isCrit ? ' crit' : '');
-            floatEl.textContent = (isCrit ? (cfg.type === 'triple_star' ? '⭐ ' : '⚡ ') : '') + part.toLocaleString();
+            floatEl.textContent = (isCrit ? ((cfg.type === 'triple_star' || cfg.type === 'quadra_star') ? '⭐ ' : '⚡ ') : '') + part.toLocaleString();
             floatEl.style.left = (rx + (cIdx - 1) * 3) + '%';
             floatEl.style.top = (baseY - cIdx * 11) + '%';
             raidArenaEl.appendChild(floatEl);
@@ -7885,6 +7885,9 @@
 
     if (jobIdx === 0) {
       dmg = Math.round(dmg * 1.28); // 전사 브랜디시 뎀퍼 상향
+    } else if (jobIdx === 3 && wKey.includes('claw') && isPresetUltAdv(raidChosenPresetIdx) && Math.random() < 0.30) {
+      dmg = Math.round(dmg * (4 / 3)); // 궁모 도적 30% 확률 쿼드라 스로우 (4타)
+      overrideCfg = { name: '🌟 쿼드라 스로우!!', type: 'quadra_star', color: '#a855f7' };
     } else if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit) {
       const nowTs = Date.now();
       if (nowTs - lastSoloSnipingTs >= 5000) {
@@ -10856,6 +10859,9 @@
         if (coopPriestHp > 0) dmg = Math.round(dmg * 0.30);
       }
       if (jobIdx === 0) dmg = Math.round(dmg * 1.28);
+      if (jobIdx === 3 && wKey.includes('claw') && isPresetUltAdv(activePresetIdx) && Math.random() < 0.30) {
+        dmg = Math.round(dmg * (4 / 3)); // 궁모 도적 30% 확률 쿼드라 스로우 (4타)
+      }
       if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit && Date.now() - lastCoopSnipingTs >= 5000) {
         lastCoopSnipingTs = Date.now();
         dmg = Math.round(dmg * 3.8);

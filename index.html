@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140250';
+  var APP_VER = '202612140330';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2606,6 +2606,8 @@
         <div id="raidDropBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(48,36,20,0.95),rgba(28,22,16,0.95));border:1.5px solid var(--gold);text-align:left;"></div>
         <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap;">
           <button type="button" class="ult-skill-btn" id="soloShipBtn" style="display:none;"><span class="ult-skill-slot"><img id="soloSkillImg" src="" alt=""><span class="ult-cd-sweep" id="soloSkillSweep"></span></span><span id="soloSkillTxt">궁모 스킬</span></button>
+          <button type="button" class="ult-skill-btn" id="soloShipBtn2" style="display:none;"><span class="ult-skill-slot"><img id="soloSkill2Img" src="" alt=""><span class="ult-cd-sweep" id="soloSkill2Sweep"></span></span><span id="soloSkill2Txt">2차 스킬</span></button>
+          <span class="ult-skill-btn" id="soloStanceBadge" style="display:none;cursor:default;border-color:rgba(251,191,36,0.7);background:rgba(245,158,11,0.14);"><span class="ult-skill-slot"><img src="items/skill_stance.png" alt="스탠스"><span class="ult-cd-sweep" id="soloStanceSweep"></span></span><span id="soloStanceTxt" style="color:#fde68a;">스탠스</span></span>
           <button type="button" class="btn-secondary" id="raidResetBtn" style="padding:7px 14px;font-size:12px;">🔄 다시 도전하기</button>
           <button type="button" class="btn-secondary" id="raidAutoRepeatBtn" style="padding:7px 14px;font-size:12px;">🔁 무한 반복 OFF</button>
         </div>
@@ -2627,6 +2629,7 @@
         <div style="display:flex;gap:6px;align-items:center;">
           <span id="coopTimerBadge" style="font-size:11.5px;font-weight:800;color:#ffd875;background:rgba(245,185,53,0.14);border:1px solid rgba(245,185,53,0.4);padding:4px 8px;border-radius:8px;">대기중</span>
           <button type="button" class="ult-skill-btn" id="coopShipBtn" style="display:none;"><span class="ult-skill-slot"><img id="coopSkillImg" src="" alt=""><span class="ult-cd-sweep" id="coopSkillSweep"></span></span><span id="coopSkillTxt">궁모 스킬</span></button>
+          <button type="button" class="ult-skill-btn" id="coopShipBtn2" style="display:none;"><span class="ult-skill-slot"><img id="coopSkill2Img" src="" alt=""><span class="ult-cd-sweep" id="coopSkill2Sweep"></span></span><span id="coopSkill2Txt">2차 스킬</span></button>
           <button type="button" class="btn-secondary" id="coopAutoBtn" style="padding:5px 10px;font-size:11.5px;">🤖 자동 사냥 OFF</button>
           <button type="button" class="btn-secondary" id="coopResetBtn" style="padding:5px 10px;font-size:11.5px;">🔥 소환/리셋</button>
         </div>
@@ -3112,7 +3115,7 @@
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
         <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.8);border-radius:10px;padding:11px 13px;">
           <div style="background:linear-gradient(180deg,rgba(168,85,247,0.16),rgba(15,10,7,0.7));border:1.5px solid rgba(192,132,252,0.55);border-radius:12px;padding:10px 12px;margin-bottom:10px;">
-            <div style="font-weight:900;color:#e9d5ff;font-size:13.5px;margin-bottom:6px;">🥋 패치노트 v1.34 (무릉도장 · 2차 궁모 · 인벤 분류 &amp; 최상위 보스 2종 티저!)</div>
+            <div style="font-weight:900;color:#e9d5ff;font-size:13.5px;margin-bottom:6px;">👑 패치노트 v1.34 (2차 궁모 6종 · 무릉도장 · 인벤 분류 &amp; 최상위 보스 티저!)</div>
             <div style="display:flex;align-items:center;gap:14px;background:rgba(10,6,14,0.7);border:1px dashed rgba(192,132,252,0.45);border-radius:10px;padding:8px 12px;margin-bottom:8px;">
               <img src="bosses/chaos_horntail.png" alt="???" style="width:52px;height:52px;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px rgba(248,113,113,0.9));">
               <img src="bosses/cygnus.png" alt="???" style="width:52px;height:52px;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px rgba(192,132,252,0.9));">
@@ -3121,10 +3124,16 @@
                 <b>2026-12-14 오전 09:00 이후</b> 정식 등장 예정! (페이즈 · 유혹/스턴/봉인 · 타임리스 상옵 드랍)
               </div>
             </div>
-            <div style="font-size:12px;color:#e0d7ca;line-height:1.55;">
+            <div style="font-size:12px;color:#e0d7ca;line-height:1.58;">
+              • <b>👑 2차 궁극의 모험가 전직 (🪙100)</b>: 기본(최종뎀 +85% · 크리 +18% · 올스탯 +35) + <b>직업별 2차 궁모 스킬!</b><br>
+              &nbsp;&nbsp;- ⚔️ <b>전사</b>: 윈드부스터 <b>10초</b>(공속+500%) + <b>스탠스</b>(10초간 모든 상태이상 회피) + <b>3타마다 200% 추가타</b><br>
+              &nbsp;&nbsp;- 🪄 <b>마법사</b>: 매직부스터 유지 + <b>❄️ 블리자드</b>(번개·빙결 이펙트 + <b>현재 DPS 500% 일격</b>, 쿨 15초)<br>
+              &nbsp;&nbsp;- 🏹 <b>궁수</b>: 하이퍼 샵(쿨 <b>12초</b> · 크뎀 <b>+300%</b>) + <b>🥷 쉐도우 파트너</b>(5초 뎀+50%·방무25%)<br>
+              &nbsp;&nbsp;- 🥷 <b>도적</b>: 전용 슬롯 <b>💎 크리스탈 일비</b> 해금(<b>뎀퍼 +15% · 쿼드라 스로우 확률 50%</b>)<br>
+              &nbsp;&nbsp;- 🏴‍☠️ <b>해적(너클)</b>: 쓸만한 분노 <b>10초</b> + <b>🐋 노틸러스</b>(거대 고래 <b>10타 × 200%</b>, 쿨 20초)<br>
+              &nbsp;&nbsp;- 🏴‍☠️ <b>해적(총)</b>: 배틀쉽 유지 + <b>💣 융단폭격</b>(3초간 <b>20발 × 150%</b> 폭격, 쿨 20초)<br>
               • <b>🥋 무릉도장 &amp; 무릉 상점</b>: 매일 00:00 초기화 샌드백 순위전 (1등 10 / 2등 7 / 3등 5 / 이외 3 무릉코인) + 놀긍혼 구매(5코인) · 보스코인 5개 교환(1코인)<br>
               • <b>🌈 놀긍혼 개편</b>: 무릉 상점 구매 개수만큼 활성화 (무기당 최대 2회 제한)<br>
-              • <b>👑 1차 / 2차 궁모 전직</b>: 1차 궁모 이후 2차 궁모(🪙100) 개방 (최종뎀 +85% · 크리 +18% · 올스탯 +35)<br>
               • <b>📦 인벤토리 부위별 탭 &amp; 개인 보스 4단계(하위·중간·상위·최상위) 분류</b>
             </div>
           </div>
@@ -3460,6 +3469,40 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <button type="button" class="av-opt-btn" id="cmpCancelBtn" style="padding:11px;font-size:13px;border-radius:10px;">취소</button>
       <button type="button" class="nick-modal-start" id="cmpConfirmBtn" style="padding:11px;font-size:13px;">이 장비로 장착하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 📢 접속 시 자동 패치노트 모달 -->
+<div class="nick-modal" id="patchAutoModal" style="z-index:965;">
+  <div class="nick-modal-card" style="max-width:440px;text-align:left;max-height:86vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+      <div style="font-size:16px;font-weight:900;color:#fde68a;">📢 v1.34 업데이트 패치노트!</div>
+      <button type="button" id="patchAutoCloseX" style="background:none;border:none;color:#d6c7b4;font-size:18px;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:rgba(10,6,14,0.75);border:1px dashed rgba(192,132,252,0.5);border-radius:10px;padding:8px 10px;margin-bottom:10px;">
+      <img src="bosses/chaos_horntail.png" alt="???" style="width:44px;height:44px;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px rgba(248,113,113,0.9));">
+      <img src="bosses/cygnus.png" alt="???" style="width:44px;height:44px;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px rgba(192,132,252,0.9));">
+      <div style="font-size:11.5px;color:#e9d5ff;line-height:1.4;">
+        <b style="color:#fde68a;">👑 미지의 최상위 보스 2종 티저!</b><br>
+        <b>12/14 오전 09:00 이후</b> 정식 등장!
+      </div>
+    </div>
+    <div style="font-size:12px;color:#e8dfd2;line-height:1.6;margin-bottom:12px;">
+      <div style="font-weight:900;color:#c4b5fd;margin-bottom:4px;">👑 2차 궁모 직업별 신규 스킬!</div>
+      • ⚔️ <b>전사</b>: 윈드부스터 10초 + 스탠스(상태이상 회피) + 3타당 200% 추가타<br>
+      • 🪄 <b>마법사</b>: ❄️ 블리자드 (현재 DPS 500% 일격, 쿨 15초)<br>
+      • 🏹 <b>궁수</b>: 하이퍼 샵(쿨 12초·크뎀+300%) + 🥷 쉐도우 파트너<br>
+      • 🥷 <b>도적</b>: 전용 슬롯 💎 크리스탈 일비 (뎀+15%·쿼드라 50%)<br>
+      • 🏴‍☠️ <b>너클</b>: 쓸만한 분노 10초 + 🐋 노틸러스 (10타×200%)<br>
+      • 🏴‍☠️ <b>총</b>: 💣 융단폭격 (3초간 20발×150% 폭격)<br>
+      <div style="font-weight:900;color:#6ee7b7;margin:8px 0 4px;">🥋 무릉도장 · 🌈 놀긍혼 · 📦 인벤 분류</div>
+      • 무릉도장(매일 00시 초기화) 코인으로 <b>놀긍혼(무기당 2회)</b>·보스코인 교환!<br>
+      • 인벤토리 부위별 탭 &amp; 개인 보스 4단계 분류 완료!
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" class="av-opt-btn" id="patchAutoGoTabBtn" style="padding:10px;font-size:12.5px;border-radius:10px;">📢 전체 패치노트</button>
+      <button type="button" class="nick-modal-start" id="patchAutoOkBtn" style="padding:10px;font-size:12.5px;">확인했어요!</button>
     </div>
   </div>
 </div>
@@ -5318,14 +5361,31 @@
     const pName = (curP && curP.name) ? curP.name : ('프리셋 ' + (activePresetIdx + 1));
     const ultLv = getPresetUltLevel(activePresetIdx);
     if (ultLv >= 2) {
+      const curAv = (curP && curP.avatar) ? curP.avatar : savedAvatar;
+      const jIdx = ((curAv && curAv.job) || 0) % 5;
+      const wK = (curP && curP.gear && curP.gear.weapon && curP.gear.weapon.eqKey) || '';
+      let job2Desc = '';
+      if (jIdx === 0) job2Desc = '⚔️ 윈드부스터 10초 · 스탠스(상태이상 회피) · 3타당 200% 추가타';
+      else if (jIdx === 1) job2Desc = '🪄 매직부스터 유지 · ❄️ 블리자드(DPS 500% 일격, 쿨 15초) 해금!';
+      else if (jIdx === 2) job2Desc = '🏹 하이퍼 샵(쿨 12초·크뎀 +300%) · 🥷 쉐도우 파트너 해금!';
+      else if (jIdx === 3) job2Desc = '🥷 전용 슬롯 [💎 크리스탈 일비] 자동 장착! (뎀퍼 +15% · 쿼드라 확률 50%)';
+      else if (jIdx === 4 && wK.endsWith('_knuckle')) job2Desc = '🏴‍☠️ 쓸만한 분노 10초 · 🐋 노틸러스(고래 10타×200%, 쿨 20초) 해금!';
+      else if (jIdx === 4 && wK.endsWith('_gun')) job2Desc = '🏴‍☠️ 배틀쉽 유지 · 💣 융단폭격(3초 20발×150%, 쿨 20초) 해금!';
+      const ilbiSlotHtml = (jIdx === 3)
+        ? '<div style="margin-top:8px;display:flex;align-items:center;gap:8px;background:rgba(168,85,247,0.16);border:1px solid rgba(192,132,252,0.55);border-radius:10px;padding:7px 10px;">' +
+            '<img src="items/item_crystal_ilbi.png" alt="크리스탈 일비" style="width:28px;height:28px;image-rendering:pixelated;">' +
+            '<div style="font-size:11.5px;color:#e9d5ff;line-height:1.4;"><b>💎 도적 2차 궁모 전용 슬롯 [크리스탈 일비]</b><br>장착 중 · 데미지 +15% · 쿼드라 스로우 확률 +20%p (총 50%)</div>' +
+          '</div>'
+        : '';
       box.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
           '<div>' +
             '<div style="font-size:15px;font-weight:900;color:#fde68a;margin-bottom:4px;">👑 [' + escapeHtml(pName) + '] 2차 궁모 전직 완료!</div>' +
             '<div style="font-size:12px;color:#6ee7b7;font-weight:700;">여제 각성 적용 중: 최종 데미지 +85% · 크리티컬 +18% · 올스탯 +35</div>' +
+            (job2Desc ? '<div style="font-size:11.5px;color:#7dd3fc;margin-top:3px;font-weight:800;">' + job2Desc + '</div>' : '') +
           '</div>' +
           '<span class="nick-badge" style="cursor:default;color:#fcd34d;">👑 2차 MAX</span>' +
-        '</div>';
+        '</div>' + ilbiSlotHtml;
       return;
     }
     if (ultLv === 1) {
@@ -7044,6 +7104,29 @@
   syncCurrentPresetToJobRanking();
   renderJobRankingList();
   showWelcomeToast();
+  const patchAutoModalEl = document.getElementById('patchAutoModal');
+  const patchAutoCloseXEl = document.getElementById('patchAutoCloseX');
+  const patchAutoOkBtnEl = document.getElementById('patchAutoOkBtn');
+  const patchAutoGoTabBtnEl = document.getElementById('patchAutoGoTabBtn');
+  if (patchAutoModalEl) {
+    const seenPatchVer = localStorage.getItem('maple_seen_patch_modal_v1') || '';
+    if (seenPatchVer !== 'v1.34_202612140330') {
+      setTimeout(() => { patchAutoModalEl.classList.add('open'); }, 350);
+    }
+    const closePatchModal = () => {
+      localStorage.setItem('maple_seen_patch_modal_v1', 'v1.34_202612140330');
+      patchAutoModalEl.classList.remove('open');
+    };
+    if (patchAutoCloseXEl) patchAutoCloseXEl.addEventListener('click', closePatchModal);
+    if (patchAutoOkBtnEl) patchAutoOkBtnEl.addEventListener('click', closePatchModal);
+    if (patchAutoGoTabBtnEl) {
+      patchAutoGoTabBtnEl.addEventListener('click', () => {
+        closePatchModal();
+        const tabBtn = document.querySelector('.tab-btn[data-tab="patchnotes"]');
+        if (tabBtn) tabBtn.click();
+      });
+    }
+  }
 
   /* ── 보스 레이드 15초 타임어택 로직 ── */
   const KEY_RAID_RANKINGS = 'maple_scroll_raid_rankings_v1';
@@ -7097,6 +7180,13 @@
   }
   function triggerSoloTopGimmick(boss) {
     const now = Date.now();
+    // 전사 2차 궁모 스탠스 활성 중이면 모든 상태이상 기믹 회피!
+    const pAv = (avatarPresets[raidChosenPresetIdx] && avatarPresets[raidChosenPresetIdx].avatar) || savedAvatar;
+    const pJob = ((pAv && pAv.job) || 0) % 5;
+    if (pJob === 0 && getPresetUltLevel(raidChosenPresetIdx) >= 2 && now < soloShipActiveUntil && soloUltActiveId === 'wind_booster') {
+      if (raidHitHintEl) raidHitHintEl.textContent = '🛡️ 스탠스! 상태이상 기믹 완벽 회피!';
+      return;
+    }
     const kinds = ['seduce', 'stun', 'seal'];
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
     if (boss && boss.hasVeils && (kind === 'seduce' || kind === 'stun')) {
@@ -7305,16 +7395,42 @@
 
   function getUltActiveSkillSpec(pIdx) {
     if (!isPresetUltAdv(pIdx)) return null;
+    const ultLv = getPresetUltLevel(pIdx);
     const p = avatarPresets[pIdx] || avatarPresets[0] || {};
     const av = p.avatar || savedAvatar;
     const jobIdx = ((av && av.job) || 0) % 5;
     const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
-    if (jobIdx === 0) return { id: 'wind_booster', name: '바이퍼 윈드 부스터', icon: 'items/skill_wind_booster.png', durMs: 5000, cdMs: 15000, desc: '5초 공속 +500%' };
-    if (jobIdx === 2) return { id: 'hyper_sharp', name: '하이퍼 샵', icon: 'items/skill_hyper_sharp.png', durMs: 5000, cdMs: 15000, desc: '5초 크확+50%·크뎀+200%' };
-    if (jobIdx === 4 && wKey.endsWith('_knuckle')) return { id: 'useful_rage', name: '쓸만한 분노', icon: 'items/skill_useful_rage.png', durMs: 5000, cdMs: 15000, desc: '5초 공격력 +50' };
+    if (jobIdx === 0) {
+      return ultLv >= 2
+        ? { id: 'wind_booster', name: '바이퍼 윈드 부스터', icon: 'items/skill_wind_booster.png', durMs: 10000, cdMs: 15000, desc: '10초 공속+500%·스탠스·3타당 200%' }
+        : { id: 'wind_booster', name: '바이퍼 윈드 부스터', icon: 'items/skill_wind_booster.png', durMs: 5000, cdMs: 15000, desc: '5초 공속 +500%' };
+    }
+    if (jobIdx === 2) {
+      return ultLv >= 2
+        ? { id: 'hyper_sharp', name: '하이퍼 샵 II', icon: 'items/skill_hyper_sharp.png', durMs: 5000, cdMs: 12000, desc: '5초 크확+50%·크뎀+300%' }
+        : { id: 'hyper_sharp', name: '하이퍼 샵', icon: 'items/skill_hyper_sharp.png', durMs: 5000, cdMs: 15000, desc: '5초 크확+50%·크뎀+200%' };
+    }
+    if (jobIdx === 4 && wKey.endsWith('_knuckle')) {
+      return ultLv >= 2
+        ? { id: 'useful_rage', name: '쓸만한 분노 II', icon: 'items/skill_useful_rage.png', durMs: 10000, cdMs: 15000, desc: '10초 공격력 +50' }
+        : { id: 'useful_rage', name: '쓸만한 분노', icon: 'items/skill_useful_rage.png', durMs: 5000, cdMs: 15000, desc: '5초 공격력 +50' };
+    }
     if (jobIdx === 4 && wKey.endsWith('_gun')) return { id: 'battleship', name: '배틀쉽 강화', icon: 'items/skill_battleship.png', durMs: 10000, cdMs: 20000, desc: '10초 배틀쉽(뎀퍼+300%)' };
     if (jobIdx === 1) return { id: 'magic_booster', name: '매직 부스터', icon: 'items/skill_magic_booster.png', durMs: 10000, cdMs: 20000, desc: '10초 뎀퍼+150%·공속2배' };
     if (jobIdx === 3) return { id: 'shadow_partner', name: '섀도우 파트너', icon: 'items/skill_shadow_partner.png', durMs: 5000, cdMs: 15000, desc: '5초 뎀+50%·방무25%' };
+    return null;
+  }
+
+  function getUltActiveSkill2Spec(pIdx) {
+    if (getPresetUltLevel(pIdx) < 2) return null;
+    const p = avatarPresets[pIdx] || avatarPresets[0] || {};
+    const av = p.avatar || savedAvatar;
+    const jobIdx = ((av && av.job) || 0) % 5;
+    const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
+    if (jobIdx === 1) return { id: 'blizzard', name: '블리자드', icon: 'items/skill_blizzard.png', durMs: 0, cdMs: 15000, desc: 'DPS 500% 일격!' };
+    if (jobIdx === 2) return { id: 'shadow_partner', name: '쉐도우 파트너', icon: 'items/skill_shadow_partner.png', durMs: 5000, cdMs: 15000, desc: '5초 뎀+50%·방무25%' };
+    if (jobIdx === 4 && wKey.endsWith('_knuckle')) return { id: 'nautilus', name: '노틸러스', icon: 'items/skill_nautilus.png', durMs: 0, cdMs: 20000, desc: '고래 10타×200%!' };
+    if (jobIdx === 4 && wKey.endsWith('_gun')) return { id: 'air_strike', name: '융단폭격', icon: 'items/skill_air_strike.png', durMs: 3000, cdMs: 20000, desc: '3초 20발×150% 폭격!' };
     return null;
   }
 
@@ -7322,8 +7438,16 @@
   let soloShipActiveUntil = 0;
   let soloShipCooldownUntil = 0;
   let soloShipCdTotalMs = 15000;
+  let soloUlt2ActiveId = '';
+  let soloShip2ActiveUntil = 0;
+  let soloShip2CooldownUntil = 0;
+  let soloShip2CdTotalMs = 15000;
   let coopUltActiveId = '';
   let coopUltActiveUntil = 0;
+  let coopUlt2ActiveId = '';
+  let coopUlt2ActiveUntil = 0;
+  let warriorHitCounterSolo = 0;
+  let warriorHitCounterCoop = 0;
 
   function getPresetHitDmg(pIdx) {
     const p = avatarPresets[pIdx] || avatarPresets[0];
@@ -7352,7 +7476,8 @@
     const bossMult = 1 + ((hyperStats.bossDmg || 0) * 0.02) + (vlSet >= 2 ? 0.05 : 0);
     const subKey = (gMap.subweapon && gMap.subweapon.eqKey) || '';
     const subDmgMult = (subKey === 'sub_mag_prelude') ? 1.05 : 1.0;
-    const ultMult = (ultLv >= 2 ? 1.85 : (ultLv === 1 ? 1.50 : 1.0)) * subDmgMult;
+    const ilbiMult = (jobIdx === 3 && ultLv >= 2) ? 1.15 : 1.0; // 도적 2차 궁모 크리스탈 일비 뎀퍼 +15%
+    const ultMult = (ultLv >= 2 ? 1.85 : (ultLv === 1 ? 1.50 : 1.0)) * subDmgMult * ilbiMult;
     return Math.max(120, Math.round((120 + score * 42) * wMult * bossMult * ultMult));
   }
 
@@ -7399,14 +7524,87 @@
   const soloSkillImgEl = document.getElementById('soloSkillImg');
   const soloSkillSweepEl = document.getElementById('soloSkillSweep');
   const soloSkillTxtEl = document.getElementById('soloSkillTxt');
+  const soloShipBtn2El = document.getElementById('soloShipBtn2');
+  const soloSkill2ImgEl = document.getElementById('soloSkill2Img');
+  const soloSkill2SweepEl = document.getElementById('soloSkill2Sweep');
+  const soloSkill2TxtEl = document.getElementById('soloSkill2Txt');
+  const soloStanceBadgeEl = document.getElementById('soloStanceBadge');
+  const soloStanceSweepEl = document.getElementById('soloStanceSweep');
+  const soloStanceTxtEl = document.getElementById('soloStanceTxt');
+
+  function getSoloCurrentDpsEstimate(pIdx) {
+    const base = getPresetHitDmg(pIdx);
+    const ms = Math.max(120, getPresetAttackIntervalMs(pIdx, false));
+    return Math.round(base * (1000 / ms) * 1.45);
+  }
+
   function updateSoloShipBtn() {
     if (!soloShipBtnEl) return;
     const pIdx = raidState === 'running' ? raidChosenPresetIdx : activePresetIdx;
     const spec = getUltActiveSkillSpec(pIdx);
+    const now = Date.now();
+    if (soloStanceBadgeEl) {
+      const pAv = (avatarPresets[pIdx] && avatarPresets[pIdx].avatar) || savedAvatar;
+      const jIdx = ((pAv && pAv.job) || 0) % 5;
+      if (jIdx === 0 && getPresetUltLevel(pIdx) >= 2 && now < soloShipActiveUntil && soloUltActiveId === 'wind_booster') {
+        soloStanceBadgeEl.style.display = 'inline-flex';
+        const leftMs = soloShipActiveUntil - now;
+        const pct = Math.max(0, Math.min(100, (leftMs / 10000) * 100));
+        if (soloStanceSweepEl) {
+          soloStanceSweepEl.style.display = 'flex';
+          soloStanceSweepEl.style.background = 'conic-gradient(rgba(251,191,36,0.55) ' + pct + '%, rgba(0,0,0,0.2) ' + pct + '% 100%)';
+          soloStanceSweepEl.textContent = Math.ceil(leftMs / 1000);
+        }
+        if (soloStanceTxtEl) soloStanceTxtEl.textContent = '스탠스 ' + (leftMs / 1000).toFixed(1) + 's';
+      } else {
+        soloStanceBadgeEl.style.display = 'none';
+      }
+    }
+    if (soloShipBtn2El) {
+      const spec2 = getUltActiveSkill2Spec(pIdx);
+      if (!spec2) {
+        soloShipBtn2El.style.display = 'none';
+      } else {
+        soloShipBtn2El.style.display = 'inline-flex';
+        if (soloSkill2ImgEl && soloSkill2ImgEl.getAttribute('src') !== spec2.icon) soloSkill2ImgEl.src = spec2.icon;
+        if (now < soloShip2ActiveUntil) {
+          soloShipBtn2El.disabled = true;
+          soloShipBtn2El.classList.add('is-active');
+          if (soloSkill2SweepEl) soloSkill2SweepEl.style.display = 'none';
+          if (soloSkill2TxtEl) soloSkill2TxtEl.textContent = spec2.name + ' (' + ((soloShip2ActiveUntil - now) / 1000).toFixed(1) + 's)';
+          soloShipBtn2El.style.opacity = '1';
+        } else {
+          soloShipBtn2El.classList.remove('is-active');
+          if (now < soloSealUntil) {
+            soloShipBtn2El.disabled = true;
+            if (soloSkill2TxtEl) soloSkill2TxtEl.textContent = '🔒 봉인 (' + ((soloSealUntil - now) / 1000).toFixed(1) + 's)';
+            soloShipBtn2El.style.opacity = '0.45';
+          } else if (now < soloShip2CooldownUntil) {
+            soloShipBtn2El.disabled = true;
+            const left2 = soloShip2CooldownUntil - now;
+            const pct2 = Math.max(0, Math.min(100, (left2 / (soloShip2CdTotalMs || spec2.cdMs)) * 100));
+            if (soloSkill2SweepEl) {
+              soloSkill2SweepEl.style.display = 'flex';
+              soloSkill2SweepEl.style.background = 'conic-gradient(rgba(0,0,0,0.78) ' + pct2 + '%, rgba(0,0,0,0.12) ' + pct2 + '% 100%)';
+              soloSkill2SweepEl.textContent = Math.ceil(left2 / 1000);
+            }
+            if (soloSkill2TxtEl) soloSkill2TxtEl.textContent = spec2.name + ' (' + Math.ceil(left2 / 1000) + 's)';
+            soloShipBtn2El.style.opacity = '0.88';
+          } else {
+            soloShipBtn2El.disabled = false;
+            if (soloSkill2SweepEl) soloSkill2SweepEl.style.display = 'none';
+            if (soloSkill2TxtEl) soloSkill2TxtEl.textContent = spec2.name + ' · ' + spec2.desc;
+            soloShipBtn2El.style.opacity = '1';
+            if (raidState === 'running') {
+              setTimeout(() => { if (raidState === 'running' && soloShipBtn2El && !soloShipBtn2El.disabled) soloShipBtn2El.click(); }, 0);
+            }
+          }
+        }
+      }
+    }
     if (!spec) { soloShipBtnEl.style.display = 'none'; return; }
     soloShipBtnEl.style.display = 'inline-flex';
     if (soloSkillImgEl && soloSkillImgEl.getAttribute('src') !== spec.icon) soloSkillImgEl.src = spec.icon;
-    const now = Date.now();
     if (now < soloShipActiveUntil) {
       soloShipBtnEl.disabled = true;
       soloShipBtnEl.classList.add('is-active');
@@ -7458,6 +7656,49 @@
       setTimeout(() => {
         if (raidAutoInterval) { clearInterval(raidAutoInterval); raidAutoInterval = setInterval(() => { if (raidState === 'running') hitSoloBoss(true); }, getPresetAttackIntervalMs(raidChosenPresetIdx, false)); }
       }, spec.durMs + 50);
+    });
+  }
+
+  if (soloShipBtn2El) {
+    soloShipBtn2El.addEventListener('click', () => {
+      const now = Date.now();
+      const pIdx = raidState === 'running' ? raidChosenPresetIdx : activePresetIdx;
+      const spec2 = getUltActiveSkill2Spec(pIdx);
+      if (!spec2 || now < soloShip2ActiveUntil || now < soloShip2CooldownUntil || now < soloSealUntil) return;
+      soloUlt2ActiveId = spec2.id;
+      soloShip2CdTotalMs = spec2.cdMs;
+      soloShip2CooldownUntil = now + spec2.cdMs;
+      if (spec2.durMs > 0) soloShip2ActiveUntil = now + spec2.durMs;
+      updateSoloShipBtn();
+      if (raidState !== 'running') return;
+      if (spec2.id === 'blizzard') {
+        const blizzDmg = Math.round(getSoloCurrentDpsEstimate(pIdx) * 5.0);
+        raidTotalDmg += blizzDmg;
+        raidHpLeft = Math.max(0, raidHpLeft - blizzDmg);
+        triggerMapleSkillEffect(blizzDmg, true, { name: '❄️⚡ 블리자드!! (500%)', type: 'blizzard', color: '#38bdf8' });
+        renderRaidUI();
+        if (raidHpLeft <= 0) finishRaid(true);
+      } else if (spec2.id === 'nautilus') {
+        const oneHit = Math.round(getPresetHitDmg(pIdx) * 2.0);
+        const total10 = oneHit * 10;
+        raidTotalDmg += total10;
+        raidHpLeft = Math.max(0, raidHpLeft - total10);
+        triggerMapleSkillEffect(total10, true, { name: '🐋 노틸러스 10타!! (200%)', type: 'nautilus', color: '#38bdf8' });
+        renderRaidUI();
+        if (raidHpLeft <= 0) finishRaid(true);
+      } else if (spec2.id === 'air_strike') {
+        let shot = 0;
+        const carpetTimer = setInterval(() => {
+          if (raidState !== 'running' || shot >= 20) { clearInterval(carpetTimer); return; }
+          shot += 1;
+          const d = Math.round(getPresetHitDmg(pIdx) * 1.5);
+          raidTotalDmg += d;
+          raidHpLeft = Math.max(0, raidHpLeft - d);
+          triggerMapleSkillEffect(d, true, { name: '💣 융단폭격!! (' + shot + '/20)', type: 'cannon', color: '#f97316' });
+          renderRaidUI();
+          if (raidHpLeft <= 0) { clearInterval(carpetTimer); finishRaid(true); }
+        }, 150);
+      }
     });
   }
 
@@ -8039,6 +8280,33 @@
             setTimeout(() => slash.remove(), 270);
           }, delay);
         });
+      } else if (cfg.type === 'blizzard') {
+        ['❄️', '⚡', '🧊', '⚡', '❄️'].forEach((sym, i) => {
+          setTimeout(() => {
+            const el = document.createElement('div');
+            el.style.position = 'absolute';
+            el.style.fontSize = i % 2 === 0 ? '30px' : '26px';
+            el.style.left = (25 + i * 13) + '%';
+            el.style.top = (10 + (i % 2) * 15) + '%';
+            el.style.color = i % 2 === 0 ? '#7dd3fc' : '#fde047';
+            el.style.textShadow = '0 0 14px #38bdf8';
+            el.style.animation = 'mapleHitPop 0.35s ease-out forwards';
+            el.textContent = sym;
+            raidFxStageEl.appendChild(el);
+            setTimeout(() => el.remove(), 360);
+          }, i * 55);
+        });
+      } else if (cfg.type === 'nautilus') {
+        const whale = document.createElement('div');
+        whale.style.position = 'absolute';
+        whale.style.fontSize = '46px';
+        whale.style.left = '45%';
+        whale.style.top = '18%';
+        whale.style.textShadow = '0 0 18px #0284c7';
+        whale.style.animation = 'mapleHitPop 0.55s ease-out forwards';
+        whale.textContent = '🐋';
+        raidFxStageEl.appendChild(whale);
+        setTimeout(() => whale.remove(), 580);
       } else if (cfg.type === 'bullet' || cfg.type === 'cannon') {
         const bDelays = cfg.type === 'cannon' ? [0, 50, 100, 150] : [0, 45];
         bDelays.forEach(delay => {
@@ -8223,7 +8491,7 @@
     const vlSetSolo = getVonLeonSetCount(gSolo);
     const cbSetSolo = getChaosBossSetCount(gSolo);
     const arcSubCritSolo = (gSolo.subweapon && gSolo.subweapon.eqKey === 'sub_arc_quiver') ? 0.10 : 0;
-    const sharpCritDmgSolo = (Date.now() < soloShipActiveUntil && soloUltActiveId === 'hyper_sharp') ? 2.0 : 0;
+    const sharpCritDmgSolo = (Date.now() < soloShipActiveUntil && soloUltActiveId === 'hyper_sharp') ? (getPresetUltLevel(raidChosenPresetIdx) >= 2 ? 3.0 : 2.0) : 0;
     const critMultSolo = 1.8 + (vlSetSolo >= 3 ? 0.05 : 0) + (cbSetSolo >= 3 ? 0.05 : 0) + arcSubCritSolo + sharpCritDmgSolo;
     let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultSolo : 1));
     if (Date.now() < soloShipActiveUntil) {
@@ -8231,13 +8499,24 @@
       else if (soloUltActiveId === 'magic_booster') dmg = Math.round(dmg * 2.5);
       else if (soloUltActiveId === 'shadow_partner') dmg = Math.round(dmg * 1.5);
     }
+    if (Date.now() < soloShip2ActiveUntil && soloUlt2ActiveId === 'shadow_partner') {
+      dmg = Math.round(dmg * 1.5);
+    }
     let overrideCfg = null;
 
     if (jobIdx === 0) {
       dmg = Math.round(dmg * 1.28); // 전사 브랜디시 뎀퍼 상향
-    } else if (jobIdx === 3 && wKey.includes('claw') && isPresetUltAdv(raidChosenPresetIdx) && Math.random() < 0.30) {
-      dmg = Math.round(dmg * (4 / 3)); // 궁모 도적 30% 확률 쿼드라 스로우 (4타)
-      overrideCfg = { name: '🌟 쿼드라 스로우!!', type: 'quadra_star', color: '#a855f7' };
+      if (getPresetUltLevel(raidChosenPresetIdx) >= 2 && Date.now() < soloShipActiveUntil && soloUltActiveId === 'wind_booster' && !isBonusChainHit) {
+        warriorHitCounterSolo += 1;
+        if (warriorHitCounterSolo % 3 === 0) {
+          const bonus200 = Math.round(dmg * 2.0);
+          dmg += bonus200;
+          overrideCfg = { name: '⚔️ 스탠스 3타 폭주! (+200%)', type: 'brandish', color: '#f59e0b' };
+        }
+      }
+    } else if (jobIdx === 3 && wKey.includes('claw') && isPresetUltAdv(raidChosenPresetIdx) && Math.random() < (getPresetUltLevel(raidChosenPresetIdx) >= 2 ? 0.50 : 0.30)) {
+      dmg = Math.round(dmg * (4 / 3)); // 궁모 도적 쿼드라 스로우 (1차 30% / 2차 크리스탈 일비 50%)
+      overrideCfg = { name: getPresetUltLevel(raidChosenPresetIdx) >= 2 ? '💎 쿼드라 스로우!!' : '🌟 쿼드라 스로우!!', type: 'quadra_star', color: '#a855f7' };
     } else if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit) {
       const nowTs = Date.now();
       if (nowTs - lastSoloSnipingTs >= 5000) {
@@ -11125,12 +11404,58 @@
     const coopSkillImgEl = document.getElementById('coopSkillImg');
     const coopSkillSweepEl = document.getElementById('coopSkillSweep');
     const coopSkillTxtEl = document.getElementById('coopSkillTxt');
+    const coopShipBtn2El = document.getElementById('coopShipBtn2');
+    const coopSkill2ImgEl = document.getElementById('coopSkill2Img');
+    const coopSkill2SweepEl = document.getElementById('coopSkill2Sweep');
+    const coopSkill2TxtEl = document.getElementById('coopSkill2Txt');
     let coopShipActiveUntil = 0;
     let coopShipCooldownUntil = 0;
     let coopShipCdTotalMs = 15000;
+    let coopShip2ActiveUntil = 0;
+    let coopShip2CooldownUntil = 0;
+    let coopShip2CdTotalMs = 15000;
     function updateCoopShipBtn() {
       if (!coopShipBtnEl) return;
       const spec = getUltActiveSkillSpec(activePresetIdx);
+      const now = Date.now();
+      if (coopShipBtn2El) {
+        const spec2 = getUltActiveSkill2Spec(activePresetIdx);
+        if (!spec2) {
+          coopShipBtn2El.style.display = 'none';
+        } else {
+          coopShipBtn2El.style.display = 'inline-flex';
+          if (coopSkill2ImgEl && coopSkill2ImgEl.getAttribute('src') !== spec2.icon) coopSkill2ImgEl.src = spec2.icon;
+          if (now < coopShip2ActiveUntil) {
+            coopShipBtn2El.disabled = true;
+            coopShipBtn2El.classList.add('is-active');
+            if (coopSkill2SweepEl) coopSkill2SweepEl.style.display = 'none';
+            if (coopSkill2TxtEl) coopSkill2TxtEl.textContent = spec2.name + ' (' + ((coopShip2ActiveUntil - now) / 1000).toFixed(1) + 's)';
+            coopShipBtn2El.style.opacity = '1';
+          } else {
+            coopShipBtn2El.classList.remove('is-active');
+            if (now < coopShip2CooldownUntil) {
+              coopShipBtn2El.disabled = true;
+              const left2 = coopShip2CooldownUntil - now;
+              const pct2 = Math.max(0, Math.min(100, (left2 / (coopShip2CdTotalMs || spec2.cdMs)) * 100));
+              if (coopSkill2SweepEl) {
+                coopSkill2SweepEl.style.display = 'flex';
+                coopSkill2SweepEl.style.background = 'conic-gradient(rgba(0,0,0,0.78) ' + pct2 + '%, rgba(0,0,0,0.12) ' + pct2 + '% 100%)';
+                coopSkill2SweepEl.textContent = Math.ceil(left2 / 1000);
+              }
+              if (coopSkill2TxtEl) coopSkill2TxtEl.textContent = spec2.name + ' (' + Math.ceil(left2 / 1000) + 's)';
+              coopShipBtn2El.style.opacity = '0.88';
+            } else {
+              coopShipBtn2El.disabled = false;
+              if (coopSkill2SweepEl) coopSkill2SweepEl.style.display = 'none';
+              if (coopSkill2TxtEl) coopSkill2TxtEl.textContent = spec2.name;
+              coopShipBtn2El.style.opacity = '1';
+              if (coopActive && !coopKilled && now >= coopCooldownUntil) {
+                setTimeout(() => { if (coopActive && !coopKilled && coopShipBtn2El && !coopShipBtn2El.disabled) coopShipBtn2El.click(); }, 0);
+              }
+            }
+          }
+        }
+      }
       if (!spec) { coopShipBtnEl.style.display = 'none'; return; }
       coopShipBtnEl.style.display = 'inline-flex';
       if (coopSkillImgEl && coopSkillImgEl.getAttribute('src') !== spec.icon) coopSkillImgEl.src = spec.icon;
@@ -11182,6 +11507,43 @@
         }, spec.durMs + 50);
       });
     }
+    if (coopShipBtn2El) {
+      coopShipBtn2El.addEventListener('click', () => {
+        const now = Date.now();
+        const spec2 = getUltActiveSkill2Spec(activePresetIdx);
+        if (!spec2 || now < coopShip2ActiveUntil || now < coopShip2CooldownUntil) return;
+        coopUlt2ActiveId = spec2.id;
+        coopShip2CdTotalMs = spec2.cdMs;
+        coopShip2CooldownUntil = now + spec2.cdMs;
+        if (spec2.durMs > 0) {
+          coopUlt2ActiveUntil = now + spec2.durMs;
+          coopShip2ActiveUntil = now + spec2.durMs;
+        }
+        updateCoopShipBtn();
+        if (!coopActive || coopKilled || now < coopCooldownUntil) return;
+        const nick = savedNick || '익명';
+        if (spec2.id === 'blizzard') {
+          const base = getPresetHitDmg(activePresetIdx);
+          const ms = Math.max(120, getPresetAttackIntervalMs(activePresetIdx, true));
+          const dps500 = Math.round(base * (1000 / ms) * 1.45 * 5.0);
+          applyCoopHit(nick, dps500, true, savedAvatar);
+          coopCh.send({ type: 'broadcast', event: 'hit', payload: { nick: nick, dmg: dps500, crit: true, avatar: savedAvatar } });
+        } else if (spec2.id === 'nautilus') {
+          const d10 = Math.round(getPresetHitDmg(activePresetIdx) * 2.0 * 10);
+          applyCoopHit(nick, d10, true, savedAvatar);
+          coopCh.send({ type: 'broadcast', event: 'hit', payload: { nick: nick, dmg: d10, crit: true, avatar: savedAvatar } });
+        } else if (spec2.id === 'air_strike') {
+          let shot = 0;
+          const ct = setInterval(() => {
+            if (!coopActive || coopKilled || shot >= 20) { clearInterval(ct); return; }
+            shot += 1;
+            const d = Math.round(getPresetHitDmg(activePresetIdx) * 1.5);
+            applyCoopHit(nick, d, true, savedAvatar);
+            coopCh.send({ type: 'broadcast', event: 'hit', payload: { nick: nick, dmg: d, crit: true, avatar: savedAvatar } });
+          }, 150);
+        }
+      });
+    }
     setInterval(updateCoopShipBtn, 200);
     let lastCoopSnipingTs = 0;
     let lastCoopCannonTs = 0;
@@ -11204,13 +11566,16 @@
       const vlSetCoop = getVonLeonSetCount(gCoop);
       const cbSetCoop = getChaosBossSetCount(gCoop);
       const arcSubCritCoop = (gCoop.subweapon && gCoop.subweapon.eqKey === 'sub_arc_quiver') ? 0.10 : 0;
-      const sharpCritDmgCoop = (Date.now() < coopShipActiveUntil && coopUltActiveId === 'hyper_sharp') ? 2.0 : 0;
+      const sharpCritDmgCoop = (Date.now() < coopShipActiveUntil && coopUltActiveId === 'hyper_sharp') ? (getPresetUltLevel(activePresetIdx) >= 2 ? 3.0 : 2.0) : 0;
       const critMultCoop = 1.8 + (vlSetCoop >= 3 ? 0.05 : 0) + (cbSetCoop >= 3 ? 0.05 : 0) + arcSubCritCoop + sharpCritDmgCoop;
       let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultCoop : 1));
       if (Date.now() < coopShipActiveUntil) {
         if (coopUltActiveId === 'battleship') dmg = Math.round(dmg * 4.0);
         else if (coopUltActiveId === 'magic_booster') dmg = Math.round(dmg * 2.5);
         else if (coopUltActiveId === 'shadow_partner') dmg = Math.round(dmg * 1.5);
+      }
+      if (Date.now() < coopShip2ActiveUntil && coopUlt2ActiveId === 'shadow_partner') {
+        dmg = Math.round(dmg * 1.5);
       }
       if (Date.now() < coopCounterBuffUntil) dmg = Math.round(dmg * 1.3);
       const nowB = Date.now();
@@ -11222,7 +11587,7 @@
         }
         if (nowB < coopBossArmorUntil) {
           const cbIgn = cbSetCoop >= 2 ? 0.10 : (cbSetCoop >= 1 ? 0.05 : 0);
-          const ignoreDefPct = ((nowB < coopShipActiveUntil && coopUltActiveId === 'shadow_partner') ? 0.25 : 0) + (vlSetCoop >= 4 ? 0.05 : 0) + cbIgn;
+          const ignoreDefPct = ((nowB < coopShipActiveUntil && coopUltActiveId === 'shadow_partner') || (nowB < coopShip2ActiveUntil && coopUlt2ActiveId === 'shadow_partner') ? 0.25 : 0) + (vlSetCoop >= 4 ? 0.05 : 0) + cbIgn;
           const baseRed = curCoopBoss === 'arkarium' ? (curCoopDiff === 'chaos' ? 0.35 : 0.40) : 0.50;
           const defFactor = Math.min(1, baseRed + (1 - baseRed) * Math.min(1, ignoreDefPct));
           dmg = Math.round(dmg * defFactor);
@@ -11248,9 +11613,15 @@
         }
         if (coopPriestHp > 0) dmg = Math.round(dmg * 0.30);
       }
-      if (jobIdx === 0) dmg = Math.round(dmg * 1.28);
-      if (jobIdx === 3 && wKey.includes('claw') && isPresetUltAdv(activePresetIdx) && Math.random() < 0.30) {
-        dmg = Math.round(dmg * (4 / 3)); // 궁모 도적 30% 확률 쿼드라 스로우 (4타)
+      if (jobIdx === 0) {
+        dmg = Math.round(dmg * 1.28);
+        if (getPresetUltLevel(activePresetIdx) >= 2 && Date.now() < coopShipActiveUntil && coopUltActiveId === 'wind_booster' && !isBonusChainHit) {
+          warriorHitCounterCoop += 1;
+          if (warriorHitCounterCoop % 3 === 0) dmg += Math.round(dmg * 2.0);
+        }
+      }
+      if (jobIdx === 3 && wKey.includes('claw') && isPresetUltAdv(activePresetIdx) && Math.random() < (getPresetUltLevel(activePresetIdx) >= 2 ? 0.50 : 0.30)) {
+        dmg = Math.round(dmg * (4 / 3)); // 궁모 도적 쿼드라 스로우
       }
       if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit && Date.now() - lastCoopSnipingTs >= 5000) {
         lastCoopSnipingTs = Date.now();

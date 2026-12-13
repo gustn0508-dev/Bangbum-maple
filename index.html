@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131650';
+  var APP_VER = '202612131700';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2778,6 +2778,11 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(248,113,113,0.55);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fca5a5;font-size:13.5px;margin-bottom:5px;">🚢 패치노트 v1.9 (캡틴 건 리밸런싱 · 배틀쉽 캐논)</div>
+          • <b>💥 래피드 파이어</b>: 기본 속사 배율을 <code>×1.25 → ×1.05</code>로 조정!<br>
+          • <b>🚢 배틀쉽 캐논</b>: <b>4초마다 1회</b> 배틀쉽 포격 <b>4연타</b>(총 2.6배) 발동! (개인 보스 · 반레온 모두 적용)
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.55);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fcd34d;font-size:13.5px;margin-bottom:5px;">🪙 패치노트 v1.8 (보스코인 하이퍼 스탯 내실)</div>
           • <b>🪙 하이퍼 스탯 4종 추가</b> (보스 레이드 탭 상단, 전 프리셋 공통 적용)<br>
@@ -3557,7 +3562,7 @@
     xbow:   { mult: 1.01, label: '관통 보정 : 데미지 +1% · 크리티컬 +2%' },
     claw:   { mult: 1.85, label: '표창 2타 : 최종 데미지 ×1.85' },
     knuckle:{ mult: 1.38, label: '연타 보정 : 최종 데미지 ×1.38' },
-    gun:    { mult: 1.25, label: '속사 보정 : 데미지 ×1.25 · 자동공속 +35%' }
+    gun:    { mult: 1.05, label: '래피드·배틀쉽 : 데미지 ×1.05 · 공속 +35% · 4초마다 캐논 4연타' }
   };
   Object.keys(DRAGON_NAMES).forEach(sl => {
     const tl = EQUIPS['tl_' + sl];
@@ -6540,7 +6545,7 @@
       return { name: '⭐ 트리플 스로우!', type: 'triple_star', color: '#38bdf8' };
     } else {
       if (wKey.includes('gun')) {
-        return { name: '💥 더블 파이어!', type: 'bullet', color: '#f97316' };
+        return { name: '💥 래피드 파이어!', type: 'bullet', color: '#f97316' };
       }
       return { name: '⚡ 써머솔트 킥!', type: 'slash', color: '#eab308' };
     }
@@ -6620,19 +6625,27 @@
             setTimeout(() => slash.remove(), 270);
           }, delay);
         });
-      } else if (cfg.type === 'bullet') {
-        [0, 45].forEach(delay => {
+      } else if (cfg.type === 'bullet' || cfg.type === 'cannon') {
+        const bDelays = cfg.type === 'cannon' ? [0, 50, 100, 150] : [0, 45];
+        bDelays.forEach(delay => {
           setTimeout(() => {
             const bul = document.createElement('div');
             bul.style.position = 'absolute';
-            bul.style.width = '14px';
-            bul.style.height = '4px';
-            bul.style.background = 'linear-gradient(90deg, #fef08a, #f97316)';
-            bul.style.borderRadius = '2px';
-            bul.style.boxShadow = '0 0 8px #ea580c';
-            bul.style.animation = 'mapleBulletFly 0.18s ease-in forwards';
+            if (cfg.type === 'cannon') {
+              bul.style.fontSize = '22px';
+              bul.textContent = '💣';
+              bul.style.textShadow = '0 0 12px #ef4444';
+              bul.style.animation = 'mapleBulletFly 0.22s ease-in forwards';
+            } else {
+              bul.style.width = '14px';
+              bul.style.height = '4px';
+              bul.style.background = 'linear-gradient(90deg, #fef08a, #f97316)';
+              bul.style.borderRadius = '2px';
+              bul.style.boxShadow = '0 0 8px #ea580c';
+              bul.style.animation = 'mapleBulletFly 0.18s ease-in forwards';
+            }
             raidFxStageEl.appendChild(bul);
-            setTimeout(() => bul.remove(), 220);
+            setTimeout(() => bul.remove(), 240);
           }, delay);
         });
       } else if (cfg.type === 'chain') {
@@ -6711,6 +6724,25 @@
             setTimeout(() => floatEl.remove(), 660);
           }, bIdx * 55);
         });
+      } else if (cfg.type === 'cannon') {
+        const c1 = Math.max(1, Math.round(dmg * 0.25));
+        const c2 = Math.max(1, Math.round(dmg * 0.25));
+        const c3 = Math.max(1, Math.round(dmg * 0.25));
+        const c4 = Math.max(1, dmg - c1 - c2 - c3);
+        const rx = 62 + Math.random() * 10;
+        const baseY = 48 + Math.random() * 8;
+        [c1, c2, c3, c4].forEach((part, cIdx) => {
+          setTimeout(() => {
+            if (!raidArenaEl) return;
+            const floatEl = document.createElement('div');
+            floatEl.className = 'raid-dmg-float' + (isCrit ? ' crit' : '');
+            floatEl.textContent = '💣 ' + part.toLocaleString();
+            floatEl.style.left = (rx + (cIdx % 2 === 0 ? -3 : 3)) + '%';
+            floatEl.style.top = (baseY - cIdx * 9) + '%';
+            raidArenaEl.appendChild(floatEl);
+            setTimeout(() => floatEl.remove(), 660);
+          }, cIdx * 50);
+        });
       } else {
         const floatEl = document.createElement('div');
         floatEl.className = 'raid-dmg-float' + (isCrit ? ' crit' : '');
@@ -6736,6 +6768,7 @@
 
   let raidAutoInterval = null;
   let lastSoloSnipingTs = 0;
+  let lastSoloCannonTs = 0;
   function hitSoloBoss(silentSound, isBonusChainHit) {
     if (raidState !== 'running') return;
     const p = avatarPresets[raidChosenPresetIdx] || avatarPresets[0] || {};
@@ -6755,6 +6788,13 @@
         lastSoloSnipingTs = nowTs;
         dmg = Math.round(dmg * 3.8); // 석궁 5초마다 스나이핑
         overrideCfg = { name: '🎯 스나이핑!!', type: 'sniping', color: '#fbbf24' };
+      }
+    } else if (jobIdx === 4 && wKey.includes('gun') && !isBonusChainHit) {
+      const nowTs = Date.now();
+      if (nowTs - lastSoloCannonTs >= 4000) {
+        lastSoloCannonTs = nowTs;
+        dmg = Math.round(dmg * 2.6); // 캡틴 4초마다 배틀쉽 캐논 4연타
+        overrideCfg = { name: '🚢 배틀쉽 캐논!!', type: 'cannon', color: '#ef4444' };
       }
     }
 
@@ -6782,6 +6822,7 @@
     raidState = 'running';
     raidStartTs = Date.now();
     lastSoloSnipingTs = Date.now() - 3500;
+    lastSoloCannonTs = Date.now() - 2500;
     if (raidHitHintEl) raidHitHintEl.textContent = '⚔️ 100% 공정 자동전투 진행 중!';
     raidInterval = setInterval(() => {
       const passed = (Date.now() - raidStartTs) / 1000;
@@ -9131,6 +9172,7 @@
     let coopAutoTimer = null;
     const coopAutoBtnEl = document.getElementById('coopAutoBtn');
     let lastCoopSnipingTs = 0;
+    let lastCoopCannonTs = 0;
     function sendCoopAttack(silentSound, isBonusChainHit) {
       if (Date.now() < coopCooldownUntil) return;
       if ((!coopActive && currentOnlineCount < 5) || coopKilled) return;
@@ -9149,6 +9191,10 @@
       if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit && Date.now() - lastCoopSnipingTs >= 5000) {
         lastCoopSnipingTs = Date.now();
         dmg = Math.round(dmg * 3.8);
+      }
+      if (jobIdx === 4 && wKey.includes('gun') && !isBonusChainHit && Date.now() - lastCoopCannonTs >= 4000) {
+        lastCoopCannonTs = Date.now();
+        dmg = Math.round(dmg * 2.6);
       }
       const nick = savedNick || '익명';
       if (!silentSound) playTick();

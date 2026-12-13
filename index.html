@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131945';
+  var APP_VER = '202612131955';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2482,7 +2482,7 @@
     </section>
 
     <section class="card" style="margin-top:12px;">
-      <div class="card-title"><span>👑 자쿰+ 최초 클리어 명예의 전당 (칭호 + 🪙 50코인)</span></div>
+      <div class="card-title"><span>👑 자쿰+ 최초 · ⚡ 최단 클리어 명예의 전당</span></div>
       <div id="firstClearSoloBox" style="font-size:12px;color:#e8dfd2;display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
     </section>
 
@@ -2881,6 +2881,12 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.65);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">⚡ 패치노트 v1.23 (최단 클리어 타임어택 기록 추가)</div>
+          • <b>⚡ 자쿰+ 최단 클리어</b>: 자쿰·혼테일·핑크빈·블랙빈 <b>서버 최단 클리어 시간(초)</b> 실시간 갱신 &amp; 경신 시 칭호+50코인!<br>
+          • <b>⚡ 반레온 최단 클리어 파티</b>: 초급·중급·하드·카오스별 <b>최초/최단 클리어 파티</b> 영구 기록 (칭호+50코인)!<br>
+          • <b>🪙 반레온 보스 코인 수급</b>: 초급 +2 · 중급 +3 · 하드 +4 · 카오스 +6 보스 코인 매 클리어 지급!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.7);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">👑 패치노트 v1.22 (최초 클리어 명예의 전당 &amp; 칭호·50코인)</div>
           • <b>👑 자쿰 이상 최초 클리어 혜택</b>: 자쿰·혼테일·핑크빈·블랙빈 서버 최초 클리어 시 <b>🏅 최초 클리어 칭호 + 🪙 보스코인 50개</b> 즉시 지급!<br>
@@ -6862,6 +6868,30 @@
           if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
           if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 👑 서버 최초 클리어! [🏅 ' + titleTag + ' 칭호 + 🪙 50코인 획득!]';
         }
+        if (!window.__firstClears.fastestSolo) window.__firstClears.fastestSolo = {};
+        const prevFast = window.__firstClears.fastestSolo[curRaidBossKey];
+        const clearSecVal = Number(elapsed.toFixed(2));
+        if (!prevFast || clearSecVal < Number(prevFast.sec || 999999)) {
+          const wasExisting = Boolean(prevFast);
+          window.__firstClears.fastestSolo[curRaidBossKey] = { nick: savedNick || '익명', sec: clearSecVal };
+          if (wasExisting) {
+            bossCoins += 50;
+            localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+            updateCoinBadge();
+            const ft = loadJSON('maple_first_clear_titles_v1', []);
+            const fastTag = boss.name.replace(/^[^\s]+\s/, '') + ' 최단';
+            if (Array.isArray(ft) && !ft.includes(fastTag)) {
+              ft.push(fastTag);
+              localStorage.setItem('maple_first_clear_titles_v1', JSON.stringify(ft));
+            }
+            renderAvatarGearTab();
+            if (raidResultBannerEl) raidResultBannerEl.textContent += ' · ⚡ 최단 기록 경신! [🏅 ' + fastTag + ' 칭호 + 🪙 50코인!]';
+          } else if (raidResultBannerEl) {
+            raidResultBannerEl.textContent += ' · ⚡ 최단 기준 등록 (' + clearSecVal.toFixed(2) + '초)';
+          }
+          if (typeof window.__saveFirstClears === 'function') window.__saveFirstClears();
+          if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
+        }
       }
       renderItem();
       lastBossDrop = rollBossDrop(curRaidBossKey);
@@ -9516,17 +9546,58 @@
         const vlPick = vlPool[Math.floor(Math.random() * vlPool.length)];
         bossDrops[vlPick] = (bossDrops[vlPick] || 0) + 1;
         localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+        const vlCoinReward = { easy: 2, normal: 3, hard: 4, chaos: 6 }[curCoopDiff] || 2;
+        bossCoins += vlCoinReward;
+        localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+        updateCoinBadge();
         if (!clearedBosses.includes('vonleon')) {
           clearedBosses.push('vonleon');
           localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
         }
-        if (!window.__firstClears) window.__firstClears = { solo: {}, coop: {} };
+        if (!window.__firstClears) window.__firstClears = { solo: {}, coop: {}, fastestSolo: {}, fastestCoop: {} };
+        let coopGotFirst = false;
         if (!window.__firstClears.coop[curCoopDiff]) {
+          coopGotFirst = true;
           window.__firstClears.coop[curCoopDiff] = {
             label: diffMeta.label,
             members: Object.keys(coopParty),
             time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
           };
+          bossCoins += 50;
+          localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+          updateCoinBadge();
+          const ft = loadJSON('maple_first_clear_titles_v1', []);
+          const vlTag = '반레온(' + diffMeta.label + ') 최초';
+          if (Array.isArray(ft) && !ft.includes(vlTag)) {
+            ft.push(vlTag);
+            localStorage.setItem('maple_first_clear_titles_v1', JSON.stringify(ft));
+          }
+          renderAvatarGearTab();
+          if (typeof window.__saveFirstClears === 'function') window.__saveFirstClears();
+          if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
+        }
+        if (!window.__firstClears.fastestCoop) window.__firstClears.fastestCoop = {};
+        const coopStartAt = coopRaidEndAt ? (coopRaidEndAt - COOP_RAID_MS) : Date.now();
+        const coopSec = Math.max(0.1, Number(((Date.now() - coopStartAt) / 1000).toFixed(1)));
+        const prevFastCoop = window.__firstClears.fastestCoop[curCoopDiff];
+        if (!prevFastCoop || coopSec < Number(prevFastCoop.sec || 999999)) {
+          const wasExistingCoop = Boolean(prevFastCoop);
+          window.__firstClears.fastestCoop[curCoopDiff] = {
+            sec: coopSec,
+            members: Object.keys(coopParty)
+          };
+          if (wasExistingCoop && !coopGotFirst) {
+            bossCoins += 50;
+            localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+            updateCoinBadge();
+            const ft = loadJSON('maple_first_clear_titles_v1', []);
+            const vlFastTag = '반레온(' + diffMeta.label + ') 최단';
+            if (Array.isArray(ft) && !ft.includes(vlFastTag)) {
+              ft.push(vlFastTag);
+              localStorage.setItem('maple_first_clear_titles_v1', JSON.stringify(ft));
+            }
+            renderAvatarGearTab();
+          }
           if (typeof window.__saveFirstClears === 'function') window.__saveFirstClears();
           if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
         }
@@ -9607,10 +9678,10 @@
           coopHp = getCoopMaxHp();
           coopKilled = false;
           coopActive = false;
-          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + diffMeta.label + ' 클리어! ▶ 다음 [' + COOP_DIFFS[nextDiff].label + '] 바로 도전 가능!';
+          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + diffMeta.label + ' 클리어! (+🪙' + vlCoinReward + '코인) ▶ 다음 [' + COOP_DIFFS[nextDiff].label + '] 바로 도전 가능!';
         } else {
           curCoopDiff = 'easy';
-          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 카오스 반레온 완전 정복! (5분 쿨타임 후 초급부터 재도전)';
+          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 카오스 반레온 완전 정복! (+🪙' + vlCoinReward + '코인 · 5분 쿨타임 후 재도전)';
         }
       }
       renderCoopRaidUI();
@@ -9905,11 +9976,15 @@
         ];
         soloBox.innerHTML = soloList.map(b => {
           const rec = fc.solo && fc.solo[b.k];
+          const fast = fc.fastestSolo && fc.fastestSolo[b.k];
           return '<div style="background:#18120d;border:1px solid var(--border);border-radius:9px;padding:7px 9px;">' +
             '<div style="font-weight:800;color:#ffd875;">' + b.n + '</div>' +
             (rec
-              ? '<div style="color:#6ee7b7;font-weight:700;margin-top:2px;">👑 ' + escapeHtml(rec.nick) + ' <span style="color:var(--muted);font-weight:400;">(' + escapeHtml(rec.time || '') + ')</span></div>'
-              : '<div style="color:var(--muted);margin-top:2px;">미개척 (최초 50🪙+칭호)</div>') +
+              ? '<div style="color:#6ee7b7;font-weight:700;margin-top:2px;">👑 최초: ' + escapeHtml(rec.nick) + ' <span style="color:var(--muted);font-weight:400;">(' + escapeHtml(rec.time || '') + ')</span></div>'
+              : '<div style="color:var(--muted);margin-top:2px;">👑 최초: 미개척 (50🪙+칭호)</div>') +
+            (fast
+              ? '<div style="color:#7dd3fc;font-weight:700;margin-top:2px;">⚡ 최단: ' + escapeHtml(fast.nick) + ' (' + Number(fast.sec).toFixed(2) + '초)</div>'
+              : '<div style="color:var(--muted);margin-top:2px;">⚡ 최단: 기록 없음</div>') +
           '</div>';
         }).join('');
       }
@@ -9917,14 +9992,20 @@
       if (coopBox) {
         const diffs = ['easy', 'normal', 'hard', 'chaos'];
         const labels = { easy: '🟢 초급', normal: '🟡 중급', hard: '🟠 하드', chaos: '🔴 카오스' };
-        coopBox.innerHTML = '<div style="font-weight:900;color:#fde68a;margin-bottom:4px;">👑 반레온 난이도별 최초 클리어 파티</div>' +
+        coopBox.innerHTML = '<div style="font-weight:900;color:#fde68a;margin-bottom:4px;">👑 반레온 최초 · ⚡ 최단 클리어 파티</div>' +
           diffs.map(dk => {
             const rec = fc.coop && fc.coop[dk];
-            return '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:2px 0;">' +
-              '<span>' + labels[dk] + '</span>' +
-              (rec
-                ? '<span style="color:#6ee7b7;font-weight:700;">' + escapeHtml((rec.members || []).join(', ') || '파티') + ' (' + escapeHtml(rec.time || '') + ')</span>'
-                : '<span style="color:var(--muted);">미개척</span>') +
+            const fast = fc.fastestCoop && fc.fastestCoop[dk];
+            return '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);">' +
+              '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
+                '<span>' + labels[dk] + '</span>' +
+                (rec
+                  ? '<span style="color:#6ee7b7;font-weight:700;">👑 ' + escapeHtml((rec.members || []).join(', ') || '파티') + ' (' + escapeHtml(rec.time || '') + ')</span>'
+                  : '<span style="color:var(--muted);">👑 미개척</span>') +
+              '</div>' +
+              (fast
+                ? '<div style="text-align:right;color:#7dd3fc;font-size:11px;font-weight:700;">⚡ 최단 ' + Number(fast.sec).toFixed(1) + '초 · ' + escapeHtml((fast.members || []).join(', ') || '파티') + '</div>'
+                : '') +
             '</div>';
           }).join('');
       }

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131003';
+  var APP_VER = '202612131006';
   function checkVer(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -2144,27 +2144,30 @@
       <div class="card-title"><span>🎁 보스별 드랍 & 추가옵션 확률표</span></div>
       <div style="font-size:12.5px;line-height:1.6;color:#e8dfd2;">
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
-          <strong style="color:#ffd875;">1. 보스별 드랍 장비 & 스탯 상옵</strong><br>
-          • <b>마노 · 스텀피</b>: 여신의 팔찌 (주스탯 +1~+5)<br>
-          • <b>다일 · 킹크랑</b>: 여팔 · 판프 · 카자투 · 카혼목 (+1~+5)<br>
-          • <b>머쉬맘 · 발록 · 레비아탄</b>: 전 장비 + 타임리스 무기 (중급 +1~+7)<br>
-          • <b>여두목 · 자쿰</b>: 전 장비 (여두목은 여두목 목걸이 고확률, 상급 +1~+9)<br>
-          • <b>혼테일 · 핑크빈</b>: 전 장비 (최상급 +2~+10)
+          <strong style="color:#ffd875;">1. 보스별 전용 장비 획득 (개수 소모제) & 코인</strong><br>
+          <span style="font-size:11.5px;color:#fca5a5;">※ 보스 전용 장비는 영구 해금이 아니라 처치 시 <b>+1개</b> 획득, 작 시작/새 템 꺼내기 시 <b>1개 소모</b>됩니다!</span><br>
+          • <b>마노 ~ 킹크랑</b>: 킹크랑 처치 시 <b>파란색 벨트 +1개</b> (코인 2~5개 · 10%)<br>
+          • <b>머쉬맘 · 레비아탄</b>: 보스 코인 집중 파밍 (코인 6~12개 · 20~30%)<br>
+          • <b>😈 주니어 발록</b>: <b>판타스틱 프렌즈 팔찌 +1개 · 검정색 벨트 +1개</b> (코인 10개 · 30%)<br>
+          • <b>💃 여두목</b>: <b>여두목의 목걸이 +1개</b> (코인 15개 · 50%)<br>
+          • <b>⏰ 파풀라투스</b>: <b>25% 확률로 파풀라투스 마크 +1개</b> (코인 18개 · 40%)<br>
+          • <b>🗿 자쿰 / 🐉 혼테일</b>: 각각 <b>카자투 +1개</b> / <b>카혼목 +1개</b> (코인 20~25개 · 50%)<br>
+          • <b>🌸 핑크빈</b>: 처치 시 <b>🖤 히든 스트리트 [블랙빈]</b> 보스 등장! (코인 35개 · 50%)<br>
+          • <b>🖤 [히든] 블랙빈</b>: <b>블랙빈 마크 +1개</b> (코인 45개 · 60%)<br>
+          • <b>🦁 반레온 (동접 5명+ 협동)</b>: 토벌 시 <b>이피아 반지 · 이피아 귀고리 · 반 레온 벨트 각 +1개!</b>
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
-          <strong style="color:#6ee7b7;">2. 보스 장신구 크리티컬(%) 드랍 확률</strong><br>
+          <strong style="color:#6ee7b7;">2. 보스 드랍 스탯 상옵 & 크리티컬(%) 확률</strong><br>
+          • <b>스탯 상옵</b>: 마노~킹크랑(<b>+1~+5</b>) · 머쉬맘~레비(<b>+1~+7</b>) · 여두목~자쿰(<b>+1~+9</b>) · 혼테일~블랙빈(<b>+2~+10</b>)<br>
           • <b>자쿰</b>: <b>25%</b> 확률로 <b>크리티컬 +1%</b><br>
           • <b>혼테일</b>: <b>55%</b> 확률로 <b>+1%</b>(60%) / <b>+2%</b>(30%) / <b>+3%</b>(10%)<br>
-          • <b>핑크빈</b>: <b>75%</b> 확률로 <b>+1%</b>(45%) / <b>+2%</b>(25%) / <b>+3%</b>(15%) / <b>+4%</b>(10%) / <b>+5%</b>(5%)<br>
-          • <b>🦁 반레온 (동접 5명+ 협동 레이드)</b>: 5명 이상 시작 가능 · 토벌 시 <b>이피아의 반지 · 이피아의 귀고리 · 반 레온 벨트 100% 해금!</b><br>
-          • <b>🔓 보스별 장비 해금</b>: 킹크랑(<b>파란색 벨트</b>) · 발록(<b>판프·검정색 벨트</b>) · 여두목(<b>여두목 목걸이</b>) · 파풀라투스(<b>25% 파풀마</b>) · 자쿰(<b>카자투</b>) · 혼테일(<b>카혼목</b>) · 히든 블랙빈(<b>블랙빈 마크</b>)<br>
-          • <b>🪙 보스 코인 드랍률</b>: 마노~킹크랑 <b>10%</b> · 머쉬맘 <b>20%</b> · 발록/레비 <b>30%</b> · 파풀라투스 <b>40%</b> · 여두목~블랙빈 <b>50~60%</b><br>
+          • <b>핑크빈 · 블랙빈</b>: <b>75%</b> 확률로 <b>+1%</b>(45%) / <b>+2%</b>(25%) / <b>+3%</b>(15%) / <b>+4%</b>(10%) / <b>+5%</b>(5%)<br>
           <span style="font-size:11.5px;color:var(--muted);">※ 기본 크리티컬 22%에 장착한 장비 크리%가 그대로 합산됩니다. (크리 시 1.8배)</span>
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
-          <strong style="color:#5ce1e6;">3. 주문서 강화 확률</strong><br>
-          • <b>타임리스 10%</b>: 성공 10% (공/마 +5)<br>
-          • <b>타임리스 60%</b>: 성공 60% (공/마 +2)<br>
+          <strong style="color:#5ce1e6;">3. 주문서 강화 확률 (v1.4 기준)</strong><br>
+          • <b>무기 10% / 60%</b> (드래곤·리버스·타임리스): 성공 시 공/마 <b>+5</b> (10%) · <b>+2</b> (60%)<br>
+          • <b>여신의 팔찌 전용 장공 / 장마</b>: <b>장공</b> 10%(공+3)·60%(공+2) / <b>장갑 마력</b> 10%(마력+3)·60%(마력+2)<br>
           • <b>혼돈의 주문서 60%</b>: 성공 60% (크리% 제외 보유 옵션 각각 변동)<br>
           &nbsp;&nbsp;└ 변동 가중치: <b>0</b>(16%) · <b>±1</b>(각 14%) · <b>±2</b>(각 12%) · <b>±3</b>(각 9%) · <b>±4</b>(각 5%) · <b>±5</b>(각 2%)<br>
           • <b>놀라운 긍정의 혼돈 60% (무기 전용 · 🪙100)</b>: 성공 60% (+1~+5만 상승)<br>
@@ -2174,7 +2177,7 @@
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
           <strong style="color:#fbbf24;">4. 추옵 총합 등급 색상</strong><br>
           • <span style="color:#ff9d42;">주황</span>(+0~5) → <span style="color:#69b3ff;">파랑</span>(+6~22) → <span style="color:#c98cff;">보라</span>(+23~39) → <span style="color:#ffe45c;">노랑</span>(+40~56) → <span style="color:#8dff6b;">연두</span>(+57~73) → <span style="color:#ff5b5b;">빨강</span>(+74~)<br>
-          <span style="font-size:11.5px;color:var(--muted);">※ 타임리스 무기는 +0~5 / +6~15 / +16~26 / +27~38 / +39~51 / +52~ 기준</span>
+          <span style="font-size:11.5px;color:var(--muted);">※ 무기류는 +0~5 / +6~15 / +16~26 / +27~38 / +39~51 / +52~ 기준</span>
         </div>
       </div>
     </section>
@@ -2188,7 +2191,8 @@
         <div style="background:#1c1510;border:1px solid rgba(110,231,183,0.4);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.4 · 여신의 팔찌 장마 & 실제 주문서 도트 (최신)</div>
           • <b>여신의 팔찌 장갑 마력 주문서 추가</b>: 기존 장공 10%(+3)·60%(+2) 외 <b>장갑 마력 10%(마력+3)·60%(마력+2)</b> 추가!<br>
-          • <b>실제 메이플 주문서 도트 아이콘 적용</b>: 10% · 60% · 장마 · 혼줌 · 놀긍혼 · 순백 주문서 전부 실제 도트 이미지로 교체!
+          • <b>실제 메이플 주문서 도트 아이콘 적용</b>: 10% · 60% · 장마 · 혼줌 · 놀긍혼 · 순백 주문서 전부 실제 도트 이미지로 교체!<br>
+          • <b>📊 확률표 v1.4 최신화</b>: 보스 소모제·파풀마 25%·히든 블랙빈·여팔 장공/장마 확률까지 최신 기준 반영!
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fca5a5;font-size:13.5px;margin-bottom:4px;">📦 v1.3 · 보스 파밍 소모제 & 장비 폐기</div>

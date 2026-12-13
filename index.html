@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132120';
+  var APP_VER = '202612132135';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -750,6 +750,7 @@
     background: rgba(26, 20, 16, 0.85);
     border: 1px solid var(--border);
     margin-bottom: 6px;
+    flex-shrink: 0;
   }
 
   .chip.cleared:not(.active) {
@@ -777,11 +778,13 @@
     left: -60%;
     width: 45%;
     height: 160%;
-    background: linear-gradient(90deg, transparent, rgba(255, 250, 210, 0.38), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 250, 210, 0.25), transparent);
     transform: skewX(-24deg);
     animation: rank1Sweep 2.8s ease-in-out infinite;
     pointer-events: none;
+    z-index: 0;
   }
+  .rank-row.rank-1 > * { position: relative; z-index: 1; }
   .rank-row.rank-1 .rank-title {
     color: #fef08a;
     text-shadow: 0 0 10px rgba(250, 204, 21, 0.65);

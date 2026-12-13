@@ -1833,7 +1833,10 @@
 <div class="wrap">
   <header class="hero">
     <div class="hero-top-row">
-      <button type="button" class="top-nick-pill" id="patchNoteBtn" style="background:rgba(110,231,183,0.14);border-color:rgba(110,231,183,0.4);color:#6ee7b7;">📢 패치노트</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="top-nick-pill" id="patchNoteBtn" style="background:rgba(110,231,183,0.14);border-color:rgba(110,231,183,0.4);color:#6ee7b7;">📢 패치노트</button>
+        <span class="top-nick-pill" id="topCoinBadge" style="background:rgba(245,185,53,0.16);border-color:rgba(245,185,53,0.48);color:#fde68a;font-weight:800;" title="보유 보스 코인"><img src="items/boss_coin.png" alt="코인" style="width:16px;height:16px;vertical-align:-3px;image-rendering:pixelated;margin-right:3px;">0개</span>
+      </div>
       <div class="hero-top-right">
         <button type="button" class="top-nick-pill" id="onlineBadge" style="cursor:pointer;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;" title="접속 중인 길드원 보기">🟢 1명</button>
         <button class="top-nick-pill" id="changeNickBtn" title="아바타 · 닉네임 변경"><span id="topAvatarSlot" class="av-inline" style="width:18px;height:18px;margin-right:4px;"></span><span id="nickBadgeName">익명</span></button>
@@ -3182,8 +3185,11 @@
   };
 
   function updateCoinBadge() {
+    const html = '<img src="items/boss_coin.png" alt="코인" style="width:16px;height:16px;vertical-align:-3px;image-rendering:pixelated;margin-right:3px;">' + bossCoins + '개';
     const el = document.getElementById('bossCoinBadge');
-    if (el) el.textContent = '🪙 ' + bossCoins + '개';
+    if (el) el.innerHTML = html;
+    const topEl = document.getElementById('topCoinBadge');
+    if (topEl) topEl.innerHTML = html;
   }
   updateCoinBadge();
 

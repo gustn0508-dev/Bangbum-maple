@@ -3646,53 +3646,27 @@
   }
 
   function renderAvatarControls() {
+    if (!draftAvatar.aiImg) {
+      const match = AI_AVATARS.find(a => a.job === (draftAvatar.job || 0)) || AI_AVATARS[0];
+      draftAvatar.aiImg = match.img;
+    }
     if (avPreviewBoxEl) avPreviewBoxEl.innerHTML = renderAvatarSVG(draftAvatar, 68);
     if (!avCustomGridEl) return;
-    const isAiMode = !!draftAvatar.aiImg;
-    const modeBar = '<div style="display:flex;gap:6px;margin-bottom:4px;">' +
-      '<button type="button" class="av-opt-btn' + (isAiMode ? ' active' : '') + '" data-avmode="ai" style="padding:6px 4px;font-size:11.5px;">🎨 SD AI 일러스트</button>' +
-      '<button type="button" class="av-opt-btn' + (!isAiMode ? ' active' : '') + '" data-avmode="dot" style="padding:6px 4px;font-size:11.5px;">👾 16px 도트 직접꾸미기</button>' +
-    '</div>';
     const jobRow = '<div class="av-row"><span class="av-row-label">직업</span><div class="av-btns-wrap">' +
       AV_JOBS.map((name, idx) =>
         '<button type="button" class="av-opt-btn' + ((draftAvatar.job || 0) === idx ? ' active' : '') + '" data-avkey="job" data-avval="' + idx + '">' + name + '</button>'
       ).join('') + '</div></div>';
 
-    if (isAiMode) {
-      const gallery = '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:4px;">' +
-        AI_AVATARS.map(a => {
-          const active = draftAvatar.aiImg === a.img;
-          return '<button type="button" data-aiimg="' + a.img + '" data-aijob="' + a.job + '" style="background:' + (active ? 'rgba(242,193,78,0.25)' : 'rgba(255,255,255,0.05)') + ';border:1.5px solid ' + (active ? '#ffd875' : 'rgba(255,255,255,0.14)') + ';border-radius:9px;padding:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;">' +
-            '<img src="' + a.img + '" alt="' + a.label + '" style="width:100%;aspect-ratio:1/1;border-radius:6px;object-fit:cover;display:block;">' +
-            '<span style="font-size:9.5px;font-weight:800;color:' + (active ? '#ffd875' : '#d6c7b4') + ';white-space:nowrap;">' + a.label + '</span>' +
-          '</button>';
-        }).join('') +
-      '</div>';
-      avCustomGridEl.innerHTML = modeBar + jobRow + gallery;
-      return;
-    }
-
-    const rows = [
-      { label: '헤어', key: 'hair', items: AV_HAIRS },
-      { label: '머리색', key: 'hairColor', colors: AV_HAIR_COLORS },
-      { label: '표정', key: 'eyes', items: AV_EYES },
-      { label: '모자', key: 'hat', items: AV_HATS },
-      { label: '무기', key: 'weapon', items: AV_WEAPONS },
-      { label: '배경', key: 'bg', colors: AV_BGS }
-    ];
-    avCustomGridEl.innerHTML = modeBar + jobRow + rows.map(r => {
-      let btns = '';
-      if (r.colors) {
-        btns = r.colors.map((col, idx) =>
-          '<button type="button" class="av-color-dot' + (draftAvatar[r.key] === idx ? ' active' : '') + '" data-avkey="' + r.key + '" data-avval="' + idx + '" style="background:' + col + ';"></button>'
-        ).join('');
-      } else {
-        btns = r.items.map((name, idx) =>
-          '<button type="button" class="av-opt-btn' + (draftAvatar[r.key] === idx ? ' active' : '') + '" data-avkey="' + r.key + '" data-avval="' + idx + '">' + name + '</button>'
-        ).join('');
-      }
-      return '<div class="av-row"><span class="av-row-label">' + r.label + '</span><div class="av-btns-wrap">' + btns + '</div></div>';
-    }).join('');
+    const gallery = '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:4px;">' +
+      AI_AVATARS.map(a => {
+        const active = draftAvatar.aiImg === a.img;
+        return '<button type="button" data-aiimg="' + a.img + '" data-aijob="' + a.job + '" style="background:' + (active ? 'rgba(242,193,78,0.25)' : 'rgba(255,255,255,0.05)') + ';border:1.5px solid ' + (active ? '#ffd875' : 'rgba(255,255,255,0.14)') + ';border-radius:9px;padding:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;">' +
+          '<img src="' + a.img + '" alt="' + a.label + '" style="width:100%;aspect-ratio:1/1;border-radius:6px;object-fit:cover;display:block;">' +
+          '<span style="font-size:9.5px;font-weight:800;color:' + (active ? '#ffd875' : '#d6c7b4') + ';white-space:nowrap;">' + a.label + '</span>' +
+        '</button>';
+      }).join('') +
+    '</div>';
+    avCustomGridEl.innerHTML = jobRow + gallery;
   }
 
   if (avCustomGridEl) {

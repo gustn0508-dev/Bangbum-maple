@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131845';
+  var APP_VER = '202612131850';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2435,8 +2435,8 @@
         <div class="raid-hp-wrap"><div class="raid-hp-fill" id="coopHpFill" style="width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div></div>
         <div class="raid-hp-text" id="coopHpText">60,000,000 / 60,000,000</div>
         <div style="font-size:12px;color:#ffd875;font-weight:700;margin-top:4px;" id="coopHintText">👆 터치해서 합동 공격!</div>
-        <div id="coopDropBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(48,36,20,0.95),rgba(28,22,16,0.95));border:1.5px solid var(--gold);text-align:left;"></div>
       </div>
+      <div id="coopDropBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(48,36,20,0.95),rgba(28,22,16,0.95));border:1.5px solid var(--gold);text-align:left;"></div>
       <div id="coopDropBox" style="display:none;margin-top:10px;background:rgba(16,185,129,0.12);border:1.5px solid #10b981;border-radius:12px;padding:10px;"></div>
       <div style="margin-top:10px;font-size:12px;font-weight:800;color:var(--gold-bright);">⚔️ 실시간 딜 기여도 TOP 5</div>
       <div class="history-list" id="coopContribList" style="max-height:180px;margin-top:6px;"></div>
@@ -9335,7 +9335,8 @@
             '</div>';
           const useBtn = document.getElementById('useCoopDropBtn');
           if (useBtn) {
-            useBtn.addEventListener('click', () => {
+            useBtn.addEventListener('click', ev => {
+              ev.stopPropagation();
               const d = window.__lastCoopDrop;
               if (!d) return;
               window.__lastCoopDrop = null;
@@ -9346,10 +9347,12 @@
               const scrollTabBtn = document.querySelector('.tab-btn[data-tab="scroll"]');
               if (scrollTabBtn) scrollTabBtn.click();
               renderItem();
+              renderBestList();
               if (scrollMsgEl) {
                 scrollMsgEl.className = 'scroll-msg ok';
                 scrollMsgEl.textContent = '🦁 반레온 상옵 드랍 [' + d.eqName + '] (' + d.bonusText + ') 세팅 완료!';
               }
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             });
           }
         }

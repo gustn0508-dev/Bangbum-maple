@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140005';
+  var APP_VER = '202612140010';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -9321,7 +9321,7 @@
     function showChatToast(msg) {
       if (isChatToastMuted || !chatToastEl) return;
       if (chatToastTimer) clearTimeout(chatToastTimer);
-      if (chatToastSenderEl) chatToastSenderEl.textContent = '💬 ' + (msg.job || '') + ' ' + (msg.nick || '익명');
+      if (chatToastSenderEl) chatToastSenderEl.textContent = '💬 ' + (msg.title ? ('[' + msg.title + '] ') : '') + (msg.job || '') + ' ' + (msg.nick || '익명');
       if (chatToastBodyEl) chatToastBodyEl.textContent = msg.text || '';
       chatToastEl.style.display = 'block';
       chatToastTimer = setTimeout(() => {
@@ -9365,9 +9365,12 @@
       chatListEl.innerHTML = guildChatMsgs.map(m => {
         const isMe = (m.nick || '') === (savedNick || '');
         const tStr = m.time || '';
+        const titleBadge = m.title
+          ? '<span style="color:#fde68a;background:rgba(245,158,11,0.22);border:1px solid rgba(251,191,36,0.45);border-radius:4px;padding:0 4px;font-size:10px;margin-right:4px;">🏅[' + escapeHtml(m.title) + ']</span>'
+          : '';
         return '<div style="padding:5px 8px;border-radius:8px;background:' + (isMe ? 'rgba(245,185,53,0.14)' : 'rgba(255,255,255,0.05)') + ';border:1px solid ' + (isMe ? 'rgba(245,185,53,0.3)' : 'rgba(255,255,255,0.06)') + ';word-break:break-word;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px;">' +
-            '<span style="font-size:11px;font-weight:800;color:' + (isMe ? '#ffd875' : '#93c5fd') + ';">' + escapeHtml(m.job || '') + ' ' + escapeHtml(m.nick || '익명') + '</span>' +
+            '<span style="font-size:11px;font-weight:800;color:' + (isMe ? '#ffd875' : '#93c5fd') + ';">' + titleBadge + escapeHtml(m.job || '') + ' ' + escapeHtml(m.nick || '익명') + '</span>' +
             '<span style="font-size:10px;color:var(--muted);">' + escapeHtml(tStr) + '</span>' +
           '</div>' +
           '<div style="color:#f5ede0;">' + escapeHtml(m.text || '') + '</div>' +
@@ -9408,10 +9411,13 @@
       const hh = String(d.getHours()).padStart(2, '0');
       const mm = String(d.getMinutes()).padStart(2, '0');
       const jobStr = AV_JOBS[(savedAvatar && typeof savedAvatar.job === 'number' ? savedAvatar.job : 0) % AV_JOBS.length] || '';
+      const ftChat = typeof syncSoloFirstTitles === 'function' ? syncSoloFirstTitles() : [];
+      const activeTitleChat = localStorage.getItem('maple_active_title_v1') || (Array.isArray(ftChat) && ftChat.length ? ftChat[ftChat.length - 1] : '');
       const msgObj = {
         id: 'c_' + now + '_' + Math.random().toString(36).slice(2, 6),
         nick: savedNick || '익명',
         job: jobStr,
+        title: activeTitleChat || '',
         text: txt.slice(0, 150),
         time: hh + ':' + mm,
         ts: now

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131006';
+  var APP_VER = '202612131010';
   function checkVer(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -2152,7 +2152,7 @@
           • <b>💃 여두목</b>: <b>여두목의 목걸이 +1개</b> (코인 15개 · 50%)<br>
           • <b>⏰ 파풀라투스</b>: <b>25% 확률로 파풀라투스 마크 +1개</b> (코인 18개 · 40%)<br>
           • <b>🗿 자쿰 / 🐉 혼테일</b>: 각각 <b>카자투 +1개</b> / <b>카혼목 +1개</b> (코인 20~25개 · 50%)<br>
-          • <b>🌸 핑크빈</b>: 처치 시 <b>🖤 히든 스트리트 [블랙빈]</b> 보스 등장! (코인 35개 · 50%)<br>
+          • <b>🌸 핑크빈</b>: 처치 시 <b>40% 확률로 🖤 히든 스트리트 [블랙빈]</b> 보스 등장! (코인 35개 · 50%)<br>
           • <b>🖤 [히든] 블랙빈</b>: <b>블랙빈 마크 +1개</b> (코인 45개 · 60%)<br>
           • <b>🦁 반레온 (동접 5명+ 협동)</b>: 토벌 시 <b>이피아 반지 · 이피아 귀고리 · 반 레온 벨트 각 +1개!</b>
         </div>
@@ -2192,7 +2192,7 @@
           <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.4 · 여신의 팔찌 장마 & 실제 주문서 도트 (최신)</div>
           • <b>여신의 팔찌 장갑 마력 주문서 추가</b>: 기존 장공 10%(+3)·60%(+2) 외 <b>장갑 마력 10%(마력+3)·60%(마력+2)</b> 추가!<br>
           • <b>실제 메이플 주문서 도트 아이콘 적용</b>: 10% · 60% · 장마 · 혼줌 · 놀긍혼 · 순백 주문서 전부 실제 도트 이미지로 교체!<br>
-          • <b>📊 확률표 v1.4 최신화</b>: 보스 소모제·파풀마 25%·히든 블랙빈·여팔 장공/장마 확률까지 최신 기준 반영!
+          • <b>📊 확률표 v1.4 최신화 & 블랙빈 40%</b>: 핑크빈 처치 시 <b>40% 확률</b>로 히든 블랙빈 등장(처치 시 포탈 종료) 및 확률표 반영!
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fca5a5;font-size:13.5px;margin-bottom:4px;">📦 v1.3 · 보스 파밍 소모제 & 장비 폐기</div>
@@ -4926,9 +4926,10 @@
     blackbean: { name: '🖤 [히든] 블랙빈', img: 'bosses/blackbean.png', hp: 32000000, recDmg: 320000 }
   };
   const hiddenBlackbeanChipEl = document.getElementById('hiddenBlackbeanChip');
+  let blackbeanPortalOpen = (localStorage.getItem('maple_blackbean_portal_open_v1') === '1');
   function syncHiddenBlackbeanUI() {
     if (hiddenBlackbeanChipEl) {
-      hiddenBlackbeanChipEl.style.display = clearedBosses.includes('pinkbean') ? 'inline-flex' : 'none';
+      hiddenBlackbeanChipEl.style.display = blackbeanPortalOpen ? 'inline-flex' : 'none';
     }
   }
   syncHiddenBlackbeanUI();
@@ -5205,13 +5206,25 @@
           if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🎁 [' + EQUIPS[k].name + '] +1개 (보유 ' + bossDrops[k] + '개)';
         }
       });
+      if (curRaidBossKey === 'pinkbean') {
+        if (Math.random() < 0.40) {
+          blackbeanPortalOpen = true;
+          localStorage.setItem('maple_blackbean_portal_open_v1', '1');
+          syncHiddenBlackbeanUI();
+          if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🌀 히든 스트리트 [블랙빈] 등장! (40% 성공!)';
+        } else if (raidResultBannerEl) {
+          raidResultBannerEl.textContent += ' · 🌀 히든 블랙빈 미등장 (40%)';
+        }
+      }
+      if (curRaidBossKey === 'blackbean') {
+        blackbeanPortalOpen = false;
+        localStorage.removeItem('maple_blackbean_portal_open_v1');
+        syncHiddenBlackbeanUI();
+        curRaidBossKey = 'pinkbean';
+      }
       if (!clearedBosses.includes(curRaidBossKey)) {
         clearedBosses.push(curRaidBossKey);
         localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
-        syncHiddenBlackbeanUI();
-        if (curRaidBossKey === 'pinkbean' && raidResultBannerEl) {
-          raidResultBannerEl.textContent += ' · 🌀 히든 스트리트 [블랙빈] 오픈!';
-        }
       }
       renderItem();
       lastBossDrop = rollBossDrop(curRaidBossKey);

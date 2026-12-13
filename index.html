@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140115';
+  var APP_VER = '202612140120';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -7122,6 +7122,9 @@
         if (soloSkillSweepEl) soloSkillSweepEl.style.display = 'none';
         if (soloSkillTxtEl) soloSkillTxtEl.textContent = spec.name + ' · ' + spec.desc;
         soloShipBtnEl.style.opacity = '1';
+        if (raidState === 'running') {
+          setTimeout(() => { if (raidState === 'running' && soloShipBtnEl && !soloShipBtnEl.disabled) soloShipBtnEl.click(); }, 0);
+        }
       }
     }
   }
@@ -7932,7 +7935,7 @@
     });
   }
 
-  let raidAutoRepeatOn = false;
+  let raidAutoRepeatOn = localStorage.getItem('maple_raid_auto_repeat_v1') !== '0';
   let raidRepeatTimer = null;
   const raidAutoRepeatBtnEl = document.getElementById('raidAutoRepeatBtn');
   function syncRaidAutoRepeatBtn() {
@@ -7942,9 +7945,11 @@
     raidAutoRepeatBtnEl.style.color = raidAutoRepeatOn ? '#4ade80' : '';
     raidAutoRepeatBtnEl.style.background = raidAutoRepeatOn ? 'rgba(74,222,128,0.16)' : '';
   }
+  syncRaidAutoRepeatBtn();
   if (raidAutoRepeatBtnEl) {
     raidAutoRepeatBtnEl.addEventListener('click', () => {
       raidAutoRepeatOn = !raidAutoRepeatOn;
+      localStorage.setItem('maple_raid_auto_repeat_v1', raidAutoRepeatOn ? '1' : '0');
       syncRaidAutoRepeatBtn();
       if (!raidAutoRepeatOn) {
         if (raidRepeatTimer) { clearTimeout(raidRepeatTimer); raidRepeatTimer = null; }
@@ -10286,9 +10291,10 @@
 
     function stopCoopAuto() {
       coopAutoOn = false;
+      const prefOn = localStorage.getItem('maple_coop_auto_pref_v1') !== '0';
       if (coopAutoBtnEl) {
-        coopAutoBtnEl.className = 'btn-secondary';
-        coopAutoBtnEl.textContent = '🤖 자동 사냥 OFF';
+        coopAutoBtnEl.className = prefOn ? 'btn-primary' : 'btn-secondary';
+        coopAutoBtnEl.textContent = prefOn ? '🤖 자동 사냥 ON' : '🤖 자동 사냥 OFF';
       }
       if (coopAutoTimer) { clearInterval(coopAutoTimer); coopAutoTimer = null; }
     }
@@ -10724,6 +10730,9 @@
           if (coopSkillSweepEl) coopSkillSweepEl.style.display = 'none';
           if (coopSkillTxtEl) coopSkillTxtEl.textContent = spec.name;
           coopShipBtnEl.style.opacity = '1';
+          if (coopActive && !coopKilled && now >= coopCooldownUntil) {
+            setTimeout(() => { if (coopActive && !coopKilled && coopShipBtnEl && !coopShipBtnEl.disabled) coopShipBtnEl.click(); }, 0);
+          }
         }
       }
     }
@@ -10831,8 +10840,12 @@
       }
     }
     if (coopAutoBtnEl) {
+      const prefInit = localStorage.getItem('maple_coop_auto_pref_v1') !== '0';
+      coopAutoBtnEl.className = prefInit ? 'btn-primary' : 'btn-secondary';
+      coopAutoBtnEl.textContent = prefInit ? '🤖 자동 사냥 ON' : '🤖 자동 사냥 OFF';
       coopAutoBtnEl.addEventListener('click', () => {
         coopAutoOn = !coopAutoOn;
+        localStorage.setItem('maple_coop_auto_pref_v1', coopAutoOn ? '1' : '0');
         coopAutoBtnEl.className = coopAutoOn ? 'btn-primary' : 'btn-secondary';
         coopAutoBtnEl.textContent = coopAutoOn ? '🤖 자동 사냥 ON' : '🤖 자동 사냥 OFF';
         if (coopAutoTimer) { clearInterval(coopAutoTimer); coopAutoTimer = null; }
@@ -10846,6 +10859,9 @@
           }, getPresetAttackIntervalMs(activePresetIdx, true));
         }
       });
+      if (prefInit && !coopAutoOn && !coopKilled && Date.now() >= coopCooldownUntil && (coopActive || currentOnlineCount >= 3)) {
+        coopAutoBtnEl.click();
+      }
     }
 
     if (coopArenaEl) {

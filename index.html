@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131740';
+  var APP_VER = '202612131750';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2413,7 +2413,7 @@
           <button type="button" class="btn-secondary" id="coopResetBtn" style="padding:5px 10px;font-size:11.5px;">🔥 소환/리셋</button>
         </div>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="coopStatusText">동접 5명 이상일 때 떡잎마을에 반레온 등장! (초급→중급→하드→카오스 단계별 연속 돌파!)</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="coopStatusText">동접 3명 이상일 때 떡잎마을에 반레온 등장! (초급→중급→하드→카오스 단계별 연속 돌파!)</div>
       <div class="chip-row" id="coopDiffTabs" style="margin-bottom:8px;">
         <button type="button" class="chip active" data-cdiff="easy">🟢 초급 (3,000만)</button>
         <button type="button" class="chip" data-cdiff="normal">🟡 중급 (4,500만)</button>
@@ -2797,6 +2797,10 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.55);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">👥 패치노트 v1.13 (반레온 입장 인원 완화)</div>
+          • <b>🦁 반레온 협동 레이드 입장 인원</b>: 동접 <b>5명 → 3명 이상</b>으로 완화! 이제 3명만 모여도 바로 도전 가능!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(248,113,113,0.55);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fca5a5;font-size:13.5px;margin-bottom:5px;">🦁 패치노트 v1.12 (반레온 4단계 연속 돌파 &amp; 공/마% 추옵 개편)</div>
           • <b>🦁 반레온 4단계 연속 트라이</b>: 초급 깨면 바로 중급 → 하드 → 카오스 연속 도전!<br>
@@ -2884,7 +2888,7 @@
 
           <strong style="color:#ffd875;">3. ⚔️ 보스 레이드 & 🦁 협동 반레온</strong><br>
           • <b>개인 보스 12종 + 히든 블랙빈</b>: 옛날 메이플 스킬 컷씬 적용, 핑크빈 처치 시 40% 확률로 히든 블랙빈 출현, 코인 최대 5개 & 크리(%) 드랍.<br>
-          • <b>반레온 협동전</b>: 동접 5명 이상 시 20초 수락 팝업 → 3분 파티 레이드(쿨타임 5분).<br><br>
+          • <b>반레온 협동전</b>: 동접 3명 이상 시 20초 수락 팝업 → 3분 파티 레이드(쿨타임 5분).<br><br>
 
           <strong style="color:#ffd875;">4. 🎉 길드 이벤트 & 실시간 채팅</strong><br>
           • <b>지정 장비 대회 · 6레인 몬스터 경마 · 6구슬 롱코스 핀볼</b>(선착순/꼴찌 4배, 확대/축소 중계).<br>
@@ -9006,7 +9010,7 @@
     function syncCoopGateUI() {
       const now = Date.now();
       const inCd = now < coopCooldownUntil;
-      const canStart = currentOnlineCount >= 5 && !inCd;
+      const canStart = currentOnlineCount >= 3 && !inCd;
       const canHit = (coopActive && !inCd && !coopKilled) || canStart;
 
       if (canStart && !coopActive && !coopKilled && now > vlInviteDismissedUntil) {
@@ -9038,7 +9042,7 @@
         if (inCd) {
           coopHintTextEl.textContent = '⏳ 반레온 재도전 쿨타임 중! (' + fmtMMSS(coopCooldownUntil - now) + ' 후 재등장)';
         } else if (!canHit) {
-          coopHintTextEl.textContent = '🔒 동접자 5명 이상일 때 시작할 수 있어요! (현재 ' + currentOnlineCount + '/5명)';
+          coopHintTextEl.textContent = '🔒 동접자 3명 이상일 때 시작할 수 있어요! (현재 ' + currentOnlineCount + '/3명)';
         } else {
           coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료!' : '👆 터치해서 합동 공격! (3분 내 토벌)';
         }
@@ -9241,7 +9245,7 @@
       })
       .on('broadcast', { event: 'reset' }, p => {
         if (p && p.payload && p.payload.diff && COOP_DIFFS[p.payload.diff]) curCoopDiff = p.payload.diff;
-        coopActive = currentOnlineCount >= 5;
+        coopActive = currentOnlineCount >= 3;
         coopHp = getCoopMaxHp();
         coopKilled = false;
         coopRaidEndAt = (p && p.payload && p.payload.raidEndAt) || (Date.now() + COOP_RAID_MS);
@@ -9368,7 +9372,7 @@
     if (coopArenaEl) {
       coopArenaEl.addEventListener('click', () => {
         unlockAudio();
-        if (!coopAutoOn && coopAutoBtnEl && !coopKilled && Date.now() >= coopCooldownUntil && (coopActive || currentOnlineCount >= 5)) {
+        if (!coopAutoOn && coopAutoBtnEl && !coopKilled && Date.now() >= coopCooldownUntil && (coopActive || currentOnlineCount >= 3)) {
           coopAutoBtnEl.click();
         }
       });

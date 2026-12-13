@@ -2623,7 +2623,7 @@
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
                 <td style="padding:5px 4px;white-space:nowrap;">😈 주니어 발록 (650만)</td>
                 <td style="padding:5px 4px;">판프·검정벨트·여팔</td>
-                <td style="padding:5px 4px;color:#fcd34d;">판프 · 검정벨트</td>
+                <td style="padding:5px 4px;color:#fcd34d;">판프 / 검정벨트 중 랜덤 1개</td>
                 <td style="padding:5px 4px;white-space:nowrap;">3개 (40%)</td>
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
@@ -2671,7 +2671,7 @@
               <tr>
                 <td style="padding:5px 4px;white-space:nowrap;">🦁 반레온 (협동)</td>
                 <td style="padding:5px 4px;">동접 5명+ 3분 레이드 (쿨 5분)</td>
-                <td style="padding:5px 4px;color:#fcd34d;">이피아 반지·귀고리·반레온 벨트 각 +1</td>
+                <td style="padding:5px 4px;color:#fcd34d;">이피아 반지·귀고리·반레온 벨트 중 랜덤 1개</td>
                 <td style="padding:5px 4px;color:var(--muted);">-</td>
               </tr>
             </tbody>
@@ -2719,6 +2719,11 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(92,225,230,0.45);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#5ce1e6;font-size:13.5px;margin-bottom:5px;">🎲 패치노트 v1.2 (보스 전용 템 랜덤 1개 드랍 개편)</div>
+          • <b>😈 주니어 발록</b>: 판프 · 검정벨트를 한 번에 다 주지 않고, <b>둘 중 랜덤 1개(+1개)</b>만 드랍!<br>
+          • <b>🦁 반레온 협동전</b>: 이피아 반지 · 이피아 귀고리 · 반 레온 벨트 중 <b>랜덤 1개(+1개)</b>만 드랍!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(255,216,117,0.45);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#ffd875;font-size:13.5px;margin-bottom:5px;">🔧 패치노트 v1.1 (신규 보스·장비 & 밸런스 업데이트)</div>
           • <b>👑 신규 보스 2종</b>: 커닝시티 <b>킹슬라임</b>(30만) & 루디브리엄 <b>알리샤르</b>(170만) 추가!<br>
@@ -6131,13 +6136,13 @@
           raidResultBannerEl.textContent += ' · ⏰ 파풀마 미드랍 (25%)';
         }
       }
-      Object.keys(EQUIP_UNLOCK_REQ).forEach(k => {
-        if (EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey) {
-          bossDrops[k] = (bossDrops[k] || 0) + 1;
-          localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
-          if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🎁 [' + EQUIPS[k].name + '] +1개 (보유 ' + bossDrops[k] + '개)';
-        }
-      });
+      const bossOwnKeys = Object.keys(EQUIP_UNLOCK_REQ).filter(k => EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey);
+      if (bossOwnKeys.length) {
+        const pickKey = bossOwnKeys[Math.floor(Math.random() * bossOwnKeys.length)];
+        bossDrops[pickKey] = (bossDrops[pickKey] || 0) + 1;
+        localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+        if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🎁 [' + EQUIPS[pickKey].name + '] +1개 (보유 ' + bossDrops[pickKey] + '개)';
+      }
       if (curRaidBossKey === 'pinkbean') {
         if (Math.random() < 0.40) {
           blackbeanPortalOpen = true;
@@ -8554,16 +8559,16 @@
         localStorage.setItem(KEY_COOP_COOLDOWN, String(coopCooldownUntil));
         stopCoopAuto();
         playWin();
-        ['ifia_ring', 'ifia_ear', 'vl_belt'].forEach(k => {
-          bossDrops[k] = (bossDrops[k] || 0) + 1;
-        });
+        const vlPool = ['ifia_ring', 'ifia_ear', 'vl_belt'];
+        const vlPick = vlPool[Math.floor(Math.random() * vlPool.length)];
+        bossDrops[vlPick] = (bossDrops[vlPick] || 0) + 1;
         localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
         if (!clearedBosses.includes('vonleon')) {
           clearedBosses.push('vonleon');
           localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
         }
         renderItem();
-        if (coopHintTextEl) coopHintTextEl.textContent = '🎉 반레온 토벌 완료! 🎁 [반레온 전용 장신구 3종] 각 +1개 획득! (5분 쿨타임)';
+        if (coopHintTextEl) coopHintTextEl.textContent = '🎉 반레온 토벌 완료! 🎁 [' + EQUIPS[vlPick].name + '] +1개 획득! (5분 쿨타임)';
       }
       renderCoopRaidUI();
     }

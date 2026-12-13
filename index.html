@@ -2057,8 +2057,11 @@
               <button class="eq-slot" data-eq="alch_ring"><img src="items/alch_ring.png" alt=""><span>[반지]연금</span></button>
               <button class="eq-slot" data-eq="altair_ear"><img src="items/altair_ear.png" alt=""><span>[귀]알테어</span></button>
               <button class="eq-slot" data-eq="eye_aqua"><img src="items/eye_aqua.png" alt=""><span>[눈]아쿠아</span></button>
+              <button class="eq-slot" data-eq="eye_crack"><img src="items/eye_crack.png" alt=""><span>[눈]금안경</span></button>
               <button class="eq-slot" data-eq="eye_pap"><img src="items/eye_pap.png" alt=""><span>[눈]파풀마</span></button>
               <button class="eq-slot" data-eq="eye_blackbean"><img src="items/eye_blackbean.png" alt=""><span>[눈]블빈마</span></button>
+              <button class="eq-slot" data-eq="face_ice"><img src="items/face_ice.png" alt=""><span>[얼]얼음결정</span></button>
+              <button class="eq-slot" data-eq="slime_shoes"><img src="items/slime_shoes.png" alt=""><span>[신발]물컹신</span></button>
             </div>
           </div>
 
@@ -2294,8 +2297,10 @@
       <div class="card-title"><span>⚔️ 내 지작 스탯으로 보스 잡기 (15초 타임어택)</span></div>
       <div class="chip-row" id="raidBossTabs" style="margin-bottom:10px;">
         <button type="button" class="chip active" data-rboss="mano">🐌 마노 (8만)</button>
+        <button type="button" class="chip" data-rboss="kingslime">👑 킹슬라임 (30만)</button>
         <button type="button" class="chip" data-rboss="stumpy">🌳 스텀피 (60만)</button>
         <button type="button" class="chip" data-rboss="dyle">🐊 다일 (120만)</button>
+        <button type="button" class="chip" data-rboss="alishar">⏰ 알리샤르 (170만)</button>
         <button type="button" class="chip" data-rboss="kingclang">🦀 킹크랑 (220만)</button>
         <button type="button" class="chip" data-rboss="mushmom">🍄 머쉬맘 (380만)</button>
         <button type="button" class="chip" data-rboss="jrbalrog">😈 주니어 발록 (650만)</button>
@@ -2575,21 +2580,33 @@
             <tbody style="color:#e8dfd2;">
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
                 <td style="padding:5px 4px;white-space:nowrap;">🐌 마노 (8만)</td>
-                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱</td>
+                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱·얼음결정</td>
                 <td style="padding:5px 4px;color:var(--muted);">-</td>
                 <td style="padding:5px 4px;white-space:nowrap;">1개 (10%)</td>
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">👑 킹슬라임 (30만)</td>
+                <td style="padding:5px 4px;">물컹신·여팔·연금·알테어·하얀벨트·아쿠아틱</td>
+                <td style="padding:5px 4px;color:#86efac;">물컹물컹한 신발</td>
+                <td style="padding:5px 4px;white-space:nowrap;">1개 (12%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
                 <td style="padding:5px 4px;white-space:nowrap;">🌳 스텀피 (60만)</td>
-                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱</td>
+                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱·얼음결정</td>
                 <td style="padding:5px 4px;color:var(--muted);">-</td>
                 <td style="padding:5px 4px;white-space:nowrap;">1개 (15%)</td>
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
                 <td style="padding:5px 4px;white-space:nowrap;">🐊 다일 (120만)</td>
-                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱</td>
+                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱·얼음결정</td>
                 <td style="padding:5px 4px;color:var(--muted);">-</td>
                 <td style="padding:5px 4px;white-space:nowrap;">2개 (20%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">⏰ 알리샤르 (170만)</td>
+                <td style="padding:5px 4px;">금이간안경·여팔·연금·알테어·아쿠아틱</td>
+                <td style="padding:5px 4px;color:#7dd3fc;">금이 간 안경</td>
+                <td style="padding:5px 4px;white-space:nowrap;">2개 (22%)</td>
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
                 <td style="padding:5px 4px;white-space:nowrap;">🦀 킹크랑 (220만)</td>
@@ -2660,7 +2677,7 @@
             </tbody>
           </table>
           <div style="font-size:11px;color:#fca5a5;margin-top:6px;">※ 전용 템은 처치 시 <b>+1개</b>씩 쌓이며, 작 시작/새 템 꺼내기 시 <b>1개 소모</b>됩니다.</div>
-          <div style="font-size:11px;color:#93c5fd;">※ 기본 해금 장신구 업횟: 연금술사의 반지(<b>1</b>) · 알테어 이어링(<b>5</b>) · 아쿠아틱 레터(<b>3</b>) · 하얀색 벨트(<b>3</b>)</div>
+          <div style="font-size:11px;color:#93c5fd;">※ 기본 해금 장신구 업횟: 연금술사의 반지(<b>1</b>) · 알테어 이어링(<b>5</b>) · 아쿠아틱 레터(<b>3</b>) · 하얀색 벨트(<b>3</b>) · 얼음결정 페이스페인팅(<b>3</b>)</div>
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
           <strong style="color:#6ee7b7;">2. 보스 드랍 스탯 상옵 & 크리티컬(%) 확률</strong><br>
@@ -2703,11 +2720,11 @@
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
         <div style="background:#1c1510;border:1.5px solid rgba(255,216,117,0.45);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#ffd875;font-size:13.5px;margin-bottom:5px;">🔧 패치노트 v1.1 (밸런스 & 편의성 업데이트)</div>
-          • <b>🔮 완드/스태프 주문서</b>: 10% (<b>INT +3 · 마력 +5</b>) / 60% (<b>INT +1 · 마력 +2</b>) 적용!<br>
-          • <b>💎 귀장식 지력 주문서</b>: 10% (<b>INT +3 · 마력 +2</b>) / 60% (<b>INT +2 · 마력 +1</b>) 적용!<br>
-          • <b>⚔️ 보스 난이도 상향</b>: 스텀피(60만) ~ 히든 블랙빈(6,000만) 체력 및 권장 전투력 전체 상향.<br>
-          • <b>📥 인벤토리 보관하기</b>: 작 도중/완료 장비를 버리지 않고 인벤토리에 바로 보관 가능!
+          <div style="font-weight:900;color:#ffd875;font-size:13.5px;margin-bottom:5px;">🔧 패치노트 v1.1 (신규 보스·장비 & 밸런스 업데이트)</div>
+          • <b>👑 신규 보스 2종</b>: 커닝시티 <b>킹슬라임</b>(30만) & 루디브리엄 <b>알리샤르</b>(170만) 추가!<br>
+          • <b>✨ 신규 장비 3종 & 슬롯 해금</b>: <b>얼음결정 페이스페인팅</b>(얼굴장식 · 올스탯+2 · 업횟3), <b>금이 간 안경</b>(눈장식 · 올스탯+1 · 업횟3 · 알리샤르 전용), <b>물컹물컹한 신발</b>(신발 · 올스탯+1 · 업횟5 · 킹슬라임 전용)!<br>
+          • <b>🔮 완드/스태프 & 귀장식 주문서</b>: 완드/스태프 10%(<b>INT+3·마력+5</b>)·60%(<b>INT+1·마력+2</b>), 귀장식 지력 10%(<b>INT+3·마력+2</b>)·60%(<b>INT+2·마력+1</b>)!<br>
+          • <b>⚔️ 보스 밸런스 & 편의성</b>: 스텀피~블랙빈 체력 상향, <b>📥 인벤토리 보관</b>, 길드 이벤트 <b>장공 60%</b>, 보스별 드랍 테이블 추가!
         </div>
         <div style="background:#1c1510;border:1.5px solid rgba(110,231,183,0.45);border-radius:10px;padding:12px 13px;">
           <div style="font-weight:900;color:#6ee7b7;font-size:14px;margin-bottom:6px;">🎉 떡잎방범대 지작 랭킹쇼 [정식출시] V.1</div>
@@ -3366,8 +3383,11 @@
     black_belt: { name: '[벨트] 검정색 벨트',         img: 'items/black_belt.png',req: 'REQ LEV : 100 · 허리띠', mainStat: 'STR', slots: 3, base: { STR: 5, DEX: 5, INT: 5, LUK: 5 } },
     vl_belt:       { name: '[반레온] 반 레온 벨트',      img: 'items/vl_belt.png',   req: 'REQ LEV : 120 · 허리띠', mainStat: 'STR', slots: 3, base: { STR: 6, DEX: 6, INT: 6, LUK: 6 } },
     eye_aqua:      { name: '[눈장식] 아쿠아틱 레터',     img: 'items/eye_aqua.png',  req: 'REQ LEV : 50 · 눈장식',  mainStat: 'STR', slots: 3, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
+    eye_crack:     { name: '[눈장식] 금이 간 안경',       img: 'items/eye_crack.png', req: 'REQ LEV : 45 · 눈장식',  mainStat: 'STR', slots: 3, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
     eye_pap:       { name: '[눈장식] 파풀라투스 마크',   img: 'items/eye_pap.png',   req: 'REQ LEV : 110 · 눈장식', mainStat: 'STR', slots: 5, base: { STR: 5, DEX: 5, INT: 5, LUK: 5, 공격력: 2, 마력: 2 } },
     eye_blackbean: { name: '[눈장식] 블랙빈 마크',       img: 'items/eye_blackbean.png', req: 'REQ LEV : 120 · 눈장식', mainStat: 'STR', slots: 5, base: { STR: 7, DEX: 7, INT: 7, LUK: 7, 공격력: 3, 마력: 3 } },
+    face_ice:      { name: '[얼굴장식] 얼음결정 페이스페인팅', img: 'items/face_ice.png', req: 'REQ LEV : 13 · 얼굴장식', mainStat: 'STR', slots: 3, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
+    slime_shoes:   { name: '[신발] 물컹물컹한 신발',     img: 'items/slime_shoes.png', req: 'REQ LEV : 20 · 신발',  mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
     tl_sword1:  { name: '타임리스 엑서큐서너스',     img: 'items/tl_sword1.png',  req: 'REQ LEV : 120 · 한손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 110 } },
     tl_sword2:  { name: '타임리스 니플하임',         img: 'items/tl_sword2.png',  req: 'REQ LEV : 120 · 두손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 112 } },
     tl_spear:   { name: '타임리스 알슈피스',         img: 'items/tl_spear.png',   req: 'REQ LEV : 120 · 창',     mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 114 } },
@@ -3463,7 +3483,9 @@
     ifia_ear: { boss: 'vonleon', label: '🦁 반레온' },
     vl_belt: { boss: 'vonleon', label: '🦁 반레온' },
     eye_pap: { boss: 'pap_eye', label: '⏰ 파풀라투스 (25% 확률)' },
-    eye_blackbean: { boss: 'blackbean', label: '🖤 히든 스트리트 · 블랙빈' }
+    eye_blackbean: { boss: 'blackbean', label: '🖤 히든 스트리트 · 블랙빈' },
+    eye_crack: { boss: 'alishar', label: '⏰ 알리샤르' },
+    slime_shoes: { boss: 'kingslime', label: '👑 킹슬라임' }
   };
   const KEY_BOSS_COINS = 'maple_scroll_boss_coins_v1';
   const KEY_UNLOCKED_WEAPONS = 'maple_scroll_unlocked_weapons_v1';
@@ -3473,11 +3495,11 @@
   let curWeaponTier = 'dr';
 
   const BOSS_COIN_REWARD = {
-    mano: 1, stumpy: 1, dyle: 2, kingclang: 2, mushmom: 2,
+    mano: 1, kingslime: 1, stumpy: 1, dyle: 2, alishar: 2, kingclang: 2, mushmom: 2,
     jrbalrog: 3, leviathan: 3, anego: 3, papulatus: 4, zakum: 4, horntail: 5, pinkbean: 5, blackbean: 5
   };
   const BOSS_COIN_CHANCE = {
-    mano: 0.10, stumpy: 0.15, dyle: 0.20, kingclang: 0.25,
+    mano: 0.10, kingslime: 0.12, stumpy: 0.15, dyle: 0.20, alishar: 0.22, kingclang: 0.25,
     mushmom: 0.30,
     jrbalrog: 0.40, leviathan: 0.45,
     anego: 0.55, papulatus: 0.60, zakum: 0.70, horntail: 0.80, pinkbean: 0.90, blackbean: 1.00
@@ -3851,6 +3873,7 @@
   const GEAR_SLOT_META = [
     { slot: 'hat',      label: '🧢 모자',     icon: '🧢', active: true },
     { slot: 'eye',      label: '👓 눈장식',   icon: '👓', active: true },
+    { slot: 'face',     label: '❄️ 얼굴장식', icon: '❄️', active: true },
     { slot: 'ear',      label: '💎 귀고리',   icon: '💎', active: true },
     { slot: 'pendant1', label: '📿 목걸이 1', icon: '📿', active: true },
     { slot: 'pendant2', label: '📿 목걸이 2', icon: '📿', active: true },
@@ -3859,7 +3882,7 @@
     { slot: 'cape',     label: '🦇 망토',     icon: '🦇', active: false },
     { slot: 'weapon',   label: '⚔️ 무기',     icon: '⚔️', active: true },
     { slot: 'glove',    label: '🧤 장갑',     icon: '🧤', active: true },
-    { slot: 'shoes',    label: '🥾 신발',     icon: '🥾', active: false },
+    { slot: 'shoes',    label: '🥾 신발',     icon: '🥾', active: true },
     { slot: 'belt',     label: '🎗️ 허리띠',   icon: '🎗️', active: true },
     { slot: 'ring1',    label: '💍 반지 1',   icon: '💍', active: true },
     { slot: 'ring2',    label: '💍 반지 2',   icon: '💍', active: true },
@@ -3869,9 +3892,9 @@
   // 4열 × 5행 실제 메이플 장비창 배열 (null = 빈 여백 칸)
   const MAPLE_EQ_LAYOUT = [
     'hat',      null,     'eye',     'ear',
-    'pendant1', 'top',    'cape',    'weapon',
-    'pendant2', 'bottom', 'belt',    null,
-    null,       'glove',  'shoes',   null,
+    'pendant1', 'top',    'face',    'weapon',
+    'pendant2', 'bottom', 'cape',    null,
+    'belt',     'glove',  'shoes',   null,
     'ring1',    'ring2',  'ring3',   'ring4'
   ];
   const KEY_INVENTORY = 'maple_scroll_inventory_v1';
@@ -4388,7 +4411,9 @@
     if (eqKey === 'alch_ring' || eqKey === 'ifia_ring') return 'ring';
     if (eqKey === 'altair_ear' || eqKey === 'ifia_ear') return 'ear';
     if (eqKey === 'white_belt' || eqKey === 'blue_belt' || eqKey === 'black_belt' || eqKey === 'vl_belt') return 'belt';
-    if (eqKey === 'eye_aqua' || eqKey === 'eye_pap' || eqKey === 'eye_blackbean') return 'eye';
+    if (eqKey === 'eye_aqua' || eqKey === 'eye_crack' || eqKey === 'eye_pap' || eqKey === 'eye_blackbean') return 'eye';
+    if (eqKey === 'face_ice') return 'face';
+    if (eqKey === 'slime_shoes') return 'shoes';
     return 'glove';
   }
 
@@ -5079,7 +5104,7 @@
     return kept;
   }
 
-  const JOB_RANKED_ACC_KEYS = ['friends', 'czhelm', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_pap', 'eye_blackbean'];
+  const JOB_RANKED_ACC_KEYS = ['friends', 'czhelm', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_crack', 'eye_pap', 'eye_blackbean', 'face_ice', 'slime_shoes'];
   function isJobRankedBossAcc(eqKey) {
     return JOB_RANKED_ACC_KEYS.indexOf(eqKey) >= 0;
   }
@@ -5790,8 +5815,10 @@
   const KEY_RAID_RANKINGS = 'maple_scroll_raid_rankings_v1';
   const RAID_BOSSES = {
     mano: { name: '🐌 마노', img: 'bosses/mano.png', hp: 80000, recDmg: 800 },
+    kingslime: { name: '👑 킹슬라임', img: 'bosses/kingslime.png', hp: 300000, recDmg: 3000 },
     stumpy: { name: '🌳 스텀피', img: 'bosses/stumpy.png', hp: 600000, recDmg: 6000 },
     dyle: { name: '🐊 다일', img: 'bosses/dyle.png', hp: 1200000, recDmg: 12000 },
+    alishar: { name: '⏰ 알리샤르', img: 'bosses/alishar.png', hp: 1700000, recDmg: 17000 },
     kingclang: { name: '🦀 킹크랑', img: 'bosses/kingclang.png', hp: 2200000, recDmg: 22000 },
     mushmom: { name: '🍄 머쉬맘', img: 'bosses/mushmom.png', hp: 3800000, recDmg: 38000 },
     jrbalrog: { name: '😈 주니어 발록', img: 'bosses/jrbalrog.png', hp: 6500000, recDmg: 65000 },
@@ -5989,7 +6016,7 @@
   }
 
   function rollBossDrop(bossKey) {
-    const starterPool = ['goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua'];
+    const starterPool = ['goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua', 'face_ice'];
     let pool = starterPool;
     let statTier = 'low';
     let atkTier = 'low';
@@ -5997,8 +6024,16 @@
       pool = starterPool;
       statTier = 'low';
       atkTier = 'low';
+    } else if (bossKey === 'kingslime') {
+      pool = ['slime_shoes', 'goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua', 'face_ice'];
+      statTier = 'low';
+      atkTier = 'low';
+    } else if (bossKey === 'alishar') {
+      pool = ['eye_crack', 'goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua', 'face_ice'];
+      statTier = 'low';
+      atkTier = 'low';
     } else if (bossKey === 'kingclang' || bossKey === 'mushmom') {
-      pool = ['blue_belt', 'goddess', 'alch_ring', 'altair_ear', 'eye_aqua'];
+      pool = ['blue_belt', 'goddess', 'alch_ring', 'altair_ear', 'eye_aqua', 'face_ice'];
       statTier = 'low';
       atkTier = 'low';
     } else if (bossKey === 'jrbalrog' || bossKey === 'leviathan') {

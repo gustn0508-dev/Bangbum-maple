@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131800';
+  var APP_VER = '202612131810';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2103,6 +2103,10 @@
               <button class="eq-slot" data-eq="eye_blackbean"><img src="items/eye_blackbean.png" alt=""><span>[눈]블빈마</span></button>
               <button class="eq-slot" data-eq="face_ice"><img src="items/face_ice.png" alt=""><span>[얼]얼음결정</span></button>
               <button class="eq-slot" data-eq="slime_shoes"><img src="items/slime_shoes.png" alt=""><span>[신발]물컹신</span></button>
+              <button class="eq-slot" data-eq="cape_worn"><img src="items/cape_worn.png" alt=""><span>[망토]허름한</span></button>
+              <button class="eq-slot" data-eq="cape_icarus"><img src="items/cape_icarus.png" alt=""><span>[망토]이카루스</span></button>
+              <button class="eq-slot" data-eq="cape_dokkaebi"><img src="items/cape_dokkaebi.png" alt=""><span>[망토]도깨비</span></button>
+              <button class="eq-slot" data-eq="cape_vl"><img src="items/cape_vl.png" alt=""><span>[망토]반레온</span></button>
             </div>
           </div>
 
@@ -2688,8 +2692,8 @@
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
                 <td style="padding:5px 4px;white-space:nowrap;">🦀 킹크랑 (220만)</td>
-                <td style="padding:5px 4px;">파란벨트·여팔·연금·알테어·아쿠아틱</td>
-                <td style="padding:5px 4px;color:#93c5fd;">파란색 벨트</td>
+                <td style="padding:5px 4px;">파란벨트·이카망·여팔·연금·알테어</td>
+                <td style="padding:5px 4px;color:#93c5fd;">파란색 벨트 · 이카루스의 망토(올스탯3)</td>
                 <td style="padding:5px 4px;white-space:nowrap;">2개 (13%)</td>
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
@@ -2712,8 +2716,8 @@
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
                 <td style="padding:5px 4px;white-space:nowrap;">💃 여두목 (1400만)</td>
-                <td style="padding:5px 4px;">여두목 목걸이·판프·검정벨트</td>
-                <td style="padding:5px 4px;color:#f9a8d4;">여두목 목걸이</td>
+                <td style="padding:5px 4px;">여두목 목걸이·도깨비 망토·판프·검정벨트</td>
+                <td style="padding:5px 4px;color:#f9a8d4;">여두목 목걸이 · 도깨비 망토(올스탯5)</td>
                 <td style="padding:5px 4px;white-space:nowrap;">3개 (20%)</td>
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
@@ -2749,7 +2753,7 @@
               <tr>
                 <td style="padding:5px 4px;white-space:nowrap;">🦁 반레온 (협동)</td>
                 <td style="padding:5px 4px;">초급(3,000만) → 중급(4,500만) → 하드(7,000만) → 카오스(9,000만)</td>
-                <td style="padding:5px 4px;color:#fcd34d;">이피아 반지·귀고리·벨트 (초급 스탯1~2 / 중급 공·마1% / 하드 1~3% / 카오스 3~5%)</td>
+                <td style="padding:5px 4px;color:#fcd34d;">이피아 반지·귀고리·벨트 + 반레온 망토(초급 올1/1% · 중급 올3/3% · 하드 올5/5% · 카오스 올5/7%)</td>
                 <td style="padding:5px 4px;color:var(--muted);">-</td>
               </tr>
             </tbody>
@@ -2797,6 +2801,14 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(167,139,250,0.55);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#ddd6fe;font-size:13.5px;margin-bottom:5px;">🧥 패치노트 v1.15 (망토 슬롯 오픈 &amp; 신규 망토 4종 추가)</div>
+          • <b>🦇 망토 슬롯 정식 오픈</b>: 아바타 장비창 망토 칸 활성화!<br>
+          • <b>허름한 망토</b> (기본): 올스탯 +1 · 업횟 5<br>
+          • <b>이카루스의 망토</b> (킹크랑 클리어): 올스탯 +3 · 업횟 5<br>
+          • <b>도깨비 망토</b> (여두목 클리어): 올스탯 +5 · 업횟 5<br>
+          • <b>반레온 망토</b> (반레온 초급~카오스 전 난이도 드랍!): 초급 올1·공/마1% → 중급 올3·3% → 하드 올5·5% → 카오스 올5·7%!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.55);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">⏱️ 패치노트 v1.14 (무한 반복 드랍 10초 카운트다운 바)</div>
           • <b>⏱️ 장비 드랍 10초 대기</b>: 무한 반복 중 보스 장비가 드랍되면 하단에 <b>10초 카운트다운 바</b>가 표시되어 천천히 확인 후 작하러 갈 수 있어요! (`⏭️ 바로 다음`으로 스킵 가능)
@@ -3566,6 +3578,10 @@
     eye_blackbean: { name: '[눈장식] 블랙빈 마크',       img: 'items/eye_blackbean.png', req: 'REQ LEV : 120 · 눈장식', mainStat: 'STR', slots: 5, base: { STR: 7, DEX: 7, INT: 7, LUK: 7, 공격력: 3, 마력: 3 } },
     face_ice:      { name: '[얼굴장식] 얼음결정 페이스페인팅', img: 'items/face_ice.png', req: 'REQ LEV : 13 · 얼굴장식', mainStat: 'STR', slots: 3, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
     slime_shoes:   { name: '[신발] 물컹물컹한 신발',     img: 'items/slime_shoes.png', req: 'REQ LEV : 20 · 신발',  mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
+    cape_worn:     { name: '[망토] 허름한 망토',         img: 'items/cape_worn.png',   req: 'REQ LEV : 10 · 망토',  mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
+    cape_icarus:   { name: '[망토] 이카루스의 망토',     img: 'items/cape_icarus.png', req: 'REQ LEV : 42 · 망토',  mainStat: 'STR', slots: 5, base: { STR: 3, DEX: 3, INT: 3, LUK: 3 } },
+    cape_dokkaebi: { name: '[망토] 도깨비 망토',         img: 'items/cape_dokkaebi.png', req: 'REQ LEV : 70 · 망토', mainStat: 'STR', slots: 5, base: { STR: 5, DEX: 5, INT: 5, LUK: 5 } },
+    cape_vl:       { name: '[망토] 반 레온 망토',        img: 'items/cape_vl.png',     req: 'REQ LEV : 120 · 망토', mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
     tl_sword1:  { name: '타임리스 엑서큐서너스',     img: 'items/tl_sword1.png',  req: 'REQ LEV : 120 · 한손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 110 } },
     tl_sword2:  { name: '타임리스 니플하임',         img: 'items/tl_sword2.png',  req: 'REQ LEV : 120 · 두손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 112 } },
     tl_spear:   { name: '타임리스 알슈피스',         img: 'items/tl_spear.png',   req: 'REQ LEV : 120 · 창',     mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 114 } },
@@ -3664,7 +3680,10 @@
     eye_pap: { boss: 'pap_eye', label: '⏰ 파풀라투스 (25% 확률)' },
     eye_blackbean: { boss: 'blackbean', label: '🖤 히든 스트리트 · 블랙빈' },
     eye_crack: { boss: 'alishar', label: '⏰ 알리샤르' },
-    slime_shoes: { boss: 'kingslime', label: '👑 킹슬라임' }
+    slime_shoes: { boss: 'kingslime', label: '👑 킹슬라임' },
+    cape_icarus: { boss: 'kingclang', label: '🦀 킹크랑' },
+    cape_dokkaebi: { boss: 'anego', label: '💃 여두목' },
+    cape_vl: { boss: 'vonleon', label: '🦁 반레온 협동전' }
   };
   const KEY_BOSS_COINS = 'maple_scroll_boss_coins_v1';
   const KEY_UNLOCKED_WEAPONS = 'maple_scroll_unlocked_weapons_v1';
@@ -4058,7 +4077,7 @@
     { slot: 'pendant2', label: '📿 목걸이 2', icon: '📿', active: true },
     { slot: 'top',      label: '👕 상의·전신', icon: '👕', active: false },
     { slot: 'bottom',   label: '👖 하의',     icon: '👖', active: false },
-    { slot: 'cape',     label: '🦇 망토',     icon: '🦇', active: false },
+    { slot: 'cape',     label: '🦇 망토',     icon: '🦇', active: true },
     { slot: 'weapon',   label: '⚔️ 무기',     icon: '⚔️', active: true },
     { slot: 'glove',    label: '🧤 장갑',     icon: '🧤', active: true },
     { slot: 'shoes',    label: '🥾 신발',     icon: '🥾', active: true },
@@ -4600,6 +4619,7 @@
     if (eqKey === 'eye_aqua' || eqKey === 'eye_crack' || eqKey === 'eye_pap' || eqKey === 'eye_blackbean') return 'eye';
     if (eqKey === 'face_ice') return 'face';
     if (eqKey === 'slime_shoes') return 'shoes';
+    if (eqKey === 'cape_worn' || eqKey === 'cape_icarus' || eqKey === 'cape_dokkaebi' || eqKey === 'cape_vl') return 'cape';
     return 'glove';
   }
 
@@ -5338,7 +5358,7 @@
     return kept;
   }
 
-  const JOB_RANKED_ACC_KEYS = ['friends', 'ravana_helm', 'czhelm', 'spiegel_neck', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_crack', 'eye_pap', 'eye_blackbean', 'face_ice', 'slime_shoes'];
+  const JOB_RANKED_ACC_KEYS = ['friends', 'ravana_helm', 'czhelm', 'spiegel_neck', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_crack', 'eye_pap', 'eye_blackbean', 'face_ice', 'slime_shoes', 'cape_worn', 'cape_icarus', 'cape_dokkaebi', 'cape_vl'];
   function isJobRankedBossAcc(eqKey) {
     return JOB_RANKED_ACC_KEYS.indexOf(eqKey) >= 0;
   }
@@ -6423,7 +6443,7 @@
         atkTier = 'low';
       }
     } else if (bossKey === 'kingclang' || bossKey === 'mushmom') {
-      pool = ['blue_belt', 'goddess', 'alch_ring', 'altair_ear', 'eye_aqua', 'face_ice'];
+      pool = ['blue_belt', 'cape_icarus', 'goddess', 'alch_ring', 'altair_ear', 'eye_aqua', 'face_ice', 'cape_worn'];
       statTier = 'low';
       atkTier = 'low';
     } else if (bossKey === 'jrbalrog' || bossKey === 'leviathan') {
@@ -6431,7 +6451,7 @@
       statTier = 'mid';
       atkTier = 'low';
     } else if (bossKey === 'anego') {
-      pool = ['anego', 'anego', 'friends', 'black_belt'];
+      pool = ['anego', 'cape_dokkaebi', 'friends', 'black_belt'];
       statTier = 'high';
       atkTier = 'mid';
     } else if (bossKey === 'papulatus') {
@@ -9175,7 +9195,7 @@
         }
         stopCoopAuto();
         playWin();
-        const vlPool = ['ifia_ring', 'ifia_ear', 'vl_belt'];
+        const vlPool = ['ifia_ring', 'ifia_ear', 'vl_belt', 'cape_vl'];
         const vlPick = vlPool[Math.floor(Math.random() * vlPool.length)];
         bossDrops[vlPick] = (bossDrops[vlPick] || 0) + 1;
         localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
@@ -9190,7 +9210,12 @@
         let vs2 = vlStatPool[Math.floor(Math.random() * vlStatPool.length)];
         if (vs2 === vs1) vs2 = vlStatPool[(vlStatPool.indexOf(vs1) + 1) % vlStatPool.length];
         const vlBonus = {};
-        if (curCoopDiff === 'easy') {
+        if (vlPick === 'cape_vl') {
+          const allAdd = curCoopDiff === 'easy' ? 0 : (curCoopDiff === 'normal' ? 2 : 4);
+          if (allAdd > 0) { vlBonus.STR = allAdd; vlBonus.DEX = allAdd; vlBonus.INT = allAdd; vlBonus.LUK = allAdd; }
+          const capePct = curCoopDiff === 'easy' ? 1 : (curCoopDiff === 'normal' ? 3 : (curCoopDiff === 'hard' ? 5 : 7));
+          vlBonus[Math.random() < 0.5 ? '공격력%' : '마력%'] = capePct;
+        } else if (curCoopDiff === 'easy') {
           vlBonus[vs1] = 1 + Math.floor(Math.random() * 2);
           vlBonus[vs2] = 1 + Math.floor(Math.random() * 2);
         } else if (curCoopDiff === 'normal') {

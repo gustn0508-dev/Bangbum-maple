@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132230';
+  var APP_VER = '202612132235';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -9891,10 +9891,11 @@
         const vlPick = vlPool[Math.floor(Math.random() * vlPool.length)];
         bossDrops[vlPick] = (bossDrops[vlPick] || 0) + 1;
         localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
-        const sortedDmgParty = Object.entries(coopParty).sort((a, b) => ((b[1] && b[1].dmg) || 0) - ((a[1] && a[1].dmg) || 0));
+        const myNick = (savedNick || '익명').trim();
+        const sortedDmgParty = Object.entries(coopContrib).sort((a, b) => (b[1] || 0) - (a[1] || 0));
         const myCoopRankIdx = sortedDmgParty.findIndex(e => e[0] === myNick);
         const myRankNum = myCoopRankIdx >= 0 ? (myCoopRankIdx + 1) : sortedDmgParty.length + 1;
-        const myDealVal = (coopParty[myNick] && coopParty[myNick].dmg) || 0;
+        const myDealVal = coopContrib[myNick] || 0;
         const vlTierTable = {
           easy: [4, 3, 2, 1],
           normal: [5, 4, 3, 2],

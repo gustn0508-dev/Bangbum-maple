@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132135';
+  var APP_VER = '202612132155';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -10685,27 +10685,79 @@
         window.__renderMailbox();
       });
 
-      document.getElementById('luckyDrawBtn')?.addEventListener('click', async () => {
+      document.getElementById('luckyDrawBtn')?.addEventListener('click', () => {
         const users = Array.from(new Set((currentOnlineUsers || []).filter(u => u && u !== '익명')));
         if (!users.length) { alert('현재 접속 중인 닉네임 유저가 없어요!'); return; }
         const shuffled = users.slice().sort(() => Math.random() - 0.5);
         const w1 = shuffled[0], w2 = shuffled[1], w3 = shuffled[2];
         const rest = shuffled.slice(3);
-        const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-        const ts = Date.now();
-        const newMails = [];
-        if (w1) newMails.push({ id: 'ld1_' + ts, to: w1, from: '🎲 럭키드로우', msg: '🥇 1등 당첨! 축하합니다! (보스코인 50개)', coins: 50, time: nowStr });
-        if (w2) newMails.push({ id: 'ld2_' + ts, to: w2, from: '🎲 럭키드로우', msg: '🥈 2등 당첨! 축하합니다! (보스코인 30개)', coins: 30, time: nowStr });
-        if (w3) newMails.push({ id: 'ld3_' + ts, to: w3, from: '🎲 럭키드로우', msg: '🥉 3등 당첨! 축하합니다! (보스코인 20개)', coins: 20, time: nowStr });
-        rest.forEach((u, i) => newMails.push({ id: 'ldr_' + ts + '_' + i, to: u, from: '🎲 럭키드로우', msg: '🎁 핫타임 접속 참가상! (보스코인 10개)', coins: 10, time: nowStr }));
-        const ann = '🎉 [럭키드로우 결과] 🥇' + (w1 || '-') + '(50) 🥈' + (w2 || '-') + '(30) 🥉' + (w3 || '-') + '(20) · 참가자 전원 10코인 지급!';
-        newMails.push({ id: 'lda_' + ts, to: 'ALL', from: '🎲 럭키드로우', msg: ann, coins: 0, time: nowStr });
-        window.__serverMails = (window.__serverMails || []).concat(newMails).slice(-40);
-        try {
-          await sb.from('maple_guild_event').upsert({ id: 95, state: { mails: window.__serverMails }, updated_at: new Date().toISOString() });
-        } catch (_) {}
-        window.__renderMailbox();
-        alert(ann);
+
+        let chestModal = document.getElementById('luckyChestModal');
+        if (!chestModal) {
+          chestModal = document.createElement('div');
+          chestModal.className = 'nick-modal-backdrop';
+          chestModal.id = 'luckyChestModal';
+          document.body.appendChild(chestModal);
+        }
+        const slots = [
+          { rank: '🥉 3등 (20코인)', winner: w3, coins: 20, color: '#fdba74' },
+          { rank: '🥈 2등 (30코인)', winner: w2, coins: 30, color: '#e2e8f0' },
+          { rank: '🥇 1등 (50코인)', winner: w1, coins: 50, color: '#fde047' }
+        ];
+        const opened = [false, false, false];
+        let sentDone = false;
+
+        chestModal.innerHTML =
+          '<div class="nick-modal-card" style="max-width:420px;width:92vw;text-align:center;">' +
+            '<div style="font-size:17px;font-weight:900;color:#fde68a;margin-bottom:4px;">🧰 핫타임 보물상자 추첨!</div>' +
+            '<div style="font-size:12px;color:var(--muted);margin-bottom:12px;">접속자 ' + users.length + '명 대상 · 상자를 눌러 당첨자를 공개하세요!</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">' +
+              slots.map((s, i) =>
+                '<button type="button" class="lucky-chest-box" data-idx="' + i + '" style="background:linear-gradient(180deg,#3b2714,#221509);border:2px solid rgba(251,191,36,0.65);border-radius:12px;padding:12px 6px;color:#fff5e6;cursor:pointer;">' +
+                  '<div style="font-size:28px;line-height:1.1;">🧰</div>' +
+                  '<div style="font-size:11px;font-weight:800;color:' + s.color + ';margin-top:4px;">' + s.rank + '</div>' +
+                  '<div class="chest-res" style="font-size:12px;font-weight:900;margin-top:4px;color:#fde68a;">열기!</div>' +
+                '</button>'
+              ).join('') +
+            '</div>' +
+            '<div id="luckyChestStatus" style="font-size:12px;color:#86efac;min-height:18px;margin-bottom:10px;"></div>' +
+            '<button type="button" class="btn-secondary" id="luckyChestCloseBtn" style="width:100%;padding:8px;">닫기</button>' +
+          '</div>';
+        modal.classList.remove('open');
+        chestModal.classList.add('open');
+
+        chestModal.querySelectorAll('.lucky-chest-box').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const idx = Number(btn.dataset.idx);
+            if (opened[idx]) return;
+            opened[idx] = true;
+            const s = slots[idx];
+            btn.style.background = 'linear-gradient(180deg,#4c3318,#2b1b0c)';
+            btn.style.borderColor = s.color;
+            btn.querySelector('div').textContent = '✨🎁✨';
+            btn.querySelector('.chest-res').textContent = s.winner ? s.winner : '(없음)';
+            if (opened.every(Boolean) && !sentDone) {
+              sentDone = true;
+              const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+              const ts = Date.now();
+              const newMails = [];
+              if (w1) newMails.push({ id: 'ld1_' + ts, to: w1, from: '🧰 보물상자', msg: '🥇 1등 당첨! 축하합니다! (보스코인 50개)', coins: 50, time: nowStr });
+              if (w2) newMails.push({ id: 'ld2_' + ts, to: w2, from: '🧰 보물상자', msg: '🥈 2등 당첨! 축하합니다! (보스코인 30개)', coins: 30, time: nowStr });
+              if (w3) newMails.push({ id: 'ld3_' + ts, to: w3, from: '🧰 보물상자', msg: '🥉 3등 당첨! 축하합니다! (보스코인 20개)', coins: 20, time: nowStr });
+              rest.forEach((u, i) => newMails.push({ id: 'ldr_' + ts + '_' + i, to: u, from: '🧰 보물상자', msg: '🎁 핫타임 접속 참가상! (보스코인 10개)', coins: 10, time: nowStr }));
+              const ann = '🎉 [보물상자 결과] 🥇' + (w1 || '-') + '(50) 🥈' + (w2 || '-') + '(30) 🥉' + (w3 || '-') + '(20) · 참가자 전원 10코인 우편 지급!';
+              newMails.push({ id: 'lda_' + ts, to: 'ALL', from: '🧰 보물상자', msg: ann, coins: 0, time: nowStr });
+              window.__serverMails = (window.__serverMails || []).concat(newMails).slice(-40);
+              try {
+                await sb.from('maple_guild_event').upsert({ id: 95, state: { mails: window.__serverMails }, updated_at: new Date().toISOString() });
+              } catch (_) {}
+              window.__renderMailbox();
+              const st = document.getElementById('luckyChestStatus');
+              if (st) st.textContent = '📬 전원 우편함으로 보상 발송 완료!';
+            }
+          });
+        });
+        document.getElementById('luckyChestCloseBtn')?.addEventListener('click', () => chestModal.classList.remove('open'));
       });
 
       window.__renderMailbox();

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140100';
+  var APP_VER = '202612140105';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -4662,6 +4662,11 @@
           : (!jobChk.ok
             ? '<button type="button" class="btn-secondary" disabled style="flex:1;padding:5px 6px;font-size:11px;opacity:0.55;">직업 불일치</button>'
             : '<button type="button" class="btn-primary" data-invequip="' + idx + '" style="flex:1;padding:5px 6px;font-size:11px;">장착</button>'));
+      const eqMetaInv = EQUIPS[item.eqKey];
+      const leftSlotsInv = eqMetaInv ? Math.max(0, (eqMetaInv.slots || 0) - (item.used || 0)) : 0;
+      const scrollResumeBtn = (!isHere && !isOther && leftSlotsInv > 0)
+        ? '<button type="button" class="btn-secondary" data-invscroll="' + idx + '" style="padding:5px 7px;font-size:11px;color:#fde68a;border-color:rgba(245,185,53,0.45);">📜 ' + leftSlotsInv + '업</button>'
+        : '';
       return '<div style="background:#1c1510;border:1.5px solid var(--border);border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:6px;">' +
         '<div style="display:flex;align-items:center;gap:8px;">' +
           '<img src="' + item.img + '" alt="" style="width:30px;height:30px;object-fit:contain;background:#130e0b;border-radius:7px;padding:3px;">' +
@@ -4673,6 +4678,7 @@
         '<div style="font-size:11px;color:#d6cbbd;line-height:1.35;">' + escapeHtml(formatGearStatsShort(item)) + '</div>' +
         '<div style="display:flex;gap:5px;margin-top:auto;">' +
           btnHtml +
+          scrollResumeBtn +
           '<button type="button" class="btn-secondary" data-invdel="' + idx + '" style="padding:5px 7px;font-size:11px;">삭제</button>' +
         '</div>' +
       '</div>';
@@ -4681,6 +4687,40 @@
 
   if (avatarInvGridEl) {
     avatarInvGridEl.addEventListener('click', e => {
+      const scBtn = e.target.closest('[data-invscroll]');
+      if (scBtn) {
+        const idx = parseInt(scBtn.dataset.invscroll, 10);
+        const snap = gearInventory[idx];
+        if (!snap || !EQUIPS[snap.eqKey]) return;
+        const eqMeta = EQUIPS[snap.eqKey];
+        const leftN = Math.max(0, (eqMeta.slots || 0) - (snap.used || 0));
+        if (leftN <= 0) return;
+        curEqKey = snap.eqKey;
+        curItem = createFreshItem(snap.eqKey);
+        const base = eqMeta.base || {};
+        const bonus = {};
+        if (snap.stats) {
+          Object.keys(snap.stats).forEach(st => {
+            const diff = (snap.stats[st] || 0) - (base[st] || 0);
+            if (diff !== 0) bonus[st] = diff;
+          });
+        }
+        curItem.bonus = bonus;
+        curItem.used = snap.used || 0;
+        curItem.success = snap.success || 0;
+        curItem.failed = Math.max(0, curItem.used - curItem.success);
+        gearInventory.splice(idx, 1);
+        localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
+        renderAvatarGearTab();
+        const scrollTabBtn = document.querySelector('.tab-btn[data-tab="scroll"]');
+        if (scrollTabBtn) scrollTabBtn.click();
+        renderItem();
+        if (scrollMsgEl) {
+          scrollMsgEl.className = 'scroll-msg ok';
+          scrollMsgEl.textContent = '📜 [' + (snap.title || eqMeta.name) + '] (잔여 ' + leftN + '업) 이어서 작하기 세팅 완료!';
+        }
+        return;
+      }
       const eqBtn = e.target.closest('[data-invequip]');
       if (eqBtn) {
         const idx = parseInt(eqBtn.dataset.invequip, 10);

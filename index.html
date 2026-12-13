@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132035';
+  var APP_VER = '202612132040';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -3897,7 +3897,7 @@
     if (topEl) topEl.innerHTML = html;
     const gCoin = document.getElementById('growthCoinTag');
     if (gCoin) gCoin.textContent = '🪙 ' + bossCoins.toLocaleString() + '개';
-    if (typeof renderUltimateAdvBox === 'function') renderUltimateAdvBox();
+    try { if (typeof renderUltimateAdvBox === 'function') renderUltimateAdvBox(); } catch (_) {}
   }
   updateCoinBadge();
 

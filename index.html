@@ -2294,18 +2294,18 @@
       <div class="card-title"><span>⚔️ 내 지작 스탯으로 보스 잡기 (15초 타임어택)</span></div>
       <div class="chip-row" id="raidBossTabs" style="margin-bottom:10px;">
         <button type="button" class="chip active" data-rboss="mano">🐌 마노 (8만)</button>
-        <button type="button" class="chip" data-rboss="stumpy">🌳 스텀피 (25만)</button>
-        <button type="button" class="chip" data-rboss="dyle">🐊 다일 (50만)</button>
-        <button type="button" class="chip" data-rboss="kingclang">🦀 킹크랑 (90만)</button>
-        <button type="button" class="chip" data-rboss="mushmom">🍄 머쉬맘 (160만)</button>
-        <button type="button" class="chip" data-rboss="jrbalrog">😈 주니어 발록 (280만)</button>
-        <button type="button" class="chip" data-rboss="leviathan">🌊 레비아탄 (450만)</button>
-        <button type="button" class="chip" data-rboss="anego">💃 여두목 (650만)</button>
-        <button type="button" class="chip" data-rboss="papulatus">⏰ 파풀라투스 (820만)</button>
-        <button type="button" class="chip" data-rboss="zakum">🗿 자쿰 (1000만)</button>
-        <button type="button" class="chip" data-rboss="horntail">🐉 혼테일 (1500만)</button>
-        <button type="button" class="chip" data-rboss="pinkbean">🌸 핑크빈 (2400만)</button>
-        <button type="button" class="chip" id="hiddenBlackbeanChip" data-rboss="blackbean" style="display:none;border-color:#a855f7;background:rgba(168,85,247,0.18);color:#e9d5ff;">🖤 [히든] 블랙빈 (3200만)</button>
+        <button type="button" class="chip" data-rboss="stumpy">🌳 스텀피 (60만)</button>
+        <button type="button" class="chip" data-rboss="dyle">🐊 다일 (120만)</button>
+        <button type="button" class="chip" data-rboss="kingclang">🦀 킹크랑 (220만)</button>
+        <button type="button" class="chip" data-rboss="mushmom">🍄 머쉬맘 (380만)</button>
+        <button type="button" class="chip" data-rboss="jrbalrog">😈 주니어 발록 (650만)</button>
+        <button type="button" class="chip" data-rboss="leviathan">🌊 레비아탄 (1000만)</button>
+        <button type="button" class="chip" data-rboss="anego">💃 여두목 (1400만)</button>
+        <button type="button" class="chip" data-rboss="papulatus">⏰ 파풀라투스 (1800만)</button>
+        <button type="button" class="chip" data-rboss="zakum">🗿 자쿰 (2200만)</button>
+        <button type="button" class="chip" data-rboss="horntail">🐉 혼테일 (3000만)</button>
+        <button type="button" class="chip" data-rboss="pinkbean">🌸 핑크빈 (4500만)</button>
+        <button type="button" class="chip" id="hiddenBlackbeanChip" data-rboss="blackbean" style="display:none;border-color:#a855f7;background:rgba(168,85,247,0.18);color:#e9d5ff;">🖤 [히든] 블랙빈 (6000만)</button>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12.5px;color:#e0d7ca;flex-wrap:wrap;">
         <span id="raidSpecLabel">내 예상 한 방 데미지: <strong style="color:var(--gold-bright);">150</strong></span>
@@ -5900,32 +5900,40 @@
   }
 
   function rollBossDrop(bossKey) {
-    const allKeys = Object.keys(EQUIPS);
-    const tlKeys = allKeys.filter(k => k.indexOf('tl_') === 0);
-    const starterPool = ['goddess'];
-    const lowPool = ['goddess', 'friends', 'czhelm', 'chtp'];
-    const midPool = ['goddess', 'friends', 'czhelm', 'chtp', 'anego'].concat(tlKeys);
-    let pool = lowPool;
+    const starterPool = ['goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua'];
+    let pool = starterPool;
     let statTier = 'low';
     let atkTier = 'low';
-    if (bossKey === 'mano' || bossKey === 'stumpy') {
+    if (bossKey === 'mano' || bossKey === 'stumpy' || bossKey === 'dyle') {
       pool = starterPool;
       statTier = 'low';
       atkTier = 'low';
-    } else if (bossKey === 'mushmom' || bossKey === 'jrbalrog' || bossKey === 'leviathan') {
-      pool = midPool;
+    } else if (bossKey === 'kingclang' || bossKey === 'mushmom') {
+      pool = ['blue_belt', 'goddess', 'alch_ring', 'altair_ear', 'eye_aqua'];
+      statTier = 'low';
+      atkTier = 'low';
+    } else if (bossKey === 'jrbalrog' || bossKey === 'leviathan') {
+      pool = ['friends', 'black_belt', 'goddess'];
       statTier = 'mid';
       atkTier = 'low';
     } else if (bossKey === 'anego') {
-      pool = ['anego', 'anego', 'anego'].concat(midPool);
+      pool = ['anego', 'anego', 'friends', 'black_belt'];
+      statTier = 'high';
+      atkTier = 'mid';
+    } else if (bossKey === 'papulatus') {
+      pool = ['eye_pap', 'anego', 'friends'];
       statTier = 'high';
       atkTier = 'mid';
     } else if (bossKey === 'zakum') {
-      pool = midPool;
+      pool = ['czhelm', 'eye_pap', 'anego', 'friends'];
       statTier = 'high';
       atkTier = 'mid';
-    } else if (bossKey === 'horntail' || bossKey === 'pinkbean') {
-      pool = midPool;
+    } else if (bossKey === 'horntail') {
+      pool = ['chtp', 'czhelm', 'eye_pap', 'anego', 'friends'];
+      statTier = 'boss';
+      atkTier = 'high';
+    } else if (bossKey === 'pinkbean' || bossKey === 'blackbean') {
+      pool = ['eye_blackbean', 'chtp', 'czhelm', 'eye_pap', 'anego', 'friends'];
       statTier = 'boss';
       atkTier = 'high';
     }

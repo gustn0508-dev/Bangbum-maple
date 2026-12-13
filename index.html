@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132300';
+  var APP_VER = '202612132310';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -3991,8 +3991,8 @@
     shoulder_broken: { boss: 'alishar', label: '⏰ 알리샤르' },
     shoulder_shuriken: { boss: 'anego', label: '💃 여두목' },
     shoulder_zakum: { boss: 'zakum_shoulder', label: '🗿 자쿰 (40% 확률)' },
-    mech_pendant: { boss: 'arkarium', label: '🪨 아카이럼 (이지·노말)' },
-    dom_pendant: { boss: 'arkarium', label: '🪨 아카이럼 (하드·카오스)' }
+    mech_pendant: { boss: 'arkarium', label: '🪨 아카이럼 (미드랍)' },
+    dom_pendant: { boss: 'arkarium', label: '🪨 아카이럼 (전 난이도 · 1개 장착)' }
   };
   const KEY_BOSS_COINS = 'maple_scroll_boss_coins_v1';
   const KEY_UNLOCKED_WEAPONS = 'maple_scroll_unlocked_weapons_v1';
@@ -4614,7 +4614,13 @@
         pendingPresetIdx = activePresetIdx;
         const tGear = (avatarPresets[pendingPresetIdx] && avatarPresets[pendingPresetIdx].gear) || {};
         if (snap.slot === 'pendant') {
-          pendingTargetSlot = !tGear.pendant1 ? 'pendant1' : (!tGear.pendant2 ? 'pendant2' : 'pendant1');
+          if (snap.eqKey === 'dom_pendant') {
+            if (tGear.pendant1 && tGear.pendant1.eqKey === 'dom_pendant') pendingTargetSlot = 'pendant1';
+            else if (tGear.pendant2 && tGear.pendant2.eqKey === 'dom_pendant') pendingTargetSlot = 'pendant2';
+            else pendingTargetSlot = !tGear.pendant1 ? 'pendant1' : (!tGear.pendant2 ? 'pendant2' : (tGear.pendant1.eqKey === 'chtp' ? 'pendant2' : 'pendant1'));
+          } else {
+            pendingTargetSlot = !tGear.pendant1 ? 'pendant1' : (!tGear.pendant2 ? 'pendant2' : 'pendant1');
+          }
         } else if (snap.slot === 'ring') {
           pendingTargetSlot = !tGear.ring1 ? 'ring1' : (!tGear.ring2 ? 'ring2' : (!tGear.ring3 ? 'ring3' : (!tGear.ring4 ? 'ring4' : 'ring1')));
         } else {
@@ -5353,9 +5359,17 @@
     const targetGearMap = (avatarPresets[pendingPresetIdx] && avatarPresets[pendingPresetIdx].gear) || {};
     const cmpRingPickerEl = document.getElementById('cmpRingPicker');
     if (snap.slot === 'pendant') {
-      if (!targetGearMap.pendant1) pendingTargetSlot = 'pendant1';
-      else if (!targetGearMap.pendant2) pendingTargetSlot = 'pendant2';
-      else pendingTargetSlot = 'pendant1';
+      if (snap.eqKey === 'dom_pendant') {
+        if (targetGearMap.pendant1 && targetGearMap.pendant1.eqKey === 'dom_pendant') pendingTargetSlot = 'pendant1';
+        else if (targetGearMap.pendant2 && targetGearMap.pendant2.eqKey === 'dom_pendant') pendingTargetSlot = 'pendant2';
+        else if (!targetGearMap.pendant1) pendingTargetSlot = 'pendant1';
+        else if (!targetGearMap.pendant2) pendingTargetSlot = 'pendant2';
+        else pendingTargetSlot = targetGearMap.pendant1.eqKey === 'chtp' ? 'pendant2' : 'pendant1';
+      } else {
+        if (!targetGearMap.pendant1) pendingTargetSlot = 'pendant1';
+        else if (!targetGearMap.pendant2) pendingTargetSlot = 'pendant2';
+        else pendingTargetSlot = 'pendant1';
+      }
       if (cmpPendantPickerEl) {
         cmpPendantPickerEl.style.display = 'flex';
         Array.from(cmpPendantPickerEl.querySelectorAll('.chip')).forEach(b => {
@@ -5459,6 +5473,13 @@
         equippedGear = avatarPresets[activePresetIdx].gear || {};
         avatarPresets[activePresetIdx].gear = equippedGear;
         const savedSnap = saveGearToInventory(pendingEquipSnapshot) || pendingEquipSnapshot;
+        if (savedSnap.eqKey === 'dom_pendant' && (pendingTargetSlot === 'pendant1' || pendingTargetSlot === 'pendant2')) {
+          const otherPendantSlot = pendingTargetSlot === 'pendant1' ? 'pendant2' : 'pendant1';
+          if (equippedGear[otherPendantSlot] && equippedGear[otherPendantSlot].eqKey === 'dom_pendant') {
+            ensureItemInInventory(equippedGear[otherPendantSlot]);
+            delete equippedGear[otherPendantSlot];
+          }
+        }
         const prev = equippedGear[pendingTargetSlot];
         if (prev) {
           ensureItemInInventory(prev);
@@ -9655,8 +9676,8 @@
         name: '🪨 시간의 신관 아카이럼',
         img: 'items/boss_arkarium.png',
         diffs: {
-          easy:   { label: '🟢 이지', btnText: '🟢 이지 (1.2억)', hp: 120000000, next: 'normal', desc: '메커네이터 펜던트' },
-          normal: { label: '🟡 노말', btnText: '🟡 노말 (1.8억)', hp: 180000000, next: 'hard',   desc: '메커네이터 상옵(공마1~2%)' },
+          easy:   { label: '🟢 이지', btnText: '🟢 이지 (1.2억)', hp: 120000000, next: 'normal', desc: '도미네이터(스탯추옵)' },
+          normal: { label: '🟡 노말', btnText: '🟡 노말 (1.8억)', hp: 180000000, next: 'hard',   desc: '도미네이터(공마1~2%)' },
           hard:   { label: '🟠 하드', btnText: '🟠 하드 (2.5억)', hp: 250000000, next: 'chaos',  desc: '도미네이터(공마2~4%)' },
           chaos:  { label: '🔴 카오스', btnText: '🔴 카오스 (3.5억)', hp: 350000000, next: null,   desc: '도미네이터 극옵(공마4~7%)' }
         }
@@ -9992,7 +10013,7 @@
         playWin();
         let vlPick;
         if (curCoopBoss === 'arkarium') {
-          vlPick = (curCoopDiff === 'easy' || curCoopDiff === 'normal') ? 'mech_pendant' : 'dom_pendant';
+          vlPick = 'dom_pendant';
         } else {
           const vlPool = ['cape_vl', 'cape_vl', 'ifia_ring', 'ifia_ear', 'vl_belt'];
           vlPick = vlPool[Math.floor(Math.random() * vlPool.length)];
@@ -10078,10 +10099,18 @@
         if (vs2 === vs1) vs2 = vlStatPool[(vlStatPool.indexOf(vs1) + 1) % vlStatPool.length];
         const vlBonus = {};
         if (vlPick === 'dom_pendant') {
-          const allAdd = curCoopDiff === 'hard' ? 3 : 6;
-          vlBonus.STR = allAdd; vlBonus.DEX = allAdd; vlBonus.INT = allAdd; vlBonus.LUK = allAdd;
-          vlBonus[Math.random() < 0.5 ? '공격력%' : '마력%'] = curCoopDiff === 'hard' ? (2 + Math.floor(Math.random() * 3)) : (4 + Math.floor(Math.random() * 4));
-          if (curCoopDiff === 'chaos') vlBonus['크리티컬'] = 1 + Math.floor(Math.random() * 4);
+          if (curCoopDiff === 'easy') {
+            vlBonus[vs1] = 1 + Math.floor(Math.random() * 2);
+            vlBonus[vs2] = 1 + Math.floor(Math.random() * 2);
+          } else if (curCoopDiff === 'normal') {
+            vlBonus.STR = 2; vlBonus.DEX = 2; vlBonus.INT = 2; vlBonus.LUK = 2;
+            vlBonus[Math.random() < 0.5 ? '공격력%' : '마력%'] = 1 + Math.floor(Math.random() * 2);
+          } else {
+            const allAdd = curCoopDiff === 'hard' ? 4 : 6;
+            vlBonus.STR = allAdd; vlBonus.DEX = allAdd; vlBonus.INT = allAdd; vlBonus.LUK = allAdd;
+            vlBonus[Math.random() < 0.5 ? '공격력%' : '마력%'] = curCoopDiff === 'hard' ? (2 + Math.floor(Math.random() * 3)) : (4 + Math.floor(Math.random() * 4));
+            if (curCoopDiff === 'chaos') vlBonus['크리티컬'] = 1 + Math.floor(Math.random() * 4);
+          }
         } else if (vlPick === 'mech_pendant') {
           const allAdd = curCoopDiff === 'easy' ? 2 : 4;
           vlBonus.STR = allAdd; vlBonus.DEX = allAdd; vlBonus.INT = allAdd; vlBonus.LUK = allAdd;

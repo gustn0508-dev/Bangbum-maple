@@ -2762,6 +2762,12 @@
     };
   });
 
+  if (!localStorage.getItem('maple_reset_season_v12')) {
+    localStorage.removeItem('maple_scroll_best_by_eq_v1');
+    localStorage.removeItem('maple_scroll_job_ranks_v1');
+    localStorage.removeItem('maple_scroll_raid_rankings_v1');
+    localStorage.setItem('maple_reset_season_v12', '1');
+  }
   const KEY_BEST_BY_EQ = 'maple_scroll_best_by_eq_v1';
   const KEY_SCROLL_NICK = 'maple_scroll_nick_v1';
   let bestByEq = loadJSON(KEY_BEST_BY_EQ, {});

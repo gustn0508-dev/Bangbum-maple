@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132330';
+  var APP_VER = '202612132335';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -9814,12 +9814,31 @@
           vlInviteTimerId = null;
           vlInviteDismissedUntil = Date.now() + 60000;
           vlInviteModalEl.classList.remove('open');
+          if (curCoopBoss === 'arkarium' && Object.keys(coopParty).length === 0) {
+            curCoopBoss = 'vonleon';
+            curCoopDiff = 'easy';
+            coopHp = getCoopMaxHp();
+            coopActive = false;
+            coopKilled = false;
+            renderCoopRaidUI();
+          }
         }
       }, 1000);
     }
 
     function syncCoopGateUI() {
       const now = Date.now();
+      if (curCoopBoss === 'arkarium' && !coopActive && Object.keys(coopParty).length === 0 && now < coopCooldownUntil) {
+        const vlCd = parseInt(localStorage.getItem(KEY_COOP_COOLDOWN) || '0', 10) || 0;
+        if (now >= vlCd) {
+          curCoopBoss = 'vonleon';
+          curCoopDiff = 'easy';
+          coopCooldownUntil = vlCd;
+          coopHp = getCoopMaxHp();
+          coopKilled = false;
+          if (coopHintTextEl) coopHintTextEl.textContent = '🦁 아카이럼 대기 인원이 없어 반레온 레이드가 열렸습니다!';
+        }
+      }
       const inCd = now < coopCooldownUntil;
       const canStart = currentOnlineCount >= 3 && !inCd;
       const canHit = (coopActive && !inCd && !coopKilled) || canStart;

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132000';
+  var APP_VER = '202612132010';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2071,6 +2071,7 @@
     <button class="tab-btn" data-tab="jobrank">🏆 직업 랭킹</button>
     <button class="tab-btn" data-tab="raid">⚔️ 보스 레이드</button>
     <button class="tab-btn" data-tab="growth">👑 내실 · 궁모</button>
+    <button class="tab-btn" data-tab="pvp">⚔️ 1:1 결투장</button>
     <button class="tab-btn tab-btn-event" data-tab="event">🎉 길드 이벤트</button>
     <button class="tab-btn" data-tab="rates">📊 확률표</button>
     <button class="tab-btn" data-tab="patchnotes">📢 패치노트</button>
@@ -2515,9 +2516,57 @@
       </div>
       <div id="coopDropBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(48,36,20,0.95),rgba(28,22,16,0.95));border:1.5px solid var(--gold);text-align:left;"></div>
       <div id="coopFirstClearBox" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#18120d;border:1px solid var(--border);font-size:11.5px;color:#e8dfd2;"></div>
-      <div id="coopDropBox" style="display:none;margin-top:10px;background:rgba(16,185,129,0.12);border:1.5px solid #10b981;border-radius:12px;padding:10px;"></div>
       <div style="margin-top:10px;font-size:12px;font-weight:800;color:var(--gold-bright);">⚔️ 실시간 딜 기여도 TOP 5</div>
       <div class="history-list" id="coopContribList" style="max-height:180px;margin-top:6px;"></div>
+    </section>
+  </div>
+
+  <!-- ══ ⚔️ 1:1 PvP 결투장 전용 탭 ══ -->
+  <div class="tab-pane" id="tab-pvp">
+    <section class="card">
+      <div class="card-title">
+        <span>⚔️ 개인 1:1 PvP 결투장</span>
+        <span class="nick-badge" id="pvpTicketBadge" style="cursor:default;color:#6ee7b7;">🎫 5 / 10장</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.5;" id="pvpSeasonInfo">
+        • 기본 <b>1,000점</b> · 입장권 초기 <b>5장</b> (2시간마다 +1장, 최대 10장) · <b>2일(48시간)</b>마다 1등 <b>🪙30 + 🏅[전쟁광]</b> · 2등 <b>🪙15</b> · 3등 <b>🪙5</b> 지급!
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <select id="pvpOppSelect" class="input" style="flex:1;min-width:150px;padding:8px 10px;font-size:13px;">
+          <option value="">상대 길드원 선택...</option>
+        </select>
+        <button type="button" class="btn-secondary" id="pvpRandomBtn" style="padding:8px 12px;font-size:12px;">🎲 랜덤</button>
+        <button type="button" class="btn-primary" id="pvpFightBtn" style="padding:8px 14px;font-size:12.5px;">⚔️ 결투 신청!</button>
+      </div>
+
+      <div id="pvpArenaBox" style="display:none;background:#18120d;border:1.5px solid rgba(251,191,36,0.45);border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;">
+          <div>
+            <div id="pvpMyAv" style="display:flex;justify-content:center;margin-bottom:4px;"></div>
+            <div id="pvpMyName" style="font-size:12px;font-weight:800;color:#6ee7b7;">나</div>
+            <div style="background:#2a1f18;border-radius:999px;height:10px;overflow:hidden;margin-top:4px;">
+              <div id="pvpMyHpBar" style="height:100%;width:100%;background:linear-gradient(90deg,#10b981,#34d399);transition:width 0.15s;"></div>
+            </div>
+            <div id="pvpMyHpTxt" style="font-size:10.5px;color:var(--muted);margin-top:2px;">100%</div>
+          </div>
+          <div style="font-size:18px;font-weight:900;color:#fbbf24;">VS</div>
+          <div>
+            <div id="pvpOppAv" style="display:flex;justify-content:center;margin-bottom:4px;"></div>
+            <div id="pvpOppName" style="font-size:12px;font-weight:800;color:#fca5a5;">상대</div>
+            <div style="background:#2a1f18;border-radius:999px;height:10px;overflow:hidden;margin-top:4px;">
+              <div id="pvpOppHpBar" style="height:100%;width:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:width 0.15s;"></div>
+            </div>
+            <div id="pvpOppHpTxt" style="font-size:10.5px;color:var(--muted);margin-top:2px;">100%</div>
+          </div>
+        </div>
+        <div id="pvpBattleLog" style="margin-top:8px;font-size:12px;color:#fde68a;text-align:center;font-weight:700;min-height:18px;"></div>
+      </div>
+
+      <div class="card-title" style="margin-top:6px;">
+        <span>🏆 [떡잎 시즌] PvP 결투장 랭킹</span>
+        <span id="pvpSeasonTimer" style="font-size:11.5px;color:#7dd3fc;font-weight:700;">[떡잎 시즌 1] 계산 중...</span>
+      </div>
+      <div class="history-list" id="pvpRankList" style="max-height:240px;"></div>
     </section>
   </div>
 
@@ -2881,6 +2930,12 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(244,63,94,0.65);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fda4af;font-size:13.5px;margin-bottom:5px;">⚔️ 패치노트 v1.24 (개인 1:1 PvP 결투장 전용 탭 &amp; 반레온 최초/최단 보상 조정)</div>
+          • <b>⚔️ 1:1 PvP 결투장 전용 탭</b>: 기본 <b>1,000점</b> · 입장권 초기 <b>5장</b> (2시간마다 +1장, 최대 10장) · 내 전투력/직업/작 vs 길드원 실제 1:1 스킬 결투!<br>
+          • <b>🏆 2일 시즌 자동 집계</b>: 48시간마다 1등 <b>🪙 30개 + 🏅[전쟁광] 칭호</b> · 2등 <b>🪙 15개</b> · 3등 <b>🪙 5개</b> 지급 후 새 시즌 시작!<br>
+          • <b>🦁 반레온 최초/최단 클리어 보상</b>: 파티 레이드 밸런스에 맞춰 <b>50코인 → 10코인</b>으로 조정! (자쿰+ 솔로는 50코인 유지)
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.65);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">⚡ 패치노트 v1.23 (최단 클리어 타임어택 기록 추가)</div>
           • <b>⚡ 자쿰+ 최단 클리어</b>: 자쿰·혼테일·핑크빈·블랙빈 <b>서버 최단 클리어 시간(초)</b> 실시간 갱신 &amp; 경신 시 칭호+50코인!<br>
@@ -9190,12 +9245,18 @@
           if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
         }
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'maple_guild_event', filter: 'id=eq.96' }, payload => {
+        if (payload.new && payload.new.state) {
+          window.__pvpState = payload.new.state;
+          if (typeof window.__refreshPvpUI === 'function') window.__refreshPvpUI();
+        }
+      })
       .subscribe();
 
     async function syncAllFromCloud(manual) {
       try {
         if (cloudSyncTextEl && manual) cloudSyncTextEl.textContent = '🌐 공용 랭킹 불러오는 중...';
-        const [r1, r2, r3, r4, r5, r6, r7, r8] = await Promise.all([
+        const [r1, r2, r3, r4, r5, r6, r7, r8, r9] = await Promise.all([
           sb.from('maple_ranks').select('*').limit(300),
           sb.from('maple_job_ranks').select('*').limit(200),
           sb.from('maple_raid_ranks').select('*').limit(300),
@@ -9203,8 +9264,13 @@
           sb.from('maple_guild_event').select('state').eq('id', 2).maybeSingle(),
           sb.from('maple_guild_event').select('state').eq('id', 3).maybeSingle(),
           sb.from('maple_guild_event').select('state').eq('id', 99).maybeSingle(),
-          sb.from('maple_guild_event').select('state').eq('id', 97).maybeSingle()
+          sb.from('maple_guild_event').select('state').eq('id', 97).maybeSingle(),
+          sb.from('maple_guild_event').select('state').eq('id', 96).maybeSingle()
         ]);
+        if (r9 && r9.data && r9.data.state) {
+          window.__pvpState = r9.data.state;
+          if (typeof window.__refreshPvpUI === 'function') window.__refreshPvpUI();
+        }
         if (r8 && r8.data && r8.data.state) {
           window.__firstClears = r8.data.state;
           if (typeof window.__renderFirstClears === 'function') window.__renderFirstClears();
@@ -9575,7 +9641,7 @@
             members: Object.keys(coopParty),
             time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
           };
-          bossCoins += 50;
+          bossCoins += 10;
           localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
           updateCoinBadge();
           const ft = loadJSON('maple_first_clear_titles_v1', []);
@@ -9599,7 +9665,7 @@
             members: Object.keys(coopParty)
           };
           if (wasExistingCoop && !coopGotFirst) {
-            bossCoins += 50;
+            bossCoins += 10;
             localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
             updateCoinBadge();
             const ft = loadJSON('maple_first_clear_titles_v1', []);
@@ -10023,6 +10089,243 @@
       }
     };
     window.__renderFirstClears();
+
+    (function initPvpArena() {
+      const KEY_PVP_TICKETS = 'maple_pvp_tickets_v1';
+      const KEY_PVP_CLAIMED = 'maple_pvp_claimed_season_v1';
+      const TWO_DAYS_MS = 48 * 3600 * 1000;
+      const REGEN_MS = 2 * 3600 * 1000;
+
+      function getTicketState() {
+        const now = Date.now();
+        let st = loadJSON(KEY_PVP_TICKETS, null);
+        if (!st || typeof st.count !== 'number') {
+          st = { count: 5, lastRegenAt: now };
+          localStorage.setItem(KEY_PVP_TICKETS, JSON.stringify(st));
+        }
+        if (st.count < 10 && st.lastRegenAt) {
+          const gained = Math.floor((now - st.lastRegenAt) / REGEN_MS);
+          if (gained > 0) {
+            st.count = Math.min(10, st.count + gained);
+            st.lastRegenAt = st.count >= 10 ? now : (st.lastRegenAt + gained * REGEN_MS);
+            localStorage.setItem(KEY_PVP_TICKETS, JSON.stringify(st));
+          }
+        }
+        return st;
+      }
+
+      async function savePvpState() {
+        try {
+          await sb.from('maple_guild_event').upsert({ id: 96, state: window.__pvpState, updated_at: new Date().toISOString() });
+        } catch (_) {}
+      }
+
+      function ensurePvpSeason() {
+        const now = Date.now();
+        if (!window.__pvpState || typeof window.__pvpState !== 'object') {
+          window.__pvpState = { seasonId: 1, seasonEndAt: now + TWO_DAYS_MS, players: {} };
+        }
+        const ps = window.__pvpState;
+        if (!ps.seasonEndAt) ps.seasonEndAt = now + TWO_DAYS_MS;
+        if (!ps.players) ps.players = {};
+
+        if (now >= ps.seasonEndAt) {
+          const sorted = Object.entries(ps.players).sort((a, b) => (b[1].rating || 1000) - (a[1].rating || 1000));
+          const myNick = (savedNick || '익명').trim();
+          const claimedSeason = Number(localStorage.getItem(KEY_PVP_CLAIMED) || 0);
+          if (claimedSeason < (ps.seasonId || 1)) {
+            const myIdx = sorted.findIndex(e => e[0] === myNick);
+            const prize = myIdx === 0 ? 30 : (myIdx === 1 ? 15 : (myIdx === 2 ? 5 : 0));
+            if (prize > 0) {
+              bossCoins += prize;
+              localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+              updateCoinBadge();
+            }
+            if (myIdx === 0) {
+              const ft = loadJSON('maple_first_clear_titles_v1', []);
+              if (Array.isArray(ft) && !ft.includes('전쟁광')) {
+                ft.push('전쟁광');
+                localStorage.setItem('maple_first_clear_titles_v1', JSON.stringify(ft));
+              }
+              renderAvatarGearTab();
+            }
+            localStorage.setItem(KEY_PVP_CLAIMED, String(ps.seasonId || 1));
+          }
+          ps.seasonId = (ps.seasonId || 1) + 1;
+          ps.seasonEndAt = now + TWO_DAYS_MS;
+          ps.players = {};
+          savePvpState();
+        }
+        return ps;
+      }
+
+      let pvpBusy = false;
+
+      window.__refreshPvpUI = function () {
+        const ps = ensurePvpSeason();
+        const tSt = getTicketState();
+        const badge = document.getElementById('pvpTicketBadge');
+        if (badge) {
+          let regenTxt = '';
+          if (tSt.count < 10) {
+            const remMs = Math.max(0, REGEN_MS - (Date.now() - tSt.lastRegenAt));
+            const rm = Math.ceil(remMs / 60000);
+            regenTxt = ' (' + Math.floor(rm / 60) + 'h ' + (rm % 60) + 'm 뒤 +1)';
+          }
+          badge.textContent = '🎫 ' + tSt.count + ' / 10장' + regenTxt;
+        }
+        const timerEl = document.getElementById('pvpSeasonTimer');
+        if (timerEl) {
+          const rem = Math.max(0, ps.seasonEndAt - Date.now());
+          const hrs = Math.floor(rem / 3600000);
+          const mins = Math.floor((rem % 3600000) / 60000);
+          timerEl.textContent = '[떡잎 시즌 ' + (ps.seasonId || 1) + '] · ' + hrs + '시간 ' + mins + '분 남음';
+        }
+        const sel = document.getElementById('pvpOppSelect');
+        if (sel) {
+          const curVal = sel.value;
+          const myNick = (savedNick || '익명').trim();
+          const oppMap = {};
+          Object.values(jobRanks || {}).forEach(arr => {
+            if (!Array.isArray(arr)) return;
+            arr.forEach(r => {
+              if (!r || !r.nick || r.nick === myNick) return;
+              if (!oppMap[r.nick] || (r.hitDmg || 0) > (oppMap[r.nick].hitDmg || 0)) oppMap[r.nick] = r;
+            });
+          });
+          const opps = Object.values(oppMap).sort((a, b) => (b.hitDmg || 0) - (a.hitDmg || 0));
+          sel.innerHTML = '<option value="">상대 길드원 선택 (' + opps.length + '명)...</option>' +
+            opps.map(o => {
+              const pRec = ps.players[o.nick] || { rating: 1000 };
+              return '<option value="' + escapeHtml(o.nick) + '">' + escapeHtml(o.nick) + ' · ' + (pRec.rating || 1000) + '점 (평타 ' + Number(o.hitDmg || 1000).toLocaleString() + ')</option>';
+            }).join('');
+          if (curVal && oppMap[curVal]) sel.value = curVal;
+        }
+        const rankList = document.getElementById('pvpRankList');
+        if (rankList) {
+          const sorted = Object.entries(ps.players || {}).sort((a, b) => (b[1].rating || 1000) - (a[1].rating || 1000));
+          if (!sorted.length) {
+            rankList.innerHTML = '<div style="text-align:center;color:var(--muted);padding:14px;font-size:12px;">아직 이번 시즌 결투 기록이 없어요! 첫 결투를 시작해 보세요 ⚔️</div>';
+          } else {
+            rankList.innerHTML = sorted.map((e, idx) => {
+              const r = idx + 1;
+              const p = e[1];
+              const medal = r === 1 ? '🥇1위 (🪙30+🏅전쟁광)' : (r === 2 ? '🥈2위 (🪙15)' : (r === 3 ? '🥉3위 (🪙5)' : (r + '위')));
+              return '<div class="rank-row ' + (r <= 3 ? 'rank-' + r : '') + '" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;">' +
+                '<div><b>' + medal + '</b> ' + escapeHtml(e[0]) + ' <span style="font-size:11px;color:var(--muted);">(' + (p.wins || 0) + '승 ' + (p.losses || 0) + '패)</span></div>' +
+                '<div style="font-weight:900;color:#fde68a;">' + (p.rating || 1000) + '점</div>' +
+              '</div>';
+            }).join('');
+          }
+        }
+      };
+
+      const randBtn = document.getElementById('pvpRandomBtn');
+      const fightBtn = document.getElementById('pvpFightBtn');
+      if (randBtn) {
+        randBtn.addEventListener('click', () => {
+          const sel = document.getElementById('pvpOppSelect');
+          if (!sel || sel.options.length <= 1) return;
+          const idx = 1 + Math.floor(Math.random() * (sel.options.length - 1));
+          sel.selectedIndex = idx;
+        });
+      }
+      if (fightBtn) {
+        fightBtn.addEventListener('click', () => {
+          if (pvpBusy) return;
+          const tSt = getTicketState();
+          if (tSt.count <= 0) {
+            alert('🎫 PvP 입장권이 부족해요! (2시간마다 1장씩 자동 충전)');
+            return;
+          }
+          const sel = document.getElementById('pvpOppSelect');
+          const oppNick = sel && sel.value;
+          if (!oppNick) {
+            alert('상대 길드원을 먼저 선택해 주세요!');
+            return;
+          }
+          let oppData = null;
+          Object.values(jobRanks || {}).forEach(arr => {
+            if (!Array.isArray(arr)) return;
+            arr.forEach(r => { if (r && r.nick === oppNick && (!oppData || (r.hitDmg || 0) > (oppData.hitDmg || 0))) oppData = r; });
+          });
+          if (!oppData) return;
+
+          if (tSt.count === 10) tSt.lastRegenAt = Date.now();
+          tSt.count -= 1;
+          localStorage.setItem(KEY_PVP_TICKETS, JSON.stringify(tSt));
+
+          pvpBusy = true;
+          const arena = document.getElementById('pvpArenaBox');
+          const myAv = document.getElementById('pvpMyAv');
+          const oppAv = document.getElementById('pvpOppAv');
+          const myName = document.getElementById('pvpMyName');
+          const oppName = document.getElementById('pvpOppName');
+          const myBar = document.getElementById('pvpMyHpBar');
+          const oppBar = document.getElementById('pvpOppHpBar');
+          const myTxt = document.getElementById('pvpMyHpTxt');
+          const oppTxt = document.getElementById('pvpOppHpTxt');
+          const logEl = document.getElementById('pvpBattleLog');
+
+          const myNick = (savedNick || '익명').trim();
+          const myPow = Math.max(500, getPresetHitDmg(activePresetIdx));
+          const oppPow = Math.max(500, Number(oppData.hitDmg || 1000));
+          const myMaxHp = Math.max(5000, myPow * 12);
+          const oppMaxHp = Math.max(5000, oppPow * 12);
+          let myHp = myMaxHp, oppHp = oppMaxHp;
+
+          if (arena) arena.style.display = 'block';
+          if (myAv) myAv.innerHTML = renderAvatarSVG(savedAvatar, 54);
+          if (oppAv) oppAv.innerHTML = renderAvatarSVG(oppData.avatar || savedAvatar, 54);
+          if (myName) myName.textContent = myNick;
+          if (oppName) oppName.textContent = oppNick;
+          if (myBar) myBar.style.width = '100%';
+          if (oppBar) oppBar.style.width = '100%';
+          if (logEl) logEl.textContent = '⚔️ 결투 시작!!';
+
+          const myCrit = getPresetCritChance(activePresetIdx);
+          const timer = setInterval(() => {
+            const myCritHit = Math.random() < myCrit;
+            const myDmg = Math.round(myPow * (0.85 + Math.random() * 0.3) * (myCritHit ? 1.8 : 1));
+            const oppCritHit = Math.random() < 0.25;
+            const oppDmg = Math.round(oppPow * (0.85 + Math.random() * 0.3) * (oppCritHit ? 1.8 : 1));
+
+            oppHp = Math.max(0, oppHp - myDmg);
+            if (oppHp > 0) myHp = Math.max(0, myHp - oppDmg);
+
+            if (myBar) myBar.style.width = ((myHp / myMaxHp) * 100).toFixed(1) + '%';
+            if (oppBar) oppBar.style.width = ((oppHp / oppMaxHp) * 100).toFixed(1) + '%';
+            if (myTxt) myTxt.textContent = Math.round((myHp / myMaxHp) * 100) + '%';
+            if (oppTxt) oppTxt.textContent = Math.round((oppHp / oppMaxHp) * 100) + '%';
+            if (logEl) logEl.textContent = '⚔️ 내 공격 ' + myDmg.toLocaleString() + (myCritHit ? ' 💥' : '') + ' vs 상대 ' + oppDmg.toLocaleString();
+
+            if (oppHp <= 0 || myHp <= 0) {
+              clearInterval(timer);
+              pvpBusy = false;
+              const win = oppHp <= 0;
+              const ps = ensurePvpSeason();
+              if (!ps.players[myNick]) ps.players[myNick] = { rating: 1000, wins: 0, losses: 0 };
+              if (!ps.players[oppNick]) ps.players[oppNick] = { rating: 1000, wins: 0, losses: 0 };
+              const diff = (ps.players[oppNick].rating || 1000) - (ps.players[myNick].rating || 1000);
+              const delta = win ? Math.max(15, Math.min(35, Math.round(22 + diff * 0.04))) : -Math.max(10, Math.min(25, Math.round(16 - diff * 0.03)));
+              ps.players[myNick].rating = Math.max(100, (ps.players[myNick].rating || 1000) + delta);
+              if (win) ps.players[myNick].wins = (ps.players[myNick].wins || 0) + 1;
+              else ps.players[myNick].losses = (ps.players[myNick].losses || 0) + 1;
+              savePvpState();
+              window.__refreshPvpUI();
+              if (logEl) {
+                logEl.innerHTML = win
+                  ? '<span style="color:#6ee7b7;">🏆 승리!! (' + (delta >= 0 ? '+' : '') + delta + '점 → ' + ps.players[myNick].rating + '점)</span>'
+                  : '<span style="color:#fca5a5;">💀 패배... (' + delta + '점 → ' + ps.players[myNick].rating + '점)</span>';
+              }
+            }
+          }, 320);
+        });
+      }
+
+      window.__refreshPvpUI();
+      setInterval(() => { if (document.getElementById('tab-pvp')?.classList.contains('active')) window.__refreshPvpUI(); }, 15000);
+    })();
 
     syncCoopGateUI();
     renderCoopRaidUI();

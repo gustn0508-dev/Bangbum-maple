@@ -4093,13 +4093,39 @@
   }
 
   function syncCurrentPresetToJobRanking() {
+    const nick = savedNick || '익명';
+    const unlockedJobs = new Set();
+    avatarPresets.forEach((p, idx) => {
+      if (isPresetUnlocked(idx)) {
+        const j = (p && p.avatar && typeof p.avatar.job === 'number') ? (p.avatar.job % AV_JOBS.length) : (idx % AV_JOBS.length);
+        unlockedJobs.add(j);
+      }
+    });
+    for (let j = 0; j < AV_JOBS.length; j++) {
+      if (!unlockedJobs.has(j)) {
+        const k = String(j);
+        if (Array.isArray(jobRankings[k])) {
+          const beforeLen = jobRankings[k].length;
+          jobRankings[k] = jobRankings[k].filter(r => r.nick !== nick);
+          if (jobRankings[k].length !== beforeLen && typeof window.__deleteJobRank === 'function') {
+            window.__deleteJobRank(j, nick);
+          }
+        }
+      }
+    }
+    if (!isPresetUnlocked(activePresetIdx)) {
+      localStorage.setItem(KEY_JOB_RANKINGS, JSON.stringify(jobRankings));
+      return;
+    }
     const jobIdx = (savedAvatar.job || 0) % AV_JOBS.length;
     const totals = getEquippedTotals(equippedGear);
     const spec = getJobSpecSummary(totals, jobIdx);
-    if (spec.score <= 0) return;
+    if (spec.score <= 0) {
+      localStorage.setItem(KEY_JOB_RANKINGS, JSON.stringify(jobRankings));
+      return;
+    }
     const key = String(jobIdx);
     if (!Array.isArray(jobRankings[key])) jobRankings[key] = [];
-    const nick = savedNick || '익명';
     const now = new Date();
     const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     const existingIdx = jobRankings[key].findIndex(r => r.nick === nick);
@@ -4170,7 +4196,8 @@
         b.classList.toggle('active', parseInt(b.dataset.jrank, 10) === curJobRankTab);
       });
     }
-    const raw = Array.isArray(jobRankings[String(curJobRankTab)]) ? jobRankings[String(curJobRankTab)] : [];
+    const raw = (Array.isArray(jobRankings[String(curJobRankTab)]) ? jobRankings[String(curJobRankTab)] : [])
+      .filter(r => r && r.avatar && typeof r.avatar.job === 'number' && (r.avatar.job % AV_JOBS.length) === curJobRankTab);
     const sorted = raw.slice().sort((a, b) =>
       getJobSpecSummary(b.totals, curJobRankTab).score - getJobSpecSummary(a.totals, curJobRankTab).score
     ).slice(0, 10);
@@ -7925,6 +7952,12 @@
           time_str: rec.time || '',
           updated_at: new Date().toISOString()
         });
+      } catch (e) {}
+    };
+
+    window.__deleteJobRank = async function(jobNum, nick) {
+      try {
+        await sb.from('maple_job_ranks').delete().eq('id', (nick || '익명') + '::' + String(jobNum));
       } catch (e) {}
     };
 

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131630';
+  var APP_VER = '202612131640';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg) {
     if (patchTimer) return;
@@ -2771,6 +2771,7 @@
           • <b>⚡ 마법사 (완드/스태프)</b>: <b>스태프 50%</b> · <b>완드 25%</b> 확률로 <b>2연속 공격</b> 발동!<br>
           • <b>🌪️ 궁수 활 (폭풍의 시)</b>: 초고속 화살 연사로 공격 속도 대폭 상향!<br>
           • <b>🎯 궁수 석궁 (스나이핑)</b>: <b>5초마다 1회</b> 3.8배 묵직한 저격 데미지 발동!<br>
+          • <b>⭐ 도적 아대 (트리플 스로우)</b>: 표창 3연타 투척 이펙트 적용!<br>
           • <b>🥊 해적 너클</b>: 자동 사냥 공격 속도 <b>+20% 상향</b>!
         </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.5);border-radius:10px;padding:11px 13px;">
@@ -6441,7 +6442,7 @@
       if (wKey.includes('dag')) {
         return { name: '🗡️ 새비지 블로우!', type: 'slash', color: '#ef4444' };
       }
-      return { name: '⭐ 럭키 세븐!', type: 'star', color: '#38bdf8' };
+      return { name: '⭐ 트리플 스로우!', type: 'triple_star', color: '#38bdf8' };
     } else {
       if (wKey.includes('gun')) {
         return { name: '💥 더블 파이어!', type: 'bullet', color: '#f97316' };
@@ -6478,14 +6479,15 @@
       }, 300);
     }
     if (raidFxStageEl) {
-      if (cfg.type === 'star') {
-        [0, 60].forEach((delay, sIdx) => {
+      if (cfg.type === 'star' || cfg.type === 'triple_star') {
+        const starDelays = cfg.type === 'triple_star' ? [0, 45, 90] : [0, 60];
+        starDelays.forEach((delay, sIdx) => {
           setTimeout(() => {
             const star = document.createElement('div');
             star.style.position = 'absolute';
             star.style.fontSize = '18px';
             star.style.animation = 'mapleStarFly 0.22s cubic-bezier(0.1, 0.8, 0.3, 1) forwards';
-            star.textContent = sIdx === 0 ? '✦' : '⭐';
+            star.textContent = sIdx === 1 ? '⭐' : '✦';
             star.style.color = '#38bdf8';
             star.style.textShadow = '0 0 8px #0284c7';
             raidFxStageEl.appendChild(star);
@@ -6579,7 +6581,7 @@
       }
     }
     if (raidArenaEl) {
-      if (cfg.type === 'chain') {
+      if (cfg.type === 'chain' || cfg.type === 'triple_star') {
         const h1 = Math.max(1, Math.round(dmg * 0.32));
         const h2 = Math.max(1, Math.round(dmg * 0.34));
         const h3 = Math.max(1, dmg - h1 - h2);
@@ -6590,12 +6592,12 @@
             if (!raidArenaEl) return;
             const floatEl = document.createElement('div');
             floatEl.className = 'raid-dmg-float' + (isCrit ? ' crit' : '');
-            floatEl.textContent = (isCrit ? '⚡ ' : '') + part.toLocaleString();
+            floatEl.textContent = (isCrit ? (cfg.type === 'triple_star' ? '⭐ ' : '⚡ ') : '') + part.toLocaleString();
             floatEl.style.left = (rx + (cIdx - 1) * 3) + '%';
             floatEl.style.top = (baseY - cIdx * 11) + '%';
             raidArenaEl.appendChild(floatEl);
             setTimeout(() => floatEl.remove(), 660);
-          }, cIdx * 55);
+          }, cIdx * 50);
         });
       } else if (cfg.type === 'brandish') {
         const b1 = Math.max(1, Math.round(dmg * 0.48));

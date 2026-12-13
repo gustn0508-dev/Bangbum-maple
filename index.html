@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132030';
+  var APP_VER = '202612132035';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2372,7 +2372,10 @@
       <div class="card-title" style="margin-top:4px;"><span>📊 내 아바타 장착 스탯 합계</span></div>
       <div class="gear-total-box" id="gearTotalBox"></div>
 
-      <div class="card-title" style="margin-top:14px;"><span>📦 내 장비 인벤토리 <span id="invCountBadge" style="font-size:12px;color:var(--muted);font-weight:600;">(0개)</span></span></div>
+      <div class="card-title" style="margin-top:14px;">
+        <span>📦 내 장비 인벤토리 <span id="invCountBadge" style="font-size:12px;color:var(--muted);font-weight:600;">(0개)</span></span>
+        <button type="button" class="btn-secondary" id="avatarInvSortBtn" style="padding:4px 9px;font-size:11px;">🔀 종류별 정렬</button>
+      </div>
       <div id="avatarInvGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;"></div>
     </section>
   </div>
@@ -2931,6 +2934,12 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(192,132,252,0.65);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#e9d5ff;font-size:13.5px;margin-bottom:5px;">🌟 패치노트 v1.25 (프리셋별 궁극의 모험가 &amp; 인벤토리 종류별 정렬)</div>
+          • <b>🌟 프리셋(직업)별 궁극의 모험가</b>: 이제 프리셋 1~5 각 직업마다 개별 전직 적용!<br>
+          • <b>🪙 내실·궁모 코인 즉시 동기화</b>: 하이퍼 스탯·프리셋 해금 후 보유 코인 숫자 실시간 반영!<br>
+          • <b>🔀 인벤토리 종류별 정렬</b>: 보관함에서 같은 부위/장비 종류끼리 한 번에 모아보기!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(244,63,94,0.65);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fda4af;font-size:13.5px;margin-bottom:5px;">⚔️ 패치노트 v1.24 (개인 1:1 PvP 결투장 전용 탭 &amp; 반레온 최초/최단 보상 조정)</div>
           • <b>⚔️ 1:1 PvP 결투장 전용 탭</b>: 기본 <b>1,000점</b> · 입장권 초기 <b>5장</b> (2시간마다 +1장, 최대 10장) · 내 전투력/직업/작 vs 길드원 실제 1:1 스킬 결투!<br>
@@ -4401,6 +4410,24 @@
       }
     }
     return -1;
+  }
+
+  const avatarInvSortBtnEl = document.getElementById('avatarInvSortBtn');
+  if (avatarInvSortBtnEl) {
+    avatarInvSortBtnEl.addEventListener('click', () => {
+      if (!Array.isArray(gearInventory) || gearInventory.length < 2) return;
+      gearInventory.sort((a, b) => {
+        const eqA = EQUIPS[a.eqKey] || {};
+        const eqB = EQUIPS[b.eqKey] || {};
+        const slotCmp = String(eqA.slot || '').localeCompare(String(eqB.slot || ''));
+        if (slotCmp !== 0) return slotCmp;
+        const keyCmp = String(a.eqKey || '').localeCompare(String(b.eqKey || ''));
+        if (keyCmp !== 0) return keyCmp;
+        return ((b.bonusSum || 0) + (b.success || 0)) - ((a.bonusSum || 0) + (a.success || 0));
+      });
+      localStorage.setItem(KEY_GEAR_INV, JSON.stringify(gearInventory));
+      renderInventoryGrid();
+    });
   }
 
   function renderInventoryGrid() {

@@ -870,27 +870,38 @@
   .av-row {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 5px;
   }
 
   .av-row-label {
-    width: 44px;
+    width: 38px;
     flex-shrink: 0;
     font-size: 11.5px;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--muted);
   }
 
+  .av-btns-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
   .av-opt-btn {
+    flex: 1;
+    min-width: 0;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #eae2d6;
     border-radius: 7px;
-    padding: 4px 8px;
-    font-size: 11px;
+    padding: 5px 1px;
+    font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
   }
 
   .av-opt-btn.active {
@@ -1548,6 +1559,30 @@
   @keyframes dmgFloat {
     0% { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
     100% { opacity: 0; transform: translate(-50%, -56px) scale(0.92); }
+  }
+
+  /* ⚔️ 메이플 옛날 스킬 애니메이션 */
+  @keyframes mapleStarFly {
+    0% { left: 68px; top: 46px; opacity: 1; transform: scale(0.9) rotate(0deg); }
+    100% { left: calc(100% - 62px); top: 40px; opacity: 1; transform: scale(1.15) rotate(720deg); }
+  }
+  @keyframes mapleArrowFly {
+    0% { left: 68px; top: 48px; opacity: 1; transform: scale(0.85); }
+    100% { left: calc(100% - 58px); top: 44px; opacity: 1; transform: scale(1.1); }
+  }
+  @keyframes mapleBulletFly {
+    0% { left: 68px; top: 48px; opacity: 1; transform: scale(0.8); }
+    100% { left: calc(100% - 58px); top: 44px; opacity: 1; transform: scale(1.2); }
+  }
+  @keyframes mapleClawScratch {
+    0% { right: 18px; top: 14px; opacity: 0; transform: scale(0.7) rotate(-20deg); }
+    30% { opacity: 1; transform: scale(1.18) rotate(-5deg); }
+    100% { right: 8px; top: 22px; opacity: 0; transform: scale(1.35) rotate(15deg); }
+  }
+  @keyframes maplePowerSlash {
+    0% { right: 22px; top: 12px; opacity: 0; transform: scale(0.6) rotate(-35deg); }
+    35% { opacity: 1; transform: scale(1.28) rotate(-10deg); filter: drop-shadow(0 0 10px #f59e0b); }
+    100% { right: 6px; top: 24px; opacity: 0; transform: scale(1.4) rotate(20deg); }
   }
 
   .confetti-layer {
@@ -2281,10 +2316,28 @@
           <div class="raid-hp-bar" id="raidHpBar"></div>
           <div class="raid-hp-text" id="raidHpText">30,000 / 30,000</div>
         </div>
-        <button type="button" class="raid-boss-btn" id="raidBossBtn">
-          <div id="raidBossVisual" style="width:92px;height:92px;display:flex;align-items:center;justify-content:center;"></div>
-          <div style="margin-top:8px;font-size:12px;font-weight:800;color:var(--gold-bright);" id="raidHitHint">⚔️ 도전하기!</div>
-        </button>
+
+        <!-- ⚔️ 메이플 옛날 스킬 전장 스테이지: 내 아바타 VS 보스 -->
+        <div id="raidBattleStage" style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;width:100%;max-width:330px;margin:12px auto 6px;padding:12px 14px 14px;background:radial-gradient(circle at 50% 25%,#2b1a10,#100a06);border:1.5px solid #543925;border-radius:14px;position:relative;overflow:hidden;min-height:124px;box-shadow:inset 0 0 24px rgba(0,0,0,0.75);">
+          <!-- 바닥 플랫폼 발판 -->
+          <div style="position:absolute;bottom:12px;left:8px;right:8px;height:4px;background:linear-gradient(90deg,#5c432d,#8c6239,#5c432d);border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,0.8);"></div>
+
+          <!-- 좌측: 플레이어 아바타 & 스킬 말풍선 -->
+          <div style="display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;min-width:76px;">
+            <div id="raidSkillBadge" style="opacity:0;transition:opacity 0.18s, transform 0.18s;transform:translateY(4px);position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;color:#fef08a;background:rgba(20,14,10,0.88);border:1.5px solid #ffd875;border-radius:6px;padding:2px 7px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.6);pointer-events:none;">⚡ 스킬 준비</div>
+            <div id="raidPlayerAvatarBox" style="width:66px;height:66px;display:flex;align-items:center;justify-content:center;transition:transform 0.08s ease-out;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.5));"></div>
+            <div id="raidPlayerNickLabel" style="font-size:11.5px;font-weight:800;color:#ffe8a3;margin-top:2px;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;">야동</div>
+          </div>
+
+          <!-- 중앙: 스킬 발사체 & 이펙트 레이어 -->
+          <div id="raidFxStage" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4;"></div>
+
+          <!-- 우측: 보스 스프라이트 & 타격 버튼 -->
+          <button type="button" class="raid-boss-btn" id="raidBossBtn" style="background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;">
+            <div id="raidBossVisual" style="width:92px;height:92px;display:flex;align-items:center;justify-content:center;"></div>
+            <div style="margin-top:4px;font-size:11.5px;font-weight:800;color:var(--gold-bright);" id="raidHitHint">⚔️ 도전하기!</div>
+          </button>
+        </div>
         <div style="margin-top:10px;display:flex;justify-content:center;gap:14px;font-size:12.5px;color:#e0d7ca;">
           <span>총 딜량: <strong id="raidTotalDmg" style="color:#ffd875;">0</strong></span>
           <span>DPS: <strong id="raidDpsLabel" style="color:#6ee7b7;">0</strong></span>
@@ -2556,59 +2609,43 @@
   <!-- ══ 8. 전체 패치노트 탭 ══ -->
   <div class="tab-pane" id="tab-patchnotes">
     <section class="card">
-      <div class="card-title"><span>📢 떡잎방범대 지작 랭킹쇼 전체 패치노트</span></div>
+      <div class="card-title"><span>📢 [정식출시] 패치노트 v.1</span></div>
       <div style="font-size:12.5px;line-height:1.65;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
-        <div style="background:#1c1510;border:1px solid rgba(110,231,183,0.4);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.7 · 반레온 파티 레이드 · 6구슬 핀볼 · 반지 밸런스 (최신)</div>
-          • <b>💍 연금술사의 반지 업횟 1 & 전량 회수</b>: 기존 업횟 3에서 <b>업횟 1</b>로 밸런스 조정 및 기존 작된 반지 전량 회수!<br>
-          • <b>🦁 반레온 파티 소환 · 3분 레이드 · 5분 쿨타임</b>: 동접 5명 이상 시 <b>20초 수락/거절 팝업</b> 등장 · 수락자 아바타 전장 소환 & 실시간 딜량 표기 · 레이드 3분 / 재도전 쿨타임 5분!<br>
-          • <b>🔮 6마리 몬스터 우르르 핀볼</b>: <code>⚡ 선착순 1등</code> / <code>🐢 꼴찌 우승</code> 2모드, 맞히면 <b>4배</b>!<br>
-          • <b>🍁 상단 코인 배지 & 버튼 개편</b>: 상단 바에 메이플 코인 수량 고정 표기 및 모든 버튼 다크골드 스타일 적용!
-        </div>
-        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#c4b5fd;font-size:13.5px;margin-bottom:4px;">✨ v1.6 · 길드 이벤트 UI 개편</div>
-          • <b>🔮 보스 코인 핀볼</b>: <code>🎉 길드 이벤트</code> 탭에 물리 엔진 핀볼 추가! (0코인 무료 연습 ~ 보스 코인 배팅, 중앙 <b>10배 잭팟!</b>)<br>
-          • <b>✨ 길드 이벤트 버튼 개편</b>: 상단 <code>🎉 길드 이벤트</code> 버튼 및 3종 게임 선택 바를 세련된 스타일로 업그레이드!
-        </div>
-        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#ffd875;font-size:13.5px;margin-bottom:4px;">🐎 v1.5 · 6레인 몬스터 경마 배팅</div>
-          • <b>🐌🍄 달팽이·버섯 6레인 경마</b>: <code>🎉 길드 이벤트</code> 탭에 <b>초록·빨간·파란 달팽이 + 주황·파란·초록버섯</b> 6레인 실시간 경마 추가!<br>
-          • <b>보스 코인 배팅 & 무료 응원</b>: <b>0코인 무료 응원</b>부터 보스 코인 배팅까지 자유롭게 참여 가능! 1등 적중 시 <b>최소 3배 ~ 총 상금 팟 분배</b>!
-        </div>
-        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#fca5a5;font-size:13.5px;margin-bottom:4px;">📜 v1.4 · 여신의 팔찌 장마 & 실제 주문서 도트</div>
-          • <b>여신의 팔찌 장갑 마력 주문서 추가</b>: 기존 장공 10%(+3)·60%(+2) 외 <b>장갑 마력 10%(마력+3)·60%(마력+2)</b> 추가!<br>
-          • <b>실제 메이플 주문서 도트 아이콘 적용</b>: 10% · 60% · 장마 · 혼줌 · 놀긍혼 · 순백 주문서 전부 실제 도트 이미지로 교체!<br>
-          • <b>📊 확률표 v1.4 최신화 & 블랙빈 40%</b>: 핑크빈 처치 시 <b>40% 확률</b>로 히든 블랙빈 등장(처치 시 포탈 종료) 및 확률표 반영!
-        </div>
-        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#fca5a5;font-size:13.5px;margin-bottom:4px;">📦 v1.3 · 보스 파밍 소모제 & 장비 폐기</div>
-          • <b>보스 전용 장비 개수 소모제 개편</b>: 기존 영구 해금에서 <b>보스 처치 시 +1개 획득 · 작 시작/새 템 꺼내기 시 1개 소모</b> 방식으로 변경! (망하거나 터지면 다시 보스 파밍)<br>
-          • <b>🗑️ 장비 폐기 시스템</b>: 첫 작이나 중간 작이 맘에 안 들면 바로 <b>폐기</b>하고 다시 시작 가능!<br>
-          • <b>📢 패치노트 전용 탭 신설</b>: 지금까지 업데이트된 모든 시스템을 한눈에 볼 수 있도록 정리
-        </div>
-        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#ffd875;font-size:13.5px;margin-bottom:4px;">✨ v1.2 · 파풀라투스 · 히든 블랙빈 · 실시간 편의</div>
-          • <b>⏰ 파풀라투스 (HP 820만)</b> 추가: 처치 시 <b>25% 확률</b>로 <b>[눈장식] 파풀라투스 마크</b>(+5/공마+2) 획득!<br>
-          • <b>🖤 히든 스트리트 · 블랙빈 (HP 3,200만)</b>: 🌸 핑크빈 처치 시 비밀 보스 해금! 처치 시 <b>블랙빈 마크</b>(+7/공마+3) 획득!<br>
-          • <b>👓 눈장식 3종 & 여팔 장공</b>: 아쿠아틱 레터(기본 · 올스탯+1 · 업횟 3) 추가 & 여신의 팔찌 <b>장공 10%(+3) / 60%(+2)</b> 추가<br>
-          • <b>🟢 동접자 목록 & 자동 패치</b>: 상단 <code>🟢 N명</code> 클릭 시 접속 중인 길드원 닉네임 확인 · 30초 자동 패치 감지 & 홈 화면 앱 아이콘 적용
-        </div>
-        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#93c5fd;font-size:13.5px;margin-bottom:4px;">⚔️ v1.1 · 무기 성장 트리 · 반레온 협동 · 반지 4슬롯</div>
-          • <b>무기 3단 성장 트리</b>: 🐉 드래곤(기본) ➔ 🔮 리버스(🪙50) ➔ ⏳ 타임리스(🪙100) 해금 & 보스 코인 시스템(10%~60% 드랍)<br>
-          • <b>🌈 놀라운 긍정의 혼돈 주문서 60%</b>: 무기 전용 · 🪙100 소모 · +1~+5 확정 상승! (일반 혼줌 -5~+5 가중치 확률 개편)<br>
-          • <b>🦁 반레온 협동 레이드</b>: 동접자 <b>5명 이상</b>일 때 시작 가능(HP 6,000만 · 기여도 TOP 5) · 처치 시 <b>이피아 반지/귀고리 · 반 레온 벨트</b> 획득!<br>
-          • <b>자동 사냥 & 무기 밸런스</b>: 보스 자동 공격 모드 추가 · 무기 12종 고유 보정(너클 ×1.38 · 건 공속+35% · 단검/석궁 크리+2% · 아대 크리+1%×1.85)<br>
-          • <b>슬롯 확장</b>: 아바타 <b>반지 4칸</b> 확장 · 연금술사 반지 · 알테어 이어링 · 벨트 3종 추가
-        </div>
-        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#d8b4fe;font-size:13.5px;margin-bottom:4px;">🍁 v1.0 · 지작 랭킹쇼 오픈 & 핵심 시스템</div>
-          • <b>주문서 강화 시뮬레이터</b>: 10% · 60% · 혼줌 60% · 순백 1%(파괴 2%) · 실제 메이플 효과음 & 스탯 등급 색상<br>
-          • <b>아바타 4×4 장비창 & 프리셋 5종</b>: 직업별 프리셋 분리 · 중복 착용 방지 인벤토리 · 장착 전 스탯 비교<br>
-          • <b>실시간 전광판 & 랭킹</b>: 장비별 1등 3.5초 롤링 전광판 & 1등 갱신 알림 · 직업별 스펙 랭킹 TOP 10<br>
-          • <b>보스 레이드 & 크리티컬</b>: 마노~핑크빈 11종 솔로 보스 & 자쿰/혼테일/핑크빈 크리티컬(%) 추가옵션<br>
-          • <b>🎉 길드 이벤트 & 🪙 메소 룰렛</b>: 방장 전용 타임어택/선착순 3명 이벤트 & 6인 보스돌이 룰렛 · Supabase 실시간 동기화
+        <div style="background:#1c1510;border:1.5px solid rgba(110,231,183,0.45);border-radius:10px;padding:12px 13px;">
+          <div style="font-weight:900;color:#6ee7b7;font-size:14px;margin-bottom:6px;">🎉 떡잎방범대 지작 랭킹쇼 정식 오픈! (v.1)</div>
+          <div style="color:#fde68a;font-size:11.5px;margin-bottom:8px;">※ 시즌 그랜드 오픈으로 전 랭킹과 캐릭터가 초기화되었으며, 앞으로 소규모 업데이트는 v1.1 · v1.2 형식으로 이어집니다.</div>
+
+          <strong style="color:#ffd875;">1. 🍁 모험가 시작 & 프리셋 해금</strong><br>
+          • <b>첫 접속 직업 선택</b>: 닉네임 등록 시 본인 시작 직업(전사/마법사/궁수/도적/해적) 선택!<br>
+          • <b>프리셋 1~5 육성</b>: 1번은 무료 해금, 2~5번은 <b>보스 코인 30개</b>로 슬롯을 열어 부캐 직업 육성 가능!<br>
+          • <b>4×4 장비창 & 인벤토리</b>: 프리셋 간 중복 착용 제한 및 장착 전 스탯 비교 지원.<br><br>
+
+          <strong style="color:#ffd875;">2. ⚔️ 개인 보스 레이드 & 옛날 메이플 스킬</strong><br>
+          • <b>전장 스킬 컷씬</b>: 내 아바타가 보스 앞에 출전해 직업별 추억의 스킬(파워 스트라이크·매직 클로·더블 샷·럭키 세븐·새비지 블로우·더블 파이어 등)을 직접 시전!<br>
+          • <b>보스 12종 + 히든 블랙빈</b>: 마노~핑크빈, 그리고 핑크빈 처치 시 <b>40% 확률로 🖤 히든 블랙빈</b> 출현!<br>
+          • <b>보스 코인 개편</b>: 보스당 코인 드랍 <b>최대 1~5개 상한</b>, 상위 보스일수록 드랍 확률 상승(블랙빈 100%).<br>
+          • <b>크리티컬(%) 옵션</b>: 자쿰(25% +1%) · 혼테일(55% +1~3%) · 핑크빈/블랙빈(75% +1~5%) 드랍!<br><br>
+
+          <strong style="color:#ffd875;">3. 🦁 반레온 협동 레이드 (동접 5명+)</strong><br>
+          • 동접 5명 이상 시 <b>20초 수락/거절 팝업</b> 등장 → 수락자 아바타 파티 전장 소환!<br>
+          • 3분 레이드 & 딜 기여도 TOP 5 집계 · 토벌 시 <b>이피아 반지/귀고리 · 반 레온 벨트 각 +1개</b> 획득 (쿨타임 5분).<br><br>
+
+          <strong style="color:#ffd875;">4. 📜 주문서 강화 & 실시간 랭킹쇼</strong><br>
+          • 10% · 60% · 혼줌 60%(-5~+5) · 순백 1%(파괴 2%) · 여팔 장공/장마 10%/60% · 귀장식 민/행/마 주문서 지원.<br>
+          • 보스 전용 장비 <b>개수 소모제</b>(처치 시 +1개, 작 시작 시 1개 소모) & <b>🗑️ 작 도중 중도 폐기</b> 기능.<br>
+          • 3.5초 롤링 1등 전광판 & 장비별 TOP 3 / 직업별 TOP 10 실시간 동기화.<br><br>
+
+          <strong style="color:#ffd875;">5. 🗡️ 무기 3단 진화 & 고유 패시브</strong><br>
+          • 🐉 드래곤(기본) ➔ 🔮 리버스(🪙50) ➔ ⏳ 타임리스(🪙100) 해금 & 무기 전용 <b>🌈 놀긍혼 60%</b>(🪙100, +1~+5).<br>
+          • 너클(×1.38) · 건(공속+35%) · 단검/석궁(크리+2%) · 아대(크리+1%×1.85) 직업 밸런스 적용.<br><br>
+
+          <strong style="color:#ffd875;">6. 🎉 길드 이벤트 & 방장 속도 제어</strong><br>
+          • <b>지정 장비 작 대회</b>(타임어택/선착순 3명) · <b>6레인 몬스터 경마</b> · <b>6구슬 롱코스 핀볼</b>(⚡선착순 / 🐢꼴찌 우승 4배, 🎥확대 중계 / 🔭전체 축소).<br>
+          • 기본 낙하 속도 <b>0.5x</b> 적용 및 방장(야동·신짱구) 전용 속도 조절(0.35x~1.5x) 지원.<br><br>
+
+          <strong style="color:#ffd875;">7. 💬 실시간 길드 채팅 & 자동 패치</strong><br>
+          • 우측 하단 <b>💬 길드 채팅</b> 드로어 & 상단 <b>신규 채팅 팝업 토스트</b> (🔔 알림 ON/OFF 지원).<br>
+          • 홈 화면 바로가기 아이콘 및 30초 자동 패치 감지 적용!
         </div>
       </div>
     </section>
@@ -2632,10 +2669,10 @@
     <h2 id="welcomeModalTitle" style="margin-bottom:6px;">🍁 환영합니다!</h2>
     <p id="welcomeModalSub" style="font-size:14px;font-weight:800;color:var(--gold-bright);margin-bottom:10px;">오늘의 지작 아이템은 ?!?!?!</p>
     <div style="text-align:left;background:rgba(0,0,0,0.32);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:14px;font-size:11.5px;line-height:1.5;color:#e8dfd2;max-height:185px;overflow-y:auto;">
-      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.7 패치노트 (최신)</div>
-      • <b>💍 연금술사 반지 업횟 1 & 회수</b>: 업횟이 <b>1</b>로 조정되고 기존 작된 연금술사 반지가 전량 회수되었습니다!<br>
-      • <b>🦁 반레온 파티 레이드 개편</b>: 5명 이상 시 <b>20초 수락/거절</b> · 수락자 아바타 소환 · <b>3분 레이드</b> · <b>5분 쿨타임</b> 적용!<br>
-      • <b>🔮 6구슬 핀볼 & 🐎 몬스터 경마</b>: 선착순/꼴찌 우승 6구슬 핀볼(4배) & 6레인 몬스터 경마 오픈!
+      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 [정식출시] 패치노트 v.1</div>
+      • <b>🍁 그랜드 오픈 & 리셋</b>: 시작 직업 선택 + 2~5번 프리셋 30코인 해금!<br>
+      • <b>⚔️ 보스전 옛날 스킬 컷씬</b>: 전사·법사·궁수·도적·해적 전용 스킬 발동 & 코인 최대 5개 상한!<br>
+      • <b>🔮 롱코스 핀볼 & 💬 길드 채팅</b>: 0.5x 기본 속도(방장 조절) + 실시간 길드 채팅 & 팝업 알림!
     </div>
     <button type="button" class="nick-modal-start" id="welcomeModalClose">가즈아! 🔥</button>
   </div>
@@ -3615,7 +3652,7 @@
           '<button type="button" class="av-opt-btn' + (draftAvatar[r.key] === idx ? ' active' : '') + '" data-avkey="' + r.key + '" data-avval="' + idx + '">' + name + '</button>'
         ).join('');
       }
-      return '<div class="av-row"><span class="av-row-label">' + r.label + '</span>' + btns + '</div>';
+      return '<div class="av-row"><span class="av-row-label">' + r.label + '</span><div class="av-btns-wrap">' + btns + '</div></div>';
     }).join('');
   }
 
@@ -5556,6 +5593,10 @@
   const raidHpTextEl = document.getElementById('raidHpText');
   const raidBossBtnEl = document.getElementById('raidBossBtn');
   const raidBossVisualEl = document.getElementById('raidBossVisual');
+  const raidPlayerAvatarBoxEl = document.getElementById('raidPlayerAvatarBox');
+  const raidPlayerNickLabelEl = document.getElementById('raidPlayerNickLabel');
+  const raidSkillBadgeEl = document.getElementById('raidSkillBadge');
+  const raidFxStageEl = document.getElementById('raidFxStage');
   const raidHitHintEl = document.getElementById('raidHitHint');
   const raidTotalDmgEl = document.getElementById('raidTotalDmg');
   const raidDpsLabelEl = document.getElementById('raidDpsLabel');
@@ -5637,6 +5678,10 @@
     if (raidBossVisualEl) {
       raidBossVisualEl.innerHTML = '<img src="' + b.img + '" alt="' + escapeHtml(b.name) + '" style="max-width:92px;max-height:92px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.6));">';
     }
+    const chosenP = avatarPresets[raidChosenPresetIdx] || avatarPresets[activePresetIdx] || avatarPresets[0];
+    const avToDraw = (chosenP && chosenP.avatar) ? chosenP.avatar : savedAvatar;
+    if (raidPlayerAvatarBoxEl) raidPlayerAvatarBoxEl.innerHTML = renderAvatarSVG(avToDraw, 64);
+    if (raidPlayerNickLabelEl) raidPlayerNickLabelEl.textContent = savedNick || '익명';
     if (raidTimerLabelEl) raidTimerLabelEl.textContent = raidTimeLeft.toFixed(1) + '초';
     const pct = Math.max(0, Math.min(100, (raidHpLeft / b.hp) * 100));
     if (raidHpBarEl) raidHpBarEl.style.width = pct + '%';
@@ -5889,6 +5934,132 @@
     renderRaidRankList();
   }
 
+  function getMapleSkillConfig() {
+    const curPreset = avatarPresets[raidChosenPresetIdx] || avatarPresets[activePresetIdx] || avatarPresets[0];
+    const jobIdx = ((curPreset && curPreset.avatar && typeof curPreset.avatar.job === 'number') ? curPreset.avatar.job : 0) % 5;
+    const pGear = (curPreset && curPreset.gear) || {};
+    const wKey = (pGear.weapon && pGear.weapon.eqKey) || '';
+
+    if (jobIdx === 0) {
+      return { name: '🔥 파워 스트라이크!', type: 'slash', color: '#f59e0b' };
+    } else if (jobIdx === 1) {
+      return { name: '🔮 매직 클로!', type: 'claw', color: '#a855f7' };
+    } else if (jobIdx === 2) {
+      return { name: wKey.includes('cross') ? '🏹 아이언 에로우!' : '🏹 더블 샷!', type: 'arrow', color: '#10b981' };
+    } else if (jobIdx === 3) {
+      if (wKey.includes('dag')) {
+        return { name: '🗡️ 새비지 블로우!', type: 'slash', color: '#ef4444' };
+      }
+      return { name: '⭐ 럭키 세븐!', type: 'star', color: '#38bdf8' };
+    } else {
+      if (wKey.includes('gun')) {
+        return { name: '💥 더블 파이어!', type: 'bullet', color: '#f97316' };
+      }
+      return { name: '⚡ 써머솔트 킥!', type: 'slash', color: '#eab308' };
+    }
+  }
+
+  function triggerMapleSkillEffect(dmg, isCrit) {
+    if (raidPlayerAvatarBoxEl) {
+      raidPlayerAvatarBoxEl.style.transform = 'translateX(10px) scale(1.08)';
+      setTimeout(() => { if (raidPlayerAvatarBoxEl) raidPlayerAvatarBoxEl.style.transform = ''; }, 100);
+    }
+    const cfg = getMapleSkillConfig();
+    if (raidSkillBadgeEl) {
+      raidSkillBadgeEl.textContent = cfg.name;
+      raidSkillBadgeEl.style.color = cfg.color;
+      raidSkillBadgeEl.style.borderColor = cfg.color;
+      raidSkillBadgeEl.style.opacity = '1';
+      raidSkillBadgeEl.style.transform = 'translate(-50%, -4px)';
+      clearTimeout(window.__skillBadgeTimer);
+      window.__skillBadgeTimer = setTimeout(() => {
+        if (raidSkillBadgeEl) {
+          raidSkillBadgeEl.style.opacity = '0';
+          raidSkillBadgeEl.style.transform = 'translate(-50%, 4px)';
+        }
+      }, 300);
+    }
+    if (raidFxStageEl) {
+      if (cfg.type === 'star') {
+        [0, 60].forEach((delay, sIdx) => {
+          setTimeout(() => {
+            const star = document.createElement('div');
+            star.style.position = 'absolute';
+            star.style.fontSize = '18px';
+            star.style.animation = 'mapleStarFly 0.22s cubic-bezier(0.1, 0.8, 0.3, 1) forwards';
+            star.textContent = sIdx === 0 ? '✦' : '⭐';
+            star.style.color = '#38bdf8';
+            star.style.textShadow = '0 0 8px #0284c7';
+            raidFxStageEl.appendChild(star);
+            setTimeout(() => star.remove(), 260);
+          }, delay);
+        });
+      } else if (cfg.type === 'arrow') {
+        [0, 50].forEach(delay => {
+          setTimeout(() => {
+            const arr = document.createElement('div');
+            arr.style.position = 'absolute';
+            arr.style.fontSize = '18px';
+            arr.style.animation = 'mapleArrowFly 0.20s linear forwards';
+            arr.textContent = '➳';
+            arr.style.color = '#34d399';
+            arr.style.textShadow = '0 0 8px #059669';
+            raidFxStageEl.appendChild(arr);
+            setTimeout(() => arr.remove(), 240);
+          }, delay);
+        });
+      } else if (cfg.type === 'bullet') {
+        [0, 45].forEach(delay => {
+          setTimeout(() => {
+            const bul = document.createElement('div');
+            bul.style.position = 'absolute';
+            bul.style.width = '14px';
+            bul.style.height = '4px';
+            bul.style.background = 'linear-gradient(90deg, #fef08a, #f97316)';
+            bul.style.borderRadius = '2px';
+            bul.style.boxShadow = '0 0 8px #ea580c';
+            bul.style.animation = 'mapleBulletFly 0.18s ease-in forwards';
+            raidFxStageEl.appendChild(bul);
+            setTimeout(() => bul.remove(), 220);
+          }, delay);
+        });
+      } else if (cfg.type === 'claw') {
+        const claw = document.createElement('div');
+        claw.style.position = 'absolute';
+        claw.style.fontSize = '32px';
+        claw.style.fontWeight = '900';
+        claw.style.color = '#c084fc';
+        claw.style.textShadow = '0 0 12px #9333ea';
+        claw.style.animation = 'mapleClawScratch 0.28s ease-out forwards';
+        claw.textContent = '彡';
+        raidFxStageEl.appendChild(claw);
+        setTimeout(() => claw.remove(), 300);
+      } else {
+        const slash = document.createElement('div');
+        slash.style.position = 'absolute';
+        slash.style.fontSize = '32px';
+        slash.style.fontWeight = '900';
+        slash.style.color = cfg.color || '#f59e0b';
+        slash.style.textShadow = '0 0 14px ' + (cfg.color || '#f59e0b');
+        slash.style.animation = 'maplePowerSlash 0.28s ease-out forwards';
+        slash.textContent = '⚔️';
+        raidFxStageEl.appendChild(slash);
+        setTimeout(() => slash.remove(), 300);
+      }
+    }
+    if (raidArenaEl) {
+      const floatEl = document.createElement('div');
+      floatEl.className = 'raid-dmg-float' + (isCrit ? ' crit' : '');
+      floatEl.textContent = (isCrit ? '💥 ' : '') + dmg.toLocaleString();
+      const rx = 64 + Math.random() * 12;
+      const ry = 32 + Math.random() * 16;
+      floatEl.style.left = rx + '%';
+      floatEl.style.top = ry + '%';
+      raidArenaEl.appendChild(floatEl);
+      setTimeout(() => floatEl.remove(), 660);
+    }
+  }
+
   let raidAutoInterval = null;
   function hitSoloBoss(silentSound) {
     if (raidState !== 'running') return;
@@ -5903,7 +6074,7 @@
       void raidBossVisualEl.offsetWidth;
       raidBossVisualEl.classList.add('hit');
     }
-    spawnRaidDmg(dmg, isCrit);
+    triggerMapleSkillEffect(dmg, isCrit);
     renderRaidUI();
     if (raidHpLeft <= 0) finishRaid(true);
   }
@@ -5984,17 +6155,7 @@
       raidTotalDmg += actual;
       playTick();
 
-      if (raidArenaEl) {
-        const floatEl = document.createElement('div');
-        floatEl.className = 'raid-dmg-float' + (isCrit ? ' crit' : '');
-        floatEl.textContent = (isCrit ? '💥 ' : '') + dmg.toLocaleString();
-        const rx = 42 + Math.random() * 16;
-        const ry = 42 + Math.random() * 14;
-        floatEl.style.left = rx + '%';
-        floatEl.style.top = ry + '%';
-        raidArenaEl.appendChild(floatEl);
-        setTimeout(() => floatEl.remove(), 660);
-      }
+      triggerMapleSkillEffect(dmg, isCrit);
       renderRaidUI();
       if (raidHpLeft <= 0) finishRaid(true);
     });

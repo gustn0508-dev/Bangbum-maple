@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131910';
+  var APP_VER = '202612131920';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2860,6 +2860,10 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.6);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">🔧 패치노트 v1.20 (강화 중인 장비 자동 저장)</div>
+          • <b>💾 강화 상태 자동 저장</b>: 작 도중 반레온·보스 레이드를 다녀오거나 패치 새로고침이 되어도 <b>강화 중이던 장비와 작 현황이 그대로 유지</b>됩니다!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(250,204,21,0.7);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fef08a;font-size:13.5px;margin-bottom:5px;">👑 패치노트 v1.19 (랭킹 1위 스펙타클 연출 업그레이드)</div>
           • <b>👑 1위 랭킹 카드</b>: 황금·퍼플 오라 펄스 + 대각선 빛줄기 스윕 + 발광 타이틀 적용!<br>
@@ -3821,8 +3825,16 @@
     return true;
   }
 
+  const KEY_CUR_SCROLL_WORK = 'maple_cur_scroll_work_v1';
   let curEqKey = 'goddess';
   let curItem = createFreshItem('goddess');
+  (function restoreScrollWork() {
+    const sw = loadJSON(KEY_CUR_SCROLL_WORK, null);
+    if (sw && sw.eqKey && EQUIPS[sw.eqKey] && sw.item && typeof sw.item === 'object') {
+      curEqKey = sw.eqKey;
+      curItem = Object.assign(createFreshItem(sw.eqKey), sw.item);
+    }
+  })();
 
   function createFreshItem(key) {
     const t = EQUIPS[key];
@@ -5270,6 +5282,7 @@
   }
 
   function renderItem() {
+    try { localStorage.setItem(KEY_CUR_SCROLL_WORK, JSON.stringify({ eqKey: curEqKey, item: curItem })); } catch (_) {}
     const t = EQUIPS[curItem.key];
     const bSum = totalBonusSum();
     eqIconEl.innerHTML = curItem.destroyed ? '💥' : ('<img src="' + t.img + '" alt="">');

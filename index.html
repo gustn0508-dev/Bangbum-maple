@@ -2024,7 +2024,7 @@
         <div class="raid-boss-name">🦁 사자왕 반레온 (협동)</div>
         <div class="raid-boss-visual" id="coopBossVisual"><img src="bosses/vonleon.png" alt="반레온" style="max-width:104px;max-height:104px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.65));"></div>
         <div class="raid-hp-wrap"><div class="raid-hp-fill" id="coopHpFill" style="width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div></div>
-        <div class="raid-hp-text" id="coopHpText">30,000,000 / 30,000,000</div>
+        <div class="raid-hp-text" id="coopHpText">60,000,000 / 60,000,000</div>
         <div style="font-size:12px;color:#ffd875;font-weight:700;margin-top:4px;" id="coopHintText">👆 터치해서 합동 공격!</div>
       </div>
       <div id="coopDropBox" style="display:none;margin-top:10px;background:rgba(16,185,129,0.12);border:1.5px solid #10b981;border-radius:12px;padding:10px;"></div>
@@ -4651,17 +4651,17 @@
   /* ── 보스 레이드 15초 타임어택 로직 ── */
   const KEY_RAID_RANKINGS = 'maple_scroll_raid_rankings_v1';
   const RAID_BOSSES = {
-    mano: { name: '🐌 마노', img: 'bosses/mano.png', hp: 40000, recDmg: 400 },
-    stumpy: { name: '🌳 스텀피', img: 'bosses/stumpy.png', hp: 120000, recDmg: 1200 },
-    dyle: { name: '🐊 다일', img: 'bosses/dyle.png', hp: 250000, recDmg: 2500 },
-    kingclang: { name: '🦀 킹크랑', img: 'bosses/kingclang.png', hp: 450000, recDmg: 4500 },
-    mushmom: { name: '🍄 머쉬맘', img: 'bosses/mushmom.png', hp: 800000, recDmg: 8000 },
-    jrbalrog: { name: '😈 주니어 발록', img: 'bosses/jrbalrog.png', hp: 1400000, recDmg: 14000 },
-    leviathan: { name: '🌊 레비아탄', img: 'bosses/leviathan.png', hp: 2200000, recDmg: 22000 },
-    anego: { name: '💃 여두목', img: 'bosses/anego.png', hp: 3200000, recDmg: 32000 },
-    zakum: { name: '🗿 자쿰', img: 'bosses/zakum.png', hp: 4800000, recDmg: 48000 },
-    horntail: { name: '🐉 혼테일', img: 'bosses/horntail.png', hp: 7200000, recDmg: 72000 },
-    pinkbean: { name: '🌸 핑크빈', img: 'bosses/pinkbean.png', hp: 11000000, recDmg: 110000 }
+    mano: { name: '🐌 마노', img: 'bosses/mano.png', hp: 80000, recDmg: 800 },
+    stumpy: { name: '🌳 스텀피', img: 'bosses/stumpy.png', hp: 250000, recDmg: 2500 },
+    dyle: { name: '🐊 다일', img: 'bosses/dyle.png', hp: 500000, recDmg: 5000 },
+    kingclang: { name: '🦀 킹크랑', img: 'bosses/kingclang.png', hp: 900000, recDmg: 9000 },
+    mushmom: { name: '🍄 머쉬맘', img: 'bosses/mushmom.png', hp: 1600000, recDmg: 16000 },
+    jrbalrog: { name: '😈 주니어 발록', img: 'bosses/jrbalrog.png', hp: 2800000, recDmg: 28000 },
+    leviathan: { name: '🌊 레비아탄', img: 'bosses/leviathan.png', hp: 4500000, recDmg: 45000 },
+    anego: { name: '💃 여두목', img: 'bosses/anego.png', hp: 6500000, recDmg: 65000 },
+    zakum: { name: '🗿 자쿰', img: 'bosses/zakum.png', hp: 10000000, recDmg: 100000 },
+    horntail: { name: '🐉 혼테일', img: 'bosses/horntail.png', hp: 15000000, recDmg: 150000 },
+    pinkbean: { name: '🌸 핑크빈', img: 'bosses/pinkbean.png', hp: 24000000, recDmg: 240000 }
   };
   let raidRankings = loadJSON(KEY_RAID_RANKINGS, {});
   let curRaidBossKey = 'mano';
@@ -5721,7 +5721,7 @@
     setInterval(() => syncAllFromCloud(false), 15 * 60 * 1000);
 
     /* ── 🦁 동접자 실시간 협동 레이드 · 반레온 ── */
-    const COOP_MAX_HP = 30000000;
+    const COOP_MAX_HP = 60000000;
     const coopArenaEl = document.getElementById('coopArena');
     const coopHpFillEl = document.getElementById('coopHpFill');
     const coopHpTextEl = document.getElementById('coopHpText');

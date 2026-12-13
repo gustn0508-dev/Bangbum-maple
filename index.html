@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132040';
+  var APP_VER = '202612132050';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2934,6 +2934,16 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.7);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">🛡️ 패치노트 v1.26 (보조무기 슬롯 &amp; 머쉬맘 최초 처치 직업별 보조무기 5종)</div>
+          • <b>🛡️ 장비창 보조무기 슬롯 오픈</b>: 전 직업 공통으로 무기 아래 보조무기 슬롯 활성화!<br>
+          • <b>🍄 머쉬맘 최초 처치 1회 한정 보조무기 5종</b>:<br>
+          &nbsp;&nbsp;- ⚔️ 전사 <b>리버스 에인션트 쉴드</b>: 크확 +5% · 공속 +5%<br>
+          &nbsp;&nbsp;- 🏹 궁수 <b>크리스탈 활통</b>: 크리티컬 데미지 +10%<br>
+          &nbsp;&nbsp;- 🔮 마법사 <b>리버스 프렐유드</b>: 데미지 +5% · 크확 +5%<br>
+          &nbsp;&nbsp;- 🗡️ 도적 <b>리버스 방패</b>: 크확 +10%<br>
+          &nbsp;&nbsp;- 🏴‍☠️ 해적 <b>크리스탈 총알</b>: 크확 +10%
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(192,132,252,0.65);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#e9d5ff;font-size:13.5px;margin-bottom:5px;">🌟 패치노트 v1.25 (프리셋별 궁극의 모험가 &amp; 인벤토리 종류별 정렬)</div>
           • <b>🌟 프리셋(직업)별 궁극의 모험가</b>: 이제 프리셋 1~5 각 직업마다 개별 전직 적용!<br>
@@ -3748,6 +3758,11 @@
     ravana_helm: { name: '라바나의 투구',            img: 'items/ravana_helm.png', req: 'REQ LEV : 70 · 모자',    mainStat: 'STR',    slots: 7,  base: { STR: 18, DEX: 18, INT: 18, LUK: 18, 물리방어력: 100, 마법방어력: 100, 명중률: 10, 회피율: 10, 이동속도: 5, 점프력: 2 } },
     czhelm:     { name: '카오스 자쿰의 투구',         img: 'items/czhelm.png',     req: 'REQ LEV : 100 · 모자',   mainStat: 'DEX',    slots: 10, base: { STR: 21, DEX: 21, INT: 21, LUK: 21, 물리방어력: 180, 마법방어력: 180, 명중률: 35, 회피율: 35 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     spiegel_neck: { name: '슈피겔만의 목걸이',       img: 'items/spiegel_neck.png', req: 'REQ LEV : 30 · 펜던트', mainStat: 'STR', slots: 3, base: { STR: 1, DEX: 1, INT: 1, LUK: 1, 물리방어력: 27, 마법방어력: 27 } },
+    sub_war_shield:  { name: '리버스 에인션트 쉴드', img: 'items/sub_rev_prelude.png',    req: 'REQ LEV : 120 · 전사 보조', mainStat: '크리티컬', slots: 0, base: { 크리티컬: 5 },  fixedLines: ['전사 전용 · 크확 +5%', '자동 공격 공속 +5% 향상'] },
+    sub_arc_quiver:  { name: '크리스탈 활통',         img: 'items/sub_crystal_quiver.png', req: 'REQ LEV : 120 · 궁수 보조', mainStat: '크리티컬', slots: 0, base: {},               fixedLines: ['궁수 전용 · 크리티컬 데미지 +10%'] },
+    sub_mag_prelude: { name: '리버스 프렐유드',       img: 'items/sub_rev_wrist.png',      req: 'REQ LEV : 120 · 법사 보조', mainStat: '크리티컬', slots: 0, base: { 크리티컬: 5 },  fixedLines: ['마법사 전용 · 데미지 +5% · 크확 +5%'] },
+    sub_thf_shield:  { name: '리버스 방패',           img: 'items/sub_rev_shield.png',     req: 'REQ LEV : 120 · 도적 보조', mainStat: '크리티컬', slots: 0, base: { 크리티컬: 10 }, fixedLines: ['도적 전용 · 크확 +10%'] },
+    sub_pir_bullet:  { name: '크리스탈 총알',         img: 'items/sub_crystal_bullet.png', req: 'REQ LEV : 120 · 해적 보조', mainStat: '크리티컬', slots: 0, base: { 크리티컬: 10 }, fixedLines: ['해적 전용 · 크확 +10%'] },
     chtp:       { name: '카오스 혼테일 목걸이 (알작)', img: 'items/chtp.png',      req: 'REQ LEV : 120 · 펜던트 (드래곤의 돌 1작)', mainStat: 'STR', slots: 3, presetSuccess: 1, presetUsed: 1, base: { STR: 25, DEX: 25, INT: 25, LUK: 25, 공격력: 2, 마력: 2, 물리방어력: 280, 마법방어력: 280, 회피율: 47 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     anego:      { name: '여두목의 목걸이',            img: 'items/anego.png',     req: 'REQ LEV : 100 · 펜던트', mainStat: 'STR', slots: 3, base: { STR: 10, DEX: 10, INT: 10, LUK: 10 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     alch_ring:  { name: '[반지] 연금술사의 반지',     img: 'items/alch_ring.png', req: 'REQ LEV : 50 · 반지',    mainStat: 'STR', slots: 1, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
@@ -4284,9 +4299,10 @@
     { slot: 'pendant2', label: '📿 목걸이 2', icon: '📿', active: true },
     { slot: 'top',      label: '👕 상의·전신', icon: '👕', active: false },
     { slot: 'bottom',   label: '👖 하의',     icon: '👖', active: false },
-    { slot: 'cape',     label: '🦇 망토',     icon: '🦇', active: true },
-    { slot: 'weapon',   label: '⚔️ 무기',     icon: '⚔️', active: true },
-    { slot: 'glove',    label: '🧤 장갑',     icon: '🧤', active: true },
+    { slot: 'cape',      label: '🦇 망토',     icon: '🦇', active: true },
+    { slot: 'weapon',    label: '⚔️ 무기',     icon: '⚔️', active: true },
+    { slot: 'subweapon', label: '🛡️ 보조무기', icon: '🛡️', active: true },
+    { slot: 'glove',     label: '🧤 장갑',     icon: '🧤', active: true },
     { slot: 'shoes',    label: '🥾 신발',     icon: '🥾', active: true },
     { slot: 'belt',     label: '🎗️ 허리띠',   icon: '🎗️', active: true },
     { slot: 'ring1',    label: '💍 반지 1',   icon: '💍', active: true },
@@ -4298,7 +4314,7 @@
   const MAPLE_EQ_LAYOUT = [
     'hat',      null,     'eye',     'ear',
     'pendant1', 'top',    'face',    'weapon',
-    'pendant2', 'bottom', 'cape',    null,
+    'pendant2', 'bottom', 'cape',    'subweapon',
     'belt',     'glove',  'shoes',   null,
     'ring1',    'ring2',  'ring3',   'ring4'
   ];
@@ -4390,7 +4406,8 @@
     dr_wand: 1, dr_staff: 1,
     dr_bow: 2, dr_xbow: 2,
     dr_dagger: 3, dr_claw: 3,
-    dr_knuckle: 4, dr_gun: 4
+    dr_knuckle: 4, dr_gun: 4,
+    sub_war_shield: 0, sub_mag_prelude: 1, sub_arc_quiver: 2, sub_thf_shield: 3, sub_pir_bullet: 4
   };
   function canPresetEquipItem(presetIdx, eqKey) {
     if (!eqKey || !(eqKey in WEAPON_JOB_MAP)) return { ok: true };
@@ -6585,7 +6602,9 @@
     }
     const vlSet = getVonLeonSetCount(gMap);
     const bossMult = 1 + ((hyperStats.bossDmg || 0) * 0.02) + (vlSet >= 2 ? 0.05 : 0);
-    const ultMult = isPresetUltAdv(pIdx) ? 1.50 : 1.0;
+    const subKey = (gMap.subweapon && gMap.subweapon.eqKey) || '';
+    const subDmgMult = (subKey === 'sub_mag_prelude') ? 1.05 : 1.0;
+    const ultMult = (isPresetUltAdv(pIdx) ? 1.50 : 1.0) * subDmgMult;
     return Math.max(120, Math.round((120 + score * 42) * wMult * bossMult * ultMult));
   }
 
@@ -6948,6 +6967,31 @@
       if (!clearedBosses.includes(curRaidBossKey)) {
         clearedBosses.push(curRaidBossKey);
         localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
+      }
+      if (curRaidBossKey === 'mushmom' && !localStorage.getItem('maple_mushmom_sub_granted_v1')) {
+        localStorage.setItem('maple_mushmom_sub_granted_v1', '1');
+        ['sub_war_shield', 'sub_arc_quiver', 'sub_mag_prelude', 'sub_thf_shield', 'sub_pir_bullet'].forEach(sk => {
+          const sEq = EQUIPS[sk];
+          if (!sEq) return;
+          gearInventory.push({
+            invId: 'inv_sub_' + sk + '_' + Date.now(),
+            eqKey: sk,
+            slot: 'subweapon',
+            name: sEq.name,
+            title: sEq.name,
+            img: sEq.img,
+            stats: Object.assign({}, sEq.base || {}),
+            fixedLines: (sEq.fixedLines || []).slice(),
+            used: 0,
+            success: 0,
+            fail: 0,
+            bonusSum: 0,
+            msVal: 0
+          });
+        });
+        localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
+        renderInventoryGrid();
+        if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🛡️ 머쉬맘 최초 처치 보상: 직업별 보조무기 5종 보관함 지급!';
       }
       if (['zakum', 'horntail', 'pinkbean', 'blackbean'].includes(curRaidBossKey)) {
         if (!window.__firstClears) window.__firstClears = { solo: {}, coop: {} };
@@ -7322,11 +7366,14 @@
   function getPresetAttackIntervalMs(pIdx, isCoop) {
     const p = avatarPresets[pIdx] || avatarPresets[0] || {};
     const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
-    if (wKey.endsWith('_bow') && !wKey.endsWith('_xbow')) return isCoop ? 260 : 115; // 활 폭풍의 시
-    if (wKey.endsWith('_gun')) return isCoop ? 310 : 135;
-    if (wKey.endsWith('_knuckle')) return isCoop ? 360 : 160; // 너클 공속 +20%
-    if (wKey.endsWith('_claw')) return isCoop ? 370 : 165; // 아대 공속 +17.5%
-    return isCoop ? 450 : 200;
+    const subKey = (p.gear && p.gear.subweapon && p.gear.subweapon.eqKey) || '';
+    const subMult = (subKey === 'sub_war_shield') ? 0.95 : 1.0;
+    let baseMs = isCoop ? 450 : 200;
+    if (wKey.endsWith('_bow') && !wKey.endsWith('_xbow')) baseMs = isCoop ? 260 : 115;
+    else if (wKey.endsWith('_gun')) baseMs = isCoop ? 310 : 135;
+    else if (wKey.endsWith('_knuckle')) baseMs = isCoop ? 360 : 160;
+    else if (wKey.endsWith('_claw')) baseMs = isCoop ? 370 : 165;
+    return Math.round(baseMs * subMult);
   }
 
   let raidAutoInterval = null;
@@ -7340,8 +7387,10 @@
     const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
     const base = getPresetHitDmg(raidChosenPresetIdx);
     const isCrit = Math.random() < getPresetCritChance(raidChosenPresetIdx);
-    const vlSetSolo = getVonLeonSetCount((p && p.gear) || {});
-    const critMultSolo = 1.8 + (vlSetSolo >= 3 ? 0.05 : 0);
+    const gSolo = (p && p.gear) || {};
+    const vlSetSolo = getVonLeonSetCount(gSolo);
+    const arcSubCritSolo = (gSolo.subweapon && gSolo.subweapon.eqKey === 'sub_arc_quiver') ? 0.10 : 0;
+    const critMultSolo = 1.8 + (vlSetSolo >= 3 ? 0.05 : 0) + arcSubCritSolo;
     let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultSolo : 1));
     if (Date.now() < soloShipActiveUntil) dmg = Math.round(dmg * 2.0);
     let overrideCfg = null;
@@ -9970,8 +10019,10 @@
       const base = getPresetHitDmg(activePresetIdx);
       const isCrit = Math.random() < getPresetCritChance(activePresetIdx);
       const pCur = avatarPresets[activePresetIdx] || avatarPresets[0] || {};
-      const vlSetCoop = getVonLeonSetCount((pCur && pCur.gear) || {});
-      const critMultCoop = 1.8 + (vlSetCoop >= 3 ? 0.05 : 0);
+      const gCoop = (pCur && pCur.gear) || {};
+      const vlSetCoop = getVonLeonSetCount(gCoop);
+      const arcSubCritCoop = (gCoop.subweapon && gCoop.subweapon.eqKey === 'sub_arc_quiver') ? 0.10 : 0;
+      const critMultCoop = 1.8 + (vlSetCoop >= 3 ? 0.05 : 0) + arcSubCritCoop;
       let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? critMultCoop : 1));
       if (Date.now() < coopShipActiveUntil) dmg = Math.round(dmg * 2.0);
       if (jobIdx === 0) dmg = Math.round(dmg * 1.28);

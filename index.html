@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140035';
+  var APP_VER = '202612140040';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2066,6 +2066,7 @@
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" class="top-nick-pill" id="patchNoteBtn" style="background:rgba(110,231,183,0.14);border-color:rgba(110,231,183,0.4);color:#6ee7b7;">📢 패치노트</button>
         <button type="button" class="top-nick-pill" id="mailboxBtn" style="background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.45);color:#7dd3fc;">📬 우편함<span id="mailUnreadBadge" style="display:none;margin-left:4px;background:#ef4444;color:#fff;border-radius:999px;padding:0 5px;font-size:10px;font-weight:900;">0</span></button>
+        <button type="button" class="top-nick-pill" id="cloudSaveBtn" style="background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;">☁️ 데이터 이전</button>
         <span class="top-nick-pill" id="topCoinBadge" style="background:rgba(245,185,53,0.16);border-color:rgba(245,185,53,0.48);color:#fde68a;font-weight:800;" title="보유 보스 코인"><img src="items/boss_coin.png" alt="코인" style="width:16px;height:16px;vertical-align:-3px;image-rendering:pixelated;margin-right:3px;">0개</span>
       </div>
       <div class="hero-top-right">
@@ -11359,6 +11360,178 @@
       });
 
       window.__renderMailbox();
+    })();
+
+    // 클라우드 데이터 이전 (닉네임 + PIN 저장/불러오기, id=94)
+    (function initCloudSave() {
+      const modal = document.createElement('div');
+      modal.className = 'nick-modal-backdrop';
+      modal.id = 'cloudSaveModal';
+      modal.innerHTML =
+        '<div class="nick-modal-card" style="max-width:440px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+            '<div style="font-size:16px;font-weight:900;color:#6ee7b7;">☁️ 데이터 이전 (PC ↔ 폰)</div>' +
+            '<button type="button" id="cloudCloseBtn" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>' +
+          '</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">' +
+            '닉네임과 비밀번호(PIN)로 내 장비·인벤토리·프리셋·보스코인·내실·칭호를 서버에 저장하고, 다른 기기에서 그대로 불러올 수 있어요.' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">' +
+            '<input id="cloudNickInput" type="text" maxlength="16" placeholder="닉네임 입력 (예: 야동)" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.85);color:#fff;font-size:13px;" />' +
+            '<input id="cloudPinInput" type="password" inputmode="numeric" maxlength="20" placeholder="비밀번호(PIN) 4자리 이상" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.85);color:#fff;font-size:13px;" />' +
+          '</div>' +
+          '<div id="cloudStatusInfo" style="font-size:11px;color:#94a3b8;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 10px;margin-bottom:10px;min-height:34px;line-height:1.45;">확인 중...</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+            '<button type="button" id="cloudUploadBtn" style="padding:9px 8px;border-radius:8px;border:1px solid rgba(16,185,129,0.55);background:rgba(16,185,129,0.22);color:#6ee7b7;font-size:12px;font-weight:900;cursor:pointer;">☁️ 현재 기기 저장</button>' +
+            '<button type="button" id="cloudDownloadBtn" style="padding:9px 8px;border-radius:8px;border:1px solid rgba(56,189,248,0.55);background:rgba(56,189,248,0.22);color:#7dd3fc;font-size:12px;font-weight:900;cursor:pointer;">📥 서버에서 불러오기</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+
+      async function hashPin(pin) {
+        const raw = 'bangbum_pin_' + String(pin || '').trim();
+        try {
+          if (window.crypto && crypto.subtle && typeof TextEncoder !== 'undefined') {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (_) {}
+        let h = 2166136261;
+        for (let i = 0; i < raw.length; i++) {
+          h ^= raw.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'fb_' + (h >>> 0).toString(16);
+      }
+
+      async function fetchSavesMap() {
+        const { data, error } = await sb.from('maple_guild_event').select('state').eq('id', 94).maybeSingle();
+        if (error) throw error;
+        return (data && data.state && data.state.saves && typeof data.state.saves === 'object') ? data.state.saves : {};
+      }
+
+      let cachedSaves = null;
+      async function refreshPreview(forceFetch) {
+        const infoEl = document.getElementById('cloudStatusInfo');
+        const nick = (document.getElementById('cloudNickInput')?.value || '').trim();
+        if (!infoEl) return;
+        if (forceFetch || !cachedSaves) {
+          infoEl.textContent = '서버 저장 기록 확인 중...';
+          try { cachedSaves = await fetchSavesMap(); } catch (_) { infoEl.textContent = '⚠️ 서버 연결을 확인해 주세요.'; return; }
+        }
+        if (!nick || nick === '익명') {
+          infoEl.textContent = '닉네임을 입력하면 저장 여부를 확인할 수 있어요.';
+          return;
+        }
+        const rec = cachedSaves[nick];
+        if (!rec) {
+          infoEl.innerHTML = '💡 <b>' + escHtml(nick) + '</b> 닉네임으로 저장된 기록이 아직 없어요.<br>현재 기기에서 먼저 [☁️ 현재 기기 저장]을 눌러주세요.';
+          return;
+        }
+        const d = rec.updatedAt ? new Date(rec.updatedAt).toLocaleString('ko-KR') : '-';
+        const sum = rec.summary || {};
+        infoEl.innerHTML = '✅ <b>' + escHtml(nick) + '</b> 서버 저장본 있음!<br>마지막 저장: ' + escHtml(d) + ' · 보스코인 ' + Number(sum.coins || 0) + '개 · 장비 ' + Number(sum.gearCount || 0) + '개';
+      }
+
+      document.getElementById('cloudSaveBtn')?.addEventListener('click', () => {
+        const nickEl = document.getElementById('cloudNickInput');
+        const pinEl = document.getElementById('cloudPinInput');
+        if (nickEl) {
+          const cur = (savedNick || '').trim();
+          nickEl.value = (cur && cur !== '익명') ? cur : '';
+        }
+        if (pinEl) pinEl.value = '';
+        modal.classList.add('open');
+        refreshPreview(true);
+      });
+      document.getElementById('cloudCloseBtn')?.addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+      document.getElementById('cloudNickInput')?.addEventListener('input', () => refreshPreview(false));
+
+      document.getElementById('cloudUploadBtn')?.addEventListener('click', async () => {
+        const nick = (document.getElementById('cloudNickInput')?.value || '').trim();
+        const pin = (document.getElementById('cloudPinInput')?.value || '').trim();
+        const infoEl = document.getElementById('cloudStatusInfo');
+        if (!nick || nick === '익명') { alert('닉네임을 먼저 입력해 주세요!'); return; }
+        if (pin.length < 4) { alert('비밀번호(PIN)를 4자리 이상 입력해 주세요!'); return; }
+        if (infoEl) infoEl.textContent = '서버에 저장하는 중...';
+        try {
+          const saves = await fetchSavesMap();
+          const pinHash = await hashPin(pin);
+          if (saves[nick] && saves[nick].pinHash && saves[nick].pinHash !== pinHash) {
+            if (infoEl) infoEl.textContent = '❌ 기존에 설정한 비밀번호(PIN)와 다릅니다!';
+            alert('❌ 기존에 설정한 비밀번호(PIN)와 달라서 덮어쓸 수 없습니다.');
+            return;
+          }
+          const payload = {};
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('maple_') && k !== 'maple_coop_raid_save_v1') {
+              payload[k] = localStorage.getItem(k);
+            }
+          }
+          payload[KEY_SCROLL_NICK] = nick;
+          saves[nick] = {
+            pinHash: pinHash,
+            updatedAt: Date.now(),
+            summary: {
+              coins: Number(bossCoins || 0),
+              gearCount: Array.isArray(gearInventory) ? gearInventory.length : 0
+            },
+            data: payload
+          };
+          const { error } = await sb.from('maple_guild_event').upsert({ id: 94, state: { saves }, updated_at: new Date().toISOString() });
+          if (error) throw error;
+          cachedSaves = saves;
+          if (infoEl) infoEl.innerHTML = '✅ <b>' + escHtml(nick) + '</b> 저장 완료! 이제 다른 기기에서 같은 닉네임과 PIN으로 불러올 수 있어요.';
+        } catch (err) {
+          if (infoEl) infoEl.textContent = '❌ 저장 실패: ' + (err && err.message ? err.message : '오류');
+        }
+      });
+
+      document.getElementById('cloudDownloadBtn')?.addEventListener('click', async () => {
+        const nick = (document.getElementById('cloudNickInput')?.value || '').trim();
+        const pin = (document.getElementById('cloudPinInput')?.value || '').trim();
+        const infoEl = document.getElementById('cloudStatusInfo');
+        if (!nick || nick === '익명') { alert('불러올 닉네임을 입력해 주세요!'); return; }
+        if (pin.length < 4) { alert('비밀번호(PIN)를 4자리 이상 입력해 주세요!'); return; }
+        if (infoEl) infoEl.textContent = '서버에서 확인하는 중...';
+        try {
+          const saves = await fetchSavesMap();
+          const rec = saves[nick];
+          if (!rec || !rec.data) {
+            if (infoEl) infoEl.textContent = '❌ 해당 닉네임으로 저장된 데이터가 없습니다.';
+            alert('❌ 해당 닉네임으로 저장된 데이터가 없습니다.');
+            return;
+          }
+          const pinHash = await hashPin(pin);
+          if (rec.pinHash && rec.pinHash !== pinHash) {
+            if (infoEl) infoEl.textContent = '❌ 비밀번호(PIN)가 일치하지 않습니다!';
+            alert('❌ 비밀번호(PIN)가 일치하지 않습니다!');
+            return;
+          }
+          if (!confirm('⚠️ 현재 기기의 데이터가 [' + nick + '] 서버 저장본으로 교체됩니다. 불러올까요?')) {
+            refreshPreview(false);
+            return;
+          }
+          const toRemove = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('maple_')) toRemove.push(k);
+          }
+          toRemove.forEach(k => localStorage.removeItem(k));
+          Object.keys(rec.data).forEach(k => {
+            if (rec.data[k] !== null && rec.data[k] !== undefined) {
+              localStorage.setItem(k, String(rec.data[k]));
+            }
+          });
+          localStorage.setItem(KEY_SCROLL_NICK, nick);
+          alert('✅ [' + nick + '] 데이터 불러오기 완료! 페이지를 새로고침합니다.');
+          location.reload();
+        } catch (err) {
+          if (infoEl) infoEl.textContent = '❌ 불러오기 실패: ' + (err && err.message ? err.message : '오류');
+        }
+      });
     })();
 
     syncCoopGateUI();

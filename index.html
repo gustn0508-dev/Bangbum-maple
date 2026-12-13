@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140105';
+  var APP_VER = '202612140110';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -10074,7 +10074,7 @@
         if (vlInviteLeft <= 0) {
           clearInterval(vlInviteTimerId);
           vlInviteTimerId = null;
-          vlInviteDismissedUntil = Date.now() + 60000;
+          vlInviteDismissedUntil = Date.now() + 600000;
           vlInviteModalEl.classList.remove('open');
           if (curCoopBoss === 'arkarium' && Object.keys(coopParty).length === 0) {
             curCoopBoss = 'vonleon';
@@ -10105,7 +10105,9 @@
       const canStart = currentOnlineCount >= 3 && !inCd;
       const canHit = (coopActive && !inCd && !coopKilled) || canStart;
 
-      if (canStart && !coopActive && !coopKilled && now > vlInviteDismissedUntil) {
+      const onScrollTab = !!document.getElementById('tab-scroll')?.classList.contains('active');
+      const isEnhancing = !!(typeof curItem !== 'undefined' && curItem && curItem.used > 0 && curItem.used < curItem.slots && !curItem.destroyed);
+      if (canStart && !coopActive && !coopKilled && now > vlInviteDismissedUntil && !onScrollTab && !isEnhancing) {
         openVonLeonInviteModal();
       }
       if (coopCallBannerEl) coopCallBannerEl.style.display = (coopActive || canStart) && !coopKilled && !inCd ? 'flex' : 'none';
@@ -10644,7 +10646,7 @@
     if (vlDeclineBtnEl && vlInviteModalEl) {
       vlDeclineBtnEl.addEventListener('click', () => {
         if (vlInviteTimerId) { clearInterval(vlInviteTimerId); vlInviteTimerId = null; }
-        vlInviteDismissedUntil = Date.now() + 60000;
+        vlInviteDismissedUntil = Date.now() + 600000;
         vlInviteModalEl.classList.remove('open');
       });
     }

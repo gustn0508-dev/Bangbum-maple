@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131010';
+  var APP_VER = '202612131012';
   function checkVer(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -5407,7 +5407,7 @@
   const KEY_GUILD_EVENT = 'maple_scroll_guild_event_v1';
   const evAdminPanelEl = document.getElementById('evAdminPanel');
   const evGuestNoticeEl = document.getElementById('evGuestNotice');
-  const ADMIN_NICKS = ['야동'];
+  const ADMIN_NICKS = ['야동', '신짱구'];
   function isEventAdmin() {
     return ADMIN_NICKS.includes((savedNick || '').trim());
   }

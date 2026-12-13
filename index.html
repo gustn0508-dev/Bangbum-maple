@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140000';
+  var APP_VER = '202612140005';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -5244,6 +5244,7 @@
               '<span style="color:#6ee7b7;">1셋 크확+5%</span>' +
               (vlCnt >= 2 ? ' · <span style="color:#6ee7b7;">2셋 보공+5%</span>' : '') +
               (vlCnt >= 3 ? ' · <span style="color:#6ee7b7;">3셋 크뎀+5%</span>' : '') +
+              (vlCnt >= 4 ? ' · <span style="color:#6ee7b7;">4셋 방무+5%</span>' : '') +
             '</div>'
           : '';
         gearTotalBoxEl.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;">' + lines.join('') + '</div>' + vlSetHtml;
@@ -10576,9 +10577,9 @@
           coopBossArmorNextAt = nowB + 20000;
         }
         if (nowB < coopBossArmorUntil) {
-          const hasIgnoreDef = (nowB < coopShipActiveUntil && coopUltActiveId === 'shadow_partner');
+          const ignoreDefPct = ((nowB < coopShipActiveUntil && coopUltActiveId === 'shadow_partner') ? 0.25 : 0) + (vlSetCoop >= 4 ? 0.05 : 0);
           const baseRed = curCoopBoss === 'arkarium' ? (curCoopDiff === 'chaos' ? 0.35 : 0.40) : 0.50;
-          const defFactor = hasIgnoreDef ? (baseRed + (1 - baseRed) * 0.25) : baseRed;
+          const defFactor = Math.min(1, baseRed + (1 - baseRed) * Math.min(1, ignoreDefPct));
           dmg = Math.round(dmg * defFactor);
         }
       }

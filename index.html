@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132310';
+  var APP_VER = '202612132320';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -9890,7 +9890,9 @@
       } catch (_) {}
       const bossCfg = COOP_BOSS_CONFIG[curCoopBoss] || COOP_BOSS_CONFIG.vonleon;
       const curDiffs = bossCfg.diffs;
-      const arkUnlocked = clearedBosses.includes('vonleon_chaos') || isRaidLeader(savedNick);
+      const myNickUnlock = (savedNick || '').trim();
+      const chaosMembers = (window.__firstClears && window.__firstClears.coop && window.__firstClears.coop.chaos && window.__firstClears.coop.chaos.members) || [];
+      const arkUnlocked = clearedBosses.includes('vonleon_chaos') || (myNickUnlock && chaosMembers.includes(myNickUnlock));
       if (coopArkTabBtnEl) {
         coopArkTabBtnEl.textContent = arkUnlocked ? '🪨 아카이럼 (해금됨)' : '🪨 아카이럼 🔒 (카반 격파)';
       }
@@ -10255,15 +10257,39 @@
         const btn = e.target.closest('[data-cboss]');
         if (!btn) return;
         const bKey = btn.dataset.cboss;
-        if (bKey === 'arkarium' && !clearedBosses.includes('vonleon_chaos') && !isRaidLeader(savedNick)) {
-          if (coopHintTextEl) coopHintTextEl.textContent = '🔒 카오스 반레온을 격파해야 아카이럼이 해금됩니다!';
+        const myNickChk = (savedNick || '').trim();
+        const chaosMemChk = (window.__firstClears && window.__firstClears.coop && window.__firstClears.coop.chaos && window.__firstClears.coop.chaos.members) || [];
+        const canArk = clearedBosses.includes('vonleon_chaos') || (myNickChk && chaosMemChk.includes(myNickChk));
+        if (bKey === 'arkarium' && !canArk) {
+          if (coopHintTextEl) coopHintTextEl.textContent = '🔒 카오스 반레온을 직접 격파한 유저만 아카이럼에 입장할 수 있어요!';
           return;
         }
+        if (!window.__coopBossStates) window.__coopBossStates = {};
+        window.__coopBossStates[curCoopBoss] = {
+          diff: curCoopDiff, hp: coopHp, active: coopActive, killed: coopKilled,
+          raidEndAt: coopRaidEndAt, cooldownUntil: coopCooldownUntil,
+          contrib: Object.assign({}, coopContrib), party: Object.assign({}, coopParty)
+        };
         curCoopBoss = bKey;
-        curCoopDiff = 'easy';
-        coopActive = false;
-        coopKilled = false;
-        coopHp = getCoopMaxHp();
+        const prevS = window.__coopBossStates[curCoopBoss];
+        if (prevS) {
+          curCoopDiff = prevS.diff || 'easy';
+          coopHp = prevS.hp;
+          coopActive = prevS.active;
+          coopKilled = prevS.killed;
+          coopRaidEndAt = prevS.raidEndAt;
+          coopCooldownUntil = prevS.cooldownUntil || 0;
+          coopContrib = prevS.contrib || {};
+          coopParty = prevS.party || {};
+        } else {
+          curCoopDiff = 'easy';
+          coopActive = false;
+          coopKilled = false;
+          coopHp = getCoopMaxHp();
+          coopCooldownUntil = 0;
+          coopContrib = {};
+          coopParty = {};
+        }
         coopBossArmorUntil = 0; coopBossArmorNextAt = 0;
         coopCrackWarnUntil = 0; coopCrackNextAt = 0; coopPriestHp = 0; coopPriestSpawned = false;
         renderCoopRaidUI();

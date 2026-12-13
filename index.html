@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131600';
+  var APP_VER = '202612131610';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg) {
     if (patchTimer) return;
@@ -2086,6 +2086,7 @@
               <button class="eq-slot" data-eq="friends"><img src="items/friends.png" alt=""><span>판프</span></button>
               <button class="eq-slot" data-eq="ravana_helm"><img src="items/ravana_helm.png" alt=""><span>라바나투구</span></button>
               <button class="eq-slot" data-eq="czhelm"><img src="items/czhelm.png" alt=""><span>카자투</span></button>
+              <button class="eq-slot" data-eq="spiegel_neck"><img src="items/spiegel_neck.png" alt=""><span>슈피겔만</span></button>
               <button class="eq-slot" data-eq="chtp"><img src="items/chtp.png" alt=""><span>카혼목</span></button>
               <button class="eq-slot" data-eq="anego"><img src="items/anego.png" alt=""><span>여두목</span></button>
               <button class="eq-slot" data-eq="alch_ring"><img src="items/alch_ring.png" alt=""><span>[반지]연금</span></button>
@@ -2764,6 +2765,10 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.5);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fcd34d;font-size:13.5px;margin-bottom:5px;">🏅 패치노트 v1.6 (기본 목걸이 '슈피겔만의 목걸이' 출시)</div>
+          • <b>🏅 슈피겔만의 목걸이</b>: 기본 해금 펜던트(올스탯 +1 · 업횟 3) 출시! 마노~다일 스타터 드랍 풀에도 포함!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(110,231,183,0.5);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">👹 패치노트 v1.5 (라바나·투구 추가 · 드래곤 무기 드랍 · 추옵 개편)</div>
           • <b>👹 신규 보스 라바나 (145만)</b>: 다일과 알리샤르 사이에 추가! 전용 투구 <b>라바나의 투구</b>(올스탯 +18 · 7업) 드랍<br>
@@ -3465,6 +3470,7 @@
     friends:    { name: '판타스틱 프렌즈 팔찌',       img: 'items/friends.png',    req: 'REQ LEV : 105 · 장갑',   mainStat: '공격력', slots: 5,  base: { STR: 6, DEX: 6, INT: 6, LUK: 6, 공격력: 1, 마력: 1, 물리방어력: 45, 마법방어력: 45 } },
     ravana_helm: { name: '라바나의 투구',            img: 'items/ravana_helm.png', req: 'REQ LEV : 70 · 모자',    mainStat: 'STR',    slots: 7,  base: { STR: 18, DEX: 18, INT: 18, LUK: 18, 물리방어력: 100, 마법방어력: 100, 명중률: 10, 회피율: 10, 이동속도: 5, 점프력: 2 } },
     czhelm:     { name: '카오스 자쿰의 투구',         img: 'items/czhelm.png',     req: 'REQ LEV : 100 · 모자',   mainStat: 'DEX',    slots: 10, base: { STR: 21, DEX: 21, INT: 21, LUK: 21, 물리방어력: 180, 마법방어력: 180, 명중률: 35, 회피율: 35 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
+    spiegel_neck: { name: '슈피겔만의 목걸이',       img: 'items/spiegel_neck.png', req: 'REQ LEV : 30 · 펜던트', mainStat: 'STR', slots: 3, base: { STR: 1, DEX: 1, INT: 1, LUK: 1, 물리방어력: 27, 마법방어력: 27 } },
     chtp:       { name: '카오스 혼테일 목걸이 (알작)', img: 'items/chtp.png',      req: 'REQ LEV : 120 · 펜던트 (드래곤의 돌 1작)', mainStat: 'STR', slots: 3, presetSuccess: 1, presetUsed: 1, base: { STR: 25, DEX: 25, INT: 25, LUK: 25, 공격력: 2, 마력: 2, 물리방어력: 280, 마법방어력: 280, 회피율: 47 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     anego:      { name: '여두목의 목걸이',            img: 'items/anego.png',     req: 'REQ LEV : 100 · 펜던트', mainStat: 'STR', slots: 3, base: { STR: 10, DEX: 10, INT: 10, LUK: 10 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     alch_ring:  { name: '[반지] 연금술사의 반지',     img: 'items/alch_ring.png', req: 'REQ LEV : 50 · 반지',    mainStat: 'STR', slots: 1, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
@@ -4508,7 +4514,7 @@
     if (!t) return 'weapon';
     if (t.isWeapon) return 'weapon';
     if (eqKey === 'czhelm' || eqKey === 'ravana_helm') return 'hat';
-    if (eqKey === 'chtp' || eqKey === 'anego') return 'pendant';
+    if (eqKey === 'chtp' || eqKey === 'anego' || eqKey === 'spiegel_neck') return 'pendant';
     if (eqKey === 'alch_ring' || eqKey === 'ifia_ring') return 'ring';
     if (eqKey === 'altair_ear' || eqKey === 'ifia_ear') return 'ear';
     if (eqKey === 'white_belt' || eqKey === 'blue_belt' || eqKey === 'black_belt' || eqKey === 'vl_belt') return 'belt';
@@ -5205,7 +5211,7 @@
     return kept;
   }
 
-  const JOB_RANKED_ACC_KEYS = ['friends', 'ravana_helm', 'czhelm', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_crack', 'eye_pap', 'eye_blackbean', 'face_ice', 'slime_shoes'];
+  const JOB_RANKED_ACC_KEYS = ['friends', 'ravana_helm', 'czhelm', 'spiegel_neck', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_crack', 'eye_pap', 'eye_blackbean', 'face_ice', 'slime_shoes'];
   function isJobRankedBossAcc(eqKey) {
     return JOB_RANKED_ACC_KEYS.indexOf(eqKey) >= 0;
   }
@@ -6166,7 +6172,7 @@
   }
 
   function rollBossDrop(bossKey) {
-    const starterPool = ['goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua', 'face_ice'];
+    const starterPool = ['goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua', 'face_ice', 'spiegel_neck'];
     let pool = starterPool;
     let statTier = 'low';
     let atkTier = 'low';

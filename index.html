@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131955';
+  var APP_VER = '202612132000';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2885,7 +2885,7 @@
           <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">⚡ 패치노트 v1.23 (최단 클리어 타임어택 기록 추가)</div>
           • <b>⚡ 자쿰+ 최단 클리어</b>: 자쿰·혼테일·핑크빈·블랙빈 <b>서버 최단 클리어 시간(초)</b> 실시간 갱신 &amp; 경신 시 칭호+50코인!<br>
           • <b>⚡ 반레온 최단 클리어 파티</b>: 초급·중급·하드·카오스별 <b>최초/최단 클리어 파티</b> 영구 기록 (칭호+50코인)!<br>
-          • <b>🪙 반레온 보스 코인 수급</b>: 초급 +2 · 중급 +3 · 하드 +4 · 카오스 +6 보스 코인 매 클리어 지급!
+          • <b>🪙 반레온 딜량 순위별 보스코인 차등 지급</b>: 초급(4·3·2·1) · 중급(5·4·3·2) · 하드(6·5·4·3) · 카오스(8·6·5·4) 딜량 순위별 차등 수급!
         </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.7);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">👑 패치노트 v1.22 (최초 클리어 명예의 전당 &amp; 칭호·50코인)</div>
@@ -9546,10 +9546,22 @@
         const vlPick = vlPool[Math.floor(Math.random() * vlPool.length)];
         bossDrops[vlPick] = (bossDrops[vlPick] || 0) + 1;
         localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
-        const vlCoinReward = { easy: 2, normal: 3, hard: 4, chaos: 6 }[curCoopDiff] || 2;
-        bossCoins += vlCoinReward;
-        localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
-        updateCoinBadge();
+        const sortedDmgParty = Object.entries(coopParty).sort((a, b) => ((b[1] && b[1].dmg) || 0) - ((a[1] && a[1].dmg) || 0));
+        const myCoopRankIdx = sortedDmgParty.findIndex(e => e[0] === myNick);
+        const myRankNum = myCoopRankIdx >= 0 ? (myCoopRankIdx + 1) : sortedDmgParty.length + 1;
+        const myDealVal = (coopParty[myNick] && coopParty[myNick].dmg) || 0;
+        const vlTierTable = {
+          easy: [4, 3, 2, 1],
+          normal: [5, 4, 3, 2],
+          hard: [6, 5, 4, 3],
+          chaos: [8, 6, 5, 4]
+        }[curCoopDiff] || [4, 3, 2, 1];
+        const vlCoinReward = myDealVal > 0 ? (vlTierTable[Math.min(3, myRankNum - 1)] || 1) : 0;
+        if (vlCoinReward > 0) {
+          bossCoins += vlCoinReward;
+          localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+          updateCoinBadge();
+        }
         if (!clearedBosses.includes('vonleon')) {
           clearedBosses.push('vonleon');
           localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
@@ -9678,10 +9690,10 @@
           coopHp = getCoopMaxHp();
           coopKilled = false;
           coopActive = false;
-          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + diffMeta.label + ' 클리어! (+🪙' + vlCoinReward + '코인) ▶ 다음 [' + COOP_DIFFS[nextDiff].label + '] 바로 도전 가능!';
+          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + diffMeta.label + ' 클리어! (딜 ' + myRankNum + '위 +🪙' + vlCoinReward + '코인) ▶ [' + COOP_DIFFS[nextDiff].label + '] 바로 도전!';
         } else {
           curCoopDiff = 'easy';
-          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 카오스 반레온 완전 정복! (+🪙' + vlCoinReward + '코인 · 5분 쿨타임 후 재도전)';
+          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 카오스 반레온 완전 정복! (딜 ' + myRankNum + '위 +🪙' + vlCoinReward + '코인 · 5분 쿨타임)';
         }
       }
       renderCoopRaidUI();

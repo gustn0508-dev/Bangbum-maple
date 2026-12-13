@@ -563,6 +563,50 @@
     box-shadow: 0 4px 12px rgba(245, 185, 53, 0.28);
   }
 
+  .tab-btn-event {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(245, 158, 11, 0.16));
+    border-color: rgba(196, 181, 253, 0.45);
+    color: #ede9fe;
+    position: relative;
+  }
+  .tab-btn-event.active {
+    background: linear-gradient(135deg, #f59e0b, #d946ef);
+    border-color: #fde68a;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    box-shadow: 0 4px 16px rgba(217, 70, 239, 0.35);
+  }
+
+  .ev-sub-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    background: #130e0a;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 12px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+  }
+  .ev-sub-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 9px 4px;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .ev-sub-btn.active {
+    background: linear-gradient(135deg, #f5b935, #d97706);
+    color: #241407;
+    font-weight: 900;
+    box-shadow: 0 2px 10px rgba(245, 185, 53, 0.32);
+  }
+
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
 
@@ -1838,7 +1882,7 @@
     <button class="tab-btn" data-tab="avatar">🎒 내 아바타</button>
     <button class="tab-btn" data-tab="jobrank">🏆 직업 랭킹</button>
     <button class="tab-btn" data-tab="raid">⚔️ 보스 레이드</button>
-    <button class="tab-btn" data-tab="event">🎉 길드 이벤트</button>
+    <button class="tab-btn tab-btn-event" data-tab="event">🎉 길드 이벤트</button>
     <button class="tab-btn" data-tab="rates">📊 확률표</button>
     <button class="tab-btn" data-tab="patchnotes">📢 패치노트</button>
     <button class="tab-btn" data-tab="roulette">🪙 메소 룰렛</button>
@@ -2210,11 +2254,12 @@
     </section>
   </div>
 
-  <!-- ══ 6. 길드 이벤트 탭 (작 대회 + 몬스터 경마) ══ -->
+  <!-- ══ 6. 길드 이벤트 탭 (작 대회 + 몬스터 경마 + 코인 핀볼) ══ -->
   <div class="tab-pane" id="tab-event">
-    <div style="display:flex;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-primary" id="evSubScrollBtn" style="flex:1;padding:9px 8px;font-size:13px;">📜 지정 장비 작 대회</button>
-      <button type="button" class="btn-secondary" id="evSubRaceBtn" style="flex:1;padding:9px 8px;font-size:13px;">🐎 몬스터 경마 배팅</button>
+    <div class="ev-sub-nav">
+      <button type="button" class="ev-sub-btn active" id="evSubScrollBtn">📜 작 대회</button>
+      <button type="button" class="ev-sub-btn" id="evSubRaceBtn">🐎 몬스터 경마</button>
+      <button type="button" class="ev-sub-btn" id="evSubPinballBtn">🔮 코인 핀볼</button>
     </div>
 
     <div id="evScrollPanel">
@@ -2329,6 +2374,40 @@
         <div class="history-list" id="raceBettorList" style="max-height:220px;"></div>
       </section>
     </div>
+
+    <div id="evPinballPanel" style="display:none;">
+      <section class="card">
+        <div class="card-title"><span>🔮 보스 코인 핀볼 (최대 10배 잭팟!)</span></div>
+        <div style="text-align:center;margin-bottom:8px;">
+          <canvas id="pinballCanvas" width="330" height="430" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border-radius:14px;border:2px solid #5b4682;background:radial-gradient(circle at 50% 15%, #23183d, #0f0b18);box-shadow:0 8px 24px rgba(0,0,0,0.45);"></canvas>
+        </div>
+
+        <div id="pbResultBanner" style="display:none;margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,216,117,0.14);border:1px solid rgba(255,216,117,0.45);font-size:13px;font-weight:800;color:#ffd875;text-align:center;"></div>
+
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px;">
+            <span style="color:#c4b5fd;font-weight:800;">🎯 발사 위치 조절 (좌 ↔ 우)</span>
+            <span id="pbDropPosText" style="color:var(--gold-bright);font-weight:800;">중앙 (50%)</span>
+          </div>
+          <input type="range" id="pbDropRange" min="12" max="88" value="50" style="width:100%;accent-color:#f5b935;margin-bottom:8px;" />
+
+          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px;">
+            <button type="button" class="btn-secondary pb-amt-btn" data-amt="0" style="padding:6px 9px;font-size:11.5px;">0개(무료)</button>
+            <button type="button" class="btn-secondary pb-amt-btn" data-amt="5" style="padding:6px 9px;font-size:11.5px;">5🪙</button>
+            <button type="button" class="btn-secondary pb-amt-btn" data-amt="10" style="padding:6px 9px;font-size:11.5px;">10🪙</button>
+            <button type="button" class="btn-secondary pb-amt-btn" data-amt="20" style="padding:6px 9px;font-size:11.5px;">20🪙</button>
+            <button type="button" class="btn-secondary pb-amt-btn" data-amt="50" style="padding:6px 9px;font-size:11.5px;">50🪙</button>
+            <input type="number" id="pbBetInput" class="input" min="0" max="99999" value="5" style="width:66px;padding:5px 7px;font-size:12px;text-align:center;" />
+          </div>
+          <button type="button" class="btn-primary" id="pbLaunchBtn" style="width:100%;padding:10px;font-size:13.5px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;">🔮 구슬 발사하기!</button>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:12px;">
+        <div class="card-title"><span>⚡ 길드원 최근 핀볼 결과</span></div>
+        <div class="history-list" id="pbLogList" style="max-height:200px;"></div>
+      </section>
+    </div>
   </div>
 
   <!-- ══ 7. 보스·주문서 확률표 탭 ══ -->
@@ -2382,7 +2461,12 @@
       <div class="card-title"><span>📢 떡잎방범대 지작 랭킹쇼 전체 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.65;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
         <div style="background:#1c1510;border:1px solid rgba(110,231,183,0.4);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.5 · 6레인 몬스터 경마 배팅 (최신)</div>
+          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.6 · 코인 핀볼 & 길드 이벤트 UI 개편 (최신)</div>
+          • <b>🔮 보스 코인 핀볼</b>: <code>🎉 길드 이벤트</code> 탭에 물리 엔진 핀볼 추가! (0코인 무료 연습 ~ 보스 코인 배팅, 중앙 <b>10배 잭팟!</b>)<br>
+          • <b>✨ 길드 이벤트 버튼 개편</b>: 상단 <code>🎉 길드 이벤트</code> 버튼 및 3종 게임 선택 바를 세련된 스타일로 업그레이드!
+        </div>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#ffd875;font-size:13.5px;margin-bottom:4px;">🐎 v1.5 · 6레인 몬스터 경마 배팅</div>
           • <b>🐌🍄 달팽이·버섯 6레인 경마</b>: <code>🎉 길드 이벤트</code> 탭에 <b>초록·빨간·파란 달팽이 + 주황·파란·초록버섯</b> 6레인 실시간 경마 추가!<br>
           • <b>보스 코인 배팅 & 무료 응원</b>: <b>0코인 무료 응원</b>부터 보스 코인 배팅까지 자유롭게 참여 가능! 1등 적중 시 <b>최소 3배 ~ 총 상금 팟 분배</b>!
         </div>
@@ -2443,10 +2527,10 @@
     <h2 id="welcomeModalTitle" style="margin-bottom:6px;">🍁 환영합니다!</h2>
     <p id="welcomeModalSub" style="font-size:14px;font-weight:800;color:var(--gold-bright);margin-bottom:10px;">오늘의 지작 아이템은 ?!?!?!</p>
     <div style="text-align:left;background:rgba(0,0,0,0.32);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:14px;font-size:11.5px;line-height:1.5;color:#e8dfd2;max-height:185px;overflow-y:auto;">
-      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.5 패치노트 (최신)</div>
-      • <b>🐌🍄 6레인 몬스터 경마</b>: <code>🎉 길드 이벤트</code> 탭에서 초록·빨간·파란 달팽이 + 주황·파란·초록버섯 실시간 경주 오픈!<br>
-      • <b>보스 코인 배팅 & 0코인 응원</b>: 코인을 걸어 대박을 노리거나 0코인으로 가볍게 응원 참여 가능!<br>
-      • <b>여신의 팔찌 장마 & 주문서 도트</b>: 장갑 마력 10%·60% 및 실제 메이플 주문서 도트 적용!
+      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.6 패치노트 (최신)</div>
+      • <b>🔮 코인 핀볼 추가</b>: <code>🎉 길드 이벤트</code> 탭에서 발사 위치를 조절해 최대 <b>10배 잭팟</b>을 노리는 핀볼 오픈!<br>
+      • <b>🐌🍄 6레인 몬스터 경마</b>: 초록·빨간·파란 달팽이 + 주황·파란·초록버섯 실시간 경주 & 보스 코인 배팅!<br>
+      • <b>세련된 이벤트 UI</b>: 길드 이벤트 버튼과 3종 미니게임 전환 바 업그레이드!
     </div>
     <button type="button" class="nick-modal-start" id="welcomeModalClose">가즈아! 🔥</button>
   </div>
@@ -6041,8 +6125,10 @@
 
   const evSubScrollBtnEl = document.getElementById('evSubScrollBtn');
   const evSubRaceBtnEl = document.getElementById('evSubRaceBtn');
+  const evSubPinballBtnEl = document.getElementById('evSubPinballBtn');
   const evScrollPanelEl = document.getElementById('evScrollPanel');
   const evRacePanelEl = document.getElementById('evRacePanel');
+  const evPinballPanelEl = document.getElementById('evPinballPanel');
   const raceAdminPanelEl = document.getElementById('raceAdminPanel');
   const raceGuestNoticeEl = document.getElementById('raceGuestNotice');
   const raceOpenBtnEl = document.getElementById('raceOpenBtn');
@@ -6061,14 +6147,17 @@
   const raceBettorListEl = document.getElementById('raceBettorList');
 
   function setEvSubTab(which) {
-    const isRace = which === 'race';
-    if (evSubScrollBtnEl) evSubScrollBtnEl.className = isRace ? 'btn-secondary' : 'btn-primary';
-    if (evSubRaceBtnEl) evSubRaceBtnEl.className = isRace ? 'btn-primary' : 'btn-secondary';
-    if (evScrollPanelEl) evScrollPanelEl.style.display = isRace ? 'none' : '';
-    if (evRacePanelEl) evRacePanelEl.style.display = isRace ? '' : 'none';
+    if (evSubScrollBtnEl) evSubScrollBtnEl.classList.toggle('active', which === 'scroll');
+    if (evSubRaceBtnEl) evSubRaceBtnEl.classList.toggle('active', which === 'race');
+    if (evSubPinballBtnEl) evSubPinballBtnEl.classList.toggle('active', which === 'pinball');
+    if (evScrollPanelEl) evScrollPanelEl.style.display = which === 'scroll' ? '' : 'none';
+    if (evRacePanelEl) evRacePanelEl.style.display = which === 'race' ? '' : 'none';
+    if (evPinballPanelEl) evPinballPanelEl.style.display = which === 'pinball' ? '' : 'none';
+    if (which === 'pinball' && typeof drawPinballBoard === 'function') drawPinballBoard();
   }
   if (evSubScrollBtnEl) evSubScrollBtnEl.addEventListener('click', () => setEvSubTab('scroll'));
   if (evSubRaceBtnEl) evSubRaceBtnEl.addEventListener('click', () => setEvSubTab('race'));
+  if (evSubPinballBtnEl) evSubPinballBtnEl.addEventListener('click', () => setEvSubTab('pinball'));
 
   let raceState = loadJSON(KEY_RACE_STATE, {
     roundId: 0,
@@ -6500,6 +6589,277 @@
   renderRacePickersAndBets();
   renderRaceFrame();
 
+  /* ── 🔮 길드 이벤트 · 보스 코인 핀볼 ── */
+  const pbCanvas = document.getElementById('pinballCanvas');
+  const pbCtx = pbCanvas ? pbCanvas.getContext('2d') : null;
+  const pbDropRangeEl = document.getElementById('pbDropRange');
+  const pbDropPosTextEl = document.getElementById('pbDropPosText');
+  const pbBetInputEl = document.getElementById('pbBetInput');
+  const pbLaunchBtnEl = document.getElementById('pbLaunchBtn');
+  const pbResultBannerEl = document.getElementById('pbResultBanner');
+  const pbLogListEl = document.getElementById('pbLogList');
+
+  const KEY_PB_LOGS = 'maple_scroll_pb_logs_v1';
+  let pbLogs = loadJSON(KEY_PB_LOGS, []);
+  if (!Array.isArray(pbLogs)) pbLogs = [];
+
+  const PB_SLOTS = [
+    { mult: 0,   label: '0x',   color: '#475569' },
+    { mult: 1.5, label: '1.5x', color: '#3b82f6' },
+    { mult: 0.5, label: '0.5x', color: '#64748b' },
+    { mult: 10,  label: '10x👑', color: '#f59e0b' },
+    { mult: 0.5, label: '0.5x', color: '#64748b' },
+    { mult: 1.5, label: '1.5x', color: '#3b82f6' },
+    { mult: 0,   label: '0x',   color: '#475569' }
+  ];
+
+  const pbPegs = [];
+  if (pbCanvas) {
+    const W = pbCanvas.width;
+    // 7 rows of staggered pegs
+    for (let row = 0; row < 7; row++) {
+      const cols = row % 2 === 0 ? 7 : 6;
+      const y = 86 + row * 38;
+      const spacing = 42;
+      const startX = W / 2 - ((cols - 1) * spacing) / 2;
+      for (let c = 0; c < cols; c++) {
+        pbPegs.push({ x: startX + c * spacing, y, r: 5.5, isBumper: false, flash: 0 });
+      }
+    }
+    // 3 bouncy bonus bumpers in mid-board
+    pbPegs.push({ x: 85,  y: 185, r: 12, isBumper: true, flash: 0, color: '#ec4899' });
+    pbPegs.push({ x: 245, y: 185, r: 12, isBumper: true, flash: 0, color: '#ec4899' });
+    pbPegs.push({ x: 165, y: 260, r: 13, isBumper: true, flash: 0, color: '#10b981' });
+  }
+
+  let pbBall = null;
+  let pbAnimId = null;
+
+  function renderPbLogs() {
+    if (!pbLogListEl) return;
+    if (!pbLogs.length) {
+      pbLogListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px;">아직 핀볼 기록이 없어요. 첫 구슬을 쏴보세요!</div>';
+      return;
+    }
+    pbLogListEl.innerHTML = pbLogs.slice(0, 12).map(it =>
+      '<div class="history-row"><div><strong style="color:#ffd875;">' + escapeHtml(it.nick || '익명') + '</strong> · <span>' + escapeHtml(it.label || '') + '</span></div><span style="font-weight:800;color:' + (it.gain > 0 ? '#6ee7b7' : '#94a3b8') + ';">' + (it.bet > 0 ? (it.gain > 0 ? ('+' + it.gain + '🪙') : ('-' + it.bet + '🪙')) : '무료') + '</span></div>'
+    ).join('');
+  }
+  renderPbLogs();
+
+  function drawPinballBoard() {
+    if (!pbCtx || !pbCanvas) return;
+    const W = pbCanvas.width;
+    const H = pbCanvas.height;
+    pbCtx.clearRect(0, 0, W, H);
+
+    // Drop preview marker
+    const dropPct = pbDropRangeEl ? (parseInt(pbDropRangeEl.value, 10) || 50) : 50;
+    const dropX = (dropPct / 100) * W;
+    if (!pbBall) {
+      pbCtx.save();
+      pbCtx.strokeStyle = 'rgba(245,185,53,0.45)';
+      pbCtx.setLineDash([4, 4]);
+      pbCtx.beginPath();
+      pbCtx.moveTo(dropX, 26);
+      pbCtx.lineTo(dropX, 66);
+      pbCtx.stroke();
+      pbCtx.fillStyle = '#fde68a';
+      pbCtx.beginPath();
+      pbCtx.arc(dropX, 24, 7, 0, Math.PI * 2);
+      pbCtx.fill();
+      pbCtx.restore();
+    }
+
+    // Pegs & bumpers
+    pbPegs.forEach(p => {
+      if (p.flash > 0) p.flash -= 1;
+      pbCtx.save();
+      if (p.isBumper) {
+        pbCtx.fillStyle = p.flash > 0 ? '#ffffff' : p.color;
+        pbCtx.shadowColor = p.color;
+        pbCtx.shadowBlur = p.flash > 0 ? 18 : 8;
+        pbCtx.beginPath();
+        pbCtx.arc(p.x, p.y, p.r + (p.flash > 0 ? 2 : 0), 0, Math.PI * 2);
+        pbCtx.fill();
+        pbCtx.strokeStyle = '#fff';
+        pbCtx.lineWidth = 1.5;
+        pbCtx.stroke();
+      } else {
+        pbCtx.fillStyle = p.flash > 0 ? '#fde68a' : '#a78bfa';
+        pbCtx.shadowColor = '#8b5cf6';
+        pbCtx.shadowBlur = p.flash > 0 ? 12 : 4;
+        pbCtx.beginPath();
+        pbCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pbCtx.fill();
+      }
+      pbCtx.restore();
+    });
+
+    // Bottom 7 slots
+    const slotW = W / PB_SLOTS.length;
+    const slotY = H - 46;
+    PB_SLOTS.forEach((s, idx) => {
+      const sx = idx * slotW;
+      pbCtx.fillStyle = s.color;
+      pbCtx.globalAlpha = 0.85;
+      pbCtx.fillRect(sx + 2, slotY, slotW - 4, 40);
+      pbCtx.globalAlpha = 1;
+      pbCtx.strokeStyle = 'rgba(255,255,255,0.25)';
+      pbCtx.strokeRect(sx + 2, slotY, slotW - 4, 40);
+      pbCtx.fillStyle = '#ffffff';
+      pbCtx.font = 'bold 11.5px Jua, sans-serif';
+      pbCtx.textAlign = 'center';
+      pbCtx.fillText(s.label, sx + slotW / 2, slotY + 24);
+    });
+
+    // Active ball
+    if (pbBall) {
+      pbCtx.save();
+      pbCtx.fillStyle = '#ffd875';
+      pbCtx.shadowColor = '#f59e0b';
+      pbCtx.shadowBlur = 12;
+      pbCtx.beginPath();
+      pbCtx.arc(pbBall.x, pbBall.y, pbBall.r, 0, Math.PI * 2);
+      pbCtx.fill();
+      pbCtx.strokeStyle = '#ffffff';
+      pbCtx.lineWidth = 1.5;
+      pbCtx.stroke();
+      pbCtx.restore();
+    }
+  }
+  drawPinballBoard();
+
+  if (pbDropRangeEl) {
+    pbDropRangeEl.addEventListener('input', () => {
+      const v = parseInt(pbDropRangeEl.value, 10) || 50;
+      if (pbDropPosTextEl) pbDropPosTextEl.textContent = (v < 38 ? '왼쪽' : (v > 62 ? '오른쪽' : '중앙')) + ' (' + v + '%)';
+      drawPinballBoard();
+    });
+  }
+  document.querySelectorAll('.pb-amt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (pbBetInputEl) pbBetInputEl.value = btn.dataset.amt || '0';
+    });
+  });
+
+  function stepPinball() {
+    if (!pbBall || !pbCanvas) return;
+    const W = pbCanvas.width;
+    const H = pbCanvas.height;
+    const subSteps = 3;
+    for (let s = 0; s < subSteps; s++) {
+      pbBall.vy += 0.14;
+      pbBall.vx *= 0.996;
+      pbBall.x += pbBall.vx / subSteps;
+      pbBall.y += pbBall.vy / subSteps;
+
+      if (pbBall.x < pbBall.r + 4) {
+        pbBall.x = pbBall.r + 4;
+        pbBall.vx = Math.abs(pbBall.vx) * 0.78;
+      } else if (pbBall.x > W - pbBall.r - 4) {
+        pbBall.x = W - pbBall.r - 4;
+        pbBall.vx = -Math.abs(pbBall.vx) * 0.78;
+      }
+
+      pbPegs.forEach(p => {
+        const dx = pbBall.x - p.x;
+        const dy = pbBall.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = pbBall.r + p.r;
+        if (dist < minDist && dist > 0.001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          pbBall.x = p.x + nx * (minDist + 0.5);
+          pbBall.y = p.y + ny * (minDist + 0.5);
+          const dot = pbBall.vx * nx + pbBall.vy * ny;
+          const restitution = p.isBumper ? 1.15 : 0.72;
+          pbBall.vx = (pbBall.vx - 2 * dot * nx) * restitution + (Math.random() - 0.5) * 0.45;
+          pbBall.vy = (pbBall.vy - 2 * dot * ny) * restitution;
+          if (Math.abs(pbBall.vx) < 0.25 && Math.abs(pbBall.vy) < 0.4) {
+            pbBall.vx += (Math.random() < 0.5 ? -1.2 : 1.2);
+          }
+          p.flash = 8;
+          if (p.isBumper) playTick();
+        }
+      });
+    }
+
+    drawPinballBoard();
+
+    if (pbBall.y >= H - 46) {
+      const slotW = W / PB_SLOTS.length;
+      const idx = Math.max(0, Math.min(PB_SLOTS.length - 1, Math.floor(pbBall.x / slotW)));
+      const slot = PB_SLOTS[idx];
+      const bet = pbBall.bet;
+      const gain = bet > 0 ? Math.floor(bet * slot.mult) : 0;
+      pbBall = null;
+      if (pbLaunchBtnEl) pbLaunchBtnEl.disabled = false;
+
+      if (gain > 0) {
+        bossCoins += gain;
+        localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+        updateCoinBadge();
+      }
+      if (slot.mult >= 2) playWin();
+      else playTick();
+
+      if (pbResultBannerEl) {
+        pbResultBannerEl.style.display = '';
+        if (bet > 0) {
+          pbResultBannerEl.textContent = slot.mult >= 1
+            ? ('🎉 [' + slot.label + '] 당첨! +' + gain + '🪙 획득! (보유: ' + bossCoins + '개)')
+            : ('😢 [' + slot.label + '] ' + (gain > 0 ? ('+' + gain + '🪙 회수') : '꽝...') + ' (보유: ' + bossCoins + '개)');
+        } else {
+          pbResultBannerEl.textContent = '🔮 무료 연습 결과: [' + slot.label + '] 칸 도착!';
+        }
+      }
+
+      const logItem = {
+        nick: (savedNick || '익명').trim(),
+        label: slot.label,
+        bet,
+        gain,
+        time: nowStr()
+      };
+      pbLogs.unshift(logItem);
+      pbLogs = pbLogs.slice(0, 20);
+      localStorage.setItem(KEY_PB_LOGS, JSON.stringify(pbLogs));
+      renderPbLogs();
+      if (typeof window.__pushPinballLog === 'function') window.__pushPinballLog(pbLogs);
+      drawPinballBoard();
+      return;
+    }
+
+    pbAnimId = requestAnimationFrame(stepPinball);
+  }
+
+  if (pbLaunchBtnEl) {
+    pbLaunchBtnEl.addEventListener('click', () => {
+      if (pbBall || !pbCanvas) return;
+      const bet = Math.max(0, parseInt((pbBetInputEl && pbBetInputEl.value) || '0', 10) || 0);
+      if (bet > bossCoins) {
+        if (pbResultBannerEl) {
+          pbResultBannerEl.style.display = '';
+          pbResultBannerEl.textContent = '🪙 보스 코인이 부족해요! (보유: ' + bossCoins + '개)';
+        }
+        return;
+      }
+      if (bet > 0) {
+        bossCoins -= bet;
+        localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+        updateCoinBadge();
+      }
+      if (pbResultBannerEl) pbResultBannerEl.style.display = 'none';
+      const dropPct = pbDropRangeEl ? (parseInt(pbDropRangeEl.value, 10) || 50) : 50;
+      const startX = (dropPct / 100) * pbCanvas.width + (Math.random() - 0.5) * 4;
+      pbBall = { x: startX, y: 24, vx: (Math.random() - 0.5) * 0.9, vy: 1.2, r: 7.5, bet };
+      pbLaunchBtnEl.disabled = true;
+      if (pbAnimId) cancelAnimationFrame(pbAnimId);
+      pbAnimId = requestAnimationFrame(stepPinball);
+    });
+  }
+
   /* ── Supabase 실시간 동접자 + 15분 공용 랭킹 + 길드 이벤트 동기화 ── */
   const SUPABASE_URL = 'https://ltrnrycmcmsvjbfcwagj.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_9xZu9mLwK2Z9mQSVHly8yA_Yc6s45sK';
@@ -6664,6 +7024,16 @@
       updateGuildEventTimerUI();
     }
 
+    window.__pushPinballLog = async function(logs) {
+      try {
+        await sb.from('maple_guild_event').upsert({
+          id: 3,
+          state: { logs: (logs || []).slice(0, 20) },
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+    };
+
     sb.channel('bangbum-event-ch')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'maple_guild_event', filter: 'id=eq.1' }, payload => {
         if (payload && payload.new && payload.new.state) applyCloudGuildEvent(payload.new.state);
@@ -6671,17 +7041,25 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'maple_guild_event', filter: 'id=eq.2' }, payload => {
         if (payload && payload.new && payload.new.state) applyCloudRaceState(payload.new.state);
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'maple_guild_event', filter: 'id=eq.3' }, payload => {
+        if (payload && payload.new && payload.new.state && Array.isArray(payload.new.state.logs)) {
+          pbLogs = payload.new.state.logs;
+          localStorage.setItem(KEY_PB_LOGS, JSON.stringify(pbLogs));
+          renderPbLogs();
+        }
+      })
       .subscribe();
 
     async function syncAllFromCloud(manual) {
       try {
         if (cloudSyncTextEl && manual) cloudSyncTextEl.textContent = '🌐 공용 랭킹 불러오는 중...';
-        const [r1, r2, r3, r4, r5] = await Promise.all([
+        const [r1, r2, r3, r4, r5, r6] = await Promise.all([
           sb.from('maple_ranks').select('*').limit(300),
           sb.from('maple_job_ranks').select('*').limit(200),
           sb.from('maple_raid_ranks').select('*').limit(300),
           sb.from('maple_guild_event').select('state').eq('id', 1).maybeSingle(),
-          sb.from('maple_guild_event').select('state').eq('id', 2).maybeSingle()
+          sb.from('maple_guild_event').select('state').eq('id', 2).maybeSingle(),
+          sb.from('maple_guild_event').select('state').eq('id', 3).maybeSingle()
         ]);
         if (r1 && Array.isArray(r1.data) && r1.data.length) {
           const grouped = {};
@@ -6746,6 +7124,11 @@
         }
         if (r4 && r4.data && r4.data.state) applyCloudGuildEvent(r4.data.state);
         if (r5 && r5.data && r5.data.state) applyCloudRaceState(r5.data.state);
+        if (r6 && r6.data && r6.data.state && Array.isArray(r6.data.state.logs)) {
+          pbLogs = r6.data.state.logs;
+          localStorage.setItem(KEY_PB_LOGS, JSON.stringify(pbLogs));
+          renderPbLogs();
+        }
         const n = new Date();
         const hhmm = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
         if (cloudSyncTextEl) cloudSyncTextEl.textContent = '🌐 공용 랭킹 동기화됨 (' + hhmm + ' · 15분 주기)';

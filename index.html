@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132100';
+  var APP_VER = '202612132105';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -9521,6 +9521,7 @@
       });
     }
 
+    const KEY_COOP_SAVE = 'maple_coop_raid_save_v1';
     let coopActive = false;
     let coopHp = getCoopMaxHp();
     let coopKilled = false;
@@ -9528,6 +9529,17 @@
     let coopCooldownUntil = parseInt(localStorage.getItem(KEY_COOP_COOLDOWN) || '0', 10) || 0;
     let coopContrib = {};
     let coopParty = {};
+    (function restoreCoopState() {
+      const sv = loadJSON(KEY_COOP_SAVE, null);
+      if (sv && sv.active && sv.hp > 0 && sv.raidEndAt > Date.now()) {
+        if (sv.diff && COOP_DIFFS[sv.diff]) curCoopDiff = sv.diff;
+        coopActive = true;
+        coopHp = sv.hp;
+        coopRaidEndAt = sv.raidEndAt;
+        if (sv.contrib) coopContrib = sv.contrib;
+        if (sv.party) coopParty = sv.party;
+      }
+    })();
     let vlInviteTimerId = null;
     let vlInviteLeft = 20;
     let vlInviteDismissedUntil = 0;
@@ -9640,6 +9652,13 @@
     }
 
     function renderCoopRaidUI() {
+      try {
+        if (coopActive && !coopKilled && coopHp > 0 && coopRaidEndAt > Date.now()) {
+          localStorage.setItem(KEY_COOP_SAVE, JSON.stringify({ active: true, diff: curCoopDiff, hp: coopHp, raidEndAt: coopRaidEndAt, contrib: coopContrib, party: coopParty }));
+        } else {
+          localStorage.removeItem(KEY_COOP_SAVE);
+        }
+      } catch (_) {}
       const maxHp = getCoopMaxHp();
       const pct = Math.max(0, Math.min(100, (coopHp / maxHp) * 100));
       if (coopHpFillEl) coopHpFillEl.style.width = pct.toFixed(1) + '%';

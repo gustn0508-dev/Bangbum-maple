@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131900';
+  var APP_VER = '202612131910';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -753,8 +753,65 @@
   }
 
   .rank-row.rank-1 {
-    background: linear-gradient(135deg, rgba(255, 215, 0, 0.18), rgba(45, 29, 14, 0.9));
-    border-color: #ffd700;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.28), rgba(168, 85, 247, 0.14) 50%, rgba(45, 29, 14, 0.94));
+    border: 1.5px solid #ffd700;
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.35), inset 0 0 12px rgba(255, 215, 0, 0.18);
+    animation: rank1Aura 2.4s ease-in-out infinite alternate;
+  }
+  .rank-row.rank-1::after {
+    content: "";
+    position: absolute;
+    top: -30%;
+    left: -60%;
+    width: 45%;
+    height: 160%;
+    background: linear-gradient(90deg, transparent, rgba(255, 250, 210, 0.38), transparent);
+    transform: skewX(-24deg);
+    animation: rank1Sweep 2.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .rank-row.rank-1 .rank-title {
+    color: #fef08a;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+  }
+  @keyframes rank1Aura {
+    from { box-shadow: 0 0 12px rgba(255, 215, 0, 0.28), inset 0 0 8px rgba(255, 215, 0, 0.14); }
+    to   { box-shadow: 0 0 26px rgba(255, 215, 0, 0.62), inset 0 0 16px rgba(255, 215, 0, 0.32); }
+  }
+  @keyframes rank1Sweep {
+    0%   { left: -65%; }
+    55%, 100% { left: 135%; }
+  }
+  .rank1-spectacle-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(250, 204, 21, 0.22), rgba(0, 0, 0, 0.62));
+    animation: rank1FadeOut 2.8s ease forwards;
+  }
+  .rank1-spectacle-card {
+    background: linear-gradient(135deg, #2d1b08, #1a0f2e, #2d1b08);
+    border: 2.5px solid #ffd700;
+    border-radius: 18px;
+    padding: 20px 26px;
+    text-align: center;
+    box-shadow: 0 0 42px rgba(255, 215, 0, 0.75), inset 0 0 24px rgba(255, 215, 0, 0.28);
+    animation: rank1Pop 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+    max-width: 90vw;
+  }
+  @keyframes rank1Pop {
+    0%   { transform: scale(0.55); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes rank1FadeOut {
+    0%, 78% { opacity: 1; }
+    100%    { opacity: 0; }
   }
 
   .rank-row.rank-2 {
@@ -2803,6 +2860,11 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(250,204,21,0.7);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fef08a;font-size:13.5px;margin-bottom:5px;">👑 패치노트 v1.19 (랭킹 1위 스펙타클 연출 업그레이드)</div>
+          • <b>👑 1위 랭킹 카드</b>: 황금·퍼플 오라 펄스 + 대각선 빛줄기 스윕 + 발광 타이틀 적용!<br>
+          • <b>🎆 1위 등극 풀스크린 연출</b>: 새 1위 달성 시 화면 중앙 황금 왕관 배너 + 별빛 폭죽 이펙트 추가!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.6);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:5px;">🦁 패치노트 v1.18 (반레온 망토 드랍률 상향 &amp; 반레온 세트 효과)</div>
           • <b>🧥 반레온 망토 드랍률 상향</b>: 반레온 처치 시 <b>반 레온 망토 40%</b> (반지/귀고리/벨트 각 20%)로 드랍!<br>
@@ -6064,6 +6126,58 @@
       top1AlertEl.classList.add('show');
       if (!isInitialLoad) {
         try { spawnCoins(); } catch (_) {}
+        try {
+          const firstC = changed[0];
+          const ov = document.createElement('div');
+          ov.className = 'rank1-spectacle-overlay';
+          ov.style.animation = 'rank1FadeOut 3.6s ease forwards';
+          ov.innerHTML =
+            '<div class="rank1-spectacle-card" id="rank1ForgeCard">' +
+              '<div id="rank1HammerIcon" style="font-size:44px;line-height:1;margin-bottom:8px;transition:transform 0.12s ease-out;">🔨</div>' +
+              '<div id="rank1ForgeText" style="font-size:15px;font-weight:900;color:#ffd875;">대장장이의 혼을 담아...</div>' +
+            '</div>';
+          document.body.appendChild(ov);
+          const cardEl = document.getElementById('rank1ForgeCard');
+          const hamEl = document.getElementById('rank1HammerIcon');
+          const txtEl = document.getElementById('rank1ForgeText');
+          // 1타 (약하게)
+          setTimeout(() => {
+            if (hamEl) hamEl.style.transform = 'rotate(-35deg) scale(1.1)';
+            if (txtEl) txtEl.textContent = '🔨 깡... (1타)';
+            setTimeout(() => { if (hamEl) hamEl.style.transform = 'rotate(0deg) scale(1)'; }, 120);
+          }, 80);
+          // 2타 (약하게)
+          setTimeout(() => {
+            if (hamEl) hamEl.style.transform = 'rotate(-42deg) scale(1.18)';
+            if (txtEl) txtEl.textContent = '🔨 깡!! (2타)';
+            setTimeout(() => { if (hamEl) hamEl.style.transform = 'rotate(0deg) scale(1)'; }, 120);
+          }, 420);
+          // 3타 (강하게 콰앙!! + 1위 폭발 연출!)
+          setTimeout(() => {
+            try { playWin(); } catch (_) {}
+            if (cardEl) {
+              cardEl.style.transform = 'scale(1.08)';
+              cardEl.innerHTML =
+                '<div style="font-size:38px;line-height:1;margin-bottom:6px;">🔨💥 👑✨🎆</div>' +
+                '<div style="font-size:18px;font-weight:900;color:#fef08a;text-shadow:0 0 14px rgba(250,204,21,0.9);">명예의 전당 1위 등극!</div>' +
+                '<div style="font-size:14px;font-weight:800;color:#fff;margin-top:6px;">[' + escapeHtml(firstC.eq.name) + '] ' + escapeHtml(firstC.top.title) + '</div>' +
+                '<div style="font-size:12px;color:#6ee7b7;font-weight:700;margin-top:4px;">주인공: ' + escapeHtml(firstC.top.nick || '익명') + '</div>';
+              setTimeout(() => { if (cardEl) cardEl.style.transform = 'scale(1)'; }, 140);
+            }
+            for (let i = 0; i < 28; i++) {
+              const sp = document.createElement('div');
+              sp.textContent = i % 4 === 0 ? '👑' : (i % 3 === 0 ? '🎆' : (i % 2 === 0 ? '✨' : '⭐'));
+              sp.style.cssText = 'position:fixed;left:' + (10 + Math.random() * 80) + 'vw;top:' + (15 + Math.random() * 65) + 'vh;font-size:' + (16 + Math.random() * 15) + 'px;z-index:10000;pointer-events:none;transition:transform 1.3s ease-out, opacity 1.3s ease-out;';
+              document.body.appendChild(sp);
+              requestAnimationFrame(() => {
+                sp.style.transform = 'translate(' + ((Math.random() - 0.5) * 210) + 'px,' + (-70 - Math.random() * 140) + 'px) scale(1.5)';
+                sp.style.opacity = '0';
+              });
+              setTimeout(() => sp.remove(), 1400);
+            }
+          }, 820);
+          setTimeout(() => ov.remove(), 3600);
+        } catch (_) {}
       }
     }
     localStorage.setItem(KEY_SEEN_TOP1, JSON.stringify(currentMap));

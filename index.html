@@ -1652,6 +1652,136 @@
     color: #fff5e6;
     line-height: 1.45;
   }
+
+  /* ── 🐎 몬스터 경마 트랙 ── */
+  @keyframes mobHop {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.04); }
+  }
+  .race-track {
+    position: relative;
+    background: linear-gradient(180deg, #1b2817 0%, #152012 100%);
+    border: 2px solid #3c5433;
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .race-finish-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 36px;
+    width: 8px;
+    background: repeating-linear-gradient(
+      0deg,
+      #ffffff 0px,
+      #ffffff 6px,
+      #1a1a1a 6px,
+      #1a1a1a 12px
+    );
+    opacity: 0.72;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .race-lane {
+    position: relative;
+    height: 40px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    z-index: 2;
+  }
+  .race-lane.winner {
+    border-color: #ffd875;
+    box-shadow: 0 0 10px rgba(255, 216, 117, 0.35);
+    background: rgba(255, 216, 117, 0.12);
+  }
+  .race-lane-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.65);
+    z-index: 2;
+    pointer-events: none;
+    text-shadow: 0 1px 2px #000;
+  }
+  .race-runner {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    z-index: 4;
+    transition: left 0.08s linear;
+    pointer-events: none;
+  }
+  .race-runner img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+  }
+  .race-runner.hopping img {
+    animation: mobHop 0.28s infinite ease-in-out;
+  }
+  .race-fx {
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.75);
+    color: #ffd875;
+    white-space: nowrap;
+  }
+  .race-rank-pill {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    z-index: 3;
+  }
+  .race-pick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .race-pick-btn {
+    background: #1c1510;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    color: #f3e8d8;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .race-pick-btn img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+  .race-pick-btn.active {
+    border-color: var(--gold-bright);
+    background: rgba(255, 216, 117, 0.14);
+    box-shadow: 0 0 8px rgba(255, 216, 117, 0.25);
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2080,8 +2210,14 @@
     </section>
   </div>
 
-  <!-- ══ 6. 길드 이벤트 타임어택 탭 ══ -->
+  <!-- ══ 6. 길드 이벤트 탭 (작 대회 + 몬스터 경마) ══ -->
   <div class="tab-pane" id="tab-event">
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <button type="button" class="btn-primary" id="evSubScrollBtn" style="flex:1;padding:9px 8px;font-size:13px;">📜 지정 장비 작 대회</button>
+      <button type="button" class="btn-secondary" id="evSubRaceBtn" style="flex:1;padding:9px 8px;font-size:13px;">🐎 몬스터 경마 배팅</button>
+    </div>
+
+    <div id="evScrollPanel">
     <section class="card">
       <div class="card-title"><span>🎉 길드 이벤트 · 지정 장비 작 대회</span></div>
       <div id="evAdminPanel">
@@ -2139,6 +2275,60 @@
       <div class="card-title"><span>🏆 이번 이벤트 실시간 TOP 3</span></div>
       <div class="history-list" id="evRankList" style="max-height:240px;"></div>
     </section>
+    </div>
+
+    <div id="evRacePanel" style="display:none;">
+      <section class="card">
+        <div class="card-title"><span>🐌🍄 떡잎방범대 몬스터 경마 (6레인)</span></div>
+        <div id="raceAdminPanel" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button type="button" class="btn-primary" id="raceOpenBtn" style="flex:1;min-width:110px;padding:8px 10px;font-size:12.5px;">🏁 배팅 열기 (30초)</button>
+          <button type="button" class="btn-primary" id="raceStartNowBtn" style="flex:1;min-width:100px;padding:8px 10px;font-size:12.5px;background:linear-gradient(135deg,#059669,#10b981);">🚀 바로 출발!</button>
+          <button type="button" class="btn-secondary" id="raceResetBtn" style="padding:8px 12px;font-size:12.5px;">🔄 초기화</button>
+        </div>
+        <div id="raceGuestNotice" style="display:none;background:rgba(0,0,0,0.28);border:1px dashed var(--border);border-radius:10px;padding:7px 10px;margin-bottom:8px;font-size:12px;color:var(--muted);text-align:center;">
+          👑 방장(야동·신짱구)이 경주를 열면 보스 코인을 걸거나 0코인으로 응원할 수 있어요!
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:12.5px;">
+          <span id="raceStatusLabel" style="color:var(--muted);">대기 중 · 방장이 배팅을 열면 시작돼요!</span>
+          <strong id="raceTimerLabel" style="color:#ffd875;font-size:15px;">대기</strong>
+        </div>
+
+        <div class="race-track" id="raceTrack">
+          <div class="race-finish-line"></div>
+          <div id="raceLanesWrap" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div id="raceResultBanner" style="display:none;margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(255,216,117,0.14);border:1px solid rgba(255,216,117,0.45);font-size:13px;font-weight:800;color:#ffd875;text-align:center;"></div>
+
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+            <span style="font-weight:800;color:#ffd875;">🎟️ 1~6번 몬스터 선택</span>
+            <span id="racePotLabel" style="font-size:12px;color:#6ee7b7;font-weight:800;">총 팟: 🪙 0개</span>
+          </div>
+          <div class="race-pick-grid" id="racePickGrid"></div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center;">
+            <button type="button" class="btn-secondary race-amt-btn" data-amt="0" style="padding:6px 9px;font-size:11.5px;">0개(응원)</button>
+            <button type="button" class="btn-secondary race-amt-btn" data-amt="5" style="padding:6px 9px;font-size:11.5px;">5🪙</button>
+            <button type="button" class="btn-secondary race-amt-btn" data-amt="10" style="padding:6px 9px;font-size:11.5px;">10🪙</button>
+            <button type="button" class="btn-secondary race-amt-btn" data-amt="20" style="padding:6px 9px;font-size:11.5px;">20🪙</button>
+            <button type="button" class="btn-secondary race-amt-btn" data-amt="50" style="padding:6px 9px;font-size:11.5px;">50🪙</button>
+            <input type="number" id="raceBetInput" class="input" min="0" max="99999" value="0" style="width:66px;padding:5px 7px;font-size:12px;text-align:center;" />
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" class="btn-primary" id="racePlaceBetBtn" style="flex:1;padding:9px;font-size:13px;">🎟️ 배팅 / 응원 참여하기</button>
+            <button type="button" class="btn-secondary" id="raceCancelBetBtn" style="display:none;padding:9px 12px;font-size:12.5px;">↩️ 취소</button>
+          </div>
+          <div id="raceMyBetInfo" style="margin-top:6px;font-size:12px;color:var(--muted);text-align:center;">아직 이번 라운드에 참여하지 않았어요. (0코인 무료 응원도 가능!)</div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:12px;">
+        <div class="card-title"><span>📋 실시간 참여 & 배팅 현황</span></div>
+        <div class="history-list" id="raceBettorList" style="max-height:220px;"></div>
+      </section>
+    </div>
   </div>
 
   <!-- ══ 7. 보스·주문서 확률표 탭 ══ -->
@@ -2192,7 +2382,12 @@
       <div class="card-title"><span>📢 떡잎방범대 지작 랭킹쇼 전체 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.65;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
         <div style="background:#1c1510;border:1px solid rgba(110,231,183,0.4);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.4 · 여신의 팔찌 장마 & 실제 주문서 도트 (최신)</div>
+          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:4px;">🆕 v1.5 · 6레인 몬스터 경마 배팅 (최신)</div>
+          • <b>🐌🍄 달팽이·버섯 6레인 경마</b>: <code>🎉 길드 이벤트</code> 탭에 <b>초록·빨간·파란 달팽이 + 주황·파란·초록버섯</b> 6레인 실시간 경마 추가!<br>
+          • <b>보스 코인 배팅 & 무료 응원</b>: <b>0코인 무료 응원</b>부터 보스 코인 배팅까지 자유롭게 참여 가능! 1등 적중 시 <b>최소 3배 ~ 총 상금 팟 분배</b>!
+        </div>
+        <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fca5a5;font-size:13.5px;margin-bottom:4px;">📜 v1.4 · 여신의 팔찌 장마 & 실제 주문서 도트</div>
           • <b>여신의 팔찌 장갑 마력 주문서 추가</b>: 기존 장공 10%(+3)·60%(+2) 외 <b>장갑 마력 10%(마력+3)·60%(마력+2)</b> 추가!<br>
           • <b>실제 메이플 주문서 도트 아이콘 적용</b>: 10% · 60% · 장마 · 혼줌 · 놀긍혼 · 순백 주문서 전부 실제 도트 이미지로 교체!<br>
           • <b>📊 확률표 v1.4 최신화 & 블랙빈 40%</b>: 핑크빈 처치 시 <b>40% 확률</b>로 히든 블랙빈 등장(처치 시 포탈 종료) 및 확률표 반영!
@@ -2248,10 +2443,10 @@
     <h2 id="welcomeModalTitle" style="margin-bottom:6px;">🍁 환영합니다!</h2>
     <p id="welcomeModalSub" style="font-size:14px;font-weight:800;color:var(--gold-bright);margin-bottom:10px;">오늘의 지작 아이템은 ?!?!?!</p>
     <div style="text-align:left;background:rgba(0,0,0,0.32);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:14px;font-size:11.5px;line-height:1.5;color:#e8dfd2;max-height:185px;overflow-y:auto;">
-      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.4 패치노트 (최신)</div>
-      • <b>여신의 팔찌 & 주문서 도트</b>: <b>장갑 마력 10%(+3)·60%(+2)</b> 추가 & 전체 주문서 실제 메이플 도트 적용!<br>
-      • <b>보스 파밍 소모제 & 폐기</b>: 보스 전용 장비는 처치 시 <b>+1개 획득 · 작 시작 시 1개 소모</b> & <b>🗑️ 폐기</b> 가능!<br>
-      • <b>전체 패치노트 탭</b>: 상단 <code>📢 패치노트</code>에서 v1.0~v1.4 전체 내역 열람 가능!
+      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.5 패치노트 (최신)</div>
+      • <b>🐌🍄 6레인 몬스터 경마</b>: <code>🎉 길드 이벤트</code> 탭에서 초록·빨간·파란 달팽이 + 주황·파란·초록버섯 실시간 경주 오픈!<br>
+      • <b>보스 코인 배팅 & 0코인 응원</b>: 코인을 걸어 대박을 노리거나 0코인으로 가볍게 응원 참여 가능!<br>
+      • <b>여신의 팔찌 장마 & 주문서 도트</b>: 장갑 마력 10%·60% 및 실제 메이플 주문서 도트 적용!
     </div>
     <button type="button" class="nick-modal-start" id="welcomeModalClose">가즈아! 🔥</button>
   </div>
@@ -5831,6 +6026,480 @@
   renderGuildEventRanks();
   updateGuildEventTimerUI();
 
+  /* ── 🐎 길드 이벤트 · 6레인 몬스터 경마 로직 ── */
+  const RACE_MOBS = [
+    { id: 'green_snail', name: '초록 달팽이', img: 'mobs/green_snail.png', color: '#4ade80' },
+    { id: 'red_snail',   name: '빨간 달팽이', img: 'mobs/red_snail.png',   color: '#f87171' },
+    { id: 'blue_snail',  name: '파란 달팽이', img: 'mobs/blue_snail.png',  color: '#60a5fa' },
+    { id: 'orange_mush', name: '주황버섯',    img: 'mobs/orange_mush.png', color: '#fb923c' },
+    { id: 'blue_mush',   name: '파란버섯',    img: 'mobs/blue_mush.png',   color: '#38bdf8' },
+    { id: 'green_mush',  name: '초록버섯',    img: 'mobs/green_mush.png',  color: '#34d399' }
+  ];
+  const RACE_DURATION_SEC = 10.0;
+  const KEY_RACE_STATE = 'maple_scroll_race_state_v1';
+  const KEY_RACE_SETTLED_ID = 'maple_scroll_race_settled_v1';
+
+  const evSubScrollBtnEl = document.getElementById('evSubScrollBtn');
+  const evSubRaceBtnEl = document.getElementById('evSubRaceBtn');
+  const evScrollPanelEl = document.getElementById('evScrollPanel');
+  const evRacePanelEl = document.getElementById('evRacePanel');
+  const raceAdminPanelEl = document.getElementById('raceAdminPanel');
+  const raceGuestNoticeEl = document.getElementById('raceGuestNotice');
+  const raceOpenBtnEl = document.getElementById('raceOpenBtn');
+  const raceStartNowBtnEl = document.getElementById('raceStartNowBtn');
+  const raceResetBtnEl = document.getElementById('raceResetBtn');
+  const raceStatusLabelEl = document.getElementById('raceStatusLabel');
+  const raceTimerLabelEl = document.getElementById('raceTimerLabel');
+  const raceLanesWrapEl = document.getElementById('raceLanesWrap');
+  const raceResultBannerEl = document.getElementById('raceResultBanner');
+  const racePotLabelEl = document.getElementById('racePotLabel');
+  const racePickGridEl = document.getElementById('racePickGrid');
+  const raceBetInputEl = document.getElementById('raceBetInput');
+  const racePlaceBetBtnEl = document.getElementById('racePlaceBetBtn');
+  const raceCancelBetBtnEl = document.getElementById('raceCancelBetBtn');
+  const raceMyBetInfoEl = document.getElementById('raceMyBetInfo');
+  const raceBettorListEl = document.getElementById('raceBettorList');
+
+  function setEvSubTab(which) {
+    const isRace = which === 'race';
+    if (evSubScrollBtnEl) evSubScrollBtnEl.className = isRace ? 'btn-secondary' : 'btn-primary';
+    if (evSubRaceBtnEl) evSubRaceBtnEl.className = isRace ? 'btn-primary' : 'btn-secondary';
+    if (evScrollPanelEl) evScrollPanelEl.style.display = isRace ? 'none' : '';
+    if (evRacePanelEl) evRacePanelEl.style.display = isRace ? '' : 'none';
+  }
+  if (evSubScrollBtnEl) evSubScrollBtnEl.addEventListener('click', () => setEvSubTab('scroll'));
+  if (evSubRaceBtnEl) evSubRaceBtnEl.addEventListener('click', () => setEvSubTab('race'));
+
+  let raceState = loadJSON(KEY_RACE_STATE, {
+    roundId: 0,
+    status: 'idle',
+    betEndAt: 0,
+    raceStartAt: 0,
+    seed: 1,
+    bets: {},
+    winnerLane: -1
+  });
+  if (!raceState || typeof raceState !== 'object') {
+    raceState = { roundId: 0, status: 'idle', betEndAt: 0, raceStartAt: 0, seed: 1, bets: {}, winnerLane: -1 };
+  }
+  if (!raceState.bets || typeof raceState.bets !== 'object') raceState.bets = {};
+
+  let selectedRaceLane = 0;
+
+  function seededRand(s) {
+    let x = Math.sin(s) * 10000;
+    return x - Math.floor(x);
+  }
+
+  function buildRaceCurve(seed, laneIdx) {
+    const pts = [0];
+    let cur = 0;
+    for (let i = 1; i <= 5; i++) {
+      const step = 12 + seededRand(seed * 31 + laneIdx * 137 + i * 19) * 18;
+      cur += step;
+      pts.push(cur);
+    }
+    const maxRaw = pts[5];
+    // slight unique finish time scaling per lane so ties don't happen
+    const finishScale = 0.86 + seededRand(seed * 97 + laneIdx * 733) * 0.24;
+    return pts.map((v, idx) => (v / maxRaw) * 100 * (idx === 0 ? 0 : finishScale));
+  }
+
+  function getLaneProgressAt(seed, laneIdx, elapsedSec) {
+    const curve = buildRaceCurve(seed, laneIdx);
+    const t = Math.max(0, Math.min(RACE_DURATION_SEC, elapsedSec));
+    const segLen = RACE_DURATION_SEC / 5;
+    const seg = Math.min(4, Math.floor(t / segLen));
+    const localT = (t - seg * segLen) / segLen;
+    const p0 = curve[seg];
+    const p1 = curve[seg + 1];
+    return Math.min(100, p0 + (p1 - p0) * localT);
+  }
+
+  function computeWinnerLane(seed) {
+    let bestLane = 0;
+    let bestVal = -1;
+    for (let i = 0; i < 6; i++) {
+      const curve = buildRaceCurve(seed, i);
+      if (curve[5] > bestVal) {
+        bestVal = curve[5];
+        bestLane = i;
+      }
+    }
+    return bestLane;
+  }
+
+  function saveRaceState(broadcastToo) {
+    localStorage.setItem(KEY_RACE_STATE, JSON.stringify(raceState));
+    if (typeof window.__pushRaceState === 'function') window.__pushRaceState(raceState, broadcastToo !== false);
+  }
+
+  function initRaceLanesDOM() {
+    if (!raceLanesWrapEl) return;
+    raceLanesWrapEl.innerHTML = RACE_MOBS.map((m, idx) =>
+      '<div class="race-lane" id="raceLane_' + idx + '">' +
+        '<span class="race-lane-label" style="color:' + m.color + ';">' + (idx + 1) + '. ' + m.name + '</span>' +
+        '<div class="race-runner" id="raceRunner_' + idx + '">' +
+          '<img src="' + m.img + '" alt="' + m.name + '">' +
+          '<span class="race-fx" id="raceFx_' + idx + '" style="display:none;"></span>' +
+        '</div>' +
+        '<span class="race-rank-pill" id="raceRank_' + idx + '" style="display:none;"></span>' +
+      '</div>'
+    ).join('');
+  }
+  initRaceLanesDOM();
+
+  function renderRacePickersAndBets() {
+    const isAdmin = isEventAdmin();
+    if (raceAdminPanelEl) raceAdminPanelEl.style.display = isAdmin ? 'flex' : 'none';
+    if (raceGuestNoticeEl) raceGuestNoticeEl.style.display = isAdmin ? 'none' : '';
+
+    const bets = raceState.bets || {};
+    const laneTotals = [0, 0, 0, 0, 0, 0];
+    const laneCounts = [0, 0, 0, 0, 0, 0];
+    let totalPot = 0;
+    Object.values(bets).forEach(b => {
+      if (!b || typeof b.lane !== 'number') return;
+      const amt = Math.max(0, parseInt(b.amount || 0, 10) || 0);
+      if (b.lane >= 0 && b.lane < 6) {
+        laneTotals[b.lane] += amt;
+        laneCounts[b.lane] += 1;
+        totalPot += amt;
+      }
+    });
+
+    if (racePotLabelEl) racePotLabelEl.textContent = '총 팟: 🪙 ' + totalPot + '개';
+
+    if (racePickGridEl) {
+      racePickGridEl.innerHTML = RACE_MOBS.map((m, idx) =>
+        '<button type="button" class="race-pick-btn' + (selectedRaceLane === idx ? ' active' : '') + '" data-racelane="' + idx + '">' +
+          '<img src="' + m.img + '" alt="">' +
+          '<span style="color:' + m.color + ';">' + (idx + 1) + '. ' + m.name + '</span>' +
+          '<span style="font-size:10.5px;color:var(--muted);">🪙' + laneTotals[idx] + ' (' + laneCounts[idx] + '명)</span>' +
+        '</button>'
+      ).join('');
+    }
+
+    const myNick = (savedNick || '익명').trim();
+    const myBet = bets[myNick];
+    const canBet = raceState.status === 'betting';
+    if (racePlaceBetBtnEl) {
+      racePlaceBetBtnEl.disabled = !canBet;
+      racePlaceBetBtnEl.textContent = myBet ? '🔄 배팅 변경하기' : '🎟️ 배팅 / 응원 참여하기';
+    }
+    if (raceCancelBetBtnEl) {
+      raceCancelBetBtnEl.style.display = (canBet && myBet) ? '' : 'none';
+    }
+    if (raceMyBetInfoEl) {
+      if (myBet && RACE_MOBS[myBet.lane]) {
+        const amtTxt = myBet.amount > 0 ? ('🪙 ' + myBet.amount + '개 배팅') : '0코인 무료 응원';
+        raceMyBetInfoEl.innerHTML = '✅ 내 픽: <b style="color:' + RACE_MOBS[myBet.lane].color + ';">' + (myBet.lane + 1) + '. ' + RACE_MOBS[myBet.lane].name + '</b> (' + amtTxt + ')';
+      } else {
+        raceMyBetInfoEl.textContent = canBet ? '몬스터를 고르고 코인(0개도 가능!)을 걸어 참여하세요!' : '아직 이번 라운드에 참여하지 않았어요.';
+      }
+    }
+
+    if (raceBettorListEl) {
+      const entries = Object.entries(bets);
+      if (!entries.length) {
+        raceBettorListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px;">아직 참여자가 없어요.</div>';
+      } else {
+        raceBettorListEl.innerHTML = entries
+          .sort((a, b) => (b[1].amount || 0) - (a[1].amount || 0))
+          .map(([nick, b]) => {
+            const m = RACE_MOBS[b.lane] || RACE_MOBS[0];
+            const amtTxt = (b.amount || 0) > 0 ? ('🪙 ' + b.amount + '개') : '무료 응원';
+            return '<div class="history-row"><div><strong style="color:#ffd875;">' + escapeHtml(nick) + '</strong> · <span style="color:' + m.color + ';font-weight:700;">' + (b.lane + 1) + '. ' + m.name + '</span></div><span style="font-weight:800;">' + amtTxt + '</span></div>';
+          }).join('');
+      }
+    }
+  }
+
+  function settleRaceIfNeeded() {
+    if (raceState.status !== 'finished' || raceState.winnerLane < 0 || !raceState.roundId) return;
+    const settledId = parseInt(localStorage.getItem(KEY_RACE_SETTLED_ID) || '0', 10) || 0;
+    if (settledId === raceState.roundId) return;
+    localStorage.setItem(KEY_RACE_SETTLED_ID, String(raceState.roundId));
+
+    const winMob = RACE_MOBS[raceState.winnerLane];
+    const bets = raceState.bets || {};
+    const myNick = (savedNick || '익명').trim();
+    const myBet = bets[myNick];
+
+    let totalPot = 0;
+    let winPool = 0;
+    Object.values(bets).forEach(b => {
+      const a = Math.max(0, parseInt(b.amount || 0, 10) || 0);
+      totalPot += a;
+      if (b.lane === raceState.winnerLane) winPool += a;
+    });
+
+    if (raceResultBannerEl) {
+      raceResultBannerEl.style.display = '';
+      if (myBet && myBet.lane === raceState.winnerLane) {
+        if (myBet.amount > 0) {
+          const share = winPool > 0 ? Math.floor(totalPot * (myBet.amount / winPool)) : myBet.amount * 3;
+          const payout = Math.max(myBet.amount * 3, share);
+          bossCoins += payout;
+          localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+          updateCoinBadge();
+          raceResultBannerEl.textContent = '🎉 1등 [' + winMob.name + '] 적중!! +' + payout + '🪙 획득! (보유: ' + bossCoins + '개)';
+        } else {
+          raceResultBannerEl.textContent = '🎉 1등 [' + winMob.name + '] 응원 적중!! (무료 응원)';
+        }
+        playWin();
+      } else if (myBet && myBet.amount > 0) {
+        raceResultBannerEl.textContent = '🏆 1등: ' + winMob.name + '! 아쉽게 빗나갔어요 (-' + myBet.amount + '🪙)';
+      } else {
+        raceResultBannerEl.textContent = '🏆 1등: ' + winMob.name + ' 우승!';
+      }
+    }
+  }
+
+  function renderRaceFrame() {
+    const now = Date.now();
+    if (raceState.status === 'betting') {
+      const left = Math.max(0, Math.ceil((raceState.betEndAt - now) / 1000));
+      if (raceStatusLabelEl) raceStatusLabelEl.textContent = '🎟️ 배팅 진행 중! 몬스터를 골라 주세요!';
+      if (raceTimerLabelEl) raceTimerLabelEl.textContent = '00:' + String(left).padStart(2, '0');
+      if (raceResultBannerEl) raceResultBannerEl.style.display = 'none';
+      for (let i = 0; i < 6; i++) {
+        const laneEl = document.getElementById('raceLane_' + i);
+        const runEl = document.getElementById('raceRunner_' + i);
+        const fxEl = document.getElementById('raceFx_' + i);
+        const rankEl = document.getElementById('raceRank_' + i);
+        if (laneEl) laneEl.classList.remove('winner');
+        if (runEl) { runEl.style.left = '6px'; runEl.classList.remove('hopping'); }
+        if (fxEl) fxEl.style.display = 'none';
+        if (rankEl) rankEl.style.display = 'none';
+      }
+      if (left <= 0 && (isEventAdmin() || (now - raceState.betEndAt > 1500))) {
+        raceState.status = 'racing';
+        raceState.raceStartAt = now;
+        raceState.seed = Math.floor(Math.random() * 999999) + 1;
+        raceState.winnerLane = computeWinnerLane(raceState.seed);
+        saveRaceState(true);
+      }
+      return;
+    }
+
+    if (raceState.status === 'racing') {
+      const elapsed = Math.max(0, (now - raceState.raceStartAt) / 1000);
+      const leftSec = Math.max(0, Math.ceil(RACE_DURATION_SEC - elapsed));
+      if (raceStatusLabelEl) raceStatusLabelEl.textContent = '🏃‍♂️ 경주 진행 중! 누가 1등일까?!';
+      if (raceTimerLabelEl) raceTimerLabelEl.textContent = leftSec + '초';
+      if (raceResultBannerEl) raceResultBannerEl.style.display = 'none';
+
+      const progresses = [];
+      for (let i = 0; i < 6; i++) {
+        const p = getLaneProgressAt(raceState.seed, i, elapsed);
+        progresses.push({ idx: i, p });
+      }
+      const sorted = [...progresses].sort((a, b) => b.p - a.p);
+      const rankMap = {};
+      sorted.forEach((it, r) => { rankMap[it.idx] = r + 1; });
+
+      for (let i = 0; i < 6; i++) {
+        const laneEl = document.getElementById('raceLane_' + i);
+        const runEl = document.getElementById('raceRunner_' + i);
+        const fxEl = document.getElementById('raceFx_' + i);
+        const rankEl = document.getElementById('raceRank_' + i);
+        const prog = progresses[i].p;
+        if (laneEl) laneEl.classList.remove('winner');
+        if (runEl) {
+          runEl.style.left = 'calc(' + (prog * 0.84).toFixed(2) + '% + 6px)';
+          runEl.classList.add('hopping');
+        }
+        if (fxEl) {
+          const boostSeed = seededRand(raceState.seed + i * 41 + Math.floor(elapsed * 1.5));
+          if (boostSeed > 0.82) {
+            fxEl.textContent = '💨 스퍼트!';
+            fxEl.style.display = '';
+          } else if (boostSeed < 0.12) {
+            fxEl.textContent = '💦 삐끗!';
+            fxEl.style.display = '';
+          } else {
+            fxEl.style.display = 'none';
+          }
+        }
+        if (rankEl) {
+          const r = rankMap[i];
+          rankEl.style.display = '';
+          rankEl.textContent = r === 1 ? '🥇1위' : (r === 2 ? '🥈2위' : (r === 3 ? '🥉3위' : r + '위'));
+        }
+      }
+
+      if (elapsed >= RACE_DURATION_SEC) {
+        raceState.status = 'finished';
+        if (raceState.winnerLane < 0) raceState.winnerLane = computeWinnerLane(raceState.seed);
+        saveRaceState(true);
+        settleRaceIfNeeded();
+      }
+      return;
+    }
+
+    if (raceState.status === 'finished') {
+      const winIdx = raceState.winnerLane >= 0 ? raceState.winnerLane : computeWinnerLane(raceState.seed);
+      const winMob = RACE_MOBS[winIdx] || RACE_MOBS[0];
+      if (raceStatusLabelEl) raceStatusLabelEl.innerHTML = '🏆 우승: <b style="color:' + winMob.color + ';">' + (winIdx + 1) + '. ' + winMob.name + '</b>!';
+      if (raceTimerLabelEl) raceTimerLabelEl.textContent = '종료';
+      const progresses = [];
+      for (let i = 0; i < 6; i++) progresses.push({ idx: i, p: getLaneProgressAt(raceState.seed, i, RACE_DURATION_SEC) });
+      const sorted = [...progresses].sort((a, b) => b.p - a.p);
+      const rankMap = {};
+      sorted.forEach((it, r) => { rankMap[it.idx] = r + 1; });
+
+      for (let i = 0; i < 6; i++) {
+        const laneEl = document.getElementById('raceLane_' + i);
+        const runEl = document.getElementById('raceRunner_' + i);
+        const fxEl = document.getElementById('raceFx_' + i);
+        const rankEl = document.getElementById('raceRank_' + i);
+        if (laneEl) laneEl.classList.toggle('winner', i === winIdx);
+        if (runEl) {
+          runEl.style.left = 'calc(' + (progresses[i].p * 0.84).toFixed(2) + '% + 6px)';
+          runEl.classList.remove('hopping');
+        }
+        if (fxEl) fxEl.style.display = 'none';
+        if (rankEl) {
+          const r = rankMap[i];
+          rankEl.style.display = '';
+          rankEl.textContent = r === 1 ? '🥇1위' : (r === 2 ? '🥈2위' : (r === 3 ? '🥉3위' : r + '위'));
+        }
+      }
+      settleRaceIfNeeded();
+      return;
+    }
+
+    // idle
+    if (raceStatusLabelEl) raceStatusLabelEl.textContent = '대기 중 · 방장이 배팅을 열면 시작돼요!';
+    if (raceTimerLabelEl) raceTimerLabelEl.textContent = '대기';
+    if (raceResultBannerEl) raceResultBannerEl.style.display = 'none';
+    for (let i = 0; i < 6; i++) {
+      const laneEl = document.getElementById('raceLane_' + i);
+      const runEl = document.getElementById('raceRunner_' + i);
+      const fxEl = document.getElementById('raceFx_' + i);
+      const rankEl = document.getElementById('raceRank_' + i);
+      if (laneEl) laneEl.classList.remove('winner');
+      if (runEl) { runEl.style.left = '6px'; runEl.classList.remove('hopping'); }
+      if (fxEl) fxEl.style.display = 'none';
+      if (rankEl) rankEl.style.display = 'none';
+    }
+  }
+
+  if (racePickGridEl) {
+    racePickGridEl.addEventListener('click', e => {
+      const btn = e.target.closest('.race-pick-btn');
+      if (!btn) return;
+      selectedRaceLane = parseInt(btn.dataset.racelane || '0', 10) || 0;
+      renderRacePickersAndBets();
+    });
+  }
+  document.querySelectorAll('.race-amt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (raceBetInputEl) raceBetInputEl.value = btn.dataset.amt || '0';
+    });
+  });
+
+  if (racePlaceBetBtnEl) {
+    racePlaceBetBtnEl.addEventListener('click', () => {
+      if (raceState.status !== 'betting') return;
+      const myNick = (savedNick || '익명').trim();
+      const prevBet = raceState.bets[myNick];
+      const prevAmt = prevBet ? (parseInt(prevBet.amount || 0, 10) || 0) : 0;
+      const newAmt = Math.max(0, parseInt((raceBetInputEl && raceBetInputEl.value) || '0', 10) || 0);
+      const available = bossCoins + prevAmt;
+      if (newAmt > available) {
+        if (raceMyBetInfoEl) raceMyBetInfoEl.innerHTML = '<span style="color:#ff8a80;">🪙 보스 코인이 부족해요! (보유: ' + available + '개)</span>';
+        return;
+      }
+      bossCoins = available - newAmt;
+      localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+      updateCoinBadge();
+      const betObj = { lane: selectedRaceLane, amount: newAmt, avatar: savedAvatar };
+      raceState.bets[myNick] = betObj;
+      if (typeof window.__broadcastRaceBet === 'function') window.__broadcastRaceBet(myNick, betObj);
+      saveRaceState(true);
+      renderRacePickersAndBets();
+    });
+  }
+
+  if (raceCancelBetBtnEl) {
+    raceCancelBetBtnEl.addEventListener('click', () => {
+      if (raceState.status !== 'betting') return;
+      const myNick = (savedNick || '익명').trim();
+      const prevBet = raceState.bets[myNick];
+      if (!prevBet) return;
+      const refund = Math.max(0, parseInt(prevBet.amount || 0, 10) || 0);
+      bossCoins += refund;
+      localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+      updateCoinBadge();
+      delete raceState.bets[myNick];
+      if (typeof window.__broadcastRaceBet === 'function') window.__broadcastRaceBet(myNick, null);
+      saveRaceState(true);
+      renderRacePickersAndBets();
+    });
+  }
+
+  if (raceOpenBtnEl) {
+    raceOpenBtnEl.addEventListener('click', () => {
+      if (!isEventAdmin()) return;
+      const now = Date.now();
+      raceState = {
+        roundId: now,
+        status: 'betting',
+        betEndAt: now + 30000,
+        raceStartAt: 0,
+        seed: Math.floor(Math.random() * 999999) + 1,
+        bets: {},
+        winnerLane: -1
+      };
+      saveRaceState(true);
+      renderRacePickersAndBets();
+      renderRaceFrame();
+    });
+  }
+
+  if (raceStartNowBtnEl) {
+    raceStartNowBtnEl.addEventListener('click', () => {
+      if (!isEventAdmin()) return;
+      const now = Date.now();
+      if (!raceState.roundId || raceState.status === 'finished' || raceState.status === 'idle') {
+        raceState.roundId = now;
+        raceState.bets = {};
+      }
+      raceState.status = 'racing';
+      raceState.raceStartAt = now;
+      raceState.seed = Math.floor(Math.random() * 999999) + 1;
+      raceState.winnerLane = computeWinnerLane(raceState.seed);
+      saveRaceState(true);
+      renderRacePickersAndBets();
+      renderRaceFrame();
+    });
+  }
+
+  if (raceResetBtnEl) {
+    raceResetBtnEl.addEventListener('click', () => {
+      if (!isEventAdmin()) return;
+      // refund if resetting during betting
+      const myNick = (savedNick || '익명').trim();
+      if (raceState.status === 'betting' && raceState.bets[myNick]) {
+        bossCoins += (parseInt(raceState.bets[myNick].amount || 0, 10) || 0);
+        localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+        updateCoinBadge();
+      }
+      raceState = { roundId: 0, status: 'idle', betEndAt: 0, raceStartAt: 0, seed: 1, bets: {}, winnerLane: -1 };
+      saveRaceState(true);
+      renderRacePickersAndBets();
+      renderRaceFrame();
+    });
+  }
+
+  setInterval(() => {
+    renderRaceFrame();
+  }, 80);
+  renderRacePickersAndBets();
+  renderRaceFrame();
+
   /* ── Supabase 실시간 동접자 + 15분 공용 랭킹 + 길드 이벤트 동기화 ── */
   const SUPABASE_URL = 'https://ltrnrycmcmsvjbfcwagj.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_9xZu9mLwK2Z9mQSVHly8yA_Yc6s45sK';
@@ -5939,6 +6608,51 @@
       } catch (e) {}
     };
 
+    const raceCh = sb.channel('bangbum-race-ch');
+    window.__pushRaceState = async function(rState, sendBc) {
+      try {
+        if (sendBc) raceCh.send({ type: 'broadcast', event: 'race_sync', payload: rState });
+        await sb.from('maple_guild_event').upsert({
+          id: 2,
+          state: rState,
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+    };
+    window.__broadcastRaceBet = function(nick, betObj) {
+      try {
+        raceCh.send({ type: 'broadcast', event: 'race_bet', payload: { roundId: raceState.roundId, nick, betObj } });
+      } catch (e) {}
+    };
+
+    function applyCloudRaceState(st) {
+      if (!st || typeof st !== 'object') return;
+      const myNick = (savedNick || '익명').trim();
+      const myLocalBet = (raceState.roundId === st.roundId && raceState.bets) ? raceState.bets[myNick] : null;
+      raceState = st;
+      if (!raceState.bets || typeof raceState.bets !== 'object') raceState.bets = {};
+      if (myLocalBet && raceState.status === 'betting' && !raceState.bets[myNick]) {
+        raceState.bets[myNick] = myLocalBet;
+      }
+      localStorage.setItem(KEY_RACE_STATE, JSON.stringify(raceState));
+      renderRacePickersAndBets();
+      renderRaceFrame();
+    }
+
+    raceCh
+      .on('broadcast', { event: 'race_sync' }, payload => {
+        if (payload && payload.payload) applyCloudRaceState(payload.payload);
+      })
+      .on('broadcast', { event: 'race_bet' }, payload => {
+        const p = payload && payload.payload;
+        if (!p || p.roundId !== raceState.roundId) return;
+        if (p.betObj) raceState.bets[p.nick] = p.betObj;
+        else delete raceState.bets[p.nick];
+        localStorage.setItem(KEY_RACE_STATE, JSON.stringify(raceState));
+        renderRacePickersAndBets();
+      })
+      .subscribe();
+
     function applyCloudGuildEvent(st) {
       if (!st || typeof st !== 'object') return;
       const eqChanged = guildEvent.eqKey !== st.eqKey || guildEvent.startedAt !== st.startedAt;
@@ -5954,16 +6668,20 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'maple_guild_event', filter: 'id=eq.1' }, payload => {
         if (payload && payload.new && payload.new.state) applyCloudGuildEvent(payload.new.state);
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'maple_guild_event', filter: 'id=eq.2' }, payload => {
+        if (payload && payload.new && payload.new.state) applyCloudRaceState(payload.new.state);
+      })
       .subscribe();
 
     async function syncAllFromCloud(manual) {
       try {
         if (cloudSyncTextEl && manual) cloudSyncTextEl.textContent = '🌐 공용 랭킹 불러오는 중...';
-        const [r1, r2, r3, r4] = await Promise.all([
+        const [r1, r2, r3, r4, r5] = await Promise.all([
           sb.from('maple_ranks').select('*').limit(300),
           sb.from('maple_job_ranks').select('*').limit(200),
           sb.from('maple_raid_ranks').select('*').limit(300),
-          sb.from('maple_guild_event').select('state').eq('id', 1).maybeSingle()
+          sb.from('maple_guild_event').select('state').eq('id', 1).maybeSingle(),
+          sb.from('maple_guild_event').select('state').eq('id', 2).maybeSingle()
         ]);
         if (r1 && Array.isArray(r1.data) && r1.data.length) {
           const grouped = {};
@@ -6027,6 +6745,7 @@
           renderRaidRankList();
         }
         if (r4 && r4.data && r4.data.state) applyCloudGuildEvent(r4.data.state);
+        if (r5 && r5.data && r5.data.state) applyCloudRaceState(r5.data.state);
         const n = new Date();
         const hhmm = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
         if (cloudSyncTextEl) cloudSyncTextEl.textContent = '🌐 공용 랭킹 동기화됨 (' + hhmm + ' · 15분 주기)';

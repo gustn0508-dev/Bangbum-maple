@@ -2184,12 +2184,12 @@
             <span>성공 시 LUK +2</span>
           </button>
           <button class="scroll-btn ear-scroll-btn" data-rate="ear_ma10" style="display:none;">
-            <strong><img class="scroll-dot-icon" src="scrolls/scroll_ma10.png" alt="">귀장식 마력 10%</strong>
-            <span>성공 시 마력 +3</span>
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_ma10.png" alt="">귀장식 지력 10%</strong>
+            <span>성공 시 INT +3, 마력 +2</span>
           </button>
           <button class="scroll-btn ear-scroll-btn" data-rate="ear_ma60" style="display:none;">
-            <strong><img class="scroll-dot-icon" src="scrolls/scroll_ma60.png?v=2" alt="">귀장식 마력 60%</strong>
-            <span>성공 시 마력 +2</span>
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_ma60.png?v=2" alt="">귀장식 지력 60%</strong>
+            <span>성공 시 INT +2, 마력 +1</span>
           </button>
           <button class="scroll-btn" data-rate="chaos">
             <strong><img class="scroll-dot-icon" src="scrolls/scroll_chaos.png" alt="">혼돈의 주문서 60%</strong>
@@ -5139,8 +5139,11 @@
         curItem.bonus['LUK'] = (curItem.bonus['LUK'] || 0) + delta;
         scrollMsgEl.textContent = '✅ [성공] 귀장식 행운 주문서 성공! (LUK +' + delta + ')';
       } else if (rate === 'ear_ma10' || rate === 'ear_ma60') {
-        curItem.bonus['마력'] = (curItem.bonus['마력'] || 0) + delta;
-        scrollMsgEl.textContent = '✅ [성공] 귀장식 마력 주문서 성공! (마력 +' + delta + ')';
+        const intAdd = rate === 'ear_ma10' ? 3 : 2;
+        const maAdd = rate === 'ear_ma10' ? 2 : 1;
+        curItem.bonus['INT'] = (curItem.bonus['INT'] || 0) + intAdd;
+        curItem.bonus['마력'] = (curItem.bonus['마력'] || 0) + maAdd;
+        scrollMsgEl.textContent = '✅ [성공] 귀장식 지력 주문서 성공! (INT +' + intAdd + ', 마력 +' + maAdd + ')';
       } else if (t.isWeapon) {
         const ms = t.mainStat;
         const mAdd = rate === '10' ? 5 : 2;

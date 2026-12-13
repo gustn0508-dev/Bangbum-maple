@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131810';
+  var APP_VER = '202612131815';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -3721,6 +3721,12 @@
     });
     localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
   }
+  if (!localStorage.getItem('maple_cape_backfill_v1')) {
+    if (clearedBosses.includes('kingclang') && !(bossDrops.cape_icarus > 0)) bossDrops.cape_icarus = 1;
+    if (clearedBosses.includes('anego') && !(bossDrops.cape_dokkaebi > 0)) bossDrops.cape_dokkaebi = 1;
+    localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
+    localStorage.setItem('maple_cape_backfill_v1', '1');
+  }
   function isBossDropConsumable(eqKey) {
     return !!(eqKey && (eqKey in EQUIP_UNLOCK_REQ));
   }
@@ -6550,10 +6556,16 @@
       }
       const bossOwnKeys = Object.keys(EQUIP_UNLOCK_REQ).filter(k => EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey);
       if (bossOwnKeys.length) {
-        const pickKey = bossOwnKeys[Math.floor(Math.random() * bossOwnKeys.length)];
-        bossDrops[pickKey] = (bossDrops[pickKey] || 0) + 1;
+        const keysToGrant = (curRaidBossKey === 'jrbalrog')
+          ? [bossOwnKeys[Math.floor(Math.random() * bossOwnKeys.length)]]
+          : bossOwnKeys;
+        const grantedNames = [];
+        keysToGrant.forEach(k => {
+          bossDrops[k] = (bossDrops[k] || 0) + 1;
+          grantedNames.push(EQUIPS[k].name);
+        });
         localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
-        if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🎁 [' + EQUIPS[pickKey].name + '] +1개 (보유 ' + bossDrops[pickKey] + '개)';
+        if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🎁 [' + grantedNames.join(' + ') + '] +1개!';
       }
       if (curRaidBossKey === 'pinkbean') {
         if (Math.random() < 0.40) {

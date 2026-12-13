@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140025';
+  var APP_VER = '202612140030';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -4439,15 +4439,17 @@
   if (!Array.isArray(gearInventory)) gearInventory = [];
 
   function grantMushmomSubweaponsIfCleared() {
-    if (!clearedBosses.includes('mushmom')) return false;
-    if (localStorage.getItem('maple_mushmom_sub_granted_v1')) return false;
-    localStorage.setItem('maple_mushmom_sub_granted_v1', '1');
+    const mushOrHigher = ['mushmom', 'jrbalrog', 'leviathan', 'anego', 'papulatus', 'zakum', 'horntail', 'pinkbean', 'blackbean'];
+    if (!clearedBosses.some(b => mushOrHigher.includes(b))) return false;
+    let added = false;
     ['sub_war_shield', 'sub_arc_quiver', 'sub_mag_prelude', 'sub_thf_shield', 'sub_pir_bullet'].forEach(sk => {
       const sEq = EQUIPS[sk];
       if (!sEq) return;
-      if (gearInventory.some(it => it && it.eqKey === sk)) return;
+      const inInv = gearInventory.some(it => it && it.eqKey === sk);
+      const inPreset = Array.isArray(avatarPresets) && avatarPresets.some(p => p && p.gear && p.gear.subweapon && p.gear.subweapon.eqKey === sk);
+      if (inInv || inPreset) return;
       gearInventory.push({
-        invId: 'inv_sub_' + sk + '_' + Date.now(),
+        invId: 'inv_sub_' + sk + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         eqKey: sk,
         slot: 'subweapon',
         name: sEq.name,
@@ -4461,9 +4463,13 @@
         bonusSum: 0,
         msVal: 0
       });
+      added = true;
     });
-    localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
-    return true;
+    if (added) {
+      localStorage.setItem('maple_mushmom_sub_granted_v1', '1');
+      localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
+    }
+    return added;
   }
   grantMushmomSubweaponsIfCleared();
 

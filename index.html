@@ -2199,6 +2199,12 @@
       <button type="button" class="chip active" data-pslot="pendant1">📿 목걸이 1 비교</button>
       <button type="button" class="chip" data-pslot="pendant2">📿 목걸이 2 비교</button>
     </div>
+    <div class="chip-row" id="cmpRingPicker" style="display:none;justify-content:center;margin-bottom:8px;flex-wrap:wrap;gap:4px;">
+      <button type="button" class="chip active" data-rslot="ring1">💍 반지 1</button>
+      <button type="button" class="chip" data-rslot="ring2">💍 반지 2</button>
+      <button type="button" class="chip" data-rslot="ring3">💍 반지 3</button>
+      <button type="button" class="chip" data-rslot="ring4">💍 반지 4</button>
+    </div>
     <div class="cmp-grid" id="cmpGrid"></div>
     <div class="cmp-diff-box" id="cmpDiffBox"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -3034,7 +3040,7 @@
   const GEAR_SLOT_META = [
     { slot: 'hat',      label: '🧢 모자',     icon: '🧢', active: true },
     { slot: 'eye',      label: '👓 눈장식',   icon: '👓', active: false },
-    { slot: 'ear',      label: '💎 귀고리',   icon: '💎', active: false },
+    { slot: 'ear',      label: '💎 귀고리',   icon: '💎', active: true },
     { slot: 'pendant1', label: '📿 목걸이 1', icon: '📿', active: true },
     { slot: 'pendant2', label: '📿 목걸이 2', icon: '📿', active: true },
     { slot: 'top',      label: '👕 상의·전신', icon: '👕', active: false },
@@ -3043,14 +3049,19 @@
     { slot: 'weapon',   label: '⚔️ 무기',     icon: '⚔️', active: true },
     { slot: 'glove',    label: '🧤 장갑',     icon: '🧤', active: true },
     { slot: 'shoes',    label: '🥾 신발',     icon: '🥾', active: false },
-    { slot: 'belt',     label: '🎗️ 허리띠',   icon: '🎗️', active: false }
+    { slot: 'belt',     label: '🎗️ 허리띠',   icon: '🎗️', active: true },
+    { slot: 'ring1',    label: '💍 반지 1',   icon: '💍', active: true },
+    { slot: 'ring2',    label: '💍 반지 2',   icon: '💍', active: true },
+    { slot: 'ring3',    label: '💍 반지 3',   icon: '💍', active: true },
+    { slot: 'ring4',    label: '💍 반지 4',   icon: '💍', active: true }
   ];
-  // 4열 × 4행 실제 메이플 장비창 배열 (null = 빈 여백 칸)
+  // 4열 × 5행 실제 메이플 장비창 배열 (null = 빈 여백 칸)
   const MAPLE_EQ_LAYOUT = [
     'hat',      null,     'eye',     'ear',
     'pendant1', 'top',    'cape',    'weapon',
     'pendant2', 'bottom', 'belt',    null,
-    null,       'glove',  'shoes',   null
+    null,       'glove',  'shoes',   null,
+    'ring1',    'ring2',  'ring3',   'ring4'
   ];
   const KEY_INVENTORY = 'maple_scroll_inventory_v1';
   let gearInventory = loadJSON(KEY_INVENTORY, []);
@@ -3189,7 +3200,23 @@
         if (!canPresetEquipItem(activePresetIdx, snap.eqKey).ok) return;
         pendingEquipSnapshot = Object.assign({}, snap);
         pendingPresetIdx = activePresetIdx;
-        pendingTargetSlot = snap.slot === 'pendant' ? 'pendant1' : snap.slot;
+        const tGear = (avatarPresets[pendingPresetIdx] && avatarPresets[pendingPresetIdx].gear) || {};
+        if (snap.slot === 'pendant') {
+          pendingTargetSlot = !tGear.pendant1 ? 'pendant1' : (!tGear.pendant2 ? 'pendant2' : 'pendant1');
+        } else if (snap.slot === 'ring') {
+          pendingTargetSlot = !tGear.ring1 ? 'ring1' : (!tGear.ring2 ? 'ring2' : (!tGear.ring3 ? 'ring3' : (!tGear.ring4 ? 'ring4' : 'ring1')));
+        } else {
+          pendingTargetSlot = snap.slot;
+        }
+        const cmpRingPickerEl = document.getElementById('cmpRingPicker');
+        if (cmpPendantPickerEl) {
+          cmpPendantPickerEl.style.display = snap.slot === 'pendant' ? 'flex' : 'none';
+          Array.from(cmpPendantPickerEl.querySelectorAll('.chip')).forEach(b => b.classList.toggle('active', b.dataset.pslot === pendingTargetSlot));
+        }
+        if (cmpRingPickerEl) {
+          cmpRingPickerEl.style.display = snap.slot === 'ring' ? 'flex' : 'none';
+          Array.from(cmpRingPickerEl.querySelectorAll('.chip')).forEach(b => b.classList.toggle('active', b.dataset.rslot === pendingTargetSlot));
+        }
         renderCompareModalBody();
         if (equipCompareModalEl) equipCompareModalEl.classList.add('open');
         return;
@@ -3725,6 +3752,7 @@
     pendingEquipSnapshot = snap;
     pendingPresetIdx = activePresetIdx;
     const targetGearMap = (avatarPresets[pendingPresetIdx] && avatarPresets[pendingPresetIdx].gear) || {};
+    const cmpRingPickerEl = document.getElementById('cmpRingPicker');
     if (snap.slot === 'pendant') {
       if (!targetGearMap.pendant1) pendingTargetSlot = 'pendant1';
       else if (!targetGearMap.pendant2) pendingTargetSlot = 'pendant2';
@@ -3735,9 +3763,24 @@
           b.classList.toggle('active', b.dataset.pslot === pendingTargetSlot);
         });
       }
+      if (cmpRingPickerEl) cmpRingPickerEl.style.display = 'none';
+    } else if (snap.slot === 'ring') {
+      if (!targetGearMap.ring1) pendingTargetSlot = 'ring1';
+      else if (!targetGearMap.ring2) pendingTargetSlot = 'ring2';
+      else if (!targetGearMap.ring3) pendingTargetSlot = 'ring3';
+      else if (!targetGearMap.ring4) pendingTargetSlot = 'ring4';
+      else pendingTargetSlot = 'ring1';
+      if (cmpPendantPickerEl) cmpPendantPickerEl.style.display = 'none';
+      if (cmpRingPickerEl) {
+        cmpRingPickerEl.style.display = 'flex';
+        Array.from(cmpRingPickerEl.querySelectorAll('.chip')).forEach(b => {
+          b.classList.toggle('active', b.dataset.rslot === pendingTargetSlot);
+        });
+      }
     } else {
       pendingTargetSlot = snap.slot;
       if (cmpPendantPickerEl) cmpPendantPickerEl.style.display = 'none';
+      if (cmpRingPickerEl) cmpRingPickerEl.style.display = 'none';
     }
     renderCompareModalBody();
     if (equipCompareModalEl) equipCompareModalEl.classList.add('open');
@@ -3758,6 +3801,18 @@
       if (!btn) return;
       pendingTargetSlot = btn.dataset.pslot;
       Array.from(cmpPendantPickerEl.querySelectorAll('.chip')).forEach(b => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderCompareModalBody();
+    });
+  }
+  const cmpRingPickerEl = document.getElementById('cmpRingPicker');
+  if (cmpRingPickerEl) {
+    cmpRingPickerEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-rslot]');
+      if (!btn) return;
+      pendingTargetSlot = btn.dataset.rslot;
+      Array.from(cmpRingPickerEl.querySelectorAll('.chip')).forEach(b => {
         b.classList.toggle('active', b === btn);
       });
       renderCompareModalBody();

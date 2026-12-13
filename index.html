@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140110';
+  var APP_VER = '202612140115';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2111,9 +2111,12 @@
     </div>
   </header>
 
-  <div id="coopCallBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,rgba(245,158,11,0.22),rgba(239,68,68,0.22));border:1.5px solid #f59e0b;border-radius:12px;padding:9px 12px;margin-bottom:10px;">
+  <div id="coopCallBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,rgba(245,158,11,0.22),rgba(239,68,68,0.22));border:1.5px solid #f59e0b;border-radius:12px;padding:9px 12px;margin-bottom:10px;flex-wrap:wrap;">
     <div id="coopBannerMsg" style="font-size:12.5px;font-weight:800;color:#ffe27a;">🦁 동접자 <span id="coopBannerCnt">3</span>명 돌파! 사자왕 반레온 출현!</div>
-    <button type="button" class="btn-primary" id="coopJoinBtn" style="padding:7px 12px;font-size:12px;white-space:nowrap;">🦁 반레온 보스 참여하기 !</button>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#fde68a;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="coopAutoJoinChk" style="accent-color:#f59e0b;">⚡ 자동 참여</label>
+      <button type="button" class="btn-primary" id="coopJoinBtn" style="padding:7px 12px;font-size:12px;white-space:nowrap;">🦁 반레온 보스 참여하기 !</button>
+    </div>
   </div>
 
   <div id="idleRewardBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,rgba(16,185,129,0.2),rgba(56,189,248,0.18));border:1.5px solid #34d399;border-radius:12px;padding:9px 12px;margin-bottom:10px;">
@@ -4664,7 +4667,7 @@
             : '<button type="button" class="btn-primary" data-invequip="' + idx + '" style="flex:1;padding:5px 6px;font-size:11px;">장착</button>'));
       const eqMetaInv = EQUIPS[item.eqKey];
       const leftSlotsInv = eqMetaInv ? Math.max(0, (eqMetaInv.slots || 0) - (item.used || 0)) : 0;
-      const scrollResumeBtn = (!isHere && !isOther && leftSlotsInv > 0)
+      const scrollResumeBtn = (!isOther && leftSlotsInv > 0)
         ? '<button type="button" class="btn-secondary" data-invscroll="' + idx + '" style="padding:5px 7px;font-size:11px;color:#fde68a;border-color:rgba(245,185,53,0.45);">📜 ' + leftSlotsInv + '업</button>'
         : '';
       return '<div style="background:#1c1510;border:1.5px solid var(--border);border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:6px;">' +
@@ -4709,6 +4712,14 @@
         curItem.used = snap.used || 0;
         curItem.success = snap.success || 0;
         curItem.failed = Math.max(0, curItem.used - curItem.success);
+        const curPresetGear = (avatarPresets[activePresetIdx] && avatarPresets[activePresetIdx].gear) || {};
+        Object.keys(curPresetGear).forEach(sl => {
+          if (curPresetGear[sl] && snap.invId && curPresetGear[sl].invId === snap.invId) {
+            delete curPresetGear[sl];
+            if (equippedGear && equippedGear[sl] && equippedGear[sl].invId === snap.invId) delete equippedGear[sl];
+          }
+        });
+        savePresetGear();
         gearInventory.splice(idx, 1);
         localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
         renderAvatarGearTab();
@@ -10105,9 +10116,17 @@
       const canStart = currentOnlineCount >= 3 && !inCd;
       const canHit = (coopActive && !inCd && !coopKilled) || canStart;
 
+      const myNickAuto = (savedNick || '익명').trim();
+      const autoJoinOn = localStorage.getItem('maple_coop_auto_join_v1') === '1';
+      if (autoJoinOn && (coopActive || canStart) && !coopKilled && !inCd && !coopParty[myNickAuto]) {
+        coopParty[myNickAuto] = { nick: myNickAuto, avatar: savedAvatar };
+        if (typeof coopCh !== 'undefined' && coopCh) {
+          coopCh.send({ type: 'broadcast', event: 'party_join', payload: { nick: myNickAuto, avatar: savedAvatar, raidEndAt: coopRaidEndAt || (Date.now() + COOP_RAID_MS) } });
+        }
+      }
       const onScrollTab = !!document.getElementById('tab-scroll')?.classList.contains('active');
       const isEnhancing = !!(typeof curItem !== 'undefined' && curItem && curItem.used > 0 && curItem.used < curItem.slots && !curItem.destroyed);
-      if (canStart && !coopActive && !coopKilled && now > vlInviteDismissedUntil && !onScrollTab && !isEnhancing) {
+      if (canStart && !coopActive && !coopKilled && now > vlInviteDismissedUntil && !onScrollTab && !isEnhancing && !autoJoinOn) {
         openVonLeonInviteModal();
       }
       if (coopCallBannerEl) coopCallBannerEl.style.display = (coopActive || canStart) && !coopKilled && !inCd ? 'flex' : 'none';
@@ -11708,6 +11727,15 @@
       syncCurrentPresetToJobRanking();
       syncAllFromCloud(true);
     });
+
+    const coopAutoJoinChkEl = document.getElementById('coopAutoJoinChk');
+    if (coopAutoJoinChkEl) {
+      coopAutoJoinChkEl.checked = localStorage.getItem('maple_coop_auto_join_v1') === '1';
+      coopAutoJoinChkEl.addEventListener('change', () => {
+        localStorage.setItem('maple_coop_auto_join_v1', coopAutoJoinChkEl.checked ? '1' : '0');
+        renderCoopRaidUI();
+      });
+    }
 
     syncCoopGateUI();
     renderCoopRaidUI();

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132020';
+  var APP_VER = '202612132025';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2536,7 +2536,7 @@
         <select id="pvpOppSelect" class="input" style="flex:1;min-width:150px;padding:8px 10px;font-size:13px;">
           <option value="">상대 길드원 선택...</option>
         </select>
-        <button type="button" class="btn-secondary" id="pvpRandomBtn" style="padding:8px 12px;font-size:12px;">🎲 랜덤</button>
+        <button type="button" class="btn-secondary" id="pvpRandomBtn" style="padding:8px 12px;font-size:12px;">🎲 자동 매칭 결투</button>
         <button type="button" class="btn-primary" id="pvpFightBtn" style="padding:8px 14px;font-size:12.5px;">⚔️ 결투 신청!</button>
       </div>
 
@@ -10179,6 +10179,36 @@
 
       let pvpBusy = false;
 
+      function getAllPvpOpponents() {
+        const myNick = (savedNick || '익명').trim();
+        const oppMap = {};
+        Object.values(jobRankings || {}).forEach(arr => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach(r => {
+            if (!r || !r.nick || r.nick === myNick) return;
+            const pwr = calcOppPower(r);
+            if (!oppMap[r.nick] || pwr > oppMap[r.nick]._pwr) oppMap[r.nick] = Object.assign({}, r, { _pwr: pwr });
+          });
+        });
+        Object.values(bestByEq || {}).forEach(arr => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach(r => {
+            if (!r || !r.nick || r.nick === myNick || oppMap[r.nick]) return;
+            const estPwr = Math.max(800, Math.round(120 + (r.totalStat || 30) * 85));
+            oppMap[r.nick] = { nick: r.nick, avatar: r.avatar || savedAvatar, _pwr: estPwr };
+          });
+        });
+        Object.values(raidRankings || {}).forEach(arr => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach(r => {
+            if (!r || !r.nick || r.nick === myNick || oppMap[r.nick]) return;
+            const estPwr = Math.max(800, Math.round((r.dps || 3000) * 0.25));
+            oppMap[r.nick] = { nick: r.nick, avatar: r.avatar || savedAvatar, _pwr: estPwr };
+          });
+        });
+        return oppMap;
+      }
+
       window.__refreshPvpUI = function () {
         const ps = ensurePvpSeason();
         const tSt = getTicketState();
@@ -10202,16 +10232,7 @@
         const sel = document.getElementById('pvpOppSelect');
         if (sel) {
           const curVal = sel.value;
-          const myNick = (savedNick || '익명').trim();
-          const oppMap = {};
-          Object.values(jobRankings || {}).forEach(arr => {
-            if (!Array.isArray(arr)) return;
-            arr.forEach(r => {
-              if (!r || !r.nick || r.nick === myNick) return;
-              const pwr = calcOppPower(r);
-              if (!oppMap[r.nick] || pwr > oppMap[r.nick]._pwr) oppMap[r.nick] = Object.assign({}, r, { _pwr: pwr });
-            });
-          });
+          const oppMap = getAllPvpOpponents();
           const opps = Object.values(oppMap).sort((a, b) => (b._pwr || 0) - (a._pwr || 0));
           sel.innerHTML = '<option value="">상대 길드원 선택 (' + opps.length + '명)...</option>' +
             opps.map(o => {
@@ -10253,9 +10274,13 @@
       if (randBtn) {
         randBtn.addEventListener('click', () => {
           const sel = document.getElementById('pvpOppSelect');
-          if (!sel || sel.options.length <= 1) return;
+          if (!sel || sel.options.length <= 1) {
+            alert('아직 매칭할 수 있는 다른 길드원이 없어요!');
+            return;
+          }
           const idx = 1 + Math.floor(Math.random() * (sel.options.length - 1));
           sel.selectedIndex = idx;
+          if (fightBtn) fightBtn.click();
         });
       }
       if (fightBtn) {
@@ -10267,20 +10292,18 @@
             return;
           }
           const sel = document.getElementById('pvpOppSelect');
-          const oppNick = sel && sel.value;
+          let oppNick = sel && sel.value;
+          const oppMap = getAllPvpOpponents();
           if (!oppNick) {
-            alert('상대 길드원을 먼저 선택해 주세요!');
-            return;
+            const keys = Object.keys(oppMap);
+            if (!keys.length) {
+              alert('아직 매칭할 수 있는 다른 길드원이 없어요!');
+              return;
+            }
+            oppNick = keys[Math.floor(Math.random() * keys.length)];
+            if (sel) sel.value = oppNick;
           }
-          let oppData = null;
-          Object.values(jobRankings || {}).forEach(arr => {
-            if (!Array.isArray(arr)) return;
-            arr.forEach(r => {
-              if (!r || r.nick !== oppNick) return;
-              const pwr = calcOppPower(r);
-              if (!oppData || pwr > oppData._pwr) oppData = Object.assign({}, r, { _pwr: pwr });
-            });
-          });
+          const oppData = oppMap[oppNick];
           if (!oppData) return;
 
           if (tSt.count === 10) tSt.lastRegenAt = Date.now();
@@ -10339,7 +10362,12 @@
               if (!ps.players[myNick]) ps.players[myNick] = { rating: 1000, wins: 0, losses: 0 };
               if (!ps.players[oppNick]) ps.players[oppNick] = { rating: 1000, wins: 0, losses: 0 };
               const diff = (ps.players[oppNick].rating || 1000) - (ps.players[myNick].rating || 1000);
-              const delta = win ? Math.max(15, Math.min(35, Math.round(22 + diff * 0.04))) : -Math.max(10, Math.min(25, Math.round(16 - diff * 0.03)));
+              const pwrRatio = oppPow / Math.max(1, myPow);
+              let winGain = Math.max(15, Math.min(35, Math.round(22 + diff * 0.04)));
+              if (pwrRatio < 0.35) winGain = Math.max(4, Math.round(winGain * 0.25));
+              else if (pwrRatio < 0.7) winGain = Math.max(8, Math.round(winGain * 0.55));
+              else if (pwrRatio > 1.35) winGain = Math.min(40, Math.round(winGain * 1.25));
+              const delta = win ? winGain : -Math.max(8, Math.min(25, Math.round(16 - diff * 0.03)));
               ps.players[myNick].rating = Math.max(100, (ps.players[myNick].rating || 1000) + delta);
               if (win) ps.players[myNick].wins = (ps.players[myNick].wins || 0) + 1;
               else ps.players[myNick].losses = (ps.players[myNick].losses || 0) + 1;

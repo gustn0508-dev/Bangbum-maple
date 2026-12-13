@@ -6432,12 +6432,21 @@
     const t = EQUIPS[k] || EQUIPS.goddess;
     if (evEqSelectEl && evEqSelectEl.value !== k) evEqSelectEl.value = k;
     const evLocked = !guildEvent.running || evItem.destroyed || evItem.slots <= 0;
-    if (evBtn10El) { evBtn10El.style.display = t.isWeapon ? 'flex' : 'none'; evBtn10El.disabled = evLocked; }
-    if (evBtn60El) { evBtn60El.style.display = t.isWeapon ? 'flex' : 'none'; evBtn60El.disabled = evLocked; }
+    const showEv10 = t.isWeapon;
+    const showEv60 = t.isWeapon || k === 'goddess';
+    if (evBtn10El) { evBtn10El.style.display = showEv10 ? 'flex' : 'none'; evBtn10El.disabled = evLocked; }
+    if (evBtn60El) {
+      evBtn60El.style.display = showEv60 ? 'flex' : 'none';
+      evBtn60El.disabled = evLocked;
+      const strong60 = evBtn60El.querySelector('strong');
+      if (strong60) strong60.textContent = (k === 'goddess') ? '📜 장공 60%' : '📜 60%';
+    }
     if (evBtnChaosEl) evBtnChaosEl.disabled = evLocked;
     if (t.isWeapon) {
       if (evDesc10El) evDesc10El.textContent = t.mainStat + ' +5';
       if (evDesc60El) evDesc60El.textContent = t.mainStat + ' +2';
+    } else if (k === 'goddess') {
+      if (evDesc60El) evDesc60El.textContent = '공격력 +2';
     }
     if (evBtnWhiteEl) {
       evBtnWhiteEl.disabled = !guildEvent.running || evItem.destroyed || evItem.failed <= 0;
@@ -6706,7 +6715,8 @@
         return;
       }
       if (evItem.slots <= 0) return;
-      if (!t.isWeapon && (rate === '10' || rate === '60')) return;
+      if (!t.isWeapon && rate === '10') return;
+      if (!t.isWeapon && k !== 'goddess' && rate === '60') return;
       unlockAudio();
       evItem.slots -= 1;
       evItem.used += 1;

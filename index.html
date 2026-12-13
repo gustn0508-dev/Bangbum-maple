@@ -2701,6 +2701,26 @@
   </div>
 </div>
 
+<!-- 💬 실시간 길드 채팅 플로팅 버튼 & 드로어 -->
+<button type="button" id="guildChatFab" style="position:fixed;right:14px;bottom:14px;z-index:920;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1.5px solid #ffd875;background:linear-gradient(135deg,#3e2a1c,#1e140d);color:#ffe8a3;font-family:inherit;font-size:13px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.55);cursor:pointer;">
+  💬 길드 채팅
+  <span id="chatUnreadBadge" style="display:none;background:#ef4444;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;">0</span>
+</button>
+
+<div id="guildChatDrawer" style="display:none;position:fixed;right:12px;bottom:64px;z-index:925;width:min(340px,calc(100vw - 24px));background:#1b130d;border:1.5px solid #c9973e;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.7);overflow:hidden;flex-direction:column;">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:linear-gradient(135deg,#3b2618,#26180f);border-bottom:1px solid rgba(255,216,117,0.28);">
+    <span style="font-size:13px;font-weight:900;color:#ffd875;">💬 떡잎방범대 길드 채팅</span>
+    <button type="button" id="guildChatCloseBtn" style="background:none;border:none;color:#d6c7b4;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;">✕</button>
+  </div>
+  <div id="guildChatList" style="height:220px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.4;background:#130e0a;">
+    <div style="color:var(--muted);text-align:center;margin-top:70px;font-size:12px;">아직 대화가 없어요. 첫 인사를 건네보세요!</div>
+  </div>
+  <div style="display:flex;gap:6px;padding:8px;background:#1c1510;border-top:1px solid rgba(255,216,117,0.2);">
+    <input type="text" id="guildChatInput" class="input" maxlength="150" placeholder="메시지 입력..." style="flex:1;padding:7px 10px;font-size:12.5px;min-width:0;" />
+    <button type="button" id="guildChatSendBtn" class="btn-primary" style="padding:7px 12px;font-size:12.5px;white-space:nowrap;">전송</button>
+  </div>
+</div>
+
 <div class="nick-modal-backdrop" id="nickModal">
   <div class="nick-modal-card">
     <h2>🍁 모험가 프로필 꾸미기</h2>
@@ -7354,6 +7374,111 @@
     window.__retrackPresence = async function() {
       try { await room.track({ nick: savedNick || '익명', at: Date.now() }); } catch (e) {}
     };
+
+    // ── 💬 실시간 길드 채팅 ──
+    const chatFabEl = document.getElementById('guildChatFab');
+    const chatDrawerEl = document.getElementById('guildChatDrawer');
+    const chatCloseBtnEl = document.getElementById('guildChatCloseBtn');
+    const chatListEl = document.getElementById('guildChatList');
+    const chatInputEl = document.getElementById('guildChatInput');
+    const chatSendBtnEl = document.getElementById('guildChatSendBtn');
+    const chatUnreadBadgeEl = document.getElementById('chatUnreadBadge');
+    let guildChatMsgs = [];
+    let chatUnread = 0;
+    let lastChatSentAt = 0;
+
+    function renderGuildChat() {
+      if (!chatListEl) return;
+      if (!guildChatMsgs.length) {
+        chatListEl.innerHTML = '<div style="color:var(--muted);text-align:center;margin-top:70px;font-size:12px;">아직 대화가 없어요. 첫 인사를 건네보세요!</div>';
+        return;
+      }
+      chatListEl.innerHTML = guildChatMsgs.map(m => {
+        const isMe = (m.nick || '') === (savedNick || '');
+        const tStr = m.time || '';
+        return '<div style="padding:5px 8px;border-radius:8px;background:' + (isMe ? 'rgba(245,185,53,0.14)' : 'rgba(255,255,255,0.05)') + ';border:1px solid ' + (isMe ? 'rgba(245,185,53,0.3)' : 'rgba(255,255,255,0.06)') + ';word-break:break-word;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px;">' +
+            '<span style="font-size:11px;font-weight:800;color:' + (isMe ? '#ffd875' : '#93c5fd') + ';">' + escapeHtml(m.job || '') + ' ' + escapeHtml(m.nick || '익명') + '</span>' +
+            '<span style="font-size:10px;color:var(--muted);">' + escapeHtml(tStr) + '</span>' +
+          '</div>' +
+          '<div style="color:#f5ede0;">' + escapeHtml(m.text || '') + '</div>' +
+        '</div>';
+      }).join('');
+      chatListEl.scrollTop = chatListEl.scrollHeight;
+    }
+
+    function appendChatMsg(msg, countUnread) {
+      if (!msg || !msg.id) return;
+      if (guildChatMsgs.some(x => x.id === msg.id)) return;
+      guildChatMsgs.push(msg);
+      if (guildChatMsgs.length > 40) guildChatMsgs = guildChatMsgs.slice(-40);
+      renderGuildChat();
+      const isOpen = chatDrawerEl && chatDrawerEl.style.display === 'flex';
+      if (countUnread && !isOpen) {
+        chatUnread += 1;
+        if (chatUnreadBadgeEl) {
+          chatUnreadBadgeEl.textContent = String(chatUnread);
+          chatUnreadBadgeEl.style.display = 'inline-block';
+        }
+      }
+    }
+
+    room.on('broadcast', { event: 'guild_chat' }, ({ payload }) => {
+      if (payload) appendChatMsg(payload, true);
+    });
+
+    async function sendGuildChat() {
+      const txt = (chatInputEl ? chatInputEl.value : '').trim();
+      if (!txt) return;
+      const now = Date.now();
+      if (now - lastChatSentAt < 400) return;
+      lastChatSentAt = now;
+      if (chatInputEl) chatInputEl.value = '';
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const jobStr = AV_JOBS[(savedAvatar && typeof savedAvatar.job === 'number' ? savedAvatar.job : 0) % AV_JOBS.length] || '';
+      const msgObj = {
+        id: 'c_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        nick: savedNick || '익명',
+        job: jobStr,
+        text: txt.slice(0, 150),
+        time: hh + ':' + mm,
+        ts: now
+      };
+      appendChatMsg(msgObj, false);
+      try {
+        await room.send({ type: 'broadcast', event: 'guild_chat', payload: msgObj });
+        await sb.from('maple_guild_event').upsert({
+          id: 99,
+          state: { messages: guildChatMsgs },
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+    }
+
+    if (chatFabEl && chatDrawerEl) {
+      chatFabEl.addEventListener('click', () => {
+        const opening = chatDrawerEl.style.display !== 'flex';
+        chatDrawerEl.style.display = opening ? 'flex' : 'none';
+        if (opening) {
+          chatUnread = 0;
+          if (chatUnreadBadgeEl) chatUnreadBadgeEl.style.display = 'none';
+          renderGuildChat();
+          if (chatInputEl) setTimeout(() => chatInputEl.focus(), 50);
+        }
+      });
+    }
+    if (chatCloseBtnEl && chatDrawerEl) {
+      chatCloseBtnEl.addEventListener('click', () => { chatDrawerEl.style.display = 'none'; });
+    }
+    if (chatSendBtnEl) chatSendBtnEl.addEventListener('click', sendGuildChat);
+    if (chatInputEl) {
+      chatInputEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter') sendGuildChat();
+      });
+    }
+
     room.subscribe(async status => {
       if (status === 'SUBSCRIBED') {
         await room.track({ nick: savedNick || '익명', at: Date.now() });
@@ -7513,14 +7638,18 @@
     async function syncAllFromCloud(manual) {
       try {
         if (cloudSyncTextEl && manual) cloudSyncTextEl.textContent = '🌐 공용 랭킹 불러오는 중...';
-        const [r1, r2, r3, r4, r5, r6] = await Promise.all([
+        const [r1, r2, r3, r4, r5, r6, r7] = await Promise.all([
           sb.from('maple_ranks').select('*').limit(300),
           sb.from('maple_job_ranks').select('*').limit(200),
           sb.from('maple_raid_ranks').select('*').limit(300),
           sb.from('maple_guild_event').select('state').eq('id', 1).maybeSingle(),
           sb.from('maple_guild_event').select('state').eq('id', 2).maybeSingle(),
-          sb.from('maple_guild_event').select('state').eq('id', 3).maybeSingle()
+          sb.from('maple_guild_event').select('state').eq('id', 3).maybeSingle(),
+          sb.from('maple_guild_event').select('state').eq('id', 99).maybeSingle()
         ]);
+        if (r7 && r7.data && r7.data.state && Array.isArray(r7.data.state.messages)) {
+          r7.data.state.messages.forEach(m => appendChatMsg(m, false));
+        }
         if (r1 && Array.isArray(r1.data) && r1.data.length) {
           const grouped = {};
           r1.data.forEach(row => {

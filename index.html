@@ -10,6 +10,22 @@
 <meta name="theme-color" content="#140e0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
+<script>
+(function(){
+  var APP_VER = '202612130942';
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if (d && d.v && d.v !== APP_VER) {
+        var u = new URL(location.href);
+        if (u.searchParams.get('v') !== d.v) {
+          u.searchParams.set('v', d.v);
+          location.replace(u.toString());
+        }
+      }
+    }).catch(function(){});
+})();
+</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gustn0508-dev.github.io/Bangbum-maple/">
 <meta property="og:title" content="소소월드 · 떡잎방범대 지작 랭킹쇼">

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132320';
+  var APP_VER = '202612132330';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -9676,10 +9676,10 @@
         name: '🪨 시간의 신관 아카이럼',
         img: 'items/boss_arkarium.png',
         diffs: {
-          easy:   { label: '🟢 이지', btnText: '🟢 이지 (1.2억)', hp: 120000000, next: 'normal', desc: '도미네이터(스탯추옵)' },
-          normal: { label: '🟡 노말', btnText: '🟡 노말 (1.8억)', hp: 180000000, next: 'hard',   desc: '도미네이터(공마1~2%)' },
-          hard:   { label: '🟠 하드', btnText: '🟠 하드 (2.5억)', hp: 250000000, next: 'chaos',  desc: '도미네이터(공마2~4%)' },
-          chaos:  { label: '🔴 카오스', btnText: '🔴 카오스 (3.5억)', hp: 350000000, next: null,   desc: '도미네이터 극옵(공마4~7%)' }
+          easy:   { label: '🟢 이지', btnText: '🟢 이지 (1.5억)', hp: 150000000, next: 'normal', desc: '도미네이터(스탯추옵)' },
+          normal: { label: '🟡 노말', btnText: '🟡 노말 (2.3억)', hp: 230000000, next: 'hard',   desc: '도미네이터(공마1~2%)' },
+          hard:   { label: '🟠 하드', btnText: '🟠 하드 (3.3억)', hp: 330000000, next: 'chaos',  desc: '도미네이터(공마2~4%)' },
+          chaos:  { label: '🔴 카오스', btnText: '🔴 카오스 (4.5억)', hp: 450000000, next: null,   desc: '도미네이터 극옵(공마4~7%)' }
         }
       }
     };
@@ -9690,6 +9690,9 @@
     function getCoopMaxHp() { const d = getCurBossDiffs(); return (d[curCoopDiff] || d.easy).hp; }
     const COOP_RAID_MS = 3 * 60 * 1000;
     const COOP_COOLDOWN_MS = 5 * 60 * 1000;
+    const COOP_ARK_COOLDOWN_MS = 15 * 60 * 1000;
+    function getCurCoopCdMs() { return curCoopBoss === 'arkarium' ? COOP_ARK_COOLDOWN_MS : COOP_COOLDOWN_MS; }
+    function getCurCoopCdKey() { return curCoopBoss === 'arkarium' ? 'maple_coop_ark_cd_v1' : KEY_COOP_COOLDOWN; }
     const coopBossTabsEl = document.getElementById('coopBossTabs');
     const coopArkTabBtnEl = document.getElementById('coopArkTabBtn');
     const coopPatternBoxEl = document.getElementById('coopPatternBox');
@@ -10008,8 +10011,8 @@
         const diffMeta = curDiffsMap[curCoopDiff] || curDiffsMap.easy;
         const nextDiff = diffMeta.next;
         if (!nextDiff) {
-          coopCooldownUntil = Date.now() + COOP_COOLDOWN_MS;
-          localStorage.setItem(KEY_COOP_COOLDOWN, String(coopCooldownUntil));
+          coopCooldownUntil = Date.now() + getCurCoopCdMs();
+          localStorage.setItem(getCurCoopCdKey(), String(coopCooldownUntil));
         }
         stopCoopAuto();
         playWin();
@@ -10194,7 +10197,7 @@
           curCoopDiff = 'easy';
           coopBossArmorUntil = 0; coopBossArmorNextAt = 0;
           coopCrackWarnUntil = 0; coopCrackNextAt = 0; coopPriestHp = 0; coopPriestSpawned = false;
-          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + (curCoopBoss === 'arkarium' ? '카오스 아카이럼' : '카오스 반레온') + ' 완전 정복! (딜 ' + myRankNum + '위 +🪙' + vlCoinReward + '코인 · 5분 쿨타임)';
+          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + (curCoopBoss === 'arkarium' ? '카오스 아카이럼' : '카오스 반레온') + ' 완전 정복! (딜 ' + myRankNum + '위 +🪙' + vlCoinReward + '코인 · ' + (curCoopBoss === 'arkarium' ? '15분' : '5분') + ' 쿨타임)';
         }
       }
       renderCoopRaidUI();
@@ -10342,11 +10345,11 @@
       const now = Date.now();
       if (coopActive && !coopKilled && coopRaidEndAt > 0 && now >= coopRaidEndAt) {
         coopActive = false;
-        coopCooldownUntil = now + COOP_COOLDOWN_MS;
-        localStorage.setItem(KEY_COOP_COOLDOWN, String(coopCooldownUntil));
+        coopCooldownUntil = now + getCurCoopCdMs();
+        localStorage.setItem(getCurCoopCdKey(), String(coopCooldownUntil));
         stopCoopAuto();
-        coopCh.send({ type: 'broadcast', event: 'cooldown', payload: { until: coopCooldownUntil } });
-        if (coopHintTextEl) coopHintTextEl.textContent = '⏰ 3분 레이드 시간 종료! (5분 후 재도전 가능)';
+        coopCh.send({ type: 'broadcast', event: 'cooldown', payload: { until: coopCooldownUntil, boss: curCoopBoss } });
+        if (coopHintTextEl) coopHintTextEl.textContent = '⏰ 3분 레이드 시간 종료! (' + (curCoopBoss === 'arkarium' ? '15분' : '5분') + ' 후 재도전 가능)';
       }
       syncCoopGateUI();
     }, 1000);
@@ -10451,7 +10454,7 @@
         }
         if (nowB < coopBossArmorUntil) {
           const hasIgnoreDef = (nowB < coopShipActiveUntil && coopUltActiveId === 'shadow_partner');
-          const baseRed = curCoopBoss === 'arkarium' ? 0.40 : 0.50;
+          const baseRed = curCoopBoss === 'arkarium' ? (curCoopDiff === 'chaos' ? 0.35 : 0.40) : 0.50;
           const defFactor = hasIgnoreDef ? (baseRed + (1 - baseRed) * 0.25) : baseRed;
           dmg = Math.round(dmg * defFactor);
         }

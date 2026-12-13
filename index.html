@@ -1774,6 +1774,9 @@
               <button class="eq-slot" data-eq="anego"><img src="items/anego.png" alt=""><span>여두목</span></button>
               <button class="eq-slot" data-eq="alch_ring"><img src="items/alch_ring.png" alt=""><span>[반지]연금</span></button>
               <button class="eq-slot" data-eq="altair_ear"><img src="items/altair_ear.png" alt=""><span>[귀]알테어</span></button>
+              <button class="eq-slot" data-eq="eye_aqua"><img src="items/eye_aqua.png" alt=""><span>[눈]아쿠아</span></button>
+              <button class="eq-slot" data-eq="eye_pap"><img src="items/eye_pap.png" alt=""><span>[눈]파풀마</span></button>
+              <button class="eq-slot" data-eq="eye_blackbean"><img src="items/eye_blackbean.png" alt=""><span>[눈]블빈마</span></button>
             </div>
           </div>
 
@@ -1970,17 +1973,19 @@
     <section class="card">
       <div class="card-title"><span>⚔️ 내 지작 스탯으로 보스 잡기 (15초 타임어택)</span></div>
       <div class="chip-row" id="raidBossTabs" style="margin-bottom:10px;">
-        <button type="button" class="chip active" data-rboss="mano">🐌 마노 (1.8만)</button>
-        <button type="button" class="chip" data-rboss="stumpy">🌳 스텀피 (8만)</button>
-        <button type="button" class="chip" data-rboss="dyle">🐊 다일 (22만)</button>
-        <button type="button" class="chip" data-rboss="kingclang">🦀 킹크랑 (48만)</button>
-        <button type="button" class="chip" data-rboss="mushmom">🍄 머쉬맘 (95만)</button>
-        <button type="button" class="chip" data-rboss="jrbalrog">😈 주니어 발록 (180만)</button>
-        <button type="button" class="chip" data-rboss="leviathan">🌊 레비아탄 (300만)</button>
-        <button type="button" class="chip" data-rboss="anego">💃 여두목 (450만)</button>
-        <button type="button" class="chip" data-rboss="zakum">🗿 자쿰 (700만)</button>
-        <button type="button" class="chip" data-rboss="horntail">🐉 혼테일 (1100만)</button>
-        <button type="button" class="chip" data-rboss="pinkbean">🌸 핑크빈 (1800만)</button>
+        <button type="button" class="chip active" data-rboss="mano">🐌 마노 (8만)</button>
+        <button type="button" class="chip" data-rboss="stumpy">🌳 스텀피 (25만)</button>
+        <button type="button" class="chip" data-rboss="dyle">🐊 다일 (50만)</button>
+        <button type="button" class="chip" data-rboss="kingclang">🦀 킹크랑 (90만)</button>
+        <button type="button" class="chip" data-rboss="mushmom">🍄 머쉬맘 (160만)</button>
+        <button type="button" class="chip" data-rboss="jrbalrog">😈 주니어 발록 (280만)</button>
+        <button type="button" class="chip" data-rboss="leviathan">🌊 레비아탄 (450만)</button>
+        <button type="button" class="chip" data-rboss="anego">💃 여두목 (650만)</button>
+        <button type="button" class="chip" data-rboss="papulatus">⏰ 파풀라투스 (820만)</button>
+        <button type="button" class="chip" data-rboss="zakum">🗿 자쿰 (1000만)</button>
+        <button type="button" class="chip" data-rboss="horntail">🐉 혼테일 (1500만)</button>
+        <button type="button" class="chip" data-rboss="pinkbean">🌸 핑크빈 (2400만)</button>
+        <button type="button" class="chip" id="hiddenBlackbeanChip" data-rboss="blackbean" style="display:none;border-color:#a855f7;background:rgba(168,85,247,0.18);color:#e9d5ff;">🖤 [히든] 블랙빈 (3200만)</button>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12.5px;color:#e0d7ca;flex-wrap:wrap;">
         <span id="raidSpecLabel">내 예상 한 방 데미지: <strong style="color:var(--gold-bright);">150</strong></span>
@@ -2113,8 +2118,8 @@
           • <b>혼테일</b>: <b>55%</b> 확률로 <b>+1%</b>(60%) / <b>+2%</b>(30%) / <b>+3%</b>(10%)<br>
           • <b>핑크빈</b>: <b>75%</b> 확률로 <b>+1%</b>(45%) / <b>+2%</b>(25%) / <b>+3%</b>(15%) / <b>+4%</b>(10%) / <b>+5%</b>(5%)<br>
           • <b>🦁 반레온 (동접 5명+ 협동 레이드)</b>: 5명 이상 시작 가능 · 토벌 시 <b>이피아의 반지 · 이피아의 귀고리 · 반 레온 벨트 100% 해금!</b><br>
-          • <b>🔓 보스별 장비 해금</b>: 킹크랑(<b>파란색 벨트</b>) · 발록(<b>판프·검정색 벨트</b>) · 여두목(<b>여두목 목걸이</b>) · 자쿰(<b>카자투</b>) · 혼테일(<b>카혼목</b>)<br>
-          • <b>🪙 보스 코인 드랍률</b>: 마노~킹크랑 <b>10%</b> · 머쉬맘 <b>20%</b> · 발록/레비 <b>30%</b> · 여두목~핑크빈 <b>50%</b><br>
+          • <b>🔓 보스별 장비 해금</b>: 킹크랑(<b>파란색 벨트</b>) · 발록(<b>판프·검정색 벨트</b>) · 여두목(<b>여두목 목걸이</b>) · 파풀라투스(<b>25% 파풀마</b>) · 자쿰(<b>카자투</b>) · 혼테일(<b>카혼목</b>) · 히든 블랙빈(<b>블랙빈 마크</b>)<br>
+          • <b>🪙 보스 코인 드랍률</b>: 마노~킹크랑 <b>10%</b> · 머쉬맘 <b>20%</b> · 발록/레비 <b>30%</b> · 파풀라투스 <b>40%</b> · 여두목~블랙빈 <b>50~60%</b><br>
           <span style="font-size:11.5px;color:var(--muted);">※ 기본 크리티컬 22%에 장착한 장비 크리%가 그대로 합산됩니다. (크리 시 1.8배)</span>
         </div>
         <div style="background:#1c1510;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
@@ -2149,7 +2154,8 @@
       • <b>자동 사냥 레이드</b>: 솔로 보스 11종 + 5인 이상 🦁 반레온 협동 레이드<br>
       • <b>무기 성장 트리</b>: 🐉 드래곤 → 🔮 리버스(🪙50) → ⏳ 타임리스(🪙100)<br>
       • <b>신규 주문서</b>: 🌈 놀긍혼 60% (무기 전용 · 🪙100 · +1~+5 상승)<br>
-      • <b>신규 장신구 8종</b>: 연금술사·알테어·벨트 3종 + 반레온 전용(이피아 반지/귀고리·벨트)<br>
+      • <b>신규 보스 & 히든</b>: ⏰ 파풀라투스(25% 파풀마) & 핑크빈 클리어 시 🖤 <b>히든 블랙빈</b> 등장!<br>
+      • <b>신규 장신구</b>: 반지·귀고리·벨트·눈장식(아쿠아·파풀마·블빈마) & 반레온 전용 3종<br>
       • <b>무기 밸런스</b>: 12종 고유 보정(공속·2타·연타·크리%) 및 직업 랭킹 TOP 10
     </div>
     <button type="button" class="nick-modal-start" id="welcomeModalClose">가즈아! 🔥</button>
@@ -2681,7 +2687,10 @@
     white_belt: { name: '[벨트] 하얀색 벨트',         img: 'items/white_belt.png',req: 'REQ LEV : 50 · 허리띠',  mainStat: 'STR', slots: 3, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
     blue_belt:  { name: '[벨트] 파란색 벨트',         img: 'items/blue_belt.png', req: 'REQ LEV : 75 · 허리띠',  mainStat: 'STR', slots: 3, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
     black_belt: { name: '[벨트] 검정색 벨트',         img: 'items/black_belt.png',req: 'REQ LEV : 100 · 허리띠', mainStat: 'STR', slots: 3, base: { STR: 5, DEX: 5, INT: 5, LUK: 5 } },
-    vl_belt:    { name: '[반레온] 반 레온 벨트',      img: 'items/vl_belt.png',   req: 'REQ LEV : 120 · 허리띠', mainStat: 'STR', slots: 3, base: { STR: 6, DEX: 6, INT: 6, LUK: 6 } },
+    vl_belt:       { name: '[반레온] 반 레온 벨트',      img: 'items/vl_belt.png',   req: 'REQ LEV : 120 · 허리띠', mainStat: 'STR', slots: 3, base: { STR: 6, DEX: 6, INT: 6, LUK: 6 } },
+    eye_aqua:      { name: '[눈장식] 아쿠아틱 레터',     img: 'items/eye_aqua.png',  req: 'REQ LEV : 50 · 눈장식',  mainStat: 'STR', slots: 5, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
+    eye_pap:       { name: '[눈장식] 파풀라투스 마크',   img: 'items/eye_pap.png',   req: 'REQ LEV : 110 · 눈장식', mainStat: 'STR', slots: 5, base: { STR: 5, DEX: 5, INT: 5, LUK: 5, 공격력: 2, 마력: 2 } },
+    eye_blackbean: { name: '[눈장식] 블랙빈 마크',       img: 'items/eye_blackbean.png', req: 'REQ LEV : 120 · 눈장식', mainStat: 'STR', slots: 5, base: { STR: 7, DEX: 7, INT: 7, LUK: 7, 공격력: 3, 마력: 3 } },
     tl_sword1:  { name: '타임리스 엑서큐서너스',     img: 'items/tl_sword1.png',  req: 'REQ LEV : 120 · 한손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 110 } },
     tl_sword2:  { name: '타임리스 니플하임',         img: 'items/tl_sword2.png',  req: 'REQ LEV : 120 · 두손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 112 } },
     tl_spear:   { name: '타임리스 알슈피스',         img: 'items/tl_spear.png',   req: 'REQ LEV : 120 · 창',     mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 114 } },
@@ -2769,7 +2778,9 @@
     black_belt: { boss: 'jrbalrog', label: '😈 주니어 발록' },
     ifia_ring: { boss: 'vonleon', label: '🦁 반레온' },
     ifia_ear: { boss: 'vonleon', label: '🦁 반레온' },
-    vl_belt: { boss: 'vonleon', label: '🦁 반레온' }
+    vl_belt: { boss: 'vonleon', label: '🦁 반레온' },
+    eye_pap: { boss: 'pap_eye', label: '⏰ 파풀라투스 (25% 확률)' },
+    eye_blackbean: { boss: 'blackbean', label: '🖤 히든 스트리트 · 블랙빈' }
   };
   const KEY_BOSS_COINS = 'maple_scroll_boss_coins_v1';
   const KEY_UNLOCKED_WEAPONS = 'maple_scroll_unlocked_weapons_v1';
@@ -2780,13 +2791,14 @@
 
   const BOSS_COIN_REWARD = {
     mano: 2, stumpy: 3, dyle: 4, kingclang: 5, mushmom: 6,
-    jrbalrog: 10, leviathan: 12, anego: 15, zakum: 20, horntail: 25, pinkbean: 35
+    jrbalrog: 10, leviathan: 12, anego: 15, papulatus: 18, zakum: 20, horntail: 25, pinkbean: 35, blackbean: 45
   };
   const BOSS_COIN_CHANCE = {
     mano: 0.10, stumpy: 0.10, dyle: 0.10, kingclang: 0.10,
     mushmom: 0.20,
     jrbalrog: 0.30, leviathan: 0.30,
-    anego: 0.50, zakum: 0.50, horntail: 0.50, pinkbean: 0.50
+    papulatus: 0.40,
+    anego: 0.50, zakum: 0.50, horntail: 0.50, pinkbean: 0.50, blackbean: 0.60
   };
 
   function updateCoinBadge() {
@@ -3039,7 +3051,7 @@
   const KEY_EQUIPPED_GEAR = 'maple_scroll_equipped_v1';
   const GEAR_SLOT_META = [
     { slot: 'hat',      label: '🧢 모자',     icon: '🧢', active: true },
-    { slot: 'eye',      label: '👓 눈장식',   icon: '👓', active: false },
+    { slot: 'eye',      label: '👓 눈장식',   icon: '👓', active: true },
     { slot: 'ear',      label: '💎 귀고리',   icon: '💎', active: true },
     { slot: 'pendant1', label: '📿 목걸이 1', icon: '📿', active: true },
     { slot: 'pendant2', label: '📿 목걸이 2', icon: '📿', active: true },
@@ -3522,6 +3534,7 @@
     if (eqKey === 'alch_ring' || eqKey === 'ifia_ring') return 'ring';
     if (eqKey === 'altair_ear' || eqKey === 'ifia_ear') return 'ear';
     if (eqKey === 'white_belt' || eqKey === 'blue_belt' || eqKey === 'black_belt' || eqKey === 'vl_belt') return 'belt';
+    if (eqKey === 'eye_aqua' || eqKey === 'eye_pap' || eqKey === 'eye_blackbean') return 'eye';
     return 'glove';
   }
 
@@ -4094,7 +4107,7 @@
     return kept;
   }
 
-  const JOB_RANKED_ACC_KEYS = ['friends', 'czhelm', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt'];
+  const JOB_RANKED_ACC_KEYS = ['friends', 'czhelm', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_pap', 'eye_blackbean'];
   function isJobRankedBossAcc(eqKey) {
     return JOB_RANKED_ACC_KEYS.indexOf(eqKey) >= 0;
   }
@@ -4714,10 +4727,19 @@
     jrbalrog: { name: '😈 주니어 발록', img: 'bosses/jrbalrog.png', hp: 2800000, recDmg: 28000 },
     leviathan: { name: '🌊 레비아탄', img: 'bosses/leviathan.png', hp: 4500000, recDmg: 45000 },
     anego: { name: '💃 여두목', img: 'bosses/anego.png', hp: 6500000, recDmg: 65000 },
+    papulatus: { name: '⏰ 파풀라투스', img: 'bosses/papulatus.png', hp: 8200000, recDmg: 82000 },
     zakum: { name: '🗿 자쿰', img: 'bosses/zakum.png', hp: 10000000, recDmg: 100000 },
     horntail: { name: '🐉 혼테일', img: 'bosses/horntail.png', hp: 15000000, recDmg: 150000 },
-    pinkbean: { name: '🌸 핑크빈', img: 'bosses/pinkbean.png', hp: 24000000, recDmg: 240000 }
+    pinkbean: { name: '🌸 핑크빈', img: 'bosses/pinkbean.png', hp: 24000000, recDmg: 240000 },
+    blackbean: { name: '🖤 [히든] 블랙빈', img: 'bosses/blackbean.png', hp: 32000000, recDmg: 320000 }
   };
+  const hiddenBlackbeanChipEl = document.getElementById('hiddenBlackbeanChip');
+  function syncHiddenBlackbeanUI() {
+    if (hiddenBlackbeanChipEl) {
+      hiddenBlackbeanChipEl.style.display = clearedBosses.includes('pinkbean') ? 'inline-flex' : 'none';
+    }
+  }
+  syncHiddenBlackbeanUI();
   let raidRankings = loadJSON(KEY_RAID_RANKINGS, {});
   let curRaidBossKey = 'mano';
   let raidState = 'idle'; // idle | running | done
@@ -4972,10 +4994,24 @@
       } else if (raidResultBannerEl) {
         raidResultBannerEl.textContent += ' · 🪙 코인 미드랍 (' + Math.round(cProb * 100) + '%)';
       }
+      if (curRaidBossKey === 'papulatus' && !clearedBosses.includes('pap_eye')) {
+        if (Math.random() < 0.25) {
+          clearedBosses.push('pap_eye');
+          localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
+          renderItem();
+          if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🔓 [눈장식] 파풀라투스 마크 해금!';
+        } else if (raidResultBannerEl) {
+          raidResultBannerEl.textContent += ' · ⏰ 파풀마 미드랍 (25%)';
+        }
+      }
       if (!clearedBosses.includes(curRaidBossKey)) {
         clearedBosses.push(curRaidBossKey);
         localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
         renderItem();
+        syncHiddenBlackbeanUI();
+        if (curRaidBossKey === 'pinkbean' && raidResultBannerEl) {
+          raidResultBannerEl.textContent += ' · 🌀 히든 스트리트 [블랙빈] 오픈!';
+        }
         const unlockedKey = Object.keys(EQUIP_UNLOCK_REQ).find(k => EQUIP_UNLOCK_REQ[k].boss === curRaidBossKey);
         if (unlockedKey && raidResultBannerEl) {
           raidResultBannerEl.textContent += ' · 🔓 [' + EQUIPS[unlockedKey].name + '] 해금!';

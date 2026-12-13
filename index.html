@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132350';
+  var APP_VER = '202612132355';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -5081,6 +5081,43 @@
     }
   }
 
+  const SOLO_FIRST_TITLE_MAP = {
+    zakum: '조각가',
+    horntail: '한발에 세놈',
+    pinkbean: '인형뽑기',
+    blackbean: '세상의 끝'
+  };
+  function syncSoloFirstTitles() {
+    let ft = loadJSON('maple_first_clear_titles_v1', []);
+    if (!Array.isArray(ft)) ft = [];
+    const legacyMap = {
+      '자쿰 최초': '조각가',
+      '혼테일 최초': '한발에 세놈',
+      '핑크빈 최초': '인형뽑기',
+      '블랙빈 최초': '세상의 끝'
+    };
+    let changed = false;
+    ft = ft.map(t => {
+      if (legacyMap[t]) { changed = true; return legacyMap[t]; }
+      return t;
+    });
+    const curNick = (savedNick || '').trim();
+    if (curNick && window.__firstClears && window.__firstClears.solo) {
+      Object.keys(SOLO_FIRST_TITLE_MAP).forEach(bKey => {
+        const rec = window.__firstClears.solo[bKey];
+        if (rec && rec.nick === curNick) {
+          const tName = SOLO_FIRST_TITLE_MAP[bKey];
+          if (!ft.includes(tName)) { ft.push(tName); changed = true; }
+        }
+      });
+    }
+    ft = [...new Set(ft)];
+    if (changed) localStorage.setItem('maple_first_clear_titles_v1', JSON.stringify(ft));
+    const act = localStorage.getItem('maple_active_title_v1');
+    if (act && legacyMap[act]) localStorage.setItem('maple_active_title_v1', legacyMap[act]);
+    return ft;
+  }
+
   function renderAvatarGearTab() {
     if (avatarPresetTabsEl) {
       avatarPresetTabsEl.innerHTML = avatarPresets.map((p, idx) => {
@@ -5092,9 +5129,9 @@
       }).join('');
     }
     if (gearNickTitleEl) {
-      const ft = loadJSON('maple_first_clear_titles_v1', []);
+      const ft = syncSoloFirstTitles();
       const activeTitle = localStorage.getItem('maple_active_title_v1') || (Array.isArray(ft) && ft.length ? ft[ft.length - 1] : '');
-      const badgeTxt = activeTitle ? (' 🏅' + activeTitle) : '';
+      const badgeTxt = activeTitle ? (' 🏅[' + activeTitle + ']') : '';
       gearNickTitleEl.textContent = (savedNick || '익명') + badgeTxt;
     }
     if (gearJobBadgeEl) {
@@ -5104,13 +5141,27 @@
     renderUltimateAdvBox();
 
     if (mapleEqBoardEl) {
+      const ftForSlot = syncSoloFirstTitles();
+      const activeTitleForSlot = localStorage.getItem('maple_active_title_v1') || (Array.isArray(ftForSlot) && ftForSlot.length ? ftForSlot[ftForSlot.length - 1] : '');
       mapleEqBoardEl.innerHTML = MAPLE_EQ_LAYOUT.map(slotKey => {
         if (!slotKey) {
           return '<div style="min-height:68px;"></div>';
         }
         const meta = GEAR_SLOT_META.find(m => m.slot === slotKey);
-        const g = equippedGear[slotKey];
         const selCls = selectedInspectSlot === slotKey ? ' selected' : '';
+        if (slotKey === 'title') {
+          if (activeTitleForSlot) {
+            return '<div class="m-slot-cell filled' + selCls + '" data-inspect="title">' +
+              '<div style="font-size:18px;margin-bottom:2px;">🏅</div>' +
+              '<div class="m-slot-name" style="color:#fde68a;">[' + escapeHtml(activeTitleForSlot) + ']</div>' +
+            '</div>';
+          }
+          return '<div class="m-slot-cell' + selCls + '" data-inspect="title">' +
+            '<div style="font-size:16px;margin-bottom:2px;">🏅</div>' +
+            '<div class="m-slot-tag">칭호</div>' +
+          '</div>';
+        }
+        const g = equippedGear[slotKey];
         if (!g) {
           return '<div class="m-slot-cell' + (meta.active ? '' : ' soon') + selCls + '" data-inspect="' + slotKey + '">' +
             '<div style="font-size:16px;margin-bottom:2px;">' + meta.icon + '</div>' +
@@ -5129,7 +5180,20 @@
     if (mapleSlotInspectorEl) {
       const meta = GEAR_SLOT_META.find(m => m.slot === selectedInspectSlot) || GEAR_SLOT_META[0];
       const g = equippedGear[selectedInspectSlot];
-      if (!g) {
+      if (selectedInspectSlot === 'title') {
+        const ftList = syncSoloFirstTitles();
+        const curAct = localStorage.getItem('maple_active_title_v1') || (ftList.length ? ftList[ftList.length - 1] : '');
+        if (!ftList.length) {
+          mapleSlotInspectorEl.innerHTML = '<strong>🏅 칭호</strong> · <span style="color:var(--muted);">보스 최초·최단 격파 또는 결투장 1위로 영구 칭호를 해금할 수 있어요!</span>';
+        } else {
+          mapleSlotInspectorEl.innerHTML =
+            '<div style="font-weight:800;margin-bottom:6px;color:#fde68a;">🏅 보유 칭호 (' + ftList.length + '개) · 클릭해서 장착</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+              ftList.map(t => '<button type="button" class="chip' + (curAct === t ? ' active' : '') + '" data-pick-title="' + escapeHtml(t) + '">[' + escapeHtml(t) + ']</button>').join('') +
+              (curAct ? '<button type="button" class="gear-unequip-btn" data-pick-title="">해제</button>' : '') +
+            '</div>';
+        }
+      } else if (!g) {
         mapleSlotInspectorEl.innerHTML = meta.active
           ? ('<strong>' + meta.label + '</strong> · <span style="color:var(--muted);">아직 비어 있어요. 주문서 강화에서 작 후 장착해 보세요!</span>')
           : ('<strong>' + meta.label + '</strong> · <span style="color:var(--muted);">추후 추가될 장비 부위예요!</span>');
@@ -5280,6 +5344,13 @@
 
   if (mapleSlotInspectorEl) {
     mapleSlotInspectorEl.addEventListener('click', e => {
+      const titleBtn = e.target.closest('[data-pick-title]');
+      if (titleBtn) {
+        const tVal = titleBtn.dataset.pickTitle;
+        localStorage.setItem('maple_active_title_v1', tVal || '');
+        renderAvatarGearTab();
+        return;
+      }
       const btn = e.target.closest('[data-unequip]');
       if (!btn) return;
       const sl = btn.dataset.unequip;
@@ -7191,11 +7262,12 @@
           bossCoins += 50;
           localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
           updateCoinBadge();
-          const ft = loadJSON('maple_first_clear_titles_v1', []);
-          const titleTag = boss.name.replace(/^[^\s]+\s/, '') + ' 최초';
+          const ft = syncSoloFirstTitles();
+          const titleTag = SOLO_FIRST_TITLE_MAP[curRaidBossKey] || (boss.name.replace(/^[^\s]+\s/, '') + ' 최초');
           if (Array.isArray(ft) && !ft.includes(titleTag)) {
             ft.push(titleTag);
             localStorage.setItem('maple_first_clear_titles_v1', JSON.stringify(ft));
+            localStorage.setItem('maple_active_title_v1', titleTag);
           }
           renderAvatarGearTab();
           if (typeof window.__saveFirstClears === 'function') window.__saveFirstClears();

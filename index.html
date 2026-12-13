@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132245';
+  var APP_VER = '202612132300';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2547,13 +2547,17 @@
 
     <section class="card" style="margin-top:12px;" id="coopRaidCard">
       <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <span>🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
+        <span id="coopCardTitle">🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
         <div style="display:flex;gap:6px;align-items:center;">
           <span id="coopTimerBadge" style="font-size:11.5px;font-weight:800;color:#ffd875;background:rgba(245,185,53,0.14);border:1px solid rgba(245,185,53,0.4);padding:4px 8px;border-radius:8px;">대기중</span>
           <button type="button" class="ult-skill-btn" id="coopShipBtn" style="display:none;"><span class="ult-skill-slot"><img id="coopSkillImg" src="" alt=""><span class="ult-cd-sweep" id="coopSkillSweep"></span></span><span id="coopSkillTxt">궁모 스킬</span></button>
           <button type="button" class="btn-secondary" id="coopAutoBtn" style="padding:5px 10px;font-size:11.5px;">🤖 자동 사냥 OFF</button>
           <button type="button" class="btn-secondary" id="coopResetBtn" style="padding:5px 10px;font-size:11.5px;">🔥 소환/리셋</button>
         </div>
+      </div>
+      <div class="chip-row" id="coopBossTabs" style="margin-bottom:8px;">
+        <button type="button" class="chip active" data-cboss="vonleon">🦁 사자왕 반 레온</button>
+        <button type="button" class="chip" data-cboss="arkarium" id="coopArkTabBtn">🪨 아카이럼 🔒 (카반 격파)</button>
       </div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="coopStatusText">동접 3명 이상일 때 떡잎마을에 반레온 등장! (초급→중급→하드→카오스 단계별 연속 돌파!)</div>
       <div class="chip-row" id="coopDiffTabs" style="margin-bottom:8px;">
@@ -2562,12 +2566,13 @@
         <button type="button" class="chip" data-cdiff="hard">🟠 하드 (7,000만)</button>
         <button type="button" class="chip" data-cdiff="chaos">🔴 카오스 (9,000만)</button>
       </div>
+      <div id="coopPatternBox" style="display:none;margin-bottom:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(88,28,135,0.42),rgba(30,27,75,0.85));border:1.5px solid #c084fc;text-align:center;"></div>
       <div id="coopPartyStage" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:#18120d;border:1px solid var(--border);border-radius:12px;padding:8px;margin-bottom:8px;min-height:58px;">
         <span style="font-size:11.5px;color:var(--muted);">수락한 파티원들의 아바타가 이곳에 소환됩니다!</span>
       </div>
       <div class="raid-arena" id="coopArena" style="cursor:pointer;min-height:175px;">
         <div class="raid-boss-name">🦁 사자왕 반레온 (협동)</div>
-        <div class="raid-boss-visual" id="coopBossVisual"><img src="bosses/vonleon.png" alt="반레온" style="max-width:104px;max-height:104px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.65));"></div>
+        <div class="raid-boss-visual" id="coopBossVisual"><img id="coopBossImg" src="bosses/vonleon.png" alt="반레온" style="max-width:104px;max-height:104px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.65));"></div>
         <div class="raid-hp-wrap"><div class="raid-hp-fill" id="coopHpFill" style="width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div></div>
         <div class="raid-hp-text" id="coopHpText">60,000,000 / 60,000,000</div>
         <div style="font-size:12px;color:#ffd875;font-weight:700;margin-top:4px;" id="coopHintText">👆 터치해서 합동 공격!</div>
@@ -2989,6 +2994,12 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(56,189,248,0.8);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#7dd3fc;font-size:13.5px;margin-bottom:5px;">🪨 패치노트 v1.32 (신규 협동 보스 · 시간의 신관 아카이럼 &amp; 레이드 패턴!)</div>
+          • <b>🔓 해금 조건</b>: 카오스 반레온 격파 시 <b>아카이럼 (이지·노말·하드·카오스)</b> 오픈!<br>
+          • <b>📿 신규 종결 펜던트</b>: <b>메커네이터 펜던트</b>(이지·노말) · <b>도미네이터 펜던트</b>(하드·카오스, 최대 공/마 +7%)!<br>
+          • <b>⚡ 3대 레이드 패턴</b>: ⏳ <b>철벽 방어</b>(피해 -60%, 도적 방무 25%로 관통!) · 💥 <b>파멸의 균열</b>([🛡️ 방어하기] 실패 시 10초 기절+보스 150만 회복!) · 👁️ <b>이계의 사제 소환</b>(하드·카오스 HP 50% 이하 시 사제 5타 처치 필수!)
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(168,85,247,0.75);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#e9d5ff;font-size:13.5px;margin-bottom:5px;">🛡️ 패치노트 v1.31 (하드·카오스 반레온 방어 버프 &amp; 도적 궁모 방무)</div>
           • <b>🛡️ 하드·카오스 반레온 철벽 방어</b>: 20초마다 7초간 방어력 강화(받는 데미지 50% 감소) 발동!<br>
@@ -3851,6 +3862,8 @@
     sub_pir_bullet:  { name: '크리스탈 총알',         img: 'items/sub_crystal_bullet.png', req: 'REQ LEV : 120 · 해적 보조', mainStat: '크리티컬', slots: 0, base: { 크리티컬: 10 }, fixedLines: ['해적 전용 · 크확 +10%'] },
     chtp:       { name: '카오스 혼테일 목걸이 (알작)', img: 'items/chtp.png',      req: 'REQ LEV : 120 · 펜던트 (드래곤의 돌 1작)', mainStat: 'STR', slots: 3, presetSuccess: 1, presetUsed: 1, base: { STR: 25, DEX: 25, INT: 25, LUK: 25, 공격력: 2, 마력: 2, 물리방어력: 280, 마법방어력: 280, 회피율: 47 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     anego:      { name: '여두목의 목걸이',            img: 'items/anego.png',     req: 'REQ LEV : 100 · 펜던트', mainStat: 'STR', slots: 3, base: { STR: 10, DEX: 10, INT: 10, LUK: 10 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
+    mech_pendant: { name: '[아카이럼] 메커네이터 펜던트', img: 'items/mech_pendant.png', req: 'REQ LEV : 120 · 목걸이', mainStat: 'STR', slots: 5, base: { STR: 5, DEX: 5, INT: 5, LUK: 5, '공격력': 2, '마력': 2 } },
+    dom_pendant:  { name: '[아카이럼] 도미네이터 펜던트', img: 'items/dom_pendant.png',  req: 'REQ LEV : 140 · 목걸이', mainStat: 'STR', slots: 5, base: { STR: 10, DEX: 10, INT: 10, LUK: 10, '공격력': 5, '마력': 5 } },
     alch_ring:  { name: '[반지] 연금술사의 반지',     img: 'items/alch_ring.png', req: 'REQ LEV : 50 · 반지',    mainStat: 'STR', slots: 1, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
     ifia_ring:  { name: '[반레온] 이피아의 반지',     img: 'items/ifia_ring.png', req: 'REQ LEV : 120 · 반지',   mainStat: 'STR', slots: 3, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
     altair_ear: { name: '[귀고리] 알테어 이어링',     img: 'items/altair_ear.png',req: 'REQ LEV : 50 · 귀고리',  mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
@@ -3977,7 +3990,9 @@
     cape_vl: { boss: 'vonleon', label: '🦁 반레온 협동전' },
     shoulder_broken: { boss: 'alishar', label: '⏰ 알리샤르' },
     shoulder_shuriken: { boss: 'anego', label: '💃 여두목' },
-    shoulder_zakum: { boss: 'zakum_shoulder', label: '🗿 자쿰 (40% 확률)' }
+    shoulder_zakum: { boss: 'zakum_shoulder', label: '🗿 자쿰 (40% 확률)' },
+    mech_pendant: { boss: 'arkarium', label: '🪨 아카이럼 (이지·노말)' },
+    dom_pendant: { boss: 'arkarium', label: '🪨 아카이럼 (하드·카오스)' }
   };
   const KEY_BOSS_COINS = 'maple_scroll_boss_coins_v1';
   const KEY_UNLOCKED_WEAPONS = 'maple_scroll_unlocked_weapons_v1';
@@ -4950,7 +4965,7 @@
     if (t.isWeapon) return 'weapon';
     if (t.slot === 'subweapon' || (eqKey && eqKey.startsWith('sub_'))) return 'subweapon';
     if (eqKey === 'czhelm' || eqKey === 'ravana_helm') return 'hat';
-    if (eqKey === 'chtp' || eqKey === 'anego' || eqKey === 'spiegel_neck') return 'pendant';
+    if (eqKey === 'chtp' || eqKey === 'anego' || eqKey === 'spiegel_neck' || eqKey === 'mech_pendant' || eqKey === 'dom_pendant') return 'pendant';
     if (eqKey === 'alch_ring' || eqKey === 'ifia_ring') return 'ring';
     if (eqKey === 'altair_ear' || eqKey === 'ifia_ear') return 'ear';
     if (eqKey === 'white_belt' || eqKey === 'blue_belt' || eqKey === 'black_belt' || eqKey === 'vl_belt') return 'belt';
@@ -5726,7 +5741,7 @@
     return kept;
   }
 
-  const JOB_RANKED_ACC_KEYS = ['friends', 'ravana_helm', 'czhelm', 'spiegel_neck', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_crack', 'eye_pap', 'eye_blackbean', 'face_ice', 'slime_shoes', 'cape_worn', 'cape_icarus', 'cape_dokkaebi', 'cape_vl'];
+  const JOB_RANKED_ACC_KEYS = ['friends', 'ravana_helm', 'czhelm', 'spiegel_neck', 'chtp', 'anego', 'mech_pendant', 'dom_pendant', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_crack', 'eye_pap', 'eye_blackbean', 'face_ice', 'slime_shoes', 'cape_worn', 'cape_icarus', 'cape_dokkaebi', 'cape_vl'];
   function isJobRankedBossAcc(eqKey) {
     return JOB_RANKED_ACC_KEYS.indexOf(eqKey) >= 0;
   }
@@ -9622,18 +9637,48 @@
     syncAllFromCloud(false);
     setInterval(() => syncAllFromCloud(false), 15 * 60 * 1000);
 
-    /* ── 🦁 동접자 실시간 협동 레이드 · 반레온 (20초 수락 + 3분 레이드 + 5분 쿨타임) ── */
-    const COOP_DIFFS = {
-      easy:   { label: '🟢 초급', hp: 30000000, next: 'normal', desc: '스탯 1~2 추옵' },
-      normal: { label: '🟡 중급', hp: 45000000, next: 'hard',   desc: '최대 공/마 1%' },
-      hard:   { label: '🟠 하드', hp: 70000000, next: 'chaos',  desc: '최대 공/마 1~3%' },
-      chaos:  { label: '🔴 카오스', hp: 90000000, next: null,   desc: '최대 공/마 3~5%' }
+    /* ── 🦁 동접자 실시간 협동 레이드 · 반레온 / 🪨 아카이럼 ── */
+    const COOP_BOSS_CONFIG = {
+      vonleon: {
+        title: '🦁 협동 레이드 · 반레온 (동접자 합동!)',
+        name: '🦁 사자왕 반레온',
+        img: 'bosses/vonleon.png',
+        diffs: {
+          easy:   { label: '🟢 초급', btnText: '🟢 초급 (3,000만)', hp: 30000000, next: 'normal', desc: '스탯 1~2 추옵' },
+          normal: { label: '🟡 중급', btnText: '🟡 중급 (4,500만)', hp: 45000000, next: 'hard',   desc: '최대 공/마 1%' },
+          hard:   { label: '🟠 하드', btnText: '🟠 하드 (7,000만)', hp: 70000000, next: 'chaos',  desc: '최대 공/마 1~3%' },
+          chaos:  { label: '🔴 카오스', btnText: '🔴 카오스 (9,000만)', hp: 90000000, next: null,   desc: '최대 공/마 3~5%' }
+        }
+      },
+      arkarium: {
+        title: '🪨 협동 레이드 · 시간의 신관 아카이럼 (패턴 레이드!)',
+        name: '🪨 시간의 신관 아카이럼',
+        img: 'items/boss_arkarium.png',
+        diffs: {
+          easy:   { label: '🟢 이지', btnText: '🟢 이지 (1.2억)', hp: 120000000, next: 'normal', desc: '메커네이터 펜던트' },
+          normal: { label: '🟡 노말', btnText: '🟡 노말 (1.8억)', hp: 180000000, next: 'hard',   desc: '메커네이터 상옵(공마1~2%)' },
+          hard:   { label: '🟠 하드', btnText: '🟠 하드 (2.5억)', hp: 250000000, next: 'chaos',  desc: '도미네이터(공마2~4%)' },
+          chaos:  { label: '🔴 카오스', btnText: '🔴 카오스 (3.5억)', hp: 350000000, next: null,   desc: '도미네이터 극옵(공마4~7%)' }
+        }
+      }
     };
+    let curCoopBoss = 'vonleon';
+    const COOP_DIFFS = COOP_BOSS_CONFIG.vonleon.diffs;
+    function getCurBossDiffs() { return (COOP_BOSS_CONFIG[curCoopBoss] || COOP_BOSS_CONFIG.vonleon).diffs; }
     let curCoopDiff = 'easy';
-    function getCoopMaxHp() { return (COOP_DIFFS[curCoopDiff] || COOP_DIFFS.easy).hp; }
+    function getCoopMaxHp() { const d = getCurBossDiffs(); return (d[curCoopDiff] || d.easy).hp; }
     const COOP_RAID_MS = 3 * 60 * 1000;
     const COOP_COOLDOWN_MS = 5 * 60 * 1000;
+    const coopBossTabsEl = document.getElementById('coopBossTabs');
+    const coopArkTabBtnEl = document.getElementById('coopArkTabBtn');
+    const coopPatternBoxEl = document.getElementById('coopPatternBox');
     const coopDiffTabsEl = document.getElementById('coopDiffTabs');
+    let coopCrackWarnUntil = 0;
+    let coopCrackNextAt = 0;
+    let coopStunUntil = 0;
+    let coopCounterBuffUntil = 0;
+    let coopPriestHp = 0;
+    let coopPriestSpawned = false;
     const KEY_COOP_COOLDOWN = 'maple_coop_vl_cd_v1';
     const coopArenaEl = document.getElementById('coopArena');
     const coopHpFillEl = document.getElementById('coopHpFill');
@@ -9822,21 +9867,64 @@
           localStorage.removeItem(KEY_COOP_SAVE);
         }
       } catch (_) {}
+      const bossCfg = COOP_BOSS_CONFIG[curCoopBoss] || COOP_BOSS_CONFIG.vonleon;
+      const curDiffs = bossCfg.diffs;
+      const arkUnlocked = clearedBosses.includes('vonleon_chaos') || isRaidLeader(savedNick);
+      if (coopArkTabBtnEl) {
+        coopArkTabBtnEl.textContent = arkUnlocked ? '🪨 아카이럼 (해금됨)' : '🪨 아카이럼 🔒 (카반 격파)';
+      }
+      if (coopBossTabsEl) {
+        Array.from(coopBossTabsEl.querySelectorAll('[data-cboss]')).forEach(b => b.classList.toggle('active', b.dataset.cboss === curCoopBoss));
+      }
+      const coopTitleEl = document.getElementById('coopCardTitle');
+      if (coopTitleEl) coopTitleEl.textContent = bossCfg.title;
+      const coopImgEl = document.getElementById('coopBossImg');
+      if (coopImgEl && coopImgEl.getAttribute('src') !== bossCfg.img) coopImgEl.setAttribute('src', bossCfg.img);
       const maxHp = getCoopMaxHp();
       const pct = Math.max(0, Math.min(100, (coopHp / maxHp) * 100));
       if (coopHpFillEl) coopHpFillEl.style.width = pct.toFixed(1) + '%';
       if (coopHpTextEl) {
-        const armorLeft = (coopActive && !coopKilled && (curCoopDiff === 'hard' || curCoopDiff === 'chaos') && Date.now() < coopBossArmorUntil)
-          ? (' 🛡️철벽방어(' + ((coopBossArmorUntil - Date.now()) / 1000).toFixed(1) + 's)')
+        const nowUI = Date.now();
+        const armorLeft = (coopActive && !coopKilled && (curCoopBoss === 'arkarium' || curCoopDiff === 'hard' || curCoopDiff === 'chaos') && nowUI < coopBossArmorUntil)
+          ? (' 🛡️철벽방어(' + ((coopBossArmorUntil - nowUI) / 1000).toFixed(1) + 's)')
           : '';
-        coopHpTextEl.textContent = coopHp.toLocaleString() + ' / ' + maxHp.toLocaleString() + armorLeft;
+        const stunLeft = (nowUI < coopStunUntil) ? (' 💫기절(' + Math.ceil((coopStunUntil - nowUI) / 1000) + 's)') : '';
+        coopHpTextEl.textContent = coopHp.toLocaleString() + ' / ' + maxHp.toLocaleString() + armorLeft + stunLeft;
       }
       const bossNameEl = document.querySelector('#coopArena .raid-boss-name');
-      if (bossNameEl) bossNameEl.textContent = '🦁 사자왕 반레온 (' + (COOP_DIFFS[curCoopDiff] ? COOP_DIFFS[curCoopDiff].label : '초급') + ')';
+      if (bossNameEl) bossNameEl.textContent = bossCfg.name + ' (' + (curDiffs[curCoopDiff] ? curDiffs[curCoopDiff].label : '초급') + ')';
       if (coopDiffTabsEl) {
         Array.from(coopDiffTabsEl.querySelectorAll('[data-cdiff]')).forEach(b => {
-          b.classList.toggle('active', b.dataset.cdiff === curCoopDiff);
+          const dk = b.dataset.cdiff;
+          if (curDiffs[dk]) b.textContent = curDiffs[dk].btnText;
+          b.classList.toggle('active', dk === curCoopDiff);
         });
+      }
+      if (coopPatternBoxEl) {
+        const nowP = Date.now();
+        if (curCoopBoss === 'arkarium' && coopActive && !coopKilled && (nowP < coopCrackWarnUntil || coopPriestHp > 0 || nowP < coopStunUntil || nowP < coopCounterBuffUntil)) {
+          coopPatternBoxEl.style.display = 'block';
+          let pHtml = '';
+          if (nowP < coopCrackWarnUntil) {
+            const secW = ((coopCrackWarnUntil - nowP) / 1000).toFixed(1);
+            pHtml += '<div style="margin-bottom:6px;"><div style="font-size:12.5px;font-weight:900;color:#fca5a5;margin-bottom:5px;">⚡ 파멸의 균열 시전 중! (' + secW + 's 안에 방어 필수 — 실패 시 기절+보스 회복!)</div><button type="button" class="btn-primary" id="coopGuardBtn" style="padding:7px 14px;font-size:12px;background:linear-gradient(135deg,#0284c7,#2563eb);">🛡️ 방어하기!</button></div>';
+          }
+          if (coopPriestHp > 0) {
+            pHtml += '<div style="margin-bottom:4px;"><div style="font-size:12px;font-weight:900;color:#e9d5ff;margin-bottom:5px;">👁️ 이계의 사제 소환! (아카이럼 피해 -70% · 남은 타격 ' + coopPriestHp + '회)</div><button type="button" class="btn-secondary" id="coopPriestBtn" style="padding:6px 12px;font-size:12px;border-color:#c084fc;color:#f3e8ff;">⚡ 사제 처치하기 (' + coopPriestHp + ')</button></div>';
+          }
+          if (nowP < coopStunUntil) {
+            pHtml += '<div style="font-size:12px;font-weight:800;color:#fbbf24;">💫 파멸의 균열 피격! 기절 중 (' + Math.ceil((coopStunUntil - nowP) / 1000) + '초간 공격 불가)</div>';
+          } else if (nowP < coopCounterBuffUntil) {
+            pHtml += '<div style="font-size:12px;font-weight:800;color:#6ee7b7;">⚔️ 방어 성공! 반격 버프 발동 (데미지 +30%)</div>';
+          }
+          coopPatternBoxEl.innerHTML = pHtml;
+          const gb = document.getElementById('coopGuardBtn');
+          if (gb) gb.onclick = ev => { ev.stopPropagation(); coopCrackWarnUntil = 0; coopCounterBuffUntil = Date.now() + 3000; if (coopHintTextEl) coopHintTextEl.textContent = '🛡️ 파멸의 균열 완벽 방어! (3초간 반격 데미지 +30%)'; renderCoopRaidUI(); };
+          const pb = document.getElementById('coopPriestBtn');
+          if (pb) pb.onclick = ev => { ev.stopPropagation(); coopPriestHp = Math.max(0, coopPriestHp - 1); if (coopPriestHp === 0 && coopHintTextEl) coopHintTextEl.textContent = '💥 이계의 사제 처치 완료! 아카이럼 방어 약화 해제!'; renderCoopRaidUI(); };
+        } else {
+          coopPatternBoxEl.style.display = 'none';
+        }
       }
       renderCoopPartyStage();
       if (coopContribListEl) {
@@ -9893,7 +9981,8 @@
         lastCoopKillAt = Date.now();
         coopKilled = true;
         coopActive = false;
-        const diffMeta = COOP_DIFFS[curCoopDiff] || COOP_DIFFS.easy;
+        const curDiffsMap = getCurBossDiffs();
+        const diffMeta = curDiffsMap[curCoopDiff] || curDiffsMap.easy;
         const nextDiff = diffMeta.next;
         if (!nextDiff) {
           coopCooldownUntil = Date.now() + COOP_COOLDOWN_MS;
@@ -9901,8 +9990,13 @@
         }
         stopCoopAuto();
         playWin();
-        const vlPool = ['cape_vl', 'cape_vl', 'ifia_ring', 'ifia_ear', 'vl_belt'];
-        const vlPick = vlPool[Math.floor(Math.random() * vlPool.length)];
+        let vlPick;
+        if (curCoopBoss === 'arkarium') {
+          vlPick = (curCoopDiff === 'easy' || curCoopDiff === 'normal') ? 'mech_pendant' : 'dom_pendant';
+        } else {
+          const vlPool = ['cape_vl', 'cape_vl', 'ifia_ring', 'ifia_ear', 'vl_belt'];
+          vlPick = vlPool[Math.floor(Math.random() * vlPool.length)];
+        }
         bossDrops[vlPick] = (bossDrops[vlPick] || 0) + 1;
         localStorage.setItem(KEY_BOSS_DROPS, JSON.stringify(bossDrops));
         const myNick = (savedNick || '익명').trim();
@@ -9910,20 +10004,23 @@
         const myCoopRankIdx = sortedDmgParty.findIndex(e => e[0] === myNick);
         const myRankNum = myCoopRankIdx >= 0 ? (myCoopRankIdx + 1) : sortedDmgParty.length + 1;
         const myDealVal = coopContrib[myNick] || 0;
-        const vlTierTable = {
-          easy: [4, 3, 2, 1],
-          normal: [5, 4, 3, 2],
-          hard: [6, 5, 4, 3],
-          chaos: [8, 6, 5, 4]
-        }[curCoopDiff] || [4, 3, 2, 1];
+        const vlTierTable = (curCoopBoss === 'arkarium'
+          ? { easy: [6, 5, 4, 3], normal: [8, 6, 5, 4], hard: [10, 8, 6, 5], chaos: [15, 12, 9, 7] }
+          : { easy: [4, 3, 2, 1], normal: [5, 4, 3, 2], hard: [6, 5, 4, 3], chaos: [8, 6, 5, 4] }
+        )[curCoopDiff] || [4, 3, 2, 1];
         const vlCoinReward = myDealVal > 0 ? (vlTierTable[Math.min(3, myRankNum - 1)] || 1) : 0;
         if (vlCoinReward > 0) {
           bossCoins += vlCoinReward;
           localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
           updateCoinBadge();
         }
-        if (!clearedBosses.includes('vonleon')) {
-          clearedBosses.push('vonleon');
+        const clearBossKey = curCoopBoss === 'arkarium' ? 'arkarium' : 'vonleon';
+        if (!clearedBosses.includes(clearBossKey)) {
+          clearedBosses.push(clearBossKey);
+          localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
+        }
+        if (curCoopBoss === 'vonleon' && curCoopDiff === 'chaos' && !clearedBosses.includes('vonleon_chaos')) {
+          clearedBosses.push('vonleon_chaos');
           localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
         }
         if (!window.__firstClears) window.__firstClears = { solo: {}, coop: {}, fastestSolo: {}, fastestCoop: {} };
@@ -9980,7 +10077,16 @@
         let vs2 = vlStatPool[Math.floor(Math.random() * vlStatPool.length)];
         if (vs2 === vs1) vs2 = vlStatPool[(vlStatPool.indexOf(vs1) + 1) % vlStatPool.length];
         const vlBonus = {};
-        if (vlPick === 'cape_vl') {
+        if (vlPick === 'dom_pendant') {
+          const allAdd = curCoopDiff === 'hard' ? 3 : 6;
+          vlBonus.STR = allAdd; vlBonus.DEX = allAdd; vlBonus.INT = allAdd; vlBonus.LUK = allAdd;
+          vlBonus[Math.random() < 0.5 ? '공격력%' : '마력%'] = curCoopDiff === 'hard' ? (2 + Math.floor(Math.random() * 3)) : (4 + Math.floor(Math.random() * 4));
+          if (curCoopDiff === 'chaos') vlBonus['크리티컬'] = 1 + Math.floor(Math.random() * 4);
+        } else if (vlPick === 'mech_pendant') {
+          const allAdd = curCoopDiff === 'easy' ? 2 : 4;
+          vlBonus.STR = allAdd; vlBonus.DEX = allAdd; vlBonus.INT = allAdd; vlBonus.LUK = allAdd;
+          if (curCoopDiff === 'normal') vlBonus[Math.random() < 0.5 ? '공격력%' : '마력%'] = 1 + Math.floor(Math.random() * 2);
+        } else if (vlPick === 'cape_vl') {
           const allAdd = curCoopDiff === 'easy' ? 0 : (curCoopDiff === 'normal' ? 2 : 4);
           if (allAdd > 0) { vlBonus.STR = allAdd; vlBonus.DEX = allAdd; vlBonus.INT = allAdd; vlBonus.LUK = allAdd; }
           const capePct = curCoopDiff === 'easy' ? 1 : (curCoopDiff === 'normal' ? 3 : (curCoopDiff === 'hard' ? 5 : 7));
@@ -10050,10 +10156,14 @@
           coopHp = getCoopMaxHp();
           coopKilled = false;
           coopActive = false;
-          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + diffMeta.label + ' 클리어! (딜 ' + myRankNum + '위 +🪙' + vlCoinReward + '코인) ▶ [' + COOP_DIFFS[nextDiff].label + '] 바로 도전!';
+          coopBossArmorUntil = 0; coopBossArmorNextAt = 0;
+          coopCrackWarnUntil = 0; coopCrackNextAt = 0; coopPriestHp = 0; coopPriestSpawned = false;
+          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + diffMeta.label + ' 클리어! (딜 ' + myRankNum + '위 +🪙' + vlCoinReward + '코인) ▶ [' + curDiffsMap[nextDiff].label + '] 바로 도전!';
         } else {
           curCoopDiff = 'easy';
-          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 카오스 반레온 완전 정복! (딜 ' + myRankNum + '위 +🪙' + vlCoinReward + '코인 · 5분 쿨타임)';
+          coopBossArmorUntil = 0; coopBossArmorNextAt = 0;
+          coopCrackWarnUntil = 0; coopCrackNextAt = 0; coopPriestHp = 0; coopPriestSpawned = false;
+          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + (curCoopBoss === 'arkarium' ? '카오스 아카이럼' : '카오스 반레온') + ' 완전 정복! (딜 ' + myRankNum + '위 +🪙' + vlCoinReward + '코인 · 5분 쿨타임)';
         }
       }
       renderCoopRaidUI();
@@ -10111,12 +10221,32 @@
       })
       .subscribe();
 
+    if (coopBossTabsEl) {
+      coopBossTabsEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-cboss]');
+        if (!btn) return;
+        const bKey = btn.dataset.cboss;
+        if (bKey === 'arkarium' && !clearedBosses.includes('vonleon_chaos') && !isRaidLeader(savedNick)) {
+          if (coopHintTextEl) coopHintTextEl.textContent = '🔒 카오스 반레온을 격파해야 아카이럼이 해금됩니다!';
+          return;
+        }
+        curCoopBoss = bKey;
+        curCoopDiff = 'easy';
+        coopActive = false;
+        coopKilled = false;
+        coopHp = getCoopMaxHp();
+        coopBossArmorUntil = 0; coopBossArmorNextAt = 0;
+        coopCrackWarnUntil = 0; coopCrackNextAt = 0; coopPriestHp = 0; coopPriestSpawned = false;
+        renderCoopRaidUI();
+      });
+    }
     if (coopDiffTabsEl) {
       coopDiffTabsEl.addEventListener('click', e => {
         const btn = e.target.closest('[data-cdiff]');
         if (!btn) return;
         const dKey = btn.dataset.cdiff;
-        if (!COOP_DIFFS[dKey]) return;
+        const dMap = getCurBossDiffs();
+        if (!dMap[dKey]) return;
         curCoopDiff = dKey;
         if (!coopActive || coopKilled) coopHp = getCoopMaxHp();
         renderCoopRaidUI();
@@ -10232,6 +10362,7 @@
     let lastCoopCannonTs = 0;
     function sendCoopAttack(silentSound, isBonusChainHit) {
       if (Date.now() < coopCooldownUntil) return;
+      if (Date.now() < coopStunUntil) return;
       if ((!coopActive && currentOnlineCount < 3) || coopKilled) return;
       if (!coopActive) {
         coopActive = true;
@@ -10255,8 +10386,9 @@
         else if (coopUltActiveId === 'magic_booster') dmg = Math.round(dmg * 2.5);
         else if (coopUltActiveId === 'shadow_partner') dmg = Math.round(dmg * 1.5);
       }
-      if ((curCoopDiff === 'hard' || curCoopDiff === 'chaos') && !coopKilled) {
-        const nowB = Date.now();
+      if (Date.now() < coopCounterBuffUntil) dmg = Math.round(dmg * 1.3);
+      const nowB = Date.now();
+      if ((curCoopBoss === 'arkarium' || curCoopDiff === 'hard' || curCoopDiff === 'chaos') && !coopKilled) {
         if (!coopBossArmorNextAt) coopBossArmorNextAt = nowB + 12000;
         if (nowB >= coopBossArmorNextAt && nowB >= coopBossArmorUntil) {
           coopBossArmorUntil = nowB + 7000;
@@ -10264,9 +10396,30 @@
         }
         if (nowB < coopBossArmorUntil) {
           const hasIgnoreDef = (nowB < coopShipActiveUntil && coopUltActiveId === 'shadow_partner');
-          const defFactor = hasIgnoreDef ? 0.625 : 0.50;
+          const baseRed = curCoopBoss === 'arkarium' ? 0.40 : 0.50;
+          const defFactor = hasIgnoreDef ? (baseRed + (1 - baseRed) * 0.25) : baseRed;
           dmg = Math.round(dmg * defFactor);
         }
+      }
+      if (curCoopBoss === 'arkarium' && !coopKilled) {
+        if (!coopCrackNextAt) coopCrackNextAt = nowB + 15000;
+        if (coopCrackWarnUntil > 0 && nowB >= coopCrackWarnUntil) {
+          coopCrackWarnUntil = 0;
+          coopStunUntil = nowB + 10000;
+          coopHp = Math.min(getCoopMaxHp(), coopHp + 1500000);
+          if (coopHintTextEl) coopHintTextEl.textContent = '💥 파멸의 균열 피격! 10초 기절 + 아카이럼 체력 150만 회복!';
+          renderCoopRaidUI();
+          return;
+        }
+        if (nowB >= coopCrackNextAt && coopCrackWarnUntil === 0) {
+          coopCrackWarnUntil = nowB + 4500;
+          coopCrackNextAt = nowB + 25000;
+        }
+        if ((curCoopDiff === 'hard' || curCoopDiff === 'chaos') && !coopPriestSpawned && coopHp <= getCoopMaxHp() * 0.5) {
+          coopPriestSpawned = true;
+          coopPriestHp = 5;
+        }
+        if (coopPriestHp > 0) dmg = Math.round(dmg * 0.30);
       }
       if (jobIdx === 0) dmg = Math.round(dmg * 1.28);
       if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit && Date.now() - lastCoopSnipingTs >= 5000) {

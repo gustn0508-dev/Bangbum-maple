@@ -1637,7 +1637,7 @@
 <div class="wrap">
   <header class="hero">
     <div class="hero-top-row">
-      <div></div>
+      <button type="button" class="top-nick-pill" id="patchNoteBtn" style="background:rgba(110,231,183,0.14);border-color:rgba(110,231,183,0.4);color:#6ee7b7;">📢 패치노트</button>
       <div class="hero-top-right">
         <button type="button" class="top-nick-pill" id="onlineBadge" style="cursor:pointer;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;" title="접속 중인 길드원 보기">🟢 1명</button>
         <button class="top-nick-pill" id="changeNickBtn" title="아바타 · 닉네임 변경"><span id="topAvatarSlot" class="av-inline" style="width:18px;height:18px;margin-right:4px;"></span><span id="nickBadgeName">익명</span></button>
@@ -4723,6 +4723,14 @@
     welcomeModalEl.classList.add('open');
   }
 
+  const patchNoteBtnEl = document.getElementById('patchNoteBtn');
+  if (patchNoteBtnEl && welcomeModalEl) {
+    patchNoteBtnEl.addEventListener('click', () => {
+      if (welcomeAvSlotEl) welcomeAvSlotEl.innerHTML = renderAvatarSVG(savedAvatar, 72);
+      if (welcomeModalTitleEl) welcomeModalTitleEl.innerHTML = '🍁 환영합니다 <span style="color:var(--gold-bright);">' + escapeHtml(savedNick || '모험가') + '</span> 님 !';
+      welcomeModalEl.classList.add('open');
+    });
+  }
   if (welcomeModalCloseBtn && welcomeModalEl) {
     welcomeModalCloseBtn.addEventListener('click', () => welcomeModalEl.classList.remove('open'));
   }

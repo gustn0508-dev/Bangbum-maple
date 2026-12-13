@@ -4523,7 +4523,7 @@
             jobLabel: j.label,
             jobColor: j.color,
             jobBg: j.bg,
-            top: Object.assign({}, top, { title: '판타스틱 팔찌 ' + (top.success > 0 ? '(+' + top.success + ')' : '') })
+            top: Object.assign({}, top, { title: EQUIPS[eqKey].name + (top.success > 0 ? ' (+' + top.success + ')' : '') })
           });
         });
         return;

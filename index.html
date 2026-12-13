@@ -1757,9 +1757,11 @@
           </div>
         </div>
 
-        <div class="eq-cat-tabs" id="eqCatTabs">
-          <button class="eq-cat-tab active" data-cat="boss">👑 보스 장신구</button>
-          <button class="eq-cat-tab" data-cat="timeless">⚔️ 무기 (드래곤→타임리스)</button>
+        <div class="eq-cat-tabs" id="eqCatTabs" style="flex-wrap:wrap;gap:4px;">
+          <button class="eq-cat-tab active" data-cat="boss" style="font-size:11.5px;padding:6px 8px;">👑 장신구</button>
+          <button class="eq-cat-tab" data-cat="belt" style="font-size:11.5px;padding:6px 8px;">🎗️ 벨트</button>
+          <button class="eq-cat-tab" data-cat="vonleon" style="font-size:11.5px;padding:6px 8px;">🦁 반레온</button>
+          <button class="eq-cat-tab" data-cat="timeless" style="font-size:11.5px;padding:6px 8px;">⚔️ 무기</button>
         </div>
 
         <div id="equipChips">
@@ -1770,6 +1772,24 @@
               <button class="eq-slot" data-eq="czhelm"><img src="items/czhelm.png" alt=""><span>카자투</span></button>
               <button class="eq-slot" data-eq="chtp"><img src="items/chtp.png" alt=""><span>카혼목</span></button>
               <button class="eq-slot" data-eq="anego"><img src="items/anego.png" alt=""><span>여두목</span></button>
+              <button class="eq-slot" data-eq="alch_ring"><img src="items/alch_ring.png" alt=""><span>[반지]연금</span></button>
+              <button class="eq-slot" data-eq="altair_ear"><img src="items/altair_ear.png" alt=""><span>[귀]알테어</span></button>
+            </div>
+          </div>
+
+          <div class="eq-cat-panel" data-cat-panel="belt">
+            <div class="eq-grid">
+              <button class="eq-slot" data-eq="white_belt"><img src="items/white_belt.png" alt=""><span>[벨트]하양</span></button>
+              <button class="eq-slot" data-eq="blue_belt"><img src="items/blue_belt.png" alt=""><span>[벨트]파랑</span></button>
+              <button class="eq-slot" data-eq="black_belt"><img src="items/black_belt.png" alt=""><span>[벨트]검정</span></button>
+            </div>
+          </div>
+
+          <div class="eq-cat-panel" data-cat-panel="vonleon">
+            <div class="eq-grid">
+              <button class="eq-slot" data-eq="ifia_ring"><img src="items/ifia_ring.png" alt=""><span>[반]이피아</span></button>
+              <button class="eq-slot" data-eq="ifia_ear"><img src="items/ifia_ear.png" alt=""><span>[귀]이피아</span></button>
+              <button class="eq-slot" data-eq="vl_belt"><img src="items/vl_belt.png" alt=""><span>[벨]반레온</span></button>
             </div>
           </div>
 
@@ -2004,7 +2024,7 @@
         <div class="raid-boss-name">🦁 사자왕 반레온 (협동)</div>
         <div class="raid-boss-visual" id="coopBossVisual"><img src="bosses/vonleon.png" alt="반레온" style="max-width:104px;max-height:104px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.65));"></div>
         <div class="raid-hp-wrap"><div class="raid-hp-fill" id="coopHpFill" style="width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div></div>
-        <div class="raid-hp-text" id="coopHpText">50,000,000 / 50,000,000</div>
+        <div class="raid-hp-text" id="coopHpText">30,000,000 / 30,000,000</div>
         <div style="font-size:12px;color:#ffd875;font-weight:700;margin-top:4px;" id="coopHintText">👆 터치해서 합동 공격!</div>
       </div>
       <div id="coopDropBox" style="display:none;margin-top:10px;background:rgba(16,185,129,0.12);border:1.5px solid #10b981;border-radius:12px;padding:10px;"></div>
@@ -2646,6 +2666,14 @@
     czhelm:     { name: '카오스 자쿰의 투구',         img: 'items/czhelm.png',     req: 'REQ LEV : 100 · 모자',   mainStat: 'DEX',    slots: 10, base: { STR: 21, DEX: 21, INT: 21, LUK: 21, 물리방어력: 180, 마법방어력: 180, 명중률: 35, 회피율: 35 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     chtp:       { name: '카오스 혼테일 목걸이 (알작)', img: 'items/chtp.png',      req: 'REQ LEV : 120 · 펜던트 (드래곤의 돌 1작)', mainStat: 'STR', slots: 3, presetSuccess: 1, presetUsed: 1, base: { STR: 25, DEX: 25, INT: 25, LUK: 25, 공격력: 2, 마력: 2, 물리방어력: 280, 마법방어력: 280, 회피율: 47 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     anego:      { name: '여두목의 목걸이',            img: 'items/anego.png',     req: 'REQ LEV : 100 · 펜던트', mainStat: 'STR', slots: 3, base: { STR: 10, DEX: 10, INT: 10, LUK: 10 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
+    alch_ring:  { name: '[반지] 연금술사의 반지',     img: 'items/alch_ring.png', req: 'REQ LEV : 50 · 반지',    mainStat: 'STR', slots: 3, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
+    ifia_ring:  { name: '[반레온] 이피아의 반지',     img: 'items/ifia_ring.png', req: 'REQ LEV : 120 · 반지',   mainStat: 'STR', slots: 3, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
+    altair_ear: { name: '[귀고리] 알테어 이어링',     img: 'items/altair_ear.png',req: 'REQ LEV : 50 · 귀고리',  mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
+    ifia_ear:   { name: '[반레온] 이피아의 귀고리',   img: 'items/ifia_ear.png',  req: 'REQ LEV : 120 · 귀고리', mainStat: 'STR', slots: 5, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
+    white_belt: { name: '[벨트] 하얀색 벨트',         img: 'items/white_belt.png',req: 'REQ LEV : 50 · 허리띠',  mainStat: 'STR', slots: 3, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
+    blue_belt:  { name: '[벨트] 파란색 벨트',         img: 'items/blue_belt.png', req: 'REQ LEV : 75 · 허리띠',  mainStat: 'STR', slots: 3, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
+    black_belt: { name: '[벨트] 검정색 벨트',         img: 'items/black_belt.png',req: 'REQ LEV : 100 · 허리띠', mainStat: 'STR', slots: 3, base: { STR: 5, DEX: 5, INT: 5, LUK: 5 } },
+    vl_belt:    { name: '[반레온] 반 레온 벨트',      img: 'items/vl_belt.png',   req: 'REQ LEV : 120 · 허리띠', mainStat: 'STR', slots: 3, base: { STR: 6, DEX: 6, INT: 6, LUK: 6 } },
     tl_sword1:  { name: '타임리스 엑서큐서너스',     img: 'items/tl_sword1.png',  req: 'REQ LEV : 120 · 한손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 110 } },
     tl_sword2:  { name: '타임리스 니플하임',         img: 'items/tl_sword2.png',  req: 'REQ LEV : 120 · 두손검', mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 112 } },
     tl_spear:   { name: '타임리스 알슈피스',         img: 'items/tl_spear.png',   req: 'REQ LEV : 120 · 창',     mainStat: '공격력', subStat: 'STR', isWeapon: true, slots: 7,  base: { 공격력: 114 } },
@@ -2728,7 +2756,12 @@
     friends: { boss: 'jrbalrog', label: '😈 주니어 발록' },
     anego: { boss: 'anego', label: '💃 여두목' },
     czhelm: { boss: 'zakum', label: '🗿 자쿰' },
-    chtp: { boss: 'horntail', label: '🐲 혼테일' }
+    chtp: { boss: 'horntail', label: '🐲 혼테일' },
+    blue_belt: { boss: 'kingclang', label: '🦀 킹크랑' },
+    black_belt: { boss: 'jrbalrog', label: '😈 주니어 발록' },
+    ifia_ring: { boss: 'vonleon', label: '🦁 반레온' },
+    ifia_ear: { boss: 'vonleon', label: '🦁 반레온' },
+    vl_belt: { boss: 'vonleon', label: '🦁 반레온' }
   };
   const KEY_BOSS_COINS = 'maple_scroll_boss_coins_v1';
   const KEY_UNLOCKED_WEAPONS = 'maple_scroll_unlocked_weapons_v1';
@@ -3457,6 +3490,9 @@
     if (t.isWeapon) return 'weapon';
     if (eqKey === 'czhelm') return 'hat';
     if (eqKey === 'chtp' || eqKey === 'anego') return 'pendant';
+    if (eqKey === 'alch_ring' || eqKey === 'ifia_ring') return 'ring';
+    if (eqKey === 'altair_ear' || eqKey === 'ifia_ear') return 'ear';
+    if (eqKey === 'white_belt' || eqKey === 'blue_belt' || eqKey === 'black_belt' || eqKey === 'vl_belt') return 'belt';
     return 'glove';
   }
 
@@ -4001,7 +4037,7 @@
     return kept;
   }
 
-  const JOB_RANKED_ACC_KEYS = ['friends', 'czhelm', 'chtp', 'anego'];
+  const JOB_RANKED_ACC_KEYS = ['friends', 'czhelm', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt'];
   function isJobRankedBossAcc(eqKey) {
     return JOB_RANKED_ACC_KEYS.indexOf(eqKey) >= 0;
   }
@@ -4613,17 +4649,17 @@
   /* ── 보스 레이드 15초 타임어택 로직 ── */
   const KEY_RAID_RANKINGS = 'maple_scroll_raid_rankings_v1';
   const RAID_BOSSES = {
-    mano: { name: '🐌 마노', img: 'bosses/mano.png', hp: 18000, recDmg: 150 },
-    stumpy: { name: '🌳 스텀피', img: 'bosses/stumpy.png', hp: 80000, recDmg: 700 },
-    dyle: { name: '🐊 다일', img: 'bosses/dyle.png', hp: 220000, recDmg: 1800 },
-    kingclang: { name: '🦀 킹크랑', img: 'bosses/kingclang.png', hp: 480000, recDmg: 4000 },
-    mushmom: { name: '🍄 머쉬맘', img: 'bosses/mushmom.png', hp: 950000, recDmg: 8000 },
-    jrbalrog: { name: '😈 주니어 발록', img: 'bosses/jrbalrog.png', hp: 1800000, recDmg: 15000 },
-    leviathan: { name: '🌊 레비아탄', img: 'bosses/leviathan.png', hp: 3000000, recDmg: 25000 },
-    anego: { name: '💃 여두목', img: 'bosses/anego.png', hp: 4500000, recDmg: 38000 },
-    zakum: { name: '🗿 자쿰', img: 'bosses/zakum.png', hp: 7000000, recDmg: 58000 },
-    horntail: { name: '🐉 혼테일', img: 'bosses/horntail.png', hp: 11000000, recDmg: 90000 },
-    pinkbean: { name: '🌸 핑크빈', img: 'bosses/pinkbean.png', hp: 18000000, recDmg: 150000 }
+    mano: { name: '🐌 마노', img: 'bosses/mano.png', hp: 40000, recDmg: 400 },
+    stumpy: { name: '🌳 스텀피', img: 'bosses/stumpy.png', hp: 120000, recDmg: 1200 },
+    dyle: { name: '🐊 다일', img: 'bosses/dyle.png', hp: 250000, recDmg: 2500 },
+    kingclang: { name: '🦀 킹크랑', img: 'bosses/kingclang.png', hp: 450000, recDmg: 4500 },
+    mushmom: { name: '🍄 머쉬맘', img: 'bosses/mushmom.png', hp: 800000, recDmg: 8000 },
+    jrbalrog: { name: '😈 주니어 발록', img: 'bosses/jrbalrog.png', hp: 1400000, recDmg: 14000 },
+    leviathan: { name: '🌊 레비아탄', img: 'bosses/leviathan.png', hp: 2200000, recDmg: 22000 },
+    anego: { name: '💃 여두목', img: 'bosses/anego.png', hp: 3200000, recDmg: 32000 },
+    zakum: { name: '🗿 자쿰', img: 'bosses/zakum.png', hp: 4800000, recDmg: 48000 },
+    horntail: { name: '🐉 혼테일', img: 'bosses/horntail.png', hp: 7200000, recDmg: 72000 },
+    pinkbean: { name: '🌸 핑크빈', img: 'bosses/pinkbean.png', hp: 11000000, recDmg: 110000 }
   };
   let raidRankings = loadJSON(KEY_RAID_RANKINGS, {});
   let curRaidBossKey = 'mano';
@@ -5683,7 +5719,7 @@
     setInterval(() => syncAllFromCloud(false), 15 * 60 * 1000);
 
     /* ── 🦁 동접자 실시간 협동 레이드 · 반레온 ── */
-    const COOP_MAX_HP = 50000000;
+    const COOP_MAX_HP = 30000000;
     const coopArenaEl = document.getElementById('coopArena');
     const coopHpFillEl = document.getElementById('coopHpFill');
     const coopHpTextEl = document.getElementById('coopHpText');
@@ -5785,6 +5821,12 @@
       if (coopHp <= 0 && !coopKilled) {
         coopKilled = true;
         playWin();
+        if (!clearedBosses.includes('vonleon')) {
+          clearedBosses.push('vonleon');
+          localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
+          renderItem();
+          if (coopHintTextEl) coopHintTextEl.textContent = '🎉 반레온 토벌 완료! 🔓 [반레온 전용 장신구 3종] 해금!';
+        }
       }
       renderCoopRaidUI();
     }

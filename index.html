@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131840';
+  var APP_VER = '202612131845';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -9160,8 +9160,10 @@
       if (coopCallBannerEl) coopCallBannerEl.style.display = (coopActive || canStart) && !coopKilled && !inCd ? 'flex' : 'none';
       if (coopBannerCntEl) coopBannerCntEl.textContent = String(currentOnlineCount);
       if (coopResetBtnEl) {
-        coopResetBtnEl.disabled = !canStart;
-        coopResetBtnEl.style.opacity = canStart ? '1' : '0.45';
+        const myN = (savedNick || '익명').trim();
+        const canReset = canStart || ((myN === '야동' || myN === '신짱구') && currentOnlineCount >= 3);
+        coopResetBtnEl.disabled = !canReset;
+        coopResetBtnEl.style.opacity = canReset ? '1' : '0.45';
       }
       if (coopArenaEl) {
         coopArenaEl.style.opacity = canHit ? '1' : '0.5';
@@ -9391,6 +9393,8 @@
       })
       .on('broadcast', { event: 'reset' }, p => {
         if (p && p.payload && p.payload.diff && COOP_DIFFS[p.payload.diff]) curCoopDiff = p.payload.diff;
+        coopCooldownUntil = 0;
+        localStorage.removeItem(KEY_COOP_COOLDOWN);
         coopActive = currentOnlineCount >= 3;
         coopHp = getCoopMaxHp();
         coopKilled = false;
@@ -9558,16 +9562,24 @@
         }
       });
     }
+    if (!localStorage.getItem('maple_vl_cd_clear_20261213_v1')) {
+      localStorage.removeItem(KEY_COOP_COOLDOWN);
+      localStorage.setItem('maple_vl_cd_clear_20261213_v1', '1');
+    }
     if (coopResetBtnEl) {
       coopResetBtnEl.addEventListener('click', () => {
-        if (currentOnlineCount < 5 || Date.now() < coopCooldownUntil) return;
+        const myNick = (savedNick || '익명').trim();
+        const isHost = (myNick === '야동' || myNick === '신짱구');
+        if (currentOnlineCount < 3) return;
+        if (!isHost && Date.now() < coopCooldownUntil) return;
+        coopCooldownUntil = 0;
+        localStorage.removeItem(KEY_COOP_COOLDOWN);
         coopActive = true;
         coopHp = getCoopMaxHp();
         coopKilled = false;
         coopRaidEndAt = Date.now() + COOP_RAID_MS;
         coopContrib = {};
         coopParty = {};
-        const myNick = (savedNick || '익명').trim();
         coopParty[myNick] = { nick: myNick, avatar: savedAvatar };
         if (coopDropBoxEl) coopDropBoxEl.style.display = 'none';
         syncCoopGateUI();

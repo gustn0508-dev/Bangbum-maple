@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131620';
+  var APP_VER = '202612131630';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg) {
     if (patchTimer) return;
@@ -2765,6 +2765,14 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(251,146,60,0.5);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fdba74;font-size:13.5px;margin-bottom:5px;">⚔️ 패치노트 v1.7 (직업·무기별 전투 스킬 &amp; 공속 개편)</div>
+          • <b>⚔️ 전사 (브랜디시)</b>: 2연타 베기 및 데미지 퍼센트 <b>+28% 상향</b>!<br>
+          • <b>⚡ 마법사 (완드/스태프)</b>: <b>스태프 50%</b> · <b>완드 25%</b> 확률로 <b>2연속 공격</b> 발동!<br>
+          • <b>🌪️ 궁수 활 (폭풍의 시)</b>: 초고속 화살 연사로 공격 속도 대폭 상향!<br>
+          • <b>🎯 궁수 석궁 (스나이핑)</b>: <b>5초마다 1회</b> 3.8배 묵직한 저격 데미지 발동!<br>
+          • <b>🥊 해적 너클</b>: 자동 사냥 공격 속도 <b>+20% 상향</b>!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.5);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fcd34d;font-size:13.5px;margin-bottom:5px;">🏅 패치노트 v1.6 (기본 목걸이 '슈피겔만의 목걸이' 출시)</div>
           • <b>🏅 슈피겔만의 목걸이</b>: 기본 해금 펜던트(올스탯 +1 · 업횟 3) 출시! 마노~다일 스타터 드랍 풀에도 포함!
@@ -6422,11 +6430,13 @@
     const wKey = (pGear.weapon && pGear.weapon.eqKey) || '';
 
     if (jobIdx === 0) {
-      return { name: '🔥 파워 스트라이크!', type: 'slash', color: '#f59e0b' };
+      return { name: '⚔️ 브랜디시!', type: 'brandish', color: '#f59e0b' };
     } else if (jobIdx === 1) {
       return { name: '⚡ 체인 라이트닝!', type: 'chain', color: '#38bdf8' };
     } else if (jobIdx === 2) {
-      return { name: wKey.includes('cross') ? '🏹 아이언 에로우!' : '🏹 더블 샷!', type: 'arrow', color: '#10b981' };
+      return wKey.includes('xbow')
+        ? { name: '🏹 피어싱!', type: 'arrow', color: '#10b981' }
+        : { name: '🌪️ 폭풍의 시!', type: 'hurricane', color: '#34d399' };
     } else if (jobIdx === 3) {
       if (wKey.includes('dag')) {
         return { name: '🗡️ 새비지 블로우!', type: 'slash', color: '#ef4444' };
@@ -6440,8 +6450,8 @@
     }
   }
 
-  function triggerMapleSkillEffect(dmg, isCrit) {
-    const cfg = getMapleSkillConfig();
+  function triggerMapleSkillEffect(dmg, isCrit, overrideCfg) {
+    const cfg = overrideCfg || getMapleSkillConfig();
     if (raidPlayerAvatarBoxEl) {
       raidPlayerAvatarBoxEl.style.transition = 'transform 0.09s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease';
       raidPlayerAvatarBoxEl.style.transform = 'translateX(12px) translateY(-3px) rotate(5deg) scale(1.06)';
@@ -6482,18 +6492,35 @@
             setTimeout(() => star.remove(), 260);
           }, delay);
         });
-      } else if (cfg.type === 'arrow') {
-        [0, 50].forEach(delay => {
+      } else if (cfg.type === 'arrow' || cfg.type === 'hurricane' || cfg.type === 'sniping') {
+        const delays = cfg.type === 'hurricane' ? [0, 35, 70] : (cfg.type === 'sniping' ? [0] : [0, 50]);
+        delays.forEach(delay => {
           setTimeout(() => {
             const arr = document.createElement('div');
             arr.style.position = 'absolute';
-            arr.style.fontSize = '18px';
+            arr.style.fontSize = cfg.type === 'sniping' ? '30px' : '18px';
             arr.style.animation = 'mapleArrowFly 0.20s linear forwards';
-            arr.textContent = '➳';
-            arr.style.color = '#34d399';
-            arr.style.textShadow = '0 0 8px #059669';
+            arr.textContent = cfg.type === 'sniping' ? '🎯' : '➳';
+            arr.style.color = cfg.type === 'sniping' ? '#fbbf24' : '#34d399';
+            arr.style.textShadow = cfg.type === 'sniping' ? '0 0 14px #f59e0b' : '0 0 8px #059669';
             raidFxStageEl.appendChild(arr);
             setTimeout(() => arr.remove(), 240);
+          }, delay);
+        });
+      } else if (cfg.type === 'brandish') {
+        [0, 55].forEach((delay, bIdx) => {
+          setTimeout(() => {
+            const slash = document.createElement('div');
+            slash.style.position = 'absolute';
+            slash.style.fontSize = '30px';
+            slash.style.fontWeight = '900';
+            slash.style.color = bIdx === 0 ? '#fbbf24' : '#fb923c';
+            slash.style.textShadow = '0 0 14px #f59e0b';
+            slash.style.transform = bIdx === 0 ? 'rotate(-20deg)' : 'rotate(20deg) scaleX(-1)';
+            slash.style.animation = 'maplePowerSlash 0.24s ease-out forwards';
+            slash.textContent = '⚔️';
+            raidFxStageEl.appendChild(slash);
+            setTimeout(() => slash.remove(), 270);
           }, delay);
         });
       } else if (cfg.type === 'bullet') {
@@ -6570,10 +6597,27 @@
             setTimeout(() => floatEl.remove(), 660);
           }, cIdx * 55);
         });
+      } else if (cfg.type === 'brandish') {
+        const b1 = Math.max(1, Math.round(dmg * 0.48));
+        const b2 = Math.max(1, dmg - b1);
+        const rx = 64 + Math.random() * 10;
+        const baseY = 42 + Math.random() * 8;
+        [b1, b2].forEach((part, bIdx) => {
+          setTimeout(() => {
+            if (!raidArenaEl) return;
+            const floatEl = document.createElement('div');
+            floatEl.className = 'raid-dmg-float' + (isCrit ? ' crit' : '');
+            floatEl.textContent = (isCrit ? '💥 ' : '') + part.toLocaleString();
+            floatEl.style.left = (rx + (bIdx === 0 ? -2 : 2)) + '%';
+            floatEl.style.top = (baseY - bIdx * 12) + '%';
+            raidArenaEl.appendChild(floatEl);
+            setTimeout(() => floatEl.remove(), 660);
+          }, bIdx * 55);
+        });
       } else {
         const floatEl = document.createElement('div');
         floatEl.className = 'raid-dmg-float' + (isCrit ? ' crit' : '');
-        floatEl.textContent = (isCrit ? '💥 ' : '') + dmg.toLocaleString();
+        floatEl.textContent = (cfg.type === 'sniping' ? '🎯 ' : (isCrit ? '💥 ' : '')) + dmg.toLocaleString();
         const rx = 64 + Math.random() * 12;
         const ry = 32 + Math.random() * 16;
         floatEl.style.left = rx + '%';
@@ -6584,12 +6628,39 @@
     }
   }
 
+  function getPresetAttackIntervalMs(pIdx, isCoop) {
+    const p = avatarPresets[pIdx] || avatarPresets[0] || {};
+    const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
+    if (wKey.endsWith('_bow') && !wKey.endsWith('_xbow')) return isCoop ? 260 : 115; // 활 폭풍의 시
+    if (wKey.endsWith('_gun')) return isCoop ? 310 : 135;
+    if (wKey.endsWith('_knuckle')) return isCoop ? 360 : 160; // 너클 공속 +20%
+    return isCoop ? 450 : 200;
+  }
+
   let raidAutoInterval = null;
-  function hitSoloBoss(silentSound) {
+  let lastSoloSnipingTs = 0;
+  function hitSoloBoss(silentSound, isBonusChainHit) {
     if (raidState !== 'running') return;
+    const p = avatarPresets[raidChosenPresetIdx] || avatarPresets[0] || {};
+    const av = p.avatar || savedAvatar;
+    const jobIdx = ((av && av.job) || 0) % 5;
+    const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
     const base = getPresetHitDmg(raidChosenPresetIdx);
     const isCrit = Math.random() < getPresetCritChance(raidChosenPresetIdx);
-    const dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+    let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+    let overrideCfg = null;
+
+    if (jobIdx === 0) {
+      dmg = Math.round(dmg * 1.28); // 전사 브랜디시 뎀퍼 상향
+    } else if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit) {
+      const nowTs = Date.now();
+      if (nowTs - lastSoloSnipingTs >= 5000) {
+        lastSoloSnipingTs = nowTs;
+        dmg = Math.round(dmg * 3.8); // 석궁 5초마다 스나이핑
+        overrideCfg = { name: '🎯 스나이핑!!', type: 'sniping', color: '#fbbf24' };
+      }
+    }
+
     raidTotalDmg += dmg;
     raidHpLeft = Math.max(0, raidHpLeft - dmg);
     if (!silentSound) playTick();
@@ -6598,15 +6669,23 @@
       void raidBossVisualEl.offsetWidth;
       raidBossVisualEl.classList.add('hit');
     }
-    triggerMapleSkillEffect(dmg, isCrit);
+    triggerMapleSkillEffect(dmg, isCrit || !!overrideCfg, overrideCfg);
     renderRaidUI();
-    if (raidHpLeft <= 0) finishRaid(true);
+    if (raidHpLeft <= 0) { finishRaid(true); return; }
+
+    if (jobIdx === 1 && !isBonusChainHit) {
+      const doubleChance = wKey.includes('staff') ? 0.50 : (wKey.includes('wand') ? 0.25 : 0);
+      if (doubleChance > 0 && Math.random() < doubleChance) {
+        setTimeout(() => hitSoloBoss(true, true), 110);
+      }
+    }
   }
 
   function startRaidBattle() {
     raidState = 'running';
     raidStartTs = Date.now();
-    if (raidHitHintEl) raidHitHintEl.textContent = '🤖 자동 사냥 중! (터치로 추가타 가능)';
+    lastSoloSnipingTs = Date.now() - 3500;
+    if (raidHitHintEl) raidHitHintEl.textContent = '⚔️ 100% 공정 자동전투 진행 중!';
     raidInterval = setInterval(() => {
       const passed = (Date.now() - raidStartTs) / 1000;
       raidTimeLeft = Math.max(0, 15.0 - passed);
@@ -6614,9 +6693,7 @@
       if (raidTimeLeft <= 0) finishRaid(false);
     }, 100);
     if (raidAutoInterval) clearInterval(raidAutoInterval);
-    const pGear = (avatarPresets[raidChosenPresetIdx] && avatarPresets[raidChosenPresetIdx].gear) || {};
-    const isGun = !!(pGear.weapon && pGear.weapon.eqKey && pGear.weapon.eqKey.endsWith('_gun'));
-    raidAutoInterval = setInterval(() => hitSoloBoss(true), isGun ? 135 : 200);
+    raidAutoInterval = setInterval(() => hitSoloBoss(true), getPresetAttackIntervalMs(raidChosenPresetIdx, false));
     renderRaidUI();
   }
 
@@ -8956,20 +9033,36 @@
     let coopAutoOn = false;
     let coopAutoTimer = null;
     const coopAutoBtnEl = document.getElementById('coopAutoBtn');
-    function sendCoopAttack(silentSound) {
+    let lastCoopSnipingTs = 0;
+    function sendCoopAttack(silentSound, isBonusChainHit) {
       if (Date.now() < coopCooldownUntil) return;
       if ((!coopActive && currentOnlineCount < 5) || coopKilled) return;
       if (!coopActive) {
         coopActive = true;
         coopRaidEndAt = Date.now() + COOP_RAID_MS;
       }
+      const p = avatarPresets[activePresetIdx] || avatarPresets[0] || {};
+      const av = p.avatar || savedAvatar;
+      const jobIdx = ((av && av.job) || 0) % 5;
+      const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
       const base = getPresetHitDmg(activePresetIdx);
       const isCrit = Math.random() < getPresetCritChance(activePresetIdx);
-      const dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+      let dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
+      if (jobIdx === 0) dmg = Math.round(dmg * 1.28);
+      if (jobIdx === 2 && wKey.includes('xbow') && !isBonusChainHit && Date.now() - lastCoopSnipingTs >= 5000) {
+        lastCoopSnipingTs = Date.now();
+        dmg = Math.round(dmg * 3.8);
+      }
       const nick = savedNick || '익명';
       if (!silentSound) playTick();
       applyCoopHit(nick, dmg, isCrit, savedAvatar);
       coopCh.send({ type: 'broadcast', event: 'hit', payload: { nick: nick, dmg: dmg, crit: isCrit, avatar: savedAvatar } });
+      if (jobIdx === 1 && !isBonusChainHit) {
+        const doubleChance = wKey.includes('staff') ? 0.50 : (wKey.includes('wand') ? 0.25 : 0);
+        if (doubleChance > 0 && Math.random() < doubleChance) {
+          setTimeout(() => sendCoopAttack(true, true), 110);
+        }
+      }
     }
     if (coopAutoBtnEl) {
       coopAutoBtnEl.addEventListener('click', () => {
@@ -8978,15 +9071,13 @@
         coopAutoBtnEl.textContent = coopAutoOn ? '🤖 자동 사냥 ON' : '🤖 자동 사냥 OFF';
         if (coopAutoTimer) { clearInterval(coopAutoTimer); coopAutoTimer = null; }
         if (coopAutoOn) {
-          const pGear = (avatarPresets[activePresetIdx] && avatarPresets[activePresetIdx].gear) || {};
-          const isGun = !!(pGear.weapon && pGear.weapon.eqKey && pGear.weapon.eqKey.endsWith('_gun'));
           coopAutoTimer = setInterval(() => {
             if (coopKilled || Date.now() < coopCooldownUntil) {
               stopCoopAuto();
               return;
             }
             sendCoopAttack(true);
-          }, isGun ? 310 : 450);
+          }, getPresetAttackIntervalMs(activePresetIdx, true));
         }
       });
     }

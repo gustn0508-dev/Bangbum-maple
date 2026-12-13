@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132115';
+  var APP_VER = '202612132120';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -10532,12 +10532,12 @@
       window.__serverMails = window.__serverMails || [];
 
       const modal = document.createElement('div');
-      modal.className = 'modal-backdrop';
+      modal.className = 'nick-modal-backdrop';
       modal.id = 'mailboxModal';
       modal.innerHTML =
-        '<div class="modal-card" style="max-width:440px;">' +
+        '<div class="nick-modal-card" style="max-width:440px;width:92vw;">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
-            '<div class="modal-title" style="margin:0;">📬 내 우편함</div>' +
+            '<div style="font-size:16px;font-weight:900;color:#fff5e6;">📬 내 우편함</div>' +
             '<div style="display:flex;gap:6px;">' +
               '<button type="button" class="btn-primary" id="mailClaimAllBtn" style="padding:5px 10px;font-size:11.5px;">🪙 모두 받기</button>' +
               '<button type="button" class="btn-secondary" id="mailCloseBtn" style="padding:5px 10px;font-size:11.5px;">닫기</button>' +

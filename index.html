@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612130945';
+  var APP_VER = '202612130948';
   function checkVer(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -2189,7 +2189,7 @@
       <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 v1.2 패치노트 (최신)</div>
       • <b>자동 사냥 & 레이드</b>: 솔로 11종(체력 대폭 상향) + 핑크빈 클리어 시 🖤 <b>히든 블랙빈</b> · 동접 5인+ 🦁 <b>반레온 협동</b><br>
       • <b>무기 성장 트리</b>: 🐉 드래곤 ➔ 🔮 리버스(🪙50) ➔ ⏳ 타임리스(🪙100)<br>
-      • <b>주문서 시스템</b>: 🌈 놀긍혼 60% (무기 전용 · 🪙100 · +1~+5) & 혼줌 가중치 개편<br>
+      • <b>주문서 시스템</b>: 🌈 놀긍혼 60% (무기 전용 · 🪙100 · +1~+5) · <b>여신의 팔찌 장공 10%/60%</b> & 혼줌 가중치 개편<br>
       • <b>장신구 & 슬롯 확장</b>: 반지 <b>4칸</b> 확장 · 벨트 3종 · 눈장식 3종(아쿠아·파풀마 25%·블빈마) · 반레온 전용 3종<br>
       • <b>실시간 길드</b>: 상단 <code>🟢 N명</code> 누르면 <b>접속 중인 길드원 목록</b> 확인 가능!<br>
       • <b>무기 밸런스</b>: 12종 고유 보정(너클 ×1.38 · 건 공속+35% · 단검/석궁 크리+2% · 아대 크리+1%×1.85) & 직업 랭킹 TOP 10
@@ -4064,12 +4064,16 @@
         saveToInvBtn.style.opacity = '1';
       }
     }
-    if (scrollBtn10El) scrollBtn10El.style.display = t.isWeapon ? 'flex' : 'none';
-    if (scrollBtn60El) scrollBtn60El.style.display = t.isWeapon ? 'flex' : 'none';
+    const show1060 = t.isWeapon || curItem.key === 'goddess';
+    if (scrollBtn10El) scrollBtn10El.style.display = show1060 ? 'flex' : 'none';
+    if (scrollBtn60El) scrollBtn60El.style.display = show1060 ? 'flex' : 'none';
     if (scrollBtnChaosPosEl) scrollBtnChaosPosEl.style.display = t.isWeapon ? 'flex' : 'none';
     if (t.isWeapon) {
       if (scrollDesc10El) scrollDesc10El.textContent = '성공 시 ' + t.mainStat + ' +5';
       if (scrollDesc60El) scrollDesc60El.textContent = '성공 시 ' + t.mainStat + ' +2';
+    } else if (curItem.key === 'goddess') {
+      if (scrollDesc10El) scrollDesc10El.textContent = '장공 10% (공격력 +3)';
+      if (scrollDesc60El) scrollDesc60El.textContent = '장공 60% (공격력 +2)';
     }
     if (curItem.destroyed) {
       scrollDoneTextEl.textContent = '💥 장비가 파괴됐어요! 새로 고침할까요?';

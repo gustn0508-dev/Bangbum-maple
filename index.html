@@ -2351,7 +2351,10 @@
         </div>
         <div id="raidResultBanner" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,0.52);border:1px solid rgba(242,193,78,0.35);font-size:13px;font-weight:800;color:#fff5e6;"></div>
         <div id="raidDropBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(48,36,20,0.95),rgba(28,22,16,0.95));border:1.5px solid var(--gold);text-align:left;"></div>
-        <button type="button" class="btn-secondary" id="raidResetBtn" style="margin-top:10px;padding:7px 14px;font-size:12px;">🔄 다시 도전하기</button>
+        <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="raidResetBtn" style="padding:7px 14px;font-size:12px;">🔄 다시 도전하기</button>
+          <button type="button" class="btn-secondary" id="raidAutoRepeatBtn" style="padding:7px 14px;font-size:12px;">🔁 무한 반복 OFF</button>
+        </div>
       </div>
     </section>
     <section class="card" style="margin-top:12px;">
@@ -6281,6 +6284,14 @@
     if (typeof window.__pushRaidRank === 'function') window.__pushRaidRank(curRaidBossKey, rec);
     renderRaidUI();
     renderRaidRankList();
+    if (raidAutoRepeatOn) {
+      if (raidRepeatTimer) clearTimeout(raidRepeatTimer);
+      raidRepeatTimer = setTimeout(() => {
+        if (!raidAutoRepeatOn) return;
+        resetRaid();
+        startRaidBattle();
+      }, 1200);
+    }
   }
 
   function resetRaid() {
@@ -6490,19 +6501,48 @@
     });
   }
 
+  let raidAutoRepeatOn = false;
+  let raidRepeatTimer = null;
+  const raidAutoRepeatBtnEl = document.getElementById('raidAutoRepeatBtn');
+  function syncRaidAutoRepeatBtn() {
+    if (!raidAutoRepeatBtnEl) return;
+    raidAutoRepeatBtnEl.textContent = raidAutoRepeatOn ? '🔁 무한 반복 ON' : '🔁 무한 반복 OFF';
+    raidAutoRepeatBtnEl.style.borderColor = raidAutoRepeatOn ? '#4ade80' : '';
+    raidAutoRepeatBtnEl.style.color = raidAutoRepeatOn ? '#4ade80' : '';
+    raidAutoRepeatBtnEl.style.background = raidAutoRepeatOn ? 'rgba(74,222,128,0.16)' : '';
+  }
+  if (raidAutoRepeatBtnEl) {
+    raidAutoRepeatBtnEl.addEventListener('click', () => {
+      raidAutoRepeatOn = !raidAutoRepeatOn;
+      syncRaidAutoRepeatBtn();
+      if (!raidAutoRepeatOn) {
+        if (raidRepeatTimer) { clearTimeout(raidRepeatTimer); raidRepeatTimer = null; }
+        return;
+      }
+      if (raidState === 'idle' || raidState === 'done') {
+        raidChosenPresetIdx = activePresetIdx;
+        if (raidState === 'done') resetRaid();
+        startRaidBattle();
+      }
+    });
+  }
+
   if (raidDropBoxEl) {
     raidDropBoxEl.addEventListener('click', e => {
       const btn = e.target.closest('#useBossDropBtn');
       if (!btn || !lastBossDrop) return;
-      curEqKey = lastBossDrop.eqKey;
-      curItem = createFreshItem(lastBossDrop.eqKey);
-      curItem.bonus = Object.assign({}, lastBossDrop.bonus);
+      const drop = lastBossDrop;
+      lastBossDrop = null;
+      raidDropBoxEl.style.display = 'none';
+      curEqKey = drop.eqKey;
+      curItem = createFreshItem(drop.eqKey);
+      curItem.bonus = Object.assign({}, drop.bonus);
       const scrollTabBtn = document.querySelector('.tab-btn[data-tab="scroll"]');
       if (scrollTabBtn) scrollTabBtn.click();
       renderItem();
       if (scrollMsgEl) {
         scrollMsgEl.className = 'scroll-msg ok';
-        scrollMsgEl.textContent = '🎁 ' + lastBossDrop.bossName + ' 상옵 드랍 [' + lastBossDrop.eqName + '] (' + lastBossDrop.bonusText + ') 세팅 완료!';
+        scrollMsgEl.textContent = '🎁 ' + drop.bossName + ' 상옵 드랍 [' + drop.eqName + '] (' + drop.bonusText + ') 세팅 완료!';
       }
     });
   }

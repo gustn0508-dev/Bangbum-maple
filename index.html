@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140020';
+  var APP_VER = '202612140025';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -4438,6 +4438,35 @@
   let gearInventory = loadJSON(KEY_INVENTORY, []);
   if (!Array.isArray(gearInventory)) gearInventory = [];
 
+  function grantMushmomSubweaponsIfCleared() {
+    if (!clearedBosses.includes('mushmom')) return false;
+    if (localStorage.getItem('maple_mushmom_sub_granted_v1')) return false;
+    localStorage.setItem('maple_mushmom_sub_granted_v1', '1');
+    ['sub_war_shield', 'sub_arc_quiver', 'sub_mag_prelude', 'sub_thf_shield', 'sub_pir_bullet'].forEach(sk => {
+      const sEq = EQUIPS[sk];
+      if (!sEq) return;
+      if (gearInventory.some(it => it && it.eqKey === sk)) return;
+      gearInventory.push({
+        invId: 'inv_sub_' + sk + '_' + Date.now(),
+        eqKey: sk,
+        slot: 'subweapon',
+        name: sEq.name,
+        title: sEq.name,
+        img: sEq.img,
+        stats: Object.assign({}, sEq.base || {}),
+        fixedLines: (sEq.fixedLines || []).slice(),
+        used: 0,
+        success: 0,
+        fail: 0,
+        bonusSum: 0,
+        msVal: 0
+      });
+    });
+    localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
+    return true;
+  }
+  grantMushmomSubweaponsIfCleared();
+
   // 연금술사의 반지 업횟 1 변경에 따른 기존 작된 연금술사의 반지 전량 회수 (1회성)
   (function wipeOldAlchRingsOnce() {
     if (localStorage.getItem('maple_alch_wipe_1213_v1')) return;
@@ -7258,28 +7287,7 @@
         clearedBosses.push(curRaidBossKey);
         localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
       }
-      if (curRaidBossKey === 'mushmom' && !localStorage.getItem('maple_mushmom_sub_granted_v1')) {
-        localStorage.setItem('maple_mushmom_sub_granted_v1', '1');
-        ['sub_war_shield', 'sub_arc_quiver', 'sub_mag_prelude', 'sub_thf_shield', 'sub_pir_bullet'].forEach(sk => {
-          const sEq = EQUIPS[sk];
-          if (!sEq) return;
-          gearInventory.push({
-            invId: 'inv_sub_' + sk + '_' + Date.now(),
-            eqKey: sk,
-            slot: 'subweapon',
-            name: sEq.name,
-            title: sEq.name,
-            img: sEq.img,
-            stats: Object.assign({}, sEq.base || {}),
-            fixedLines: (sEq.fixedLines || []).slice(),
-            used: 0,
-            success: 0,
-            fail: 0,
-            bonusSum: 0,
-            msVal: 0
-          });
-        });
-        localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
+      if (curRaidBossKey === 'mushmom' && grantMushmomSubweaponsIfCleared()) {
         renderInventoryGrid();
         if (raidResultBannerEl) raidResultBannerEl.textContent += ' · 🛡️ 머쉬맘 최초 처치 보상: 직업별 보조무기 5종 보관함 지급!';
       }

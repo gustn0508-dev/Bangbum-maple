@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131550';
+  var APP_VER = '202612131600';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg) {
     if (patchTimer) return;
@@ -2084,6 +2084,7 @@
             <div class="eq-grid">
               <button class="eq-slot active" data-eq="goddess"><img src="items/goddess.png" alt=""><span>여팔</span></button>
               <button class="eq-slot" data-eq="friends"><img src="items/friends.png" alt=""><span>판프</span></button>
+              <button class="eq-slot" data-eq="ravana_helm"><img src="items/ravana_helm.png" alt=""><span>라바나투구</span></button>
               <button class="eq-slot" data-eq="czhelm"><img src="items/czhelm.png" alt=""><span>카자투</span></button>
               <button class="eq-slot" data-eq="chtp"><img src="items/chtp.png" alt=""><span>카혼목</span></button>
               <button class="eq-slot" data-eq="anego"><img src="items/anego.png" alt=""><span>여두목</span></button>
@@ -2333,6 +2334,7 @@
         <button type="button" class="chip" data-rboss="kingslime">👑 킹슬라임 (30만)</button>
         <button type="button" class="chip" data-rboss="stumpy">🌳 스텀피 (60만)</button>
         <button type="button" class="chip" data-rboss="dyle">🐊 다일 (120만)</button>
+        <button type="button" class="chip" data-rboss="ravana">👹 라바나 (145만)</button>
         <button type="button" class="chip" data-rboss="alishar">⏰ 알리샤르 (170만)</button>
         <button type="button" class="chip" data-rboss="kingclang">🦀 킹크랑 (220만)</button>
         <button type="button" class="chip" data-rboss="mushmom">🍄 머쉬맘 (380만)</button>
@@ -2635,13 +2637,19 @@
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
                 <td style="padding:5px 4px;white-space:nowrap;">🐊 다일 (120만)</td>
-                <td style="padding:5px 4px;">여팔·연금·알테어·하얀벨트·아쿠아틱·얼음결정</td>
+                <td style="padding:5px 4px;">스타터 · <span style="color:#6ee7b7;">직업 드래곤 무기(25%)</span></td>
                 <td style="padding:5px 4px;color:var(--muted);">-</td>
                 <td style="padding:5px 4px;white-space:nowrap;">2개 (20%)</td>
               </tr>
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:5px 4px;white-space:nowrap;">👹 라바나 (145만)</td>
+                <td style="padding:5px 4px;">라바나의 투구 · 스타터</td>
+                <td style="padding:5px 4px;color:#fbbf24;">라바나의 투구</td>
+                <td style="padding:5px 4px;white-space:nowrap;">2개 (20%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
                 <td style="padding:5px 4px;white-space:nowrap;">⏰ 알리샤르 (170만)</td>
-                <td style="padding:5px 4px;">금이간안경·여팔·연금·알테어·아쿠아틱</td>
+                <td style="padding:5px 4px;">금이간안경·스타터 · <span style="color:#6ee7b7;">직업 드래곤 무기(35%)</span></td>
                 <td style="padding:5px 4px;color:#7dd3fc;">금이 간 안경</td>
                 <td style="padding:5px 4px;white-space:nowrap;">2개 (22%)</td>
               </tr>
@@ -2756,6 +2764,13 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(110,231,183,0.5);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">👹 패치노트 v1.5 (라바나·투구 추가 · 드래곤 무기 드랍 · 추옵 개편)</div>
+          • <b>👹 신규 보스 라바나 (145만)</b>: 다일과 알리샤르 사이에 추가! 전용 투구 <b>라바나의 투구</b>(올스탯 +18 · 7업) 드랍<br>
+          • <b>🐉 직업 드래곤 무기 드랍</b>: 다일(25%) · 알리샤르(35%) 처치 시 <b>본인 직업 전용 드래곤 무기 상옵</b> 드랍!<br>
+          • <b>🛡️ 추옵 규칙 개편</b>: 무기를 제외한 방어구·장신구는 <b>기본 옵션에 공/마가 있는 장비만</b> 공/마 추옵이 붙으며, 최대 <b>+1~+2</b>로 상한 제한!<br>
+          • <b>⚔️ 100% 공정 자동전투 (오토마우스 방지)</b>: 개인 보스·반레온 모두 클릭 연타 딜을 제거하고 무기 공속 기준 <b>순수 자동전투</b>로 통일!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(248,113,113,0.5);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#fca5a5;font-size:13.5px;margin-bottom:5px;">🦁 패치노트 v1.4 (반레온 공·마 랜덤 추옵 드랍)</div>
           • <b>🦁 반레온 협동전</b>: 토벌 시 반레온 전용 장신구 3종(이피아 반지·귀고리·반레온 벨트) 중 랜덤 1개에 <b>스탯 + 공격력 + 마력 모두 붙은 랜덤 추옵 장비</b>가 바로 드랍! (<code>📜 이 템 작하러 가기</code> 지원)
@@ -3448,6 +3463,7 @@
   const EQUIPS = {
     goddess:    { name: '여신의 팔찌',                img: 'items/goddess.png',    req: 'REQ LEV : 50 · 장갑',    mainStat: '공격력', slots: 5,  base: { 공격력: 1, 마력: 1, 물리방어력: 20, 마법방어력: 10 } },
     friends:    { name: '판타스틱 프렌즈 팔찌',       img: 'items/friends.png',    req: 'REQ LEV : 105 · 장갑',   mainStat: '공격력', slots: 5,  base: { STR: 6, DEX: 6, INT: 6, LUK: 6, 공격력: 1, 마력: 1, 물리방어력: 45, 마법방어력: 45 } },
+    ravana_helm: { name: '라바나의 투구',            img: 'items/ravana_helm.png', req: 'REQ LEV : 70 · 모자',    mainStat: 'STR',    slots: 7,  base: { STR: 18, DEX: 18, INT: 18, LUK: 18, 물리방어력: 100, 마법방어력: 100, 명중률: 10, 회피율: 10, 이동속도: 5, 점프력: 2 } },
     czhelm:     { name: '카오스 자쿰의 투구',         img: 'items/czhelm.png',     req: 'REQ LEV : 100 · 모자',   mainStat: 'DEX',    slots: 10, base: { STR: 21, DEX: 21, INT: 21, LUK: 21, 물리방어력: 180, 마법방어력: 180, 명중률: 35, 회피율: 35 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     chtp:       { name: '카오스 혼테일 목걸이 (알작)', img: 'items/chtp.png',      req: 'REQ LEV : 120 · 펜던트 (드래곤의 돌 1작)', mainStat: 'STR', slots: 3, presetSuccess: 1, presetUsed: 1, base: { STR: 25, DEX: 25, INT: 25, LUK: 25, 공격력: 2, 마력: 2, 물리방어력: 280, 마법방어력: 280, 회피율: 47 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     anego:      { name: '여두목의 목걸이',            img: 'items/anego.png',     req: 'REQ LEV : 100 · 펜던트', mainStat: 'STR', slots: 3, base: { STR: 10, DEX: 10, INT: 10, LUK: 10 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
@@ -3552,6 +3568,7 @@
   const EQUIP_UNLOCK_REQ = {
     friends: { boss: 'jrbalrog', label: '😈 주니어 발록' },
     anego: { boss: 'anego', label: '💃 여두목' },
+    ravana_helm: { boss: 'ravana', label: '👹 라바나' },
     czhelm: { boss: 'zakum', label: '🗿 자쿰' },
     chtp: { boss: 'horntail', label: '🐲 혼테일' },
     blue_belt: { boss: 'kingclang', label: '🦀 킹크랑' },
@@ -3572,11 +3589,11 @@
   let curWeaponTier = 'dr';
 
   const BOSS_COIN_REWARD = {
-    mano: 1, kingslime: 1, stumpy: 1, dyle: 2, alishar: 2, kingclang: 2, mushmom: 2,
+    mano: 1, kingslime: 1, stumpy: 1, dyle: 2, ravana: 2, alishar: 2, kingclang: 2, mushmom: 2,
     jrbalrog: 3, leviathan: 3, anego: 3, papulatus: 4, zakum: 4, horntail: 5, pinkbean: 5, blackbean: 5
   };
   const BOSS_COIN_CHANCE = {
-    mano: 0.10, kingslime: 0.12, stumpy: 0.15, dyle: 0.20, alishar: 0.22, kingclang: 0.25,
+    mano: 0.10, kingslime: 0.12, stumpy: 0.15, dyle: 0.20, ravana: 0.20, alishar: 0.22, kingclang: 0.25,
     mushmom: 0.30,
     jrbalrog: 0.40, leviathan: 0.45,
     anego: 0.55, papulatus: 0.60, zakum: 0.70, horntail: 0.80, pinkbean: 0.90, blackbean: 1.00
@@ -4490,7 +4507,7 @@
     const t = EQUIPS[eqKey];
     if (!t) return 'weapon';
     if (t.isWeapon) return 'weapon';
-    if (eqKey === 'czhelm') return 'hat';
+    if (eqKey === 'czhelm' || eqKey === 'ravana_helm') return 'hat';
     if (eqKey === 'chtp' || eqKey === 'anego') return 'pendant';
     if (eqKey === 'alch_ring' || eqKey === 'ifia_ring') return 'ring';
     if (eqKey === 'altair_ear' || eqKey === 'ifia_ear') return 'ear';
@@ -5188,7 +5205,7 @@
     return kept;
   }
 
-  const JOB_RANKED_ACC_KEYS = ['friends', 'czhelm', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_crack', 'eye_pap', 'eye_blackbean', 'face_ice', 'slime_shoes'];
+  const JOB_RANKED_ACC_KEYS = ['friends', 'ravana_helm', 'czhelm', 'chtp', 'anego', 'alch_ring', 'ifia_ring', 'altair_ear', 'ifia_ear', 'white_belt', 'blue_belt', 'black_belt', 'vl_belt', 'eye_aqua', 'eye_crack', 'eye_pap', 'eye_blackbean', 'face_ice', 'slime_shoes'];
   function isJobRankedBossAcc(eqKey) {
     return JOB_RANKED_ACC_KEYS.indexOf(eqKey) >= 0;
   }
@@ -5950,6 +5967,7 @@
     kingslime: { name: '👑 킹슬라임', img: 'bosses/kingslime.png', hp: 300000, recDmg: 3000 },
     stumpy: { name: '🌳 스텀피', img: 'bosses/stumpy.png', hp: 600000, recDmg: 6000 },
     dyle: { name: '🐊 다일', img: 'bosses/dyle.png', hp: 1200000, recDmg: 12000 },
+    ravana: { name: '👹 라바나', img: 'bosses/ravana.png', hp: 1450000, recDmg: 14500 },
     alishar: { name: '⏰ 알리샤르', img: 'bosses/alishar.png', hp: 1700000, recDmg: 17000 },
     kingclang: { name: '🦀 킹크랑', img: 'bosses/kingclang.png', hp: 2200000, recDmg: 22000 },
     mushmom: { name: '🍄 머쉬맘', img: 'bosses/mushmom.png', hp: 3800000, recDmg: 38000 },
@@ -6152,8 +6170,33 @@
     let pool = starterPool;
     let statTier = 'low';
     let atkTier = 'low';
-    if (bossKey === 'mano' || bossKey === 'stumpy' || bossKey === 'dyle') {
+    const jobDragonWeapons = [
+      ['dr_sword1', 'dr_sword2', 'dr_spear', 'dr_pole'],
+      ['dr_wand', 'dr_staff'],
+      ['dr_bow', 'dr_xbow'],
+      ['dr_dagger', 'dr_claw'],
+      ['dr_knuckle', 'dr_gun']
+    ];
+    const pAv = (avatarPresets[raidChosenPresetIdx] && avatarPresets[raidChosenPresetIdx].avatar) || savedAvatar;
+    const myJobIdx = ((pAv && pAv.job) || 0) % 5;
+    const myDragonPool = jobDragonWeapons[myJobIdx] || jobDragonWeapons[0];
+
+    if (bossKey === 'mano' || bossKey === 'stumpy') {
       pool = starterPool;
+      statTier = 'low';
+      atkTier = 'low';
+    } else if (bossKey === 'dyle') {
+      if (Math.random() < 0.25) {
+        pool = myDragonPool;
+        statTier = 'mid';
+        atkTier = 'low';
+      } else {
+        pool = starterPool;
+        statTier = 'low';
+        atkTier = 'low';
+      }
+    } else if (bossKey === 'ravana') {
+      pool = ['ravana_helm', 'goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua', 'face_ice'];
       statTier = 'low';
       atkTier = 'low';
     } else if (bossKey === 'kingslime') {
@@ -6161,9 +6204,15 @@
       statTier = 'low';
       atkTier = 'low';
     } else if (bossKey === 'alishar') {
-      pool = ['eye_crack', 'goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua', 'face_ice'];
-      statTier = 'low';
-      atkTier = 'low';
+      if (Math.random() < 0.35) {
+        pool = myDragonPool;
+        statTier = 'mid';
+        atkTier = 'mid';
+      } else {
+        pool = ['eye_crack', 'goddess', 'alch_ring', 'altair_ear', 'white_belt', 'eye_aqua', 'face_ice'];
+        statTier = 'low';
+        atkTier = 'low';
+      }
     } else if (bossKey === 'kingclang' || bossKey === 'mushmom') {
       pool = ['blue_belt', 'goddess', 'alch_ring', 'altair_ear', 'eye_aqua', 'face_ice'];
       statTier = 'low';
@@ -6206,9 +6255,16 @@
       if (s2 === s1) s2 = statPool[(statPool.indexOf(s1) + 1) % statPool.length];
       bonus[s1] = rollWeightedBonus(statTier);
       bonus[s2] = rollWeightedBonus('low');
-      if (Math.random() < 0.65) {
-        const atkKey = Math.random() < 0.7 ? '공격력' : '마력';
-        bonus[atkKey] = rollWeightedBonus(atkTier);
+      const hasBaseAtk = !!(eq.base && eq.base['공격력'] > 0);
+      const hasBaseMatk = !!(eq.base && eq.base['마력'] > 0);
+      if ((hasBaseAtk || hasBaseMatk) && Math.random() < 0.55) {
+        if (hasBaseAtk && hasBaseMatk) {
+          bonus[Math.random() < 0.5 ? '공격력' : '마력'] = Math.random() < 0.7 ? 1 : 2;
+        } else if (hasBaseAtk) {
+          bonus['공격력'] = Math.random() < 0.7 ? 1 : 2;
+        } else {
+          bonus['마력'] = Math.random() < 0.7 ? 1 : 2;
+        }
       }
       if (bossKey === 'zakum' && Math.random() < 0.25) {
         bonus['크리티컬'] = 1;
@@ -6599,20 +6655,7 @@
         raidChosenPresetIdx = activePresetIdx;
         renderRaidStartModal();
         if (raidStartModalEl) raidStartModalEl.classList.add('open');
-        return;
       }
-      const base = getMyBaseHitDmg();
-      const isCrit = Math.random() < getPresetCritChance(raidChosenPresetIdx);
-      const variance = 0.9 + Math.random() * 0.2;
-      const dmg = Math.round(base * variance * (isCrit ? 1.8 : 1));
-      const actual = Math.min(raidHpLeft, dmg);
-      raidHpLeft = Math.max(0, raidHpLeft - actual);
-      raidTotalDmg += actual;
-      playTick();
-
-      triggerMapleSkillEffect(dmg, isCrit);
-      renderRaidUI();
-      if (raidHpLeft <= 0) finishRaid(true);
     });
   }
 
@@ -8740,8 +8783,8 @@
         const vlBonus = {};
         vlBonus[vs1] = rollWeightedBonus('boss');
         vlBonus[vs2] = rollWeightedBonus('mid');
-        vlBonus['공격력'] = rollWeightedBonus('high');
-        vlBonus['마력'] = rollWeightedBonus('high');
+        if (vlEq.base && vlEq.base['공격력'] > 0 && Math.random() < 0.6) vlBonus['공격력'] = Math.random() < 0.6 ? 1 : 2;
+        if (vlEq.base && vlEq.base['마력'] > 0 && Math.random() < 0.6) vlBonus['마력'] = Math.random() < 0.6 ? 1 : 2;
         if (Math.random() < 0.45) {
           const cr = Math.random();
           vlBonus['크리티컬'] = cr < 0.6 ? 1 : (cr < 0.9 ? 2 : 3);
@@ -8909,7 +8952,9 @@
     if (coopArenaEl) {
       coopArenaEl.addEventListener('click', () => {
         unlockAudio();
-        sendCoopAttack(false);
+        if (!coopAutoOn && coopAutoBtnEl && !coopKilled && Date.now() >= coopCooldownUntil && (coopActive || currentOnlineCount >= 5)) {
+          coopAutoBtnEl.click();
+        }
       });
     }
     if (coopResetBtnEl) {

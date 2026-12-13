@@ -3578,11 +3578,46 @@
   if (typeof savedAvatar.job !== 'number') savedAvatar.job = activePresetIdx;
   let draftAvatar = Object.assign({}, savedAvatar);
 
+  const AV_FILTERS = [
+    { name: '원본', css: 'none' },
+    { name: '❄️ 쿨톤', css: 'hue-rotate(190deg) saturate(1.15)' },
+    { name: '🔥 웜톤', css: 'sepia(0.25) saturate(1.35) brightness(1.04)' },
+    { name: '🌙 다크', css: 'contrast(1.2) brightness(0.84) saturate(0.9)' },
+    { name: '✨ 골드', css: 'sepia(0.45) saturate(1.5) hue-rotate(-10deg)' },
+    { name: '🌸 파스텔', css: 'brightness(1.12) saturate(0.85) hue-rotate(30deg)' }
+  ];
+  const AV_AURAS = [
+    { name: '없음', border: '1.5px solid rgba(255,216,117,0.55)', shadow: '0 2px 6px rgba(0,0,0,0.45)' },
+    { name: '🔥 불꽃', border: '2px solid #fb7185', shadow: '0 0 12px rgba(244,63,94,0.85), 0 2px 6px rgba(0,0,0,0.5)' },
+    { name: '⚡ 번개', border: '2px solid #38bdf8', shadow: '0 0 12px rgba(56,189,248,0.85), 0 2px 6px rgba(0,0,0,0.5)' },
+    { name: '🌸 벚꽃', border: '2px solid #f472b6', shadow: '0 0 12px rgba(244,114,182,0.8), 0 2px 6px rgba(0,0,0,0.5)' },
+    { name: '👑 황금', border: '2px solid #facc15', shadow: '0 0 14px rgba(250,204,21,0.9), 0 2px 6px rgba(0,0,0,0.5)' },
+    { name: '🌌 네온', border: '2px solid #a855f7', shadow: '0 0 14px rgba(168,85,247,0.9), 0 2px 6px rgba(0,0,0,0.5)' }
+  ];
+  const AV_DECOS = [
+    { name: '없음', icon: '' },
+    { name: '👑 왕관', icon: '👑' },
+    { name: '🎀 리본', icon: '🎀' },
+    { name: '😎 선글', icon: '😎' },
+    { name: '🍁 단풍', icon: '🍁' },
+    { name: '⭐ 별', icon: '⭐' }
+  ];
+
   function renderAvatarSVG(cfg, size) {
     const c = cfg || { hair: 0, hairColor: 0, eyes: 0, hat: 0, weapon: 0, bg: 0 };
     if (c && c.aiImg) {
       const rPx = Math.max(6, Math.round(size * 0.2));
-      return '<img src="' + escapeHtml(c.aiImg) + '" alt="아바타" style="width:' + size + 'px;height:' + size + 'px;border-radius:' + rPx + 'px;object-fit:cover;display:block;border:1.5px solid rgba(255,216,117,0.55);box-shadow:0 2px 6px rgba(0,0,0,0.45);">';
+      const fObj = AV_FILTERS[(c.avFilter || 0) % AV_FILTERS.length] || AV_FILTERS[0];
+      const aObj = AV_AURAS[(c.avAura || 0) % AV_AURAS.length] || AV_AURAS[0];
+      const dObj = AV_DECOS[(c.avDeco || 0) % AV_DECOS.length] || AV_DECOS[0];
+      const decoSize = Math.max(10, Math.round(size * 0.34));
+      const decoHtml = dObj.icon
+        ? '<span style="position:absolute;top:-' + Math.max(2, Math.round(size * 0.08)) + 'px;right:-' + Math.max(2, Math.round(size * 0.08)) + 'px;font-size:' + decoSize + 'px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.85));pointer-events:none;">' + dObj.icon + '</span>'
+        : '';
+      return '<span style="position:relative;display:inline-block;width:' + size + 'px;height:' + size + 'px;border-radius:' + rPx + 'px;border:' + aObj.border + ';box-shadow:' + aObj.shadow + ';flex-shrink:0;overflow:visible;">' +
+        '<img src="' + escapeHtml(c.aiImg) + '" alt="아바타" style="width:100%;height:100%;border-radius:' + Math.max(4, rPx - 2) + 'px;object-fit:cover;display:block;filter:' + fObj.css + ';">' +
+        decoHtml +
+      '</span>';
     }
     const bg = AV_BGS[c.bg % AV_BGS.length] || AV_BGS[0];
     const hc = AV_HAIR_COLORS[c.hairColor % AV_HAIR_COLORS.length] || AV_HAIR_COLORS[0];
@@ -3666,7 +3701,20 @@
         '</button>';
       }).join('') +
     '</div>';
-    avCustomGridEl.innerHTML = jobRow + gallery;
+
+    const customRows = [
+      { label: '색감', key: 'avFilter', items: AV_FILTERS.map(x => x.name) },
+      { label: '오라', key: 'avAura', items: AV_AURAS.map(x => x.name) },
+      { label: '장식', key: 'avDeco', items: AV_DECOS.map(x => x.name) }
+    ].map(r => {
+      const curV = draftAvatar[r.key] || 0;
+      const btns = r.items.map((name, idx) =>
+        '<button type="button" class="av-opt-btn' + (curV === idx ? ' active' : '') + '" data-avkey="' + r.key + '" data-avval="' + idx + '">' + name + '</button>'
+      ).join('');
+      return '<div class="av-row" style="margin-top:4px;align-items:flex-start;"><span class="av-row-label" style="padding-top:5px;">' + r.label + '</span><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:1;">' + btns + '</div></div>';
+    }).join('');
+
+    avCustomGridEl.innerHTML = jobRow + gallery + customRows;
   }
 
   if (avCustomGridEl) {
@@ -3704,22 +3752,12 @@
   }
   if (avRandBtnEl) {
     avRandBtnEl.addEventListener('click', () => {
-      if (draftAvatar.aiImg) {
-        const pick = AI_AVATARS[Math.floor(Math.random() * AI_AVATARS.length)];
-        draftAvatar.aiImg = pick.img;
-        draftAvatar.job = pick.job;
-      } else {
-        draftAvatar = {
-          job: typeof draftAvatar.job === 'number' ? draftAvatar.job : 0,
-          hair: Math.floor(Math.random() * AV_HAIRS.length),
-          hairColor: Math.floor(Math.random() * AV_HAIR_COLORS.length),
-          eyes: Math.floor(Math.random() * AV_EYES.length),
-          hat: Math.floor(Math.random() * AV_HATS.length),
-          weapon: Math.floor(Math.random() * AV_WEAPONS.length),
-          bg: Math.floor(Math.random() * AV_BGS.length),
-          aiImg: ''
-        };
-      }
+      const pick = AI_AVATARS[Math.floor(Math.random() * AI_AVATARS.length)];
+      draftAvatar.aiImg = pick.img;
+      draftAvatar.job = pick.job;
+      draftAvatar.avFilter = Math.floor(Math.random() * AV_FILTERS.length);
+      draftAvatar.avAura = Math.floor(Math.random() * AV_AURAS.length);
+      draftAvatar.avDeco = Math.floor(Math.random() * AV_DECOS.length);
       renderAvatarControls();
     });
   }

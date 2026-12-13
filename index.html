@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612132025';
+  var APP_VER = '202612132030';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -3886,6 +3886,9 @@
     if (el) el.innerHTML = html;
     const topEl = document.getElementById('topCoinBadge');
     if (topEl) topEl.innerHTML = html;
+    const gCoin = document.getElementById('growthCoinTag');
+    if (gCoin) gCoin.textContent = '🪙 ' + bossCoins.toLocaleString() + '개';
+    if (typeof renderUltimateAdvBox === 'function') renderUltimateAdvBox();
   }
   updateCoinBadge();
 
@@ -4853,18 +4856,31 @@
   }
 
   const KEY_ULTIMATE_ADV = 'maple_ultimate_adv_v1';
-  let isUltimateAdv = localStorage.getItem(KEY_ULTIMATE_ADV) === '1';
+  const KEY_ULTIMATE_ADV_MAP = 'maple_ultimate_adv_presets_v1';
+  let ultimateAdvMap = loadJSON(KEY_ULTIMATE_ADV_MAP, null);
+  if (!ultimateAdvMap || typeof ultimateAdvMap !== 'object') {
+    ultimateAdvMap = {};
+    if (localStorage.getItem(KEY_ULTIMATE_ADV) === '1') {
+      ultimateAdvMap[String(activePresetIdx)] = true;
+    }
+    localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
+  }
+  function isPresetUltAdv(pIdx) {
+    return Boolean(ultimateAdvMap[String(pIdx != null ? pIdx : activePresetIdx)]);
+  }
 
   function renderUltimateAdvBox() {
     const box = document.getElementById('ultimateAdvBox');
     const gCoin = document.getElementById('growthCoinTag');
     if (gCoin) gCoin.textContent = '🪙 ' + bossCoins.toLocaleString() + '개';
     if (!box) return;
-    if (isUltimateAdv) {
+    const curP = avatarPresets[activePresetIdx] || avatarPresets[0];
+    const pName = (curP && curP.name) ? curP.name : ('프리셋 ' + (activePresetIdx + 1));
+    if (isPresetUltAdv(activePresetIdx)) {
       box.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
           '<div>' +
-            '<div style="font-size:15px;font-weight:900;color:#e9d5ff;margin-bottom:4px;">🌟 궁극의 모험가 전직 완료!</div>' +
+            '<div style="font-size:15px;font-weight:900;color:#e9d5ff;margin-bottom:4px;">🌟 [' + escapeHtml(pName) + '] 궁극의 모험가 전직 완료!</div>' +
             '<div style="font-size:12px;color:#6ee7b7;font-weight:700;">시그너스 여제의 축복 적용 중: 최종 데미지 +50% · 크리티컬 +10% · 올스탯 +15</div>' +
           '</div>' +
           '<span class="nick-badge" style="cursor:default;color:#fcd34d;">👑 MAX</span>' +
@@ -4873,21 +4889,21 @@
     }
     const canBuy = bossCoins >= 100;
     box.innerHTML =
-      '<div style="font-size:13.5px;font-weight:900;color:#fff5e6;margin-bottom:4px;">여제의 축복을 받아 궁극의 모험가로 전직하세요!</div>' +
+      '<div style="font-size:13.5px;font-weight:900;color:#fff5e6;margin-bottom:4px;">[' + escapeHtml(pName) + '] 프리셋을 궁극의 모험가로 전직하세요!</div>' +
       '<div style="font-size:12px;color:#d8b4fe;margin-bottom:10px;line-height:1.5;">' +
-        '• 영구 효과 (전 프리셋 공통): <b>최종 데미지 +50% · 크리티컬 확률 +10% · 올스탯 +15</b>' +
+        '• 선택 중인 프리셋(직업) 개별 적용: <b>최종 데미지 +50% · 크리티컬 확률 +10% · 올스탯 +15</b>' +
       '</div>' +
       '<button type="button" id="ultimateAdvBtn" class="' + (canBuy ? 'btn-primary' : 'btn-secondary') + '" ' + (canBuy ? '' : 'disabled ') + 'style="width:100%;padding:10px 14px;font-size:13px;font-weight:900;opacity:' + (canBuy ? '1' : '0.55') + ';">' +
-        '🌟 궁극의 모험가 전직하기 (🪙 100코인)' +
+        '🌟 [' + escapeHtml(pName) + '] 궁극의 모험가 전직하기 (🪙 100코인)' +
       '</button>';
     const btn = document.getElementById('ultimateAdvBtn');
     if (btn) {
       btn.addEventListener('click', () => {
-        if (isUltimateAdv || bossCoins < 100) return;
+        if (isPresetUltAdv(activePresetIdx) || bossCoins < 100) return;
         bossCoins -= 100;
-        isUltimateAdv = true;
+        ultimateAdvMap[String(activePresetIdx)] = true;
         localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
-        localStorage.setItem(KEY_ULTIMATE_ADV, '1');
+        localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
         updateCoinBadge();
         renderUltimateAdvBox();
         renderHyperStats();
@@ -4914,8 +4930,9 @@
     }
     if (gearJobBadgeEl) {
       const baseJob = AV_JOBS[(savedAvatar.job || 0) % AV_JOBS.length];
-      gearJobBadgeEl.textContent = isUltimateAdv ? ('🌟 궁모 · ' + baseJob) : baseJob;
+      gearJobBadgeEl.textContent = isPresetUltAdv(activePresetIdx) ? ('🌟 궁모 · ' + baseJob) : baseJob;
     }
+    renderUltimateAdvBox();
 
     if (mapleEqBoardEl) {
       mapleEqBoardEl.innerHTML = MAPLE_EQ_LAYOUT.map(slotKey => {
@@ -6525,7 +6542,7 @@
     const gMap = p && p.gear ? p.gear : {};
     const jobIdx = (av.job || 0) % AV_JOBS.length;
     const totals = Object.assign({}, getEquippedTotals(gMap));
-    const hsAll = (hyperStats.allStat || 0) * 3 + (isUltimateAdv ? 15 : 0);
+    const hsAll = (hyperStats.allStat || 0) * 3 + (isPresetUltAdv(pIdx) ? 15 : 0);
     const hsAtk = (hyperStats.atk || 0) * 2;
     totals.STR = (totals.STR || 0) + hsAll;
     totals.DEX = (totals.DEX || 0) + hsAll;
@@ -6541,7 +6558,7 @@
     }
     const vlSet = getVonLeonSetCount(gMap);
     const bossMult = 1 + ((hyperStats.bossDmg || 0) * 0.02) + (vlSet >= 2 ? 0.05 : 0);
-    const ultMult = isUltimateAdv ? 1.50 : 1.0;
+    const ultMult = isPresetUltAdv(pIdx) ? 1.50 : 1.0;
     return Math.max(120, Math.round((120 + score * 42) * wMult * bossMult * ultMult));
   }
 
@@ -6552,7 +6569,7 @@
     const wKey = (gMap.weapon && gMap.weapon.eqKey) || '';
     const clawCrit = wKey.endsWith('_claw') ? 5 : 0;
     const vlCrit = getVonLeonSetCount(gMap) >= 1 ? 5 : 0;
-    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0) + (isUltimateAdv ? 10 : 0) + clawCrit + vlCrit) * 0.01);
+    return Math.min(1.0, 0.22 + ((totals['크리티컬'] || 0) + (hyperStats.crit || 0) + (isPresetUltAdv(presetIdx) ? 10 : 0) + clawCrit + vlCrit) * 0.01);
   }
 
   function getMyBaseHitDmg() {
@@ -6596,7 +6613,7 @@
     if (!isGunPreset(pIdx)) { soloShipBtnEl.style.display = 'none'; return; }
     soloShipBtnEl.style.display = 'inline-block';
     const now = Date.now();
-    const durSec = isUltimateAdv ? 10 : 5;
+    const durSec = isPresetUltAdv(pIdx) ? 10 : 5;
     if (now < soloShipActiveUntil) {
       soloShipBtnEl.disabled = true;
       soloShipBtnEl.textContent = '🚢 배틀쉽 탑승 중! (' + ((soloShipActiveUntil - now) / 1000).toFixed(1) + '초)';
@@ -6619,7 +6636,7 @@
     soloShipBtnEl.addEventListener('click', () => {
       const now = Date.now();
       if (now < soloShipActiveUntil || now < soloShipCooldownUntil) return;
-      const durMs = isUltimateAdv ? 10000 : 5000;
+      const durMs = isPresetUltAdv(raidState === 'running' ? raidChosenPresetIdx : activePresetIdx) ? 10000 : 5000;
       soloShipActiveUntil = now + durMs;
       soloShipCooldownUntil = now + 15000;
       updateSoloShipBtn();
@@ -9884,7 +9901,7 @@
       if (!isGunPreset(activePresetIdx)) { coopShipBtnEl.style.display = 'none'; return; }
       coopShipBtnEl.style.display = 'inline-block';
       const now = Date.now();
-      const durSec = isUltimateAdv ? 10 : 5;
+      const durSec = isPresetUltAdv(activePresetIdx) ? 10 : 5;
       if (now < coopShipActiveUntil) {
         coopShipBtnEl.disabled = true;
         coopShipBtnEl.textContent = '🚢 탑승 중 (' + ((coopShipActiveUntil - now) / 1000).toFixed(1) + 's)';
@@ -9903,7 +9920,7 @@
       coopShipBtnEl.addEventListener('click', () => {
         const now = Date.now();
         if (now < coopShipActiveUntil || now < coopShipCooldownUntil) return;
-        const durMs = isUltimateAdv ? 10000 : 5000;
+        const durMs = isPresetUltAdv(activePresetIdx) ? 10000 : 5000;
         coopShipActiveUntil = now + durMs;
         coopShipCooldownUntil = now + 15000;
         updateCoopShipBtn();

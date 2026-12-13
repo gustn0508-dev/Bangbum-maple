@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131930';
+  var APP_VER = '202612131935';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -752,6 +752,16 @@
     margin-bottom: 6px;
   }
 
+  .chip.cleared:not(.active) {
+    opacity: 0.52;
+    filter: grayscale(0.75);
+    border-style: dashed;
+  }
+  .chip.cleared::after {
+    content: " ✓";
+    color: #86efac;
+    font-weight: 900;
+  }
   .rank-row.rank-1 {
     position: relative;
     overflow: hidden;
@@ -2866,9 +2876,10 @@
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
         <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.65);border-radius:10px;padding:11px 13px;">
-          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">⏳ 패치노트 v1.21 (반레온 실시간 전체 알림 &amp; 방치 보상)</div>
+          <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">⏳ 패치노트 v1.21 (반레온 실시간 알림 · 전투력 비례 방치 보상 · 클리어 보스 표시)</div>
           • <b>🦁 반레온 진행 중 전체 알림</b>: 반레온 레이드가 진행 중이면 다른 탭을 보거나 새로 접속한 유저에게도 상단 실시간 참여 배너 표시!<br>
-          • <b>⏳ 방치 보상 (최대 12시간)</b>: 1분 이상 자리를 비웠다 돌아오면 진행 보스 수·방치 시간에 따라 <b>🪙 보스 코인</b> 지급!
+          • <b>⏳ 전투력 비례 방치 보상 (최대 12시간)</b>: 1분 이상 자리를 비웠다 돌아오면 내 전투력·방치 시간에 비례해 <b>🪙 보스 코인</b> 지급!<br>
+          • <b>✓ 클리어 보스 가시화</b>: 이미 처치한 보스 버튼은 <b>빛바램(회색) + ✓ 표시</b>로 한눈에 구분!
         </div>
         <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.6);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">🔧 패치노트 v1.20 (강화 중인 장비 자동 저장)</div>
@@ -6540,6 +6551,9 @@
 
   function renderRaidUI() {
     updateSoloShipBtn();
+    document.querySelectorAll('#raidBossTabs [data-rboss]').forEach(b => {
+      b.classList.toggle('cleared', clearedBosses.includes(b.dataset.rboss));
+    });
     const b = RAID_BOSSES[curRaidBossKey];
     const baseDmg = getMyBaseHitDmg();
     const critPct = Math.round(getPresetCritChance(raidState === 'running' ? raidChosenPresetIdx : activePresetIdx) * 100);

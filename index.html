@@ -2277,12 +2277,16 @@
     <section class="card" style="margin-top:12px;" id="coopRaidCard">
       <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <span>🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span id="coopTimerBadge" style="font-size:11.5px;font-weight:800;color:#ffd875;background:rgba(245,185,53,0.14);border:1px solid rgba(245,185,53,0.4);padding:4px 8px;border-radius:8px;">대기중</span>
           <button type="button" class="btn-secondary" id="coopAutoBtn" style="padding:5px 10px;font-size:11.5px;">🤖 자동 사냥 OFF</button>
           <button type="button" class="btn-secondary" id="coopResetBtn" style="padding:5px 10px;font-size:11.5px;">🔥 소환/리셋</button>
         </div>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="coopStatusText">접속 중인 길드원이 동시에 때려서 반레온을 잡아보세요! (딜 기여도 실시간 집계)</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="coopStatusText">동접 5명 이상일 때 떡잎마을에 반레온 등장! (레이드 3분 · 처치/종료 후 쿨타임 5분)</div>
+      <div id="coopPartyStage" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:#18120d;border:1px solid var(--border);border-radius:12px;padding:8px;margin-bottom:8px;min-height:58px;">
+        <span style="font-size:11.5px;color:var(--muted);">수락한 파티원들의 아바타가 이곳에 소환됩니다!</span>
+      </div>
       <div class="raid-arena" id="coopArena" style="cursor:pointer;min-height:175px;">
         <div class="raid-boss-name">🦁 사자왕 반레온 (협동)</div>
         <div class="raid-boss-visual" id="coopBossVisual"><img src="bosses/vonleon.png" alt="반레온" style="max-width:104px;max-height:104px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.65));"></div>
@@ -2577,6 +2581,21 @@
       • <b>세련된 이벤트 UI</b>: 길드 이벤트 버튼과 3종 미니게임 전환 바 업그레이드!
     </div>
     <button type="button" class="nick-modal-start" id="welcomeModalClose">가즈아! 🔥</button>
+  </div>
+</div>
+
+<div class="nick-modal-backdrop" id="vonLeonInviteModal">
+  <div class="nick-modal-card" style="max-width:350px;text-align:center;">
+    <img src="bosses/vonleon.png" alt="반레온" style="width:88px;height:88px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 12px rgba(245,158,11,0.55));margin-bottom:6px;">
+    <h2 style="margin-bottom:6px;color:#ffd875;">🦁 반레온 출현!</h2>
+    <p style="font-size:13.5px;line-height:1.5;color:#f3e8d8;margin-bottom:10px;">
+      <b>떡잎마을에 반레온이 등장했습니다.</b><br>트라이하시겠습니까?
+    </p>
+    <div id="vlInviteTimer" style="font-size:18px;font-weight:900;color:#ff8a80;margin-bottom:14px;">남은 시간 20초</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn-secondary" id="vlDeclineBtn" style="flex:1;padding:11px;font-size:14px;">🏃 거절</button>
+      <button type="button" class="btn-primary" id="vlAcceptBtn" style="flex:1;padding:11px;font-size:14px;">⚔️ 수락하기</button>
+    </div>
   </div>
 </div>
 
@@ -3098,7 +3117,7 @@
     czhelm:     { name: '카오스 자쿰의 투구',         img: 'items/czhelm.png',     req: 'REQ LEV : 100 · 모자',   mainStat: 'DEX',    slots: 10, base: { STR: 21, DEX: 21, INT: 21, LUK: 21, 물리방어력: 180, 마법방어력: 180, 명중률: 35, 회피율: 35 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     chtp:       { name: '카오스 혼테일 목걸이 (알작)', img: 'items/chtp.png',      req: 'REQ LEV : 120 · 펜던트 (드래곤의 돌 1작)', mainStat: 'STR', slots: 3, presetSuccess: 1, presetUsed: 1, base: { STR: 25, DEX: 25, INT: 25, LUK: 25, 공격력: 2, 마력: 2, 물리방어력: 280, 마법방어력: 280, 회피율: 47 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
     anego:      { name: '여두목의 목걸이',            img: 'items/anego.png',     req: 'REQ LEV : 100 · 펜던트', mainStat: 'STR', slots: 3, base: { STR: 10, DEX: 10, INT: 10, LUK: 10 }, fixedLines: ['MaxHP : +10%', 'MaxMP : +10%'] },
-    alch_ring:  { name: '[반지] 연금술사의 반지',     img: 'items/alch_ring.png', req: 'REQ LEV : 50 · 반지',    mainStat: 'STR', slots: 3, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
+    alch_ring:  { name: '[반지] 연금술사의 반지',     img: 'items/alch_ring.png', req: 'REQ LEV : 50 · 반지',    mainStat: 'STR', slots: 1, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
     ifia_ring:  { name: '[반레온] 이피아의 반지',     img: 'items/ifia_ring.png', req: 'REQ LEV : 120 · 반지',   mainStat: 'STR', slots: 3, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
     altair_ear: { name: '[귀고리] 알테어 이어링',     img: 'items/altair_ear.png',req: 'REQ LEV : 50 · 귀고리',  mainStat: 'STR', slots: 5, base: { STR: 1, DEX: 1, INT: 1, LUK: 1 } },
     ifia_ear:   { name: '[반레온] 이피아의 귀고리',   img: 'items/ifia_ear.png',  req: 'REQ LEV : 120 · 귀고리', mainStat: 'STR', slots: 5, base: { STR: 2, DEX: 2, INT: 2, LUK: 2 } },
@@ -3518,6 +3537,34 @@
   const KEY_INVENTORY = 'maple_scroll_inventory_v1';
   let gearInventory = loadJSON(KEY_INVENTORY, []);
   if (!Array.isArray(gearInventory)) gearInventory = [];
+
+  // 연금술사의 반지 업횟 1 변경에 따른 기존 작된 연금술사의 반지 전량 회수 (1회성)
+  (function wipeOldAlchRingsOnce() {
+    if (localStorage.getItem('maple_alch_wipe_1213_v1')) return;
+    if (bestByEq && bestByEq.alch_ring) {
+      delete bestByEq.alch_ring;
+      localStorage.setItem(KEY_BEST_BY_EQ, JSON.stringify(bestByEq));
+    }
+    let presetChanged = false;
+    if (Array.isArray(avatarPresets)) {
+      avatarPresets.forEach(p => {
+        if (!p || !p.gear) return;
+        ['ring1', 'ring2', 'ring3', 'ring4'].forEach(sl => {
+          if (p.gear[sl] && p.gear[sl].eqKey === 'alch_ring') {
+            delete p.gear[sl];
+            presetChanged = true;
+          }
+        });
+      });
+      if (presetChanged) localStorage.setItem(KEY_AVATAR_PRESETS, JSON.stringify(avatarPresets));
+    }
+    const filtered = gearInventory.filter(x => x && x.eqKey !== 'alch_ring');
+    if (filtered.length !== gearInventory.length) {
+      gearInventory = filtered;
+      localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
+    }
+    localStorage.setItem('maple_alch_wipe_1213_v1', '1');
+  })();
 
   function ensureItemInInventory(g) {
     if (!g) return g;
@@ -7280,18 +7327,28 @@
     syncAllFromCloud(false);
     setInterval(() => syncAllFromCloud(false), 15 * 60 * 1000);
 
-    /* ── 🦁 동접자 실시간 협동 레이드 · 반레온 ── */
+    /* ── 🦁 동접자 실시간 협동 레이드 · 반레온 (20초 수락 + 3분 레이드 + 5분 쿨타임) ── */
     const COOP_MAX_HP = 60000000;
+    const COOP_RAID_MS = 3 * 60 * 1000;
+    const COOP_COOLDOWN_MS = 5 * 60 * 1000;
+    const KEY_COOP_COOLDOWN = 'maple_coop_vl_cd_v1';
     const coopArenaEl = document.getElementById('coopArena');
     const coopHpFillEl = document.getElementById('coopHpFill');
     const coopHpTextEl = document.getElementById('coopHpText');
     const coopHintTextEl = document.getElementById('coopHintText');
+    const coopTimerBadgeEl = document.getElementById('coopTimerBadge');
+    const coopPartyStageEl = document.getElementById('coopPartyStage');
     const coopResetBtnEl = document.getElementById('coopResetBtn');
     const coopDropBoxEl = document.getElementById('coopDropBox');
     const coopContribListEl = document.getElementById('coopContribList');
     const coopCallBannerEl = document.getElementById('coopCallBanner');
     const coopBannerCntEl = document.getElementById('coopBannerCnt');
     const coopJoinBtnEl = document.getElementById('coopJoinBtn');
+
+    const vlInviteModalEl = document.getElementById('vonLeonInviteModal');
+    const vlInviteTimerEl = document.getElementById('vlInviteTimer');
+    const vlAcceptBtnEl = document.getElementById('vlAcceptBtn');
+    const vlDeclineBtnEl = document.getElementById('vlDeclineBtn');
 
     let currentOnlineCount = 1;
     let currentOnlineUsers = [savedNick || '익명'];
@@ -7320,18 +7377,70 @@
         if (e.target === onlineUsersModalEl) onlineUsersModalEl.classList.remove('open');
       });
     }
+
     let coopActive = false;
     let coopHp = COOP_MAX_HP;
     let coopKilled = false;
+    let coopRaidEndAt = 0;
+    let coopCooldownUntil = parseInt(localStorage.getItem(KEY_COOP_COOLDOWN) || '0', 10) || 0;
     let coopContrib = {};
+    let coopParty = {};
+    let vlInviteTimerId = null;
+    let vlInviteLeft = 20;
+    let vlInviteDismissedUntil = 0;
+
+    function fmtMMSS(ms) {
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function renderCoopPartyStage() {
+      if (!coopPartyStageEl) return;
+      const members = Object.values(coopParty);
+      if (!members.length) {
+        coopPartyStageEl.innerHTML = '<span style="font-size:11.5px;color:var(--muted);">수락한 파티원들의 아바타가 이곳에 소환됩니다!</span>';
+        return;
+      }
+      coopPartyStageEl.innerHTML = members.map(m => {
+        const dmg = coopContrib[m.nick] || 0;
+        const dmgTxt = dmg >= 10000 ? (Math.floor(dmg / 10000) + '만') : dmg.toLocaleString();
+        const avHtml = typeof renderAvatarSvg === 'function' ? renderAvatarSvg(m.avatar || savedAvatar, 36) : '';
+        return '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,216,117,0.28);border-radius:10px;padding:5px 8px;min-width:64px;">' +
+          '<div>' + avHtml + '</div>' +
+          '<div style="font-size:11px;font-weight:800;color:#ffd875;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(m.nick) + '</div>' +
+          '<div style="font-size:10px;font-weight:800;color:#6ee7b7;">⚔️ ' + dmgTxt + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openVonLeonInviteModal() {
+      if (!vlInviteModalEl || vlInviteModalEl.classList.contains('open')) return;
+      vlInviteLeft = 20;
+      if (vlInviteTimerEl) vlInviteTimerEl.textContent = '남은 시간 20초';
+      vlInviteModalEl.classList.add('open');
+      if (vlInviteTimerId) clearInterval(vlInviteTimerId);
+      vlInviteTimerId = setInterval(() => {
+        vlInviteLeft -= 1;
+        if (vlInviteTimerEl) vlInviteTimerEl.textContent = '남은 시간 ' + Math.max(0, vlInviteLeft) + '초';
+        if (vlInviteLeft <= 0) {
+          clearInterval(vlInviteTimerId);
+          vlInviteTimerId = null;
+          vlInviteDismissedUntil = Date.now() + 60000;
+          vlInviteModalEl.classList.remove('open');
+        }
+      }, 1000);
+    }
 
     function syncCoopGateUI() {
-      const canStart = currentOnlineCount >= 5;
-      const canHit = coopActive || canStart;
-      if (canStart && !coopActive) {
-        coopActive = true;
+      const now = Date.now();
+      const inCd = now < coopCooldownUntil;
+      const canStart = currentOnlineCount >= 5 && !inCd;
+      const canHit = (coopActive && !inCd && !coopKilled) || canStart;
+
+      if (canStart && !coopActive && !coopKilled && now > vlInviteDismissedUntil) {
+        openVonLeonInviteModal();
       }
-      if (coopCallBannerEl) coopCallBannerEl.style.display = (coopActive || canStart) && !coopKilled ? 'flex' : 'none';
+      if (coopCallBannerEl) coopCallBannerEl.style.display = (coopActive || canStart) && !coopKilled && !inCd ? 'flex' : 'none';
       if (coopBannerCntEl) coopBannerCntEl.textContent = String(currentOnlineCount);
       if (coopResetBtnEl) {
         coopResetBtnEl.disabled = !canStart;
@@ -7341,11 +7450,25 @@
         coopArenaEl.style.opacity = canHit ? '1' : '0.5';
         coopArenaEl.style.pointerEvents = canHit ? 'auto' : 'none';
       }
+      if (coopTimerBadgeEl) {
+        if (inCd) {
+          coopTimerBadgeEl.textContent = '⏳ 쿨타임 ' + fmtMMSS(coopCooldownUntil - now);
+          coopTimerBadgeEl.style.color = '#fca5a5';
+        } else if (coopActive && coopRaidEndAt > now && !coopKilled) {
+          coopTimerBadgeEl.textContent = '⏱️ ' + fmtMMSS(coopRaidEndAt - now);
+          coopTimerBadgeEl.style.color = '#6ee7b7';
+        } else {
+          coopTimerBadgeEl.textContent = '대기중';
+          coopTimerBadgeEl.style.color = '#ffd875';
+        }
+      }
       if (coopHintTextEl) {
-        if (!canHit) {
+        if (inCd) {
+          coopHintTextEl.textContent = '⏳ 반레온 재도전 쿨타임 중! (' + fmtMMSS(coopCooldownUntil - now) + ' 후 재등장)';
+        } else if (!canHit) {
           coopHintTextEl.textContent = '🔒 동접자 5명 이상일 때 시작할 수 있어요! (현재 ' + currentOnlineCount + '/5명)';
         } else {
-          coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료! (동접 5명 이상일 때 리셋 가능)' : '👆 터치해서 합동 공격! (모든 동접자에게 실시간 반영)';
+          coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료!' : '👆 터치해서 합동 공격! (3분 내 토벌)';
         }
       }
     }
@@ -7365,13 +7488,7 @@
       const pct = Math.max(0, Math.min(100, (coopHp / COOP_MAX_HP) * 100));
       if (coopHpFillEl) coopHpFillEl.style.width = pct.toFixed(1) + '%';
       if (coopHpTextEl) coopHpTextEl.textContent = coopHp.toLocaleString() + ' / ' + COOP_MAX_HP.toLocaleString();
-      if (coopHintTextEl) {
-        if (!coopActive && currentOnlineCount < 5) {
-          coopHintTextEl.textContent = '🔒 동접자 5명 이상일 때 시작할 수 있어요! (현재 ' + currentOnlineCount + '/5명)';
-        } else {
-          coopHintTextEl.textContent = coopKilled ? '🎉 반레온 토벌 완료! (동접 5명 이상일 때 리셋 가능)' : '👆 터치해서 합동 공격! (모든 동접자에게 실시간 반영)';
-        }
-      }
+      renderCoopPartyStage();
       if (coopContribListEl) {
         const list = Object.keys(coopContrib).map(n => ({ nick: n, dmg: coopContrib[n] }))
           .sort((a, b) => b.dmg - a.dmg).slice(0, 5);
@@ -7387,6 +7504,7 @@
           ).join('');
         }
       }
+      syncCoopGateUI();
     }
 
     function spawnCoopFloat(nick, dmg, isCrit) {
@@ -7400,14 +7518,32 @@
       setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 650);
     }
 
-    function applyCoopHit(nick, dmg, isCrit) {
-      if (coopKilled) return;
+    function stopCoopAuto() {
+      coopAutoOn = false;
+      if (coopAutoBtnEl) {
+        coopAutoBtnEl.className = 'btn-secondary';
+        coopAutoBtnEl.textContent = '🤖 자동 사냥 OFF';
+      }
+      if (coopAutoTimer) { clearInterval(coopAutoTimer); coopAutoTimer = null; }
+    }
+
+    function applyCoopHit(nick, dmg, isCrit, av) {
+      if (coopKilled || Date.now() < coopCooldownUntil) return;
+      if (!coopParty[nick]) coopParty[nick] = { nick, avatar: av || savedAvatar };
+      if (!coopActive) {
+        coopActive = true;
+        if (!coopRaidEndAt || coopRaidEndAt < Date.now()) coopRaidEndAt = Date.now() + COOP_RAID_MS;
+      }
       const actual = Math.min(coopHp, dmg);
       coopHp = Math.max(0, coopHp - actual);
       coopContrib[nick] = (coopContrib[nick] || 0) + actual;
       spawnCoopFloat(nick, actual, isCrit);
       if (coopHp <= 0 && !coopKilled) {
         coopKilled = true;
+        coopActive = false;
+        coopCooldownUntil = Date.now() + COOP_COOLDOWN_MS;
+        localStorage.setItem(KEY_COOP_COOLDOWN, String(coopCooldownUntil));
+        stopCoopAuto();
         playWin();
         ['ifia_ring', 'ifia_ear', 'vl_belt'].forEach(k => {
           bossDrops[k] = (bossDrops[k] || 0) + 1;
@@ -7418,7 +7554,7 @@
           localStorage.setItem(KEY_CLEARED_BOSSES, JSON.stringify(clearedBosses));
         }
         renderItem();
-        if (coopHintTextEl) coopHintTextEl.textContent = '🎉 반레온 토벌 완료! 🎁 [반레온 전용 장신구 3종] 각 +1개 획득!';
+        if (coopHintTextEl) coopHintTextEl.textContent = '🎉 반레온 토벌 완료! 🎁 [반레온 전용 장신구 3종] 각 +1개 획득! (5분 쿨타임)';
       }
       renderCoopRaidUI();
     }
@@ -7426,32 +7562,100 @@
     const coopCh = sb.channel('bangbum-coop-vleon');
     coopCh
       .on('broadcast', { event: 'hit' }, p => {
-        if (p && p.payload) applyCoopHit(p.payload.nick || '익명', p.payload.dmg || 0, !!p.payload.crit);
+        if (p && p.payload) applyCoopHit(p.payload.nick || '익명', p.payload.dmg || 0, !!p.payload.crit, p.payload.avatar);
       })
-      .on('broadcast', { event: 'reset' }, () => {
+      .on('broadcast', { event: 'party_join' }, p => {
+        if (p && p.payload && p.payload.nick) {
+          coopParty[p.payload.nick] = { nick: p.payload.nick, avatar: p.payload.avatar || savedAvatar };
+          if (!coopActive && Date.now() >= coopCooldownUntil) {
+            coopActive = true;
+            coopRaidEndAt = p.payload.raidEndAt || (Date.now() + COOP_RAID_MS);
+          }
+          renderCoopRaidUI();
+        }
+      })
+      .on('broadcast', { event: 'cooldown' }, p => {
+        if (p && p.payload && p.payload.until) {
+          coopCooldownUntil = p.payload.until;
+          localStorage.setItem(KEY_COOP_COOLDOWN, String(coopCooldownUntil));
+          coopActive = false;
+          stopCoopAuto();
+          syncCoopGateUI();
+        }
+      })
+      .on('broadcast', { event: 'reset' }, p => {
         coopActive = currentOnlineCount >= 5;
         coopHp = COOP_MAX_HP;
         coopKilled = false;
+        coopRaidEndAt = (p && p.payload && p.payload.raidEndAt) || (Date.now() + COOP_RAID_MS);
         coopContrib = {};
+        coopParty = {};
         if (coopDropBoxEl) coopDropBoxEl.style.display = 'none';
         syncCoopGateUI();
         renderCoopRaidUI();
       })
       .subscribe();
 
+    if (vlAcceptBtnEl && vlInviteModalEl) {
+      vlAcceptBtnEl.addEventListener('click', () => {
+        if (vlInviteTimerId) { clearInterval(vlInviteTimerId); vlInviteTimerId = null; }
+        vlInviteModalEl.classList.remove('open');
+        const myNick = (savedNick || '익명').trim();
+        if (!coopActive) {
+          coopActive = true;
+          coopHp = COOP_MAX_HP;
+          coopKilled = false;
+          coopRaidEndAt = Date.now() + COOP_RAID_MS;
+        }
+        coopParty[myNick] = { nick: myNick, avatar: savedAvatar };
+        coopCh.send({ type: 'broadcast', event: 'party_join', payload: { nick: myNick, avatar: savedAvatar, raidEndAt: coopRaidEndAt } });
+        renderCoopRaidUI();
+        const raidTab = document.querySelector('[data-tab="raid"]');
+        if (raidTab) raidTab.click();
+        setTimeout(() => {
+          const card = document.getElementById('coopRaidCard');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      });
+    }
+    if (vlDeclineBtnEl && vlInviteModalEl) {
+      vlDeclineBtnEl.addEventListener('click', () => {
+        if (vlInviteTimerId) { clearInterval(vlInviteTimerId); vlInviteTimerId = null; }
+        vlInviteDismissedUntil = Date.now() + 60000;
+        vlInviteModalEl.classList.remove('open');
+      });
+    }
+
+    setInterval(() => {
+      const now = Date.now();
+      if (coopActive && !coopKilled && coopRaidEndAt > 0 && now >= coopRaidEndAt) {
+        coopActive = false;
+        coopCooldownUntil = now + COOP_COOLDOWN_MS;
+        localStorage.setItem(KEY_COOP_COOLDOWN, String(coopCooldownUntil));
+        stopCoopAuto();
+        coopCh.send({ type: 'broadcast', event: 'cooldown', payload: { until: coopCooldownUntil } });
+        if (coopHintTextEl) coopHintTextEl.textContent = '⏰ 3분 레이드 시간 종료! (5분 후 재도전 가능)';
+      }
+      syncCoopGateUI();
+    }, 1000);
+
     let coopAutoOn = false;
     let coopAutoTimer = null;
     const coopAutoBtnEl = document.getElementById('coopAutoBtn');
     function sendCoopAttack(silentSound) {
+      if (Date.now() < coopCooldownUntil) return;
       if ((!coopActive && currentOnlineCount < 5) || coopKilled) return;
-      coopActive = true;
+      if (!coopActive) {
+        coopActive = true;
+        coopRaidEndAt = Date.now() + COOP_RAID_MS;
+      }
       const base = getPresetHitDmg(activePresetIdx);
       const isCrit = Math.random() < getPresetCritChance(activePresetIdx);
       const dmg = Math.round(base * (0.9 + Math.random() * 0.2) * (isCrit ? 1.8 : 1));
       const nick = savedNick || '익명';
       if (!silentSound) playTick();
-      applyCoopHit(nick, dmg, isCrit);
-      coopCh.send({ type: 'broadcast', event: 'hit', payload: { nick: nick, dmg: dmg, crit: isCrit } });
+      applyCoopHit(nick, dmg, isCrit, savedAvatar);
+      coopCh.send({ type: 'broadcast', event: 'hit', payload: { nick: nick, dmg: dmg, crit: isCrit, avatar: savedAvatar } });
     }
     if (coopAutoBtnEl) {
       coopAutoBtnEl.addEventListener('click', () => {
@@ -7463,11 +7667,8 @@
           const pGear = (avatarPresets[activePresetIdx] && avatarPresets[activePresetIdx].gear) || {};
           const isGun = !!(pGear.weapon && pGear.weapon.eqKey && pGear.weapon.eqKey.endsWith('_gun'));
           coopAutoTimer = setInterval(() => {
-            if (coopKilled) {
-              coopAutoOn = false;
-              coopAutoBtnEl.className = 'btn-secondary';
-              coopAutoBtnEl.textContent = '🤖 자동 사냥 OFF';
-              clearInterval(coopAutoTimer); coopAutoTimer = null;
+            if (coopKilled || Date.now() < coopCooldownUntil) {
+              stopCoopAuto();
               return;
             }
             sendCoopAttack(true);
@@ -7484,15 +7685,19 @@
     }
     if (coopResetBtnEl) {
       coopResetBtnEl.addEventListener('click', () => {
-        if (currentOnlineCount < 5) return;
+        if (currentOnlineCount < 5 || Date.now() < coopCooldownUntil) return;
         coopActive = true;
         coopHp = COOP_MAX_HP;
         coopKilled = false;
+        coopRaidEndAt = Date.now() + COOP_RAID_MS;
         coopContrib = {};
+        coopParty = {};
+        const myNick = (savedNick || '익명').trim();
+        coopParty[myNick] = { nick: myNick, avatar: savedAvatar };
         if (coopDropBoxEl) coopDropBoxEl.style.display = 'none';
         syncCoopGateUI();
         renderCoopRaidUI();
-        coopCh.send({ type: 'broadcast', event: 'reset', payload: {} });
+        coopCh.send({ type: 'broadcast', event: 'reset', payload: { raidEndAt: coopRaidEndAt } });
       });
     }
     syncCoopGateUI();

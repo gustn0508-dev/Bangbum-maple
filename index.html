@@ -2131,6 +2131,30 @@
             <strong><img class="scroll-dot-icon" src="scrolls/scroll_ma60.png" alt="">장갑 마력 60%</strong>
             <span>성공 시 마력 +2</span>
           </button>
+          <button class="scroll-btn ear-scroll-btn" data-rate="ear_dex10" style="display:none;">
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_10.png" alt="">귀장식 민첩 10%</strong>
+            <span>성공 시 DEX +3</span>
+          </button>
+          <button class="scroll-btn ear-scroll-btn" data-rate="ear_dex60" style="display:none;">
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_60.png" alt="">귀장식 민첩 60%</strong>
+            <span>성공 시 DEX +2</span>
+          </button>
+          <button class="scroll-btn ear-scroll-btn" data-rate="ear_luk10" style="display:none;">
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_10.png" alt="">귀장식 행운 10%</strong>
+            <span>성공 시 LUK +3</span>
+          </button>
+          <button class="scroll-btn ear-scroll-btn" data-rate="ear_luk60" style="display:none;">
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_60.png" alt="">귀장식 행운 60%</strong>
+            <span>성공 시 LUK +2</span>
+          </button>
+          <button class="scroll-btn ear-scroll-btn" data-rate="ear_ma10" style="display:none;">
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_ma10.png" alt="">귀장식 마력 10%</strong>
+            <span>성공 시 마력 +3</span>
+          </button>
+          <button class="scroll-btn ear-scroll-btn" data-rate="ear_ma60" style="display:none;">
+            <strong><img class="scroll-dot-icon" src="scrolls/scroll_ma60.png" alt="">귀장식 마력 60%</strong>
+            <span>성공 시 마력 +2</span>
+          </button>
           <button class="scroll-btn" data-rate="chaos">
             <strong><img class="scroll-dot-icon" src="scrolls/scroll_chaos.png" alt="">혼돈의 주문서 60%</strong>
             <span>성공 시 전옵션 -5~+5!</span>
@@ -2489,6 +2513,7 @@
           <strong style="color:#5ce1e6;">3. 주문서 강화 확률 (v1.7 기준)</strong><br>
           • <b>무기 10% / 60%</b> (드래곤·리버스·타임리스): 성공 시 공/마 <b>+5</b> (10%) · <b>+2</b> (60%)<br>
           • <b>여신의 팔찌 전용 장공 / 장마</b>: <b>장공</b> 10%(공+3)·60%(공+2) / <b>장갑 마력</b> 10%(마력+3)·60%(마력+2)<br>
+          • <b>귀장식 전용 (민첩/행운/마력)</b>: 알테어 이어링 · 이피아 귀고리에 <b>DEX / LUK / 마력</b> 10%(<b>+3</b>)·60%(<b>+2</b>) 적용!<br>
           • <b>혼돈의 주문서 60%</b>: 성공 60% (크리% 제외 보유 옵션 각각 변동)<br>
           &nbsp;&nbsp;└ 변동 가중치: <b>0</b>(16%) · <b>±1</b>(각 14%) · <b>±2</b>(각 12%) · <b>±3</b>(각 9%) · <b>±4</b>(각 5%) · <b>±5</b>(각 2%)<br>
           • <b>놀라운 긍정의 혼돈 60% (무기 전용 · 🪙100)</b>: 성공 60% (+1~+5만 상승)<br>
@@ -4530,11 +4555,13 @@
       }
     }
     const isGoddess = (curItem.key === 'goddess');
+    const isEarring = (curItem.key === 'altair_ear' || curItem.key === 'ifia_ear');
     const show1060 = t.isWeapon || isGoddess;
     if (scrollBtn10El) scrollBtn10El.style.display = show1060 ? 'flex' : 'none';
     if (scrollBtn60El) scrollBtn60El.style.display = show1060 ? 'flex' : 'none';
     if (scrollBtnMa10El) scrollBtnMa10El.style.display = isGoddess ? 'flex' : 'none';
     if (scrollBtnMa60El) scrollBtnMa60El.style.display = isGoddess ? 'flex' : 'none';
+    document.querySelectorAll('.ear-scroll-btn').forEach(b => { b.style.display = isEarring ? 'flex' : 'none'; });
     if (scrollBtnChaosPosEl) scrollBtnChaosPosEl.style.display = t.isWeapon ? 'flex' : 'none';
     if (t.isWeapon) {
       if (scrollDesc10El) scrollDesc10El.textContent = '성공 시 ' + t.mainStat + ' +5';
@@ -4797,6 +4824,8 @@
     else if (rate === '60') { prob = 0.60; delta = 2; }
     else if (rate === 'ma10') { prob = 0.10; delta = 3; }
     else if (rate === 'ma60') { prob = 0.60; delta = 2; }
+    else if (rate === 'ear_dex10' || rate === 'ear_luk10' || rate === 'ear_ma10') { prob = 0.10; delta = 3; }
+    else if (rate === 'ear_dex60' || rate === 'ear_luk60' || rate === 'ear_ma60') { prob = 0.60; delta = 2; }
     else if (rate === '30') { prob = 0.30; delta = 3; boomOnFail = true; }
     else if (rate === '70') { prob = 0.70; delta = 2; boomOnFail = true; }
     else if (rate === 'chaos') {
@@ -4830,6 +4859,15 @@
       } else if (rate === 'ma10' || rate === 'ma60') {
         curItem.bonus['마력'] = (curItem.bonus['마력'] || 0) + delta;
         scrollMsgEl.textContent = '✅ [성공] 신비로운 마력이 전달되었습니다! (마력 +' + delta + ')';
+      } else if (rate === 'ear_dex10' || rate === 'ear_dex60') {
+        curItem.bonus['DEX'] = (curItem.bonus['DEX'] || 0) + delta;
+        scrollMsgEl.textContent = '✅ [성공] 귀장식 민첩 주문서 성공! (DEX +' + delta + ')';
+      } else if (rate === 'ear_luk10' || rate === 'ear_luk60') {
+        curItem.bonus['LUK'] = (curItem.bonus['LUK'] || 0) + delta;
+        scrollMsgEl.textContent = '✅ [성공] 귀장식 행운 주문서 성공! (LUK +' + delta + ')';
+      } else if (rate === 'ear_ma10' || rate === 'ear_ma60') {
+        curItem.bonus['마력'] = (curItem.bonus['마력'] || 0) + delta;
+        scrollMsgEl.textContent = '✅ [성공] 귀장식 마력 주문서 성공! (마력 +' + delta + ')';
       } else if (t.isWeapon) {
         const ms = t.mainStat;
         const mAdd = rate === '10' ? 5 : 2;

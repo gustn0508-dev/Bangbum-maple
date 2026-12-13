@@ -2144,7 +2144,8 @@
         <div class="scroll-done-bar" id="scrollDoneBar">
           <span class="scroll-done-text" id="scrollDoneText">작이 끝났어요! 새로 고침할까요?</span>
           <div style="display:flex;gap:6px;flex-shrink:0;">
-            <button class="scroll-done-btn" id="equipToAvatarBtn" style="background:linear-gradient(180deg,#5ce1e6,#2589bd);color:#092030;">🎒 장착</button>
+            <button class="scroll-done-btn" id="equipToAvatarBtn" style="background:linear-gradient(180deg,#5ce1e6,#2589bd);color:#092030;">🛡️ 장착</button>
+            <button class="scroll-done-btn" id="storeToInvBtn" style="background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;">📥 보관</button>
             <button class="scroll-done-btn" id="scrollDoneDiscardBtn" style="background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;">🗑️ 폐기</button>
             <button class="scroll-done-btn" id="scrollDoneResetBtn">🔄 새로</button>
           </div>
@@ -2204,8 +2205,9 @@
             <span>1% 업횟 1 복구 · 2% 파괴</span>
           </button>
         </div>
-        <div style="margin-top:8px;">
-          <button type="button" class="muted-btn" id="midDiscardBtn" style="width:100%;padding:9px 12px;border-color:rgba(248,113,113,0.45);background:rgba(239,68,68,0.12);color:#fca5a5;font-weight:800;">🗑️ 작 도중 중도 폐기 (현재 장비 버리기)</button>
+        <div style="margin-top:8px;display:flex;gap:6px;">
+          <button type="button" class="muted-btn" id="midStoreInvBtn" style="flex:1;padding:9px 8px;border-color:rgba(192,132,252,0.45);background:rgba(168,85,247,0.14);color:#e9d5ff;font-weight:800;">📥 인벤토리에 보관</button>
+          <button type="button" class="muted-btn" id="midDiscardBtn" style="flex:1;padding:9px 8px;border-color:rgba(248,113,113,0.45);background:rgba(239,68,68,0.12);color:#fca5a5;font-weight:800;">🗑️ 중도 폐기</button>
         </div>
       </section>
 
@@ -3449,6 +3451,8 @@
   const scrollDesc10El = document.getElementById('scrollDesc10');
   const scrollDesc60El = document.getElementById('scrollDesc60');
   const equipToAvatarBtn = document.getElementById('equipToAvatarBtn');
+  const storeToInvBtn = document.getElementById('storeToInvBtn');
+  const midStoreInvBtn = document.getElementById('midStoreInvBtn');
   const saveToInvBtn = document.getElementById('saveToInvBtn');
   const invCountBadgeEl = document.getElementById('invCountBadge');
   const avatarInvGridEl = document.getElementById('avatarInvGrid');
@@ -4631,6 +4635,21 @@
   }
 
   if (equipToAvatarBtn) equipToAvatarBtn.addEventListener('click', openEquipCompareModal);
+  function storeCurrentItemToInventory() {
+    if (curItem.destroyed) {
+      scrollMsgEl.className = 'scroll-msg fail';
+      scrollMsgEl.textContent = '💥 파괴된 장비는 인벤토리에 보관할 수 없어요!';
+      return;
+    }
+    const snap = buildCurrentEquipSnapshot();
+    saveGearToInventory(snap);
+    curItem = createFreshItem(curEqKey);
+    renderItem();
+    scrollMsgEl.className = 'scroll-msg ok';
+    scrollMsgEl.textContent = '📥 [' + snap.title + '] 을(를) 인벤토리에 보관했어요!';
+  }
+  if (storeToInvBtn) storeToInvBtn.addEventListener('click', storeCurrentItemToInventory);
+  if (midStoreInvBtn) midStoreInvBtn.addEventListener('click', storeCurrentItemToInventory);
   if (cmpCancelBtn && equipCompareModalEl) {
     cmpCancelBtn.addEventListener('click', () => {
       equipCompareModalEl.classList.remove('open');
@@ -4846,14 +4865,17 @@
     if (curItem.destroyed) {
       scrollDoneTextEl.textContent = '💥 장비가 파괴됐어요! 새로 고침할까요?';
       if (equipToAvatarBtn) equipToAvatarBtn.style.display = 'none';
+      if (storeToInvBtn) storeToInvBtn.style.display = 'none';
       scrollDoneBarEl.classList.add('show');
     } else if (curItem.slots <= 0 && curItem.failed <= 0) {
-      scrollDoneTextEl.textContent = '✨ 작이 다 끝났어요! 장착하거나 새로 시작할까요?';
+      scrollDoneTextEl.textContent = '✨ 작이 다 끝났어요! 장착하거나 보관할까요?';
       if (equipToAvatarBtn) equipToAvatarBtn.style.display = 'inline-block';
+      if (storeToInvBtn) storeToInvBtn.style.display = 'inline-block';
       scrollDoneBarEl.classList.add('show');
     } else if (curItem.slots <= 0 && curItem.failed > 0) {
-      scrollDoneTextEl.textContent = '📜 업횟 소진! 백줌/장착하거나 새로 시작할까요?';
+      scrollDoneTextEl.textContent = '📜 업횟 소진! 백줌/장착/보관할까요?';
       if (equipToAvatarBtn) equipToAvatarBtn.style.display = 'inline-block';
+      if (storeToInvBtn) storeToInvBtn.style.display = 'inline-block';
       scrollDoneBarEl.classList.add('show');
     } else {
       scrollDoneBarEl.classList.remove('show');
@@ -5626,18 +5648,18 @@
   const KEY_RAID_RANKINGS = 'maple_scroll_raid_rankings_v1';
   const RAID_BOSSES = {
     mano: { name: '🐌 마노', img: 'bosses/mano.png', hp: 80000, recDmg: 800 },
-    stumpy: { name: '🌳 스텀피', img: 'bosses/stumpy.png', hp: 250000, recDmg: 2500 },
-    dyle: { name: '🐊 다일', img: 'bosses/dyle.png', hp: 500000, recDmg: 5000 },
-    kingclang: { name: '🦀 킹크랑', img: 'bosses/kingclang.png', hp: 900000, recDmg: 9000 },
-    mushmom: { name: '🍄 머쉬맘', img: 'bosses/mushmom.png', hp: 1600000, recDmg: 16000 },
-    jrbalrog: { name: '😈 주니어 발록', img: 'bosses/jrbalrog.png', hp: 2800000, recDmg: 28000 },
-    leviathan: { name: '🌊 레비아탄', img: 'bosses/leviathan.png', hp: 4500000, recDmg: 45000 },
-    anego: { name: '💃 여두목', img: 'bosses/anego.png', hp: 6500000, recDmg: 65000 },
-    papulatus: { name: '⏰ 파풀라투스', img: 'bosses/papulatus.png', hp: 8200000, recDmg: 82000 },
-    zakum: { name: '🗿 자쿰', img: 'bosses/zakum.png', hp: 10000000, recDmg: 100000 },
-    horntail: { name: '🐉 혼테일', img: 'bosses/horntail.png', hp: 15000000, recDmg: 150000 },
-    pinkbean: { name: '🌸 핑크빈', img: 'bosses/pinkbean.png', hp: 24000000, recDmg: 240000 },
-    blackbean: { name: '🖤 [히든] 블랙빈', img: 'bosses/blackbean.png', hp: 32000000, recDmg: 320000 }
+    stumpy: { name: '🌳 스텀피', img: 'bosses/stumpy.png', hp: 600000, recDmg: 6000 },
+    dyle: { name: '🐊 다일', img: 'bosses/dyle.png', hp: 1200000, recDmg: 12000 },
+    kingclang: { name: '🦀 킹크랑', img: 'bosses/kingclang.png', hp: 2200000, recDmg: 22000 },
+    mushmom: { name: '🍄 머쉬맘', img: 'bosses/mushmom.png', hp: 3800000, recDmg: 38000 },
+    jrbalrog: { name: '😈 주니어 발록', img: 'bosses/jrbalrog.png', hp: 6500000, recDmg: 65000 },
+    leviathan: { name: '🌊 레비아탄', img: 'bosses/leviathan.png', hp: 10000000, recDmg: 100000 },
+    anego: { name: '💃 여두목', img: 'bosses/anego.png', hp: 14000000, recDmg: 140000 },
+    papulatus: { name: '⏰ 파풀라투스', img: 'bosses/papulatus.png', hp: 18000000, recDmg: 180000 },
+    zakum: { name: '🗿 자쿰', img: 'bosses/zakum.png', hp: 22000000, recDmg: 220000 },
+    horntail: { name: '🐉 혼테일', img: 'bosses/horntail.png', hp: 30000000, recDmg: 300000 },
+    pinkbean: { name: '🌸 핑크빈', img: 'bosses/pinkbean.png', hp: 45000000, recDmg: 450000 },
+    blackbean: { name: '🖤 [히든] 블랙빈', img: 'bosses/blackbean.png', hp: 60000000, recDmg: 600000 }
   };
   const hiddenBlackbeanChipEl = document.getElementById('hiddenBlackbeanChip');
   let blackbeanPortalOpen = (localStorage.getItem('maple_blackbean_portal_open_v1') === '1');

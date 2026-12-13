@@ -12,17 +12,50 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612131017';
+  var APP_VER = '202612131540';
+  var patchTimer = null;
+  function showPatchNotice(newVer, patchMsg) {
+    if (patchTimer) return;
+    var u = new URL(location.href);
+    if (u.searchParams.get('v') === newVer) return;
+    var sec = 10;
+    function applyNow() {
+      u.searchParams.set('v', newVer);
+      location.replace(u.toString());
+    }
+    function mountBanner() {
+      if (!document.body) { setTimeout(mountBanner, 100); return; }
+      var box = document.createElement('div');
+      box.id = 'serverPatchBanner';
+      box.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;width:min(92vw,420px);background:linear-gradient(135deg,#2d1c10,#1a120c);border:2px solid #fbbf24;border-radius:14px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.72);color:#fff5e6;font-family:inherit;text-align:left;';
+      var safeMsg = (patchMsg || '최신 밸런스 및 기능 패치').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      box.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">' +
+          '<div style="font-size:13.5px;font-weight:900;color:#fcd34d;">🚨 서버 패치 안내 (<span id="patchCountdownSec">10</span>초 뒤 적용)</div>' +
+          '<button type="button" id="patchNowBtn" style="background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;border:1px solid #fde68a;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">지금 적용</button>' +
+        '</div>' +
+        '<div style="font-size:12px;line-height:1.5;color:#e8dfd2;">📌 <b>패치 내용:</b> ' + safeMsg + '</div>';
+      document.body.appendChild(box);
+      var btn = document.getElementById('patchNowBtn');
+      if (btn) btn.addEventListener('click', applyNow);
+      patchTimer = setInterval(function(){
+        sec -= 1;
+        var el = document.getElementById('patchCountdownSec');
+        if (el) el.textContent = String(Math.max(0, sec));
+        if (sec <= 0) {
+          clearInterval(patchTimer);
+          applyNow();
+        }
+      }, 1000);
+    }
+    mountBanner();
+  }
   function checkVer(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(d){
         if (d && d.v && d.v !== APP_VER) {
-          var u = new URL(location.href);
-          if (u.searchParams.get('v') !== d.v) {
-            u.searchParams.set('v', d.v);
-            location.replace(u.toString());
-          }
+          showPatchNotice(d.v, d.msg || '');
         }
       }).catch(function(){});
   }
@@ -2722,6 +2755,13 @@
     <section class="card">
       <div class="card-title"><span>📢 패치노트</span></div>
       <div style="font-size:12.5px;line-height:1.68;color:#e8dfd2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#1c1510;border:1.5px solid rgba(251,191,36,0.5);border-radius:10px;padding:11px 13px;">
+          <div style="font-weight:900;color:#fcd34d;font-size:13.5px;margin-bottom:5px;">📢 패치노트 v1.3 (패치 사전 공지 · 무한 반복 · 랭킹 작 보기)</div>
+          • <b>🚨 서버 패치 10초 사전 안내</b>: 새 패치가 올라오면 <b>무슨 패치인지 내용 + 10초 카운트다운</b> 배너를 띄운 뒤 자동 적용! (원하면 <b>지금 적용</b> 버튼으로 즉시 반영)<br>
+          • <b>🔁 개인 보스 무한 반복</b>: <code>🔁 무한 반복 ON</code>을 켜두면 보스 처치 후 1.2초 뒤 자동으로 다음 판 계속 도전!<br>
+          • <b>🎁 보스 드랍 창 자동 정리</b>: <code>📜 이 템 작하러 가기</code>를 누르면 드랍 창이 깔끔히 사라짐<br>
+          • <b>🔍 랭킹 장비 작 현황 보기</b>: 1번 탭 장비 랭킹 &amp; 직업 랭킹에서 장비를 누르면 성공·실패·잔여 업횟과 추옵 상세 툴팁 표시!
+        </div>
         <div style="background:#1c1510;border:1.5px solid rgba(92,225,230,0.45);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#5ce1e6;font-size:13.5px;margin-bottom:5px;">🎲 패치노트 v1.2 (보스 전용 템 랜덤 1개 드랍 개편)</div>
           • <b>😈 주니어 발록</b>: 판프 · 검정벨트를 한 번에 다 주지 않고, <b>둘 중 랜덤 1개(+1개)</b>만 드랍!<br>

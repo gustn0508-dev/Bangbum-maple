@@ -4957,8 +4957,16 @@
     return 0;
   }
 
+  function getFriendsJobKeyForAvatar(av) {
+    const j = (av && typeof av.job === 'number') ? (av.job % 5) : 0;
+    if (j === 0) return 'warrior';
+    if (j === 1) return 'mage';
+    if (j === 3) return 'thief';
+    return 'bow';
+  }
+
   function sortFriendsByJob(list, jobKey) {
-    return list.slice().sort((a, b) =>
+    return list.filter(entry => entry && entry.avatar && getFriendsJobKeyForAvatar(entry.avatar) === jobKey).sort((a, b) =>
       (getFriendsJobScore(b, jobKey) - getFriendsJobScore(a, jobKey)) ||
       (getFriendsTieStat(b, jobKey) - getFriendsTieStat(a, jobKey)) ||
       ((b.bonus || 0) - (a.bonus || 0)) ||

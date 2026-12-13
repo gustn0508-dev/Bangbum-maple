@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140050';
+  var APP_VER = '202612140055';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -11166,6 +11166,7 @@
 
     (function initMailbox() {
       const KEY_MAIL_CLAIMED = 'maple_mail_claimed_v1';
+      const KEY_MAIL_DELETED = 'maple_mail_deleted_v1';
       window.__serverMails = window.__serverMails || [];
 
       const modal = document.createElement('div');
@@ -11173,11 +11174,12 @@
       modal.id = 'mailboxModal';
       modal.innerHTML =
         '<div class="nick-modal-card" style="max-width:440px;width:92vw;">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:6px;flex-wrap:wrap;">' +
             '<div style="font-size:16px;font-weight:900;color:#fff5e6;">📬 내 우편함</div>' +
-            '<div style="display:flex;gap:6px;">' +
-              '<button type="button" class="btn-primary" id="mailClaimAllBtn" style="padding:5px 10px;font-size:11.5px;">🪙 모두 받기</button>' +
-              '<button type="button" class="btn-secondary" id="mailCloseBtn" style="padding:5px 10px;font-size:11.5px;">닫기</button>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-primary" id="mailClaimAllBtn" style="padding:5px 9px;font-size:11.5px;">🪙 모두 받기</button>' +
+              '<button type="button" class="btn-secondary" id="mailClearClaimedBtn" style="padding:5px 9px;font-size:11.5px;color:#fca5a5;">🧹 받은 우편 비우기</button>' +
+              '<button type="button" class="btn-secondary" id="mailCloseBtn" style="padding:5px 9px;font-size:11.5px;">닫기</button>' +
             '</div>' +
           '</div>' +
           '<div id="mailboxList" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>' +
@@ -11198,7 +11200,8 @@
 
       function getMyMails() {
         const myNick = (savedNick || '익명').trim();
-        return (window.__serverMails || []).filter(m => m && (m.to === 'ALL' || m.to === myNick)).slice().reverse();
+        const deleted = loadJSON(KEY_MAIL_DELETED, []);
+        return (window.__serverMails || []).filter(m => m && (m.to === 'ALL' || m.to === myNick) && !deleted.includes(m.id)).slice().reverse();
       }
 
       window.__renderMailbox = function () {
@@ -11226,7 +11229,7 @@
                   (m.item ? '<div style="font-size:11.5px;color:#86efac;font-weight:800;margin-top:2px;">🎁 첨부 장비: ' + escapeHtml(m.item.title || m.item.name || '장비') + '</div>' : '') +
                 '</div>' +
                 (isClaimed
-                  ? '<span style="font-size:11px;color:var(--muted);white-space:nowrap;">✓ 수령</span>'
+                  ? '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;"><span style="font-size:11px;color:var(--muted);white-space:nowrap;">✓ 수령</span><button type="button" class="btn-secondary mail-del-one" data-mid="' + escapeHtml(m.id) + '" style="padding:4px 7px;font-size:11px;color:#fca5a5;" title="받은 우편 삭제">🗑️</button></div>'
                   : '<button type="button" class="btn-primary mail-claim-one" data-mid="' + escapeHtml(m.id) + '" style="padding:5px 9px;font-size:11px;white-space:nowrap;">받기</button>') +
               '</div>';
             }).join('');
@@ -11245,6 +11248,17 @@
       modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
 
       document.getElementById('mailboxList')?.addEventListener('click', e => {
+        const delBtn = e.target.closest('.mail-del-one');
+        if (delBtn) {
+          const mid = delBtn.dataset.mid;
+          const deleted = loadJSON(KEY_MAIL_DELETED, []);
+          if (!deleted.includes(mid)) {
+            deleted.push(mid);
+            localStorage.setItem(KEY_MAIL_DELETED, JSON.stringify(deleted));
+          }
+          window.__renderMailbox();
+          return;
+        }
         const btn = e.target.closest('.mail-claim-one');
         if (!btn) return;
         const mid = btn.dataset.mid;
@@ -11264,6 +11278,21 @@
         if (mail.item && typeof saveGearToInventory === 'function') {
           saveGearToInventory(Object.assign({}, mail.item, { id: 'mail_item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) }));
         }
+        window.__renderMailbox();
+      });
+
+      document.getElementById('mailClearClaimedBtn')?.addEventListener('click', () => {
+        const claimed = loadJSON(KEY_MAIL_CLAIMED, []);
+        const deleted = loadJSON(KEY_MAIL_DELETED, []);
+        let changed = false;
+        getMyMails().forEach(m => {
+          if (claimed.includes(m.id) && !deleted.includes(m.id)) {
+            deleted.push(m.id);
+            changed = true;
+          }
+        });
+        if (!changed) return;
+        localStorage.setItem(KEY_MAIL_DELETED, JSON.stringify(deleted));
         window.__renderMailbox();
       });
 

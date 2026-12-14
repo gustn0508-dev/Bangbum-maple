@@ -2332,6 +2332,8 @@
       const it = ITEM_DB[eqItemId(sl.key)];
       if (!it) return;
       ['atk','matk','crit','critDmg','ignore','boss'].forEach(k => { out[k] += (it['p' + k.charAt(0).toUpperCase() + k.slice(1)] || 0); });
+      const roll = (state.itemPct || {})[eqItemId(sl.key)];
+      if (roll && roll.crit) out.crit += roll.crit;
     });
     return out;
   }
@@ -3777,7 +3779,14 @@
     state.coopCleared = state.coopCleared || {};
     state.coopCleared[b.id] = (state.coopCleared[b.id] || 0) + 1;
     const got = b.rewards.filter(id => ITEM_DB[id]);
-    got.forEach(id => { bagMap()[id] = true; setPermaUnlock && setPermaUnlock(id); });
+    state.itemPct = state.itemPct || {};
+    got.forEach(id => {
+      bagMap()[id] = true;
+      setPermaUnlock && setPermaUnlock(id);
+      if (id === 'cz_cape') {
+        state.itemPct[id] = { crit: 1 + Math.floor(Math.random() * 5) };   // 크확 1~5%
+      }
+    });
     state.coins = (state.coins || 0) + 3000;
     saveState();
     const el = document.getElementById('coopFight');
@@ -3935,7 +3944,9 @@
             '<div style="font-size:10.5px;color:#94a3b8;">' + it.grade + ' · 올스텟 +' + (it.allStat || 0) + ' · 업횟 ' + (it.slots || 0) +
               (it.pAtk ? ' · 공마 +' + it.pAtk + '%' : '') + (it.pCrit ? ' · 크확 +' + it.pCrit + '%' : '') +
               (it.pCritDmg ? ' · 크뎀 +' + it.pCritDmg + '%' : '') + (it.pBoss ? ' · 보공 +' + it.pBoss + '%' : '') +
-              (it.pIgnore ? ' · 방무 +' + it.pIgnore + '%' : '') + '</div></div>' +
+              (it.pIgnore ? ' · 방무 +' + it.pIgnore + '%' : '') +
+              ((state.itemPct || {})[id] && (state.itemPct || {})[id].crit ? ' · <b style="color:#f87171;">크확 +' + state.itemPct[id].crit + '%</b>' : '') +
+              (id === 'cz_cape' ? ' <span style="color:#64748b;">(크확 1~5% 랜덤)</span>' : '') + '</div></div>' +
             (own
               ? '<button type="button" onclick="openItemWork(\'' + id + '\')" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;background:' + col + ';color:#1e293b;cursor:pointer;">강화</button>'
               : '<div style="padding:8px 10px;border-radius:9px;background:#334155;color:#94a3b8;font-weight:900;font-size:11px;">🔒</div>') +

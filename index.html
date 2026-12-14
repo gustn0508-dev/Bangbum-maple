@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141415';
+  var APP_VER = '202612141425';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -4867,7 +4867,7 @@
   (function restorePyodomaengGearOnce() {
     const nick = (localStorage.getItem('maple_scroll_nick_v1') || '').trim();
     if (nick !== '표도맹') return;
-    if (localStorage.getItem('maple_restore_pyodomaeng_1214_v1')) return;
+    if (localStorage.getItem('maple_restore_pyodomaeng_1214_v2')) return;
     const backupItems = [
       {"eqKey":"ifia_ear","slot":"ear","name":"[반레온] 이피아의 귀고리","title":"[반레온] 이피아의 귀고리","img":"items/ifia_ear.png","bonusSum":4,"used":0,"stats":{"STR":2,"DEX":2,"INT":4,"LUK":3,"마력%":1},"fixedLines":[],"invId":"inv_1797173295827_27218"},
       {"eqKey":"dr_claw","slot":"weapon","name":"드래곤 그린 슬레브","title":"드래곤 그린 슬레브","img":"items/dr_claw.png","bonusSum":3,"used":0,"stats":{"DEX":2,"LUK":14,"공격력":47,"크리티컬":1,"회피율":8},"fixedLines":["표창 3연타 : 최종 데미지 ×2.35 · 공속 +17.5% · 크리티컬 +5%"],"invId":"inv_1797172895907_69090"},
@@ -4896,18 +4896,22 @@
       {"eqKey":"shoulder_tiger","slot":"shoulder","name":"[견장] 검정호랑이 발톱","title":"[견장] 검정호랑이 발톱 (+3)","img":"items/shoulder_black_tiger.png","bonusSum":14,"used":5,"stats":{"STR":8,"INT":5,"마력":7},"fixedLines":[],"invId":"inv_restore_pdm_sh3"}
     ];
     let added = 0;
-    backupItems.forEach(item => {
+    backupItems.slice().reverse().forEach(item => {
       const exists = gearInventory.some(x => x && (x.invId === item.invId || (x.title === item.title && Number(x.bonusSum) === Number(item.bonusSum))));
       if (!exists) {
-        gearInventory.push(item);
+        gearInventory.unshift(item);
         added++;
       }
     });
     if (added > 0) {
-      gearInventory = gearInventory.slice(0, 40);
+      gearInventory = gearInventory.slice(0, 80);
       localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
+      setTimeout(() => {
+        if (typeof renderInventoryGrid === 'function') renderInventoryGrid();
+        if (typeof showToast === 'function') showToast('🎁 서버 로그 기준 아이템 ' + added + '종이 인벤토리에 복구되었습니다!');
+      }, 900);
     }
-    localStorage.setItem('maple_restore_pyodomaeng_1214_v1', '1');
+    localStorage.setItem('maple_restore_pyodomaeng_1214_v2', '1');
   })();
 
   function saveGearToInventory(snap) {
@@ -4915,7 +4919,7 @@
     if (snap.invId && gearInventory.some(x => x.invId === snap.invId)) return snap;
     const item = Object.assign({}, snap, { invId: snap.invId || ('inv_' + Date.now() + '_' + Math.floor(Math.random() * 100000)) });
     gearInventory.unshift(item);
-    if (gearInventory.length > 40) gearInventory = gearInventory.slice(0, 40);
+    if (gearInventory.length > 80) gearInventory = gearInventory.slice(0, 80);
     localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
     renderInventoryGrid();
     return item;

@@ -2545,11 +2545,28 @@
   };
 
   window.useWhiteScroll = function (itemId) {
-    state.whiteArmed = state.whiteArmed || {};
-    if (state.whiteArmed[itemId]) { showToast('이미 백의 주문서를 준비해 뒀어요.'); return; }
-    state.whiteArmed[itemId] = true;      // 무제한 — 소모 없음
-    saveState();
-    showToast('⬜ 백의 주문서 준비 — 다음 작 1회 실패 시 업횟을 지켜요.');
+    // 백의 주문서 1%: 1% 성공(다음 작 1회 업횟 보존) · 2% 장비 파괴 · 97% 실패
+    const slotKey = slotKeyForItem(itemId);
+    const roll = Math.random();
+    if (roll < 0.01) {
+      state.whiteArmed = state.whiteArmed || {};
+      state.whiteArmed[itemId] = true;
+      saveState();
+      playUpgradeFx('success', '백의 주문서 성공 — 업횟 보존 준비');
+      showToast('⬜ 백의 주문서 성공! 다음 작 1회는 실패해도 업횟이 남아요.');
+      openItemWork(itemId);
+      return;
+    }
+    if (roll < 0.03) {
+      destroyItem(slotKey);
+      saveState();
+      playUpgradeFx('boom', '장비 파괴');
+      showToast('💥 백의 주문서 2% — 장비가 파괴됐어요.');
+      renderAccShop();
+      return;
+    }
+    playUpgradeFx('fail', '백의 주문서 실패');
+    showToast('💨 백의 주문서 97% 실패 — 아무 일도 일어나지 않았어요.');
     openItemWork(itemId);
   };
   function renderAccShopLastItem() {

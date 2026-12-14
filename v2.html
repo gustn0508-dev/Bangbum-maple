@@ -4275,8 +4275,12 @@
   }
 
   async function reportPvp(winner, loser, iWon) {
+    let gain = 10, loss = 10;
     try {
-      await coopRpc('v2_pvp_result', { p_winner: winner, p_loser: loser });
+      const r = await coopRpc('v2_pvp_result', { p_winner: winner, p_loser: loser });
+      if (r && r.ok) { gain = r.gain || 10; loss = r.loss || 10; }
+      const log = document.querySelector('#pvpLog');
+      if (log) log.innerHTML += '<div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">' + (iWon ? '+' + gain : '-' + loss) + '점</div>';
     } catch (e) {}
     /* 승리 보상은 점수 (서버에서 +10) — 코인 지급 없음 */
     setTimeout(() => { closePvp(); renderRankTab('arena'); }, 1400);

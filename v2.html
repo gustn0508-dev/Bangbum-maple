@@ -2340,7 +2340,7 @@
     if (extra) { def += (extra.def || 0); hp += (extra.hp || 0); }
     const allStat = (it.allStat || 0) + b.all;
     atk += b.atk;
-    return { atk, def, hp, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id,
+    return { atk, matk: b.matk || 0, def, hp, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id,
              allStat, bMain: b.main, bSub: b.sub };
   }
 
@@ -2393,13 +2393,18 @@
   }
 
   function calcStats() {
+    const isMage = ((curJob() || {}).cls === 'mage');
     let atk = BASE_ATK, def = 0, accAtk = 0, armorDef = 0;
     EQUIP_SLOTS.forEach(s => {
       if (!isSlotUnlocked(s)) return;
       const st = equipStats(s.key);
       if (s.kind === 'weapon' || s.kind === 'sub') atk += st.atk;
       else if (s.kind === 'acc') accAtk += st.atk;
-      else { armorDef += st.def; if (st.atk) atk += st.atk; }
+      else {
+        armorDef += st.def;
+        if (s.key === 'glove') { if (isMage) atk += (st.matk || 0); }
+        else if (st.atk) atk += st.atk;
+      }
     });
     atk += accAtk + Math.floor(armorDef / 4);
     const cs = charStats();
@@ -2420,12 +2425,12 @@
     EQUIP_SLOTS.forEach(sl => {
       if (sl.kind !== 'weapon' && sl.kind !== 'sub' && sl.key !== 'glove') return;
       if (!isSlotUnlocked(sl)) return;
-      weaponAtk += equipStats(sl.key).atk;
+      const stW = equipStats(sl.key);
+      weaponAtk += (sl.key === 'glove') ? (isMage ? 0 : (stW.atk || 0)) : stW.atk;
     });
     const wc = (wp && wp.wconst) ? wp.wconst : 4;
     const lvK = 1 + (state.lv || 1) / 300;   // 레벨 성장 계수 (Lv200 = 1.67배)
     // 마법사는 마력에 비례 — 장비 공격력 합 대신 실제 마력(표시값)을 쓴다
-    const isMage = ((curJob() || {}).cls === 'mage');
     const atkForSg = isMage ? Math.max(1, Math.round(atk)) : weaponAtk;
     const sgMax = Math.round((cs.main * wc + cs.sub) * atkForSg / 100 * lvK);
     const sgMin = Math.round(sgMax * 0.9);
@@ -2817,10 +2822,10 @@
     { id: 'c60', name: '혼돈의 주문서 60%', icon: 'scrolls/chaos.png',    rate: 0.60, chaos: true, desc: '공격력·주스텟이 오르내려요 (-5~+5)', forKind: 'any' },
     { id: 'a60', name: '방어구 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 0, main: 2, sub: 1, desc: '주스텟 +2 · 부스텟 +1', forKind: 'armor' },
     { id: 'a10', name: '방어구 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 0, main: 5, sub: 2, desc: '주스텟 +5 · 부스텟 +2', forKind: 'armor' },
-    { id: 'g_atk60', name: '장갑 공격력 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 2, main: 0, sub: 0, desc: '공격력 +2', forKind: 'glove' },
-    { id: 'g_atk10', name: '장갑 공격력 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 3, main: 1, sub: 0, desc: '공격력 +3 · 주스텟 +1', forKind: 'glove' },
-    { id: 'g_matk60', name: '장갑 마력 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 2, main: 0, sub: 0, desc: '마력 +2', forKind: 'glove' },
-    { id: 'g_matk10', name: '장갑 마력 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 3, main: 1, sub: 0, desc: '마력 +3 · INT +1', forKind: 'glove' }
+    { id: 'g_atk60', name: '장갑 공격력 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 2, main: 0, sub: 0, desc: '공격력 +2 (물리 직업 전용)', forKind: 'glove' },
+    { id: 'g_atk10', name: '장갑 공격력 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 3, physMain: 1, sub: 0, desc: '공격력 +3 · 주스텟 +1 (물리 직업 전용)', forKind: 'glove' },
+    { id: 'g_matk60', name: '장갑 마력 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, matk: 2, main: 0, sub: 0, desc: '마력 +2 (마법사 전용)', forKind: 'glove' },
+    { id: 'g_matk10', name: '장갑 마력 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, matk: 3, mageMain: 1, sub: 0, desc: '마력 +3 · INT +1 (마법사 전용)', forKind: 'glove' }
   ];
 
   const GRADE_REQ_LV = { '10제': 10, '30제': 30, '70제': 70, '드래곤': 100, '리버스': 110, '타임리스': 120 };
@@ -3326,12 +3331,17 @@
       saveState(); openItemWork(itemId); return;
     }
     // 주문서는 주스텟 · 부스텟 · 공격력(마력)만 올린다 (HP·방어력은 절대 안 오른다)
+    const isMage = ((curJob() || {}).cls === 'mage');
     if (fs.atk) b.atk = (b.atk || 0) + fs.atk;
+    if (fs.matk) b.matk = (b.matk || 0) + fs.matk;
     if (fs.main) b.main = (b.main || 0) + fs.main;
+    if (fs.physMain && !isMage) b.main = (b.main || 0) + fs.physMain;
+    if (fs.mageMain && isMage) b.main = (b.main || 0) + fs.mageMain;
     if (fs.sub) b.sub = (b.sub || 0) + fs.sub;
     const parts = [];
-    if (fs.atk) parts.push(((curJob() || {}).cls === 'mage' ? '마력' : '공격력') + ' +' + fs.atk);
-    if (fs.main) parts.push('주스텟 +' + fs.main);
+    if (fs.atk) parts.push('공격력 +' + fs.atk);
+    if (fs.matk) parts.push('마력 +' + fs.matk);
+    if (fs.main || (fs.physMain && !isMage) || (fs.mageMain && isMage)) parts.push('주스텟 +' + (fs.main || fs.physMain || fs.mageMain));
     if (fs.sub) parts.push('부스텟 +' + fs.sub);
     const label = parts.join(' · ');
     playUpgradeFx('success', label);

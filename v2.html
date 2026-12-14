@@ -1759,6 +1759,10 @@
     eye_basic:  { name: '초보자 눈장식',    grade: '10제', kind: 'acc',    slots: 7 },
     neck_basic: { name: '초보자 목걸이',    grade: '10제', kind: 'acc',    slots: 7 },
     sh_basic:   { name: '초보자 견장',      grade: '10제', kind: 'acc',    slots: 7 },
+    sh_broken:  { name: '부러진 견장',      grade: '10제', kind: 'acc', slots: 3, allStat: 1, def: 2,  img: 'items/shoulder_broken.png' },
+    sh_shuriken:{ name: '수리검 견장',      grade: '30제', kind: 'acc', slots: 3, allStat: 2, def: 5,  img: 'items/shoulder_shuriken.png' },
+    sh_blacktiger:{ name: '흑호 견장',      grade: '70제', kind: 'acc', slots: 3, allStat: 4, def: 9,  img: 'items/shoulder_black_tiger.png' },
+    sh_zakum:   { name: '자쿰의 견장',      grade: '110제', kind: 'acc', slots: 3, allStat: 7, def: 14, img: 'items/shoulder_zakum.png' },
     w_sword1_10: { name: '롱소드', grade: '10제', kind: 'weapon', slots: 7, icon: 'weapons/warrior/sword1/1302007.png' },
     w_sword1_30: { name: '글래디우스', grade: '30제', kind: 'weapon', slots: 7, icon: 'weapons/warrior/sword1/1302008.png' },
     w_sword1_70: { name: '레드 카타나', grade: '70제', kind: 'weapon', slots: 7, icon: 'weapons/warrior/sword1/1302012.png' },
@@ -2016,6 +2020,7 @@
   };
 
   const CARD_DB = {
+    card_zakum_shoulder: { name: '자쿰의 견장 해금카드', target: 'sh_zakum', desc: '협동보스 자쿰 처치 시 획득 · 자쿰의 견장을 연다' },
     card_coop_ring:  { name: '협동보스 반지 해금카드',  target: '', desc: '협동보스 전용 반지 1종을 연다' },
     card_coop_neck:  { name: '협동보스 목걸이 해금카드', target: '', desc: '협동보스 전용 목걸이 1종을 연다' },
     card_coop_shoulder: { name: '협동보스 견장 해금카드', target: '', desc: '협동보스 전용 견장 1종을 연다' }
@@ -2233,6 +2238,10 @@
     if (c.target) {
       state.unlockedItems = state.unlockedItems || {};
       state.unlockedItems[c.target] = true;
+      if (ITEM_DB[c.target]) {          // 장비 해금카드면 영구 해금 + 미착용 장비로 지급
+        setPermaUnlock(c.target);
+        bagMap()[c.target] = true;
+      }
     }
     bag[k] -= 1;
     saveState();
@@ -2254,6 +2263,10 @@
     { id: 'belt_white',  name: '화이트 벨트', price: 200,  desc: '올스텟 +1 · 업횟 3 · Lv.10',  icon: '🎗️', img: 'belts/white.png',  reqLv: 10, max: 1, slotKeys: ['acc'] },
     { id: 'belt_yellow', name: '옐로우 벨트', price: 450,  desc: '올스텟 +2 · 업횟 3 · Lv.20',  icon: '🎗️', img: 'belts/yellow.png', reqLv: 20, max: 1, slotKeys: ['acc'] },
     { id: 'belt_blue',   name: '블루 벨트',   price: 1100, desc: '올스텟 +3 · 업횟 3 · Lv.50',  icon: '🎗️', img: 'belts/blue.png',   reqLv: 50, max: 1, slotKeys: ['acc'] },
+    { id: 'sh_broken',  name: '부러진 견장', price: 300, desc: '올스텟 +1 · 방어 2 · 업횟 3 · Lv.10',  icon: '🎖️', img: 'items/shoulder_broken.png', reqLv: 10, max: 1, slotKeys: ['shoulder'] },
+    { id: 'sh_shuriken', name: '수리검 견장', price: 900, desc: '올스텟 +2 · 방어 5 · 업횟 3 · Lv.30', icon: '🎖️', img: 'items/shoulder_shuriken.png', reqLv: 30, max: 1, slotKeys: ['shoulder'] },
+    { id: 'sh_blacktiger', name: '흑호 견장', price: 2000, desc: '올스텟 +4 · 방어 9 · 업횟 3 · Lv.70', icon: '🎖️', img: 'items/shoulder_black_tiger.png', reqLv: 70, max: 1, slotKeys: ['shoulder'] },
+    { id: 'sh_zakum',   name: '자쿰의 견장', price: 0, cardOnly: true, desc: '올스텟 +7 · 방어 14 · 업횟 3 · Lv.110', icon: '🎖️', img: 'items/shoulder_zakum.png', reqLv: 110, max: 1, slotKeys: ['shoulder'] },
     { id: 'belt_black',  name: '블랙 벨트',   price: 2400, desc: '올스텟 +5 · 업횟 3 · Lv.80',  icon: '🎗️', img: 'belts/black.png',  reqLv: 80, max: 1, slotKeys: ['acc'] }
   ];
 
@@ -2471,7 +2484,8 @@
     const groups = [
       ['💍 반지', ACC_SHOP.filter(function (it) { return it.id.indexOf('ring') >= 0 || it.id.indexOf('moon') >= 0 || it.id.indexOf('alch') >= 0; })],
       ['🎗️ 벨트', ACC_SHOP.filter(function (it) { return it.id.indexOf('belt') >= 0; })],
-      ['📿 목걸이', ACC_SHOP.filter(function (it) { return it.id.indexOf('neck') >= 0 || it.id.indexOf('pendant') >= 0; })]
+      ['📿 목걸이', ACC_SHOP.filter(function (it) { return it.id.indexOf('neck') >= 0 || it.id.indexOf('pendant') >= 0; })],
+      ['🎖️ 견장', ACC_SHOP.filter(function (it) { return it.id.indexOf('sh_') === 0; })]
     ].filter(function (g) { return g[1].length; });
 
     const rows = groups.map(function (g) {
@@ -2481,15 +2495,16 @@
           const reqLv = it.reqLv || 10;
           const lvOk = (state.lv || 1) >= reqLv;
           const unlocked = permaUnlock(it.id);
-          const can = (coins >= it.price || unlocked) && lvOk;
+          const cardLocked = it.cardOnly && !unlocked;
+          const can = !cardLocked && (coins >= it.price || unlocked) && lvOk;
           return gearCard({
             icon: '<img src="' + (it.img || '') + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">',
             name: it.name,
-            sub: unlocked ? (own ? '해금 · 미착용' : '해금됨') : '미해금',
+            sub: cardLocked ? '해금카드 필요' : (unlocked ? (own ? '해금 · 미착용' : '해금됨') : '미해금'),
             stat: it.desc,
             reqLv: reqLv, lvOk: lvOk,
-            btnLabel: (unlocked ? (own ? '📜 작 하기' : '다시 받기') : '🪙 ' + it.price + ' 해금'),
-            btnOnclick: (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')"),
+            btnLabel: cardLocked ? '🎴 자쿰 카드 필요' : (unlocked ? (own ? '📜 작 하기' : '다시 받기') : '🪙 ' + it.price + ' 해금'),
+            btnOnclick: cardLocked ? 'noop()' : (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')"),
             can: can
           });
         }).join('');
@@ -2498,6 +2513,8 @@
     bodyEl.innerHTML = coinHeaderHtml() + rows +
       '<div style="font-size:11px;color:#94a3b8;line-height:1.6;margin-top:8px;">한 번 해금하면 다시 잠기지 않아요. 반지는 반지 1 · 반지 2 칸에 차례로 장착됩니다.</div>';
   }
+
+  window.noop = function () {};
 
   function buyAcc(id) {
     const item = ACC_SHOP.find(v => v.id === id);

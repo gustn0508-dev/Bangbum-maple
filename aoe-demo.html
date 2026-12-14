@@ -186,6 +186,18 @@ function burst(emoji, x, y, size, color) {
   setTimeout(() => el.remove(), window.__CAPTURE ? 600000 : 900);
 }
 
+function burstImg(src, x, y, size, glowColor) {
+  const el = document.createElement('img');
+  el.className = 'fx fx-burst';
+  el.src = src;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.style.width = size + 'px'; el.style.height = 'auto';
+  el.style.imageRendering = 'pixelated';
+  el.style.filter = 'drop-shadow(0 0 22px ' + (glowColor || 'rgba(167,139,250,0.95)') + ')';
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), window.__CAPTURE ? 600000 : 900);
+}
+
 function ghost(el) {
   if (window.__CAPTURE) return;
   const g = el.cloneNode(true);
@@ -385,7 +397,7 @@ const FX = {
       });
       if (i % 3 === 0) ghost(el);
     });
-    burst('🐲', x, y - 10, 96, '#a78bfa');
+    burstImg('fx/drake_dark.png', x, y - 26, 300, 'rgba(139,92,246,0.95)');
     flash('rgba(139,92,246,0.5)');
   },
   arrows(x, y, opt) {

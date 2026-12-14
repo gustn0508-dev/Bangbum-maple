@@ -2402,6 +2402,13 @@
 
   // ── 작(주문서) 화면 ──
   function openItemWork(id) {
+    try { return openItemWorkInner(id); }
+    catch (e) {
+      document.getElementById('menuModalBody').innerHTML = '<div style="color:#f87171;white-space:pre-wrap;font-size:12px;">DEBUG ' + (e && (e.message || e)) + '</div>';
+    }
+  }
+
+  function openItemWorkInner(id) {
     state.lastWorkItem = id;
     const bodyEl = document.getElementById('menuModalBody');
     const base = ITEM_DB[id] || {};

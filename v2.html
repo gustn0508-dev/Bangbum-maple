@@ -1140,7 +1140,7 @@
     const btn = document.getElementById('autoClimbBtn');
     const txt = document.getElementById('autoClimbState');
     btn.classList.toggle('active', !!state.autoClimb);
-    txt.textContent = state.autoClimb ? 'ON · 올라가는 중' : 'OFF · 여기서 사냥';
+    txt.textContent = state.autoClimb ? 'ON' : 'OFF';
   }
   document.getElementById('autoClimbBtn').addEventListener('click', () => {
     state.autoClimb = !state.autoClimb;

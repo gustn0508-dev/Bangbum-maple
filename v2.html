@@ -609,6 +609,10 @@
       </div>
 
       <div class="arena-quick-bar">
+        <button type="button" class="q-btn" id="aoeBtn">
+          <span class="q-main" id="aoeName">⚡ 광역기</span>
+          <span class="q-sub" id="aoeState">2차 전직 후</span>
+        </button>
         <button type="button" class="q-btn" id="autoClimbBtn">
           <span class="q-main">🧗 자동 등반</span>
           <span class="q-sub" id="autoClimbState">OFF</span>
@@ -796,9 +800,84 @@
     pirate: { name: '해적 (캡틴)', img: 'avatars/pirate_m.png', fx: '💥' }
   };
 
+  // ── 전직 트리 (1차 → 4차) ──
+  const JOB_CLASS = {
+    warrior: { img: 'avatars/warrior_m.png', fx: '⚔️' },
+    mage: { img: 'avatars/mage_m.png', fx: '❄️' },
+    archer: { img: 'avatars/archer_m.png', fx: '🏹' },
+    thief: { img: 'avatars/thief_m.png', fx: '🌟' },
+    pirate: { img: 'avatars/pirate_m.png', fx: '💥' }
+  };
+  const JOB_LIST = [
+    { id: 't1_warrior', tier: 1, cls: 'warrior', name: '전사', parent: null, basic: '베기', aoe: '' },
+    { id: 't1_mage', tier: 1, cls: 'mage', name: '마법사', parent: null, basic: '매직 클로', aoe: '' },
+    { id: 't1_archer', tier: 1, cls: 'archer', name: '궁수', parent: null, basic: '애로우 블로우', aoe: '' },
+    { id: 't1_thief', tier: 1, cls: 'thief', name: '도적', parent: null, basic: '럭키 세븐', aoe: '' },
+    { id: 't1_pirate', tier: 1, cls: 'pirate', name: '해적', parent: null, basic: '스트레이트', aoe: '' },
+
+    { id: 'fighter', tier: 2, cls: 'warrior', name: '파이터', parent: 't1_warrior', basic: '파워 스트라이크', aoe: '소드 댄스' },
+    { id: 'page', tier: 2, cls: 'warrior', name: '페이지', parent: 't1_warrior', basic: '슬래시 블래스트', aoe: '스윙' },
+    { id: 'spearman', tier: 2, cls: 'warrior', name: '스피어맨', parent: 't1_warrior', basic: '스피어 버스터', aoe: '파이널 런지' },
+    { id: 'fpmage', tier: 2, cls: 'mage', name: '위자드 (불,독)', parent: 't1_mage', basic: '파이어 볼', aoe: '파이어 애로우' },
+    { id: 'cleric', tier: 2, cls: 'mage', name: '클레릭', parent: 't1_mage', basic: '홀리 애로우', aoe: '힐링 버스트' },
+    { id: 'ilmage', tier: 2, cls: 'mage', name: '위자드 (얼음,번개)', parent: 't1_mage', basic: '콜드 빔', aoe: '썬더 볼트' },
+    { id: 'hunter', tier: 2, cls: 'archer', name: '헌터', parent: 't1_archer', basic: '애로우 블로우', aoe: '애로우 봄' },
+    { id: 'crossbow', tier: 2, cls: 'archer', name: '사수', parent: 't1_archer', basic: '아이언 애로우', aoe: '피어싱 샷' },
+    { id: 'assassin', tier: 2, cls: 'thief', name: '어쌔신', parent: 't1_thief', basic: '럭키 세븐', aoe: '다크 세이버' },
+    { id: 'bandit', tier: 2, cls: 'thief', name: '시프', parent: 't1_thief', basic: '더블 스탭', aoe: '스틸 스매시' },
+    { id: 'infighter', tier: 2, cls: 'pirate', name: '인파이터', parent: 't1_pirate', basic: '스트레이트', aoe: '스크류 펀치' },
+    { id: 'gunslinger', tier: 2, cls: 'pirate', name: '건슬링거', parent: 't1_pirate', basic: '더블 배럴', aoe: '버스터 샷' },
+
+    { id: 'crusader', tier: 3, cls: 'warrior', name: '크루세이더', parent: 'fighter', basic: '브레이브 슬래시', aoe: '아머 브레이크' },
+    { id: 'knight', tier: 3, cls: 'warrior', name: '나이트', parent: 'page', basic: '파이어 차지', aoe: '파일 버스터' },
+    { id: 'dragonknight', tier: 3, cls: 'warrior', name: '드래곤나이트', parent: 'spearman', basic: '드래곤 버스터', aoe: '드래곤 스러스트' },
+    { id: 'fpmage3', tier: 3, cls: 'mage', name: '파이어·포이즌 매지션', parent: 'fpmage', basic: '파이어 볼', aoe: '파이슨 미스트' },
+    { id: 'priest', tier: 3, cls: 'mage', name: '프리스트', parent: 'cleric', basic: '홀리 애로우', aoe: '샤이닝 레이' },
+    { id: 'ilmage3', tier: 3, cls: 'mage', name: '아이스·라이트닝 매지션', parent: 'ilmage', basic: '라이트닝 볼트', aoe: '아이스 스트라이크' },
+    { id: 'ranger', tier: 3, cls: 'archer', name: '레인저', parent: 'hunter', basic: '애로우 이럽트', aoe: '스트레이프' },
+    { id: 'sniper', tier: 3, cls: 'archer', name: '저격수', parent: 'crossbow', basic: '파이어 샷', aoe: '블리자드' },
+    { id: 'hermit', tier: 3, cls: 'thief', name: '허밋', parent: 'assassin', basic: '아보크', aoe: '트리플 스로우' },
+    { id: 'chiefbandit', tier: 3, cls: 'thief', name: '셰도어', parent: 'bandit', basic: '메소 익스플로전', aoe: '어썰터' },
+    { id: 'buccaneer', tier: 3, cls: 'pirate', name: '버커니어', parent: 'infighter', basic: '더블 파이어', aoe: '에너지 블래스트' },
+    { id: 'valkyrie', tier: 3, cls: 'pirate', name: '발키리', parent: 'gunslinger', basic: '플레임 샷', aoe: '아이언 웨이브' },
+
+    { id: 'hero', tier: 4, cls: 'warrior', name: '히어로', parent: 'crusader', basic: '브레이브 슬래시', aoe: '레이징 블로우' },
+    { id: 'paladin', tier: 4, cls: 'warrior', name: '팔라딘', parent: 'knight', basic: '디바인 차지', aoe: '헤븐즈 해머' },
+    { id: 'darkknight', tier: 4, cls: 'warrior', name: '다크나이트', parent: 'dragonknight', basic: '다크 포스', aoe: '베히모스' },
+    { id: 'archfpmage', tier: 4, cls: 'mage', name: '아크메이지 (불,독)', parent: 'fpmage3', basic: '파이어 오라', aoe: '메테오' },
+    { id: 'bishop', tier: 4, cls: 'mage', name: '비숍', parent: 'priest', basic: '엔젤레이', aoe: '제네시스' },
+    { id: 'archilmage', tier: 4, cls: 'mage', name: '아크메이지 (썬,콜)', parent: 'ilmage3', basic: '체인 라이트닝', aoe: '블리자드' },
+    { id: 'bowmaster', tier: 4, cls: 'archer', name: '보우마스터', parent: 'ranger', basic: '허리케인', aoe: '애로우 레인' },
+    { id: 'marksman', tier: 4, cls: 'archer', name: '신궁', parent: 'sniper', basic: '스나이핑', aoe: '피어싱 애로우' },
+    { id: 'nightlord', tier: 4, cls: 'thief', name: '나이트로드', parent: 'hermit', basic: '쇼다운', aoe: '트리플 스로우' },
+    { id: 'shadower', tier: 4, cls: 'thief', name: '섀도어', parent: 'chiefbandit', basic: '부메랑 스텝', aoe: '메소 익스플로전' },
+    { id: 'viper', tier: 4, cls: 'pirate', name: '바이퍼', parent: 'buccaneer', basic: '피스트 오브 퓨리', aoe: '드래곤 스트라이크' },
+    { id: 'captain', tier: 4, cls: 'pirate', name: '캡틴', parent: 'valkyrie', basic: '배틀쉽', aoe: '에어 스트라이크' }
+  ];
+  const JOB_BY_ID = {};
+  JOB_LIST.forEach(j => { JOB_BY_ID[j.id] = j; });
+  const JOB_GATE = { 1: 0, 2: 3, 3: 6, 4: 10 };   // 전직 조건: 해당 스테이지 클리어
+
+  function curJob() { return JOB_BY_ID[state.jobId] || JOB_BY_ID['t1_mage']; }
+  function jobImg(j) { return (JOB_CLASS[j.cls] || JOB_CLASS.mage).img; }
+  function jobFx(j) { return (JOB_CLASS[j.cls] || JOB_CLASS.mage).fx; }
+  function jobLabel(j) { return j.name + (j.tier > 1 ? ' · ' + j.tier + '차' : ''); }
+  function aoeSpec() {
+    const j = curJob();
+    if (!j.aoe || j.tier < 2) return null;
+    // 2차 광역기는 마법사 계열에만 부여, 그 외 직업은 3차부터
+    if (j.tier === 2 && j.cls !== 'mage') return null;
+    return {
+      name: j.aoe,
+      targets: j.tier === 2 ? 3 : (j.tier === 3 ? 4 : 6),
+      cd: j.tier === 2 ? 6000 : (j.tier === 3 ? 5000 : 4000)
+    };
+  }
+
   let state = {
     nick: '',
     job: 'mage',
+    jobId: 't1_mage',
     lv: 1,
     stage: 1,
     wave: 1,
@@ -834,6 +913,8 @@
     try {
       const saved = localStorage.getItem('maple_v2_state');
       if (saved) Object.assign(state, JSON.parse(saved));
+      if (!state.jobId || !JOB_BY_ID[state.jobId]) state.jobId = 't1_' + (state.job || 'mage');
+      if (!JOB_BY_ID[state.jobId]) state.jobId = 't1_mage';
     } catch (_) {}
     // 새로 추가된 우편은 기존 유저에게도 전달 (삭제한 우편은 제외)
     state.deletedMailIds = state.deletedMailIds || [];
@@ -976,6 +1057,18 @@
     return best;
   }
 
+  .aoe-ring {
+    position: absolute; width: 210px; height: 120px; margin-left: -105px; margin-bottom: -50px;
+    border: 3px solid rgba(96,165,250,0.85); border-radius: 50%;
+    box-shadow: 0 0 24px rgba(96,165,250,0.75), inset 0 0 22px rgba(96,165,250,0.5);
+    animation: aoeRing 0.5s ease-out forwards; pointer-events: none;
+  }
+  @keyframes aoeRing {
+    0% { transform: scale(0.35); opacity: 1; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+  .field-hero.aoe-cast img { filter: brightness(1.6) drop-shadow(0 0 14px rgba(96,165,250,0.9)); }
+
   function updateHud() {
     const st = STAGES[state.stage - 1];
     document.getElementById('hudMapName').textContent = st.id + '단계 · ' + st.name;
@@ -983,9 +1076,9 @@
     document.getElementById('hudLv').textContent = 'Lv.' + state.lv;
     document.getElementById('hudNick').textContent = state.nick || '모험가';
     document.getElementById('heroTag').textContent = (state.nick || '모험가') + ' ⚔️';
-    const jb = JOBS[state.job] || JOBS.mage;
-    document.getElementById('hudJob').textContent = jb.name;
-    document.getElementById('heroSprite').src = jb.img;
+    const jb = curJob();
+    document.getElementById('hudJob').textContent = jobLabel(jb);
+    document.getElementById('heroSprite').src = jobImg(jb);
 
     document.getElementById('hudAtkText').textContent = '공격력 ' + calcAtk();
 
@@ -1003,6 +1096,8 @@
     document.getElementById('battleArena').style.background =
       'linear-gradient(180deg, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.55) 65%, rgba(20,83,45,0.85) 100%), ' + st.bg;
 
+    updateAoeBtn();
+
     const unread = state.mails.filter(m => !m.read).length;
     const badge = document.getElementById('mailCountBadge');
     badge.textContent = unread;
@@ -1011,17 +1106,18 @@
 
   function spawnFxAt(x, y, dmg) {
     const layer = document.getElementById('skillFxLayer');
-    const jb = JOBS[state.job] || JOBS.mage;
+    const jb = curJob();
 
     const fx = document.createElement('div');
     fx.className = 'fx-slash';
-    fx.textContent = jb.fx;
+    fx.textContent = jobFx(jb);
     fx.style.left = x + '%';
     fx.style.bottom = y + '%';
     fx.style.marginLeft = '-18px';
     layer.appendChild(fx);
     setTimeout(() => fx.remove(), 460);
 
+    if (layer.querySelectorAll('.dmg-pop').length >= 12) return;   // 동시 표시 상한
     const pop = document.createElement('div');
     pop.className = 'dmg-pop';
     pop.textContent = '-' + dmg.toLocaleString();
@@ -1062,19 +1158,82 @@
     const heroEl = document.getElementById('heroField');
     heroEl.classList.add('attack');
     setTimeout(() => heroEl.classList.remove('attack'), 140);
-    mob.el.classList.add('hit');
-    setTimeout(() => mob.el.classList.remove('hit'), 140);
-
-    const dmg = Math.round(calcAtk() * (0.9 + Math.random() * 0.2));
-    mob.hp -= dmg;
-    spawnFxAt(mob.x, mob.y, dmg);
-
-    const bar = mob.el.querySelector('.mob-hp-mini > i');
-    if (bar) bar.style.width = Math.max(0, (mob.hp / mob.maxHp) * 100) + '%';
-
-    if (mob.hp <= 0) killMob(mob);
-    else updateHud();
+    hitMob(mob, Math.round(calcAtk() * (0.9 + Math.random() * 0.2)), true);
   }
+
+  // 광역기: 기본 공격 1마리와 별개로 쿨타임을 가진 스킬
+  let aoeReadyAt = 0;
+  const AOE_RANGE = 34;      // 광역 사거리(%)
+  const AOE_TICK = 200;      // 쿨타임 표시 갱신(ms)
+
+  function hitMob(mob, dmg, primary) {
+    if (dmg > 0) {
+      mob.el.classList.add('hit');
+      setTimeout(() => mob.el.classList.remove('hit'), 140);
+      mob.hp -= dmg;
+      spawnFxAt(mob.x, mob.y, dmg);
+      const bar = mob.el.querySelector('.mob-hp-mini > i');
+      if (bar) bar.style.width = Math.max(0, (mob.hp / mob.maxHp) * 100) + '%';
+    }
+    if (mob.hp <= 0) killMob(mob);
+    else if (primary) updateHud();
+  }
+
+  function castAoe() {
+    const spec = aoeSpec();
+    const j = curJob();
+    if (!spec) {
+      showToast(j.tier < 2 ? '2차 전직부터 광역기를 쓸 수 있어요.'
+        : (j.tier === 2 ? '2차 광역기는 마법사 계열에만 있어요. 3차부터 열립니다.' : '광역기를 쓸 수 없어요.'));
+      return;
+    }
+    const now = Date.now();
+    if (now < aoeReadyAt) {
+      showToast('⏳ ' + Math.ceil((aoeReadyAt - now) / 1000) + '초 뒤에 다시 쓸 수 있어요.');
+      return;
+    }
+    const alive = fieldMobs.filter(m => m.hp > 0);
+    if (!alive.length) return;
+    const inRange = alive
+      .map(m => ({ m, d: Math.hypot(m.x - heroPos.x, (m.y - heroPos.y) * 1.7) }))
+      .filter(o => o.d <= AOE_RANGE)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, spec.targets);
+    if (!inRange.length) { showToast('사거리 안에 몬스터가 없어요.'); return; }
+
+    aoeReadyAt = now + spec.cd;
+    const heroEl = document.getElementById('heroField');
+    heroEl.classList.add('aoe-cast');
+    setTimeout(() => heroEl.classList.remove('aoe-cast'), 260);
+    const ring = document.createElement('div');
+    ring.className = 'aoe-ring';
+    ring.style.left = heroPos.x + '%';
+    ring.style.bottom = heroPos.y + '%';
+    document.getElementById('skillFxLayer').appendChild(ring);
+    setTimeout(() => ring.remove(), 520);
+
+    inRange.forEach(o => hitMob(o.m, Math.round(calcAtk() * 0.9)));
+    updateAoeBtn();
+    updateHud();
+  }
+
+  function updateAoeBtn() {
+    const nameEl = document.getElementById('aoeName');
+    const stateEl = document.getElementById('aoeState');
+    if (!nameEl || !stateEl) return;
+    const spec = aoeSpec();
+    const j = curJob();
+    if (!spec) {
+      nameEl.textContent = '⚡ 광역기';
+      stateEl.textContent = j.tier < 2 ? '2차 전직 후' : (j.tier === 2 ? '3차부터' : '사용 불가');
+      return;
+    }
+    nameEl.textContent = '⚡ ' + spec.name;
+    const left = Math.max(0, aoeReadyAt - Date.now());
+    stateEl.textContent = left > 0 ? Math.ceil(left / 1000) + '초' : spec.targets + '마리';
+  }
+
+  setInterval(updateAoeBtn, AOE_TICK);
 
   function killMob(mob) {
     mob.hp = 0;
@@ -1189,7 +1348,7 @@
 
   function renderEquipWindow() {
     const bodyEl = document.getElementById('menuModalBody');
-    const jb = JOBS[state.job] || JOBS.mage;
+    const jb = curJob();
     bodyEl.innerHTML =
       '<div class="equip-stage">' +
         '<img src="' + jb.img + '" alt="내 캐릭터" class="equip-mannequin">' +
@@ -1232,6 +1391,79 @@
       '<div class="notice-box">' + msg + '</div>';
     document.getElementById('stageNoticeModal').classList.add('open');
   }
+
+  function jobTabHtml() {
+    const cur = curJob();
+    const cleared = state.clearedStages || [];
+    const tierName = { 1: '1차', 2: '2차', 3: '3차', 4: '4차' };
+    const nextTier = cur.tier + 1;
+    const nextJobs = JOB_LIST.filter(j => j.parent === cur.id && j.tier === nextTier);
+    const gate = JOB_GATE[nextTier] || 0;
+    const gateOk = gate === 0 || cleared.includes(gate);
+
+    let html =
+      '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1.5px solid rgba(52,211,153,0.5);background:rgba(16,185,129,0.12);margin-bottom:12px;">' +
+        '<img src="' + jobImg(cur) + '" style="width:52px;height:52px;border-radius:10px;image-rendering:pixelated;">' +
+        '<div style="flex:1;">' +
+          '<div style="font-weight:900;font-size:15px;">' + jobFx(cur) + ' ' + cur.name + '</div>' +
+          '<div style="font-size:11.5px;color:#94a3b8;">' + tierName[cur.tier] + ' 직업 · Lv.' + state.lv + '</div>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#6ee7b7;font-weight:900;">현재 직업</div>' +
+      '</div>';
+
+    // 스킬 설명
+    const spec = aoeSpec();
+    html +=
+      '<div style="font-size:12px;color:#cbd5e1;line-height:1.75;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.7);margin-bottom:12px;">' +
+        '<div>⚔️ <b>기본 공격</b> ' + cur.basic + ' — 1마리씩</div>' +
+        (spec
+          ? '<div>⚡ <b>광역기</b> ' + spec.name + ' — 한 번에 최대 <b>' + spec.targets + '마리</b> · 쿨 ' + Math.round(spec.cd / 1000) + '초</div>'
+          : '<div style="color:#fbbf24;">⚡ <b>광역기</b> ' + (cur.tier < 2 ? '2차 전직부터 쓸 수 있어요.' : (cur.tier === 2 ? '2차 광역기는 마법사 계열에만 있어요. 3차 전직부터 열립니다.' : '사용할 수 없어요.')) + '</div>') +
+      '</div>';
+
+    // 다음 전직
+    if (nextJobs.length) {
+      html += '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin-bottom:8px;">' + tierName[nextTier] + ' 전직 선택</div>';
+      if (!gateOk) {
+        html += '<div style="font-size:11.5px;color:#fbbf24;margin-bottom:8px;">🔒 Stage ' + gate + ' 클리어하면 ' + tierName[nextTier] + ' 전직이 열려요.</div>';
+      }
+      html += '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);">' +
+        '📢 <b>안내</b> — 2차 전직의 광역기는 <b>마법사 계열에만</b> 있어요. 다른 직업은 3차 전직부터 광역기가 열립니다.</div>';
+      html += nextJobs.map(j => {
+        const disabled = !gateOk;
+        return '<button type="button" data-jobpick="' + j.id + '" ' + (disabled ? 'disabled' : '') +
+          ' style="width:100%;padding:11px;margin-bottom:8px;border-radius:12px;border:1.5px solid ' +
+          (disabled ? 'rgba(255,255,255,0.10)' : 'rgba(56,189,248,0.45)') +
+          ';background:' + (disabled ? 'rgba(15,23,42,0.55)' : 'rgba(56,189,248,0.12)') +
+          ';color:' + (disabled ? '#64748b' : '#fff') + ';display:flex;align-items:center;gap:10px;cursor:' + (disabled ? 'not-allowed' : 'pointer') + ';">' +
+            '<img src="' + jobImg(j) + '" style="width:34px;height:34px;border-radius:8px;image-rendering:pixelated;opacity:' + (disabled ? '0.45' : '1') + ';">' +
+            '<span style="text-align:left;flex:1;">' +
+              '<b style="font-size:13px;">' + j.name + '</b>' +
+              '<span style="display:block;font-size:10.5px;color:#94a3b8;">⚔️ ' + j.basic + (j.aoe ? ' · ⚡ ' + j.aoe : '') + '</span>' +
+            '</span>' +
+            '<span style="font-size:11px;font-weight:900;color:#6ee7b7;">' + (disabled ? '🔒' : '전직 →') + '</span>' +
+          '</button>';
+      }).join('');
+    } else {
+      html += '<div style="font-size:12.5px;color:#6ee7b7;font-weight:900;">🏆 4차 전직 완료 — 최종 직업이에요!</div>';
+    }
+
+    return html;
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest && e.target.closest('[data-jobpick]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-jobpick');
+    const j = JOB_BY_ID[id];
+    if (!j) return;
+    state.jobId = id;
+    saveState();
+    updateHud();
+    updateAoeBtn();
+    document.getElementById('menuModal').classList.remove('open');
+    showToast('👑 ' + j.name + ' 전직 완료!');
+  });
 
   function renderGearUpgrade() {
     const bodyEl = document.getElementById('menuModalBody');
@@ -1420,6 +1652,10 @@
   });
   renderAutoClimbBtn();
 
+  // ⚡ 광역기 버튼
+  document.getElementById('aoeBtn').addEventListener('click', castAoe);
+  updateAoeBtn();
+
   // 우측 메뉴 탭 a~g
   document.querySelectorAll('.rail-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -1434,14 +1670,7 @@
         renderGearUpgrade();
       } else if (m === 'job') {
         titleEl.textContent = '👑 전직하기';
-        bodyEl.innerHTML = Object.keys(JOBS).map(k =>
-          '<button type="button" style="width:100%;padding:12px;margin-bottom:8px;border-radius:12px;border:1.5px solid ' +
-          (state.job === k ? '#34d399' : 'rgba(255,255,255,0.14)') + ';background:rgba(15,23,42,0.85);color:#fff;display:flex;align-items:center;gap:12px;cursor:pointer;" ' +
-          'onclick="state.job=\'' + k + '\';saveState();updateHud();document.getElementById(\'menuModal\').classList.remove(\'open\');showToast(\'👑 ' + JOBS[k].name + ' 전직!\')">' +
-            '<img src="' + JOBS[k].img + '" style="width:42px;height:42px;border-radius:8px;image-rendering:pixelated;">' +
-            '<span style="font-weight:900;">' + JOBS[k].fx + ' ' + JOBS[k].name + '</span>' +
-          '</button>'
-        ).join('');
+        bodyEl.innerHTML = jobTabHtml();
       } else if (m === 'rank') {
         titleEl.textContent = '🏆 내 랭킹정보 (길드 실시간)';
         bodyEl.innerHTML = '불러오는 중...';

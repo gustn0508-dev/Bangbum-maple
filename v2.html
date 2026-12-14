@@ -2391,7 +2391,14 @@
 
   // 테스트용 전체 해금: 주소에 ?unlock=1 을 붙이면 이 브라우저 저장에만 적용된다
   // 테스트용 직업 지정: 주소에 ?job=captain&lv=120&stage=10 을 붙이면 그 직업으로 열린다
+  // 🧪 테스트 플래그는 지정 닉네임에서만 동작한다
+  const TEST_NICKS = ['야동', '테스트봇'];
+  function isTestUser() {
+    try { return TEST_NICKS.indexOf(state.nick || '') >= 0; } catch (_) { return false; }
+  }
+
   function applyTestJob() {
+    if (!isTestUser()) return false;
     const m = /[?&]job=([a-zA-Z0-9_]+)/.exec(location.search);
     if (!m || !JOB_BY_ID[m[1]]) return false;
     state.jobId = m[1];
@@ -2404,6 +2411,7 @@
   }
 
   function applyTestUnlock() {
+    if (!isTestUser()) return false;
     if (!/[?&]unlock=1/.test(location.search)) return false;
     state.slotUnlocks = state.slotUnlocks || {};
     EQUIP_SLOTS.forEach(sl => { if (sl.key !== 'medal') state.slotUnlocks[sl.key] = true; });

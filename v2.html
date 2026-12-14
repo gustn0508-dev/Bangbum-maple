@@ -3147,10 +3147,16 @@
     state.ap = hyperPts() - 1;
     saveState(); renderStats(); updateHud();
   }
+  const HYPER_RESET_COST = 50;
   function resetHyper() {
+    if ((state.coins || 0) < HYPER_RESET_COST) { showToast('🪙 코인이 부족해요 (50 필요)'); return; }
+    state.coins -= HYPER_RESET_COST;
     const back = Object.values(state.hyper || {}).reduce((a, b) => a + b, 0);
-    state.hyper = {}; state.ap = (state.ap || 0) + back;
-    saveState(); renderStats(); showToast('하이퍼 스탯을 초기화했어요.');
+    const apBack = state.ap || 0;
+    state.hyper = {};
+    state.ap = apBack + back;
+    saveState(); renderStats(); updateHud();
+    showToast('🔄 초기화 완료 — 포인트 ' + back + 'p 돌려받았어요 (코인 50 소모)');
   }
   function coinUpCost(key) {
     const lv = coinUpLv(key);

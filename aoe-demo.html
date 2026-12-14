@@ -115,7 +115,10 @@ function add(cls, x, y, style, life) {
   const el = document.createElement('div');
   el.className = 'fx ' + cls;
   el.style.left = x + 'px'; el.style.top = y + 'px';
-  if (style) Object.assign(el.style, style);
+  if (style) Object.keys(style).forEach(k => {
+    if (k.indexOf('--') === 0) el.style.setProperty(k, style[k]);
+    else el.style[k] = style[k];
+  });
   arena.appendChild(el);
   setTimeout(() => el.remove(), window.__CAPTURE ? 600000 : (life || 900));
   return el;

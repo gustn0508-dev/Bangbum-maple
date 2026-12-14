@@ -4745,54 +4745,61 @@
   if (state.nick) loginInput.value = state.nick;
 
   document.getElementById('loginStartBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('loginStartBtn');
     const v = (loginInput.value || '').trim();
     const pinEl = document.getElementById('loginPinInput');
     const pin = (pinEl.value || '').trim();
     const msgEl = document.getElementById('loginPinMsg');
+    msgEl.textContent = '';
     if (!v) { alert('소소월드 내 본캐 닉네임을 입력해 주세요!'); loginInput.focus(); return; }
     if (!/^[0-9]{4}$/.test(pin)) { alert('본인 전용 PIN 숫자 4자리를 입력해 주세요!'); pinEl.focus(); return; }
 
+    btn.disabled = true; btn.textContent = '☁️ 확인 중...';
+
     // 🚫 변형 닉네임(야동1, 야동2 …) 차단
     try {
-      const chk = await callCloud('v2_nick_taken', { p_nick: v });
-      const base = v.replace(/[0-9]+$/, '');
-      if (chk && chk.taken && chk.owner && chk.owner.toLowerCase() !== v.toLowerCase()) {
-        msgEl.textContent = '🚫 "' + chk.owner + '" 닉네임의 변형(' + v + ')으로는 새로 시작할 수 없어요. 원래 닉네임으로 들어와 주세요.';
-        msgEl.style.color = '#f87171';
-        alert('이미 있는 닉네임의 변형으로는 캐릭터를 새로 만들 수 없어요.\n원래 닉네임(' + chk.owner + ')으로 접속해 주세요.');
-        btn.disabled = false; btn.textContent = '모험 시작 (확인) 🗡️';
-        loginInput.focus();
-        return;
-      }
-      if (!chk && base !== v) {
-        // 함수가 아직 없을 때의 보조 확인
+      if (sb) {
+        const { data: chk } = await sb.rpc('v2_nick_taken', { p_nick: v });
+        if (chk && chk.taken && chk.owner && chk.owner.toLowerCase() !== v.toLowerCase()) {
+          msgEl.textContent = '🚫 "' + chk.owner + '" 닉네임의 변형(' + v + ')으로는 새로 시작할 수 없어요. 원래 닉네임으로 들어와 주세요.';
+          msgEl.style.color = '#f87171';
+          alert('이미 있는 닉네임의 변형으로는 캐릭터를 새로 만들 수 없어요.\n원래 닉네임(' + chk.owner + ')으로 접속해 주세요.');
+          btn.disabled = false; btn.textContent = '모험 시작 (확인) 🗡️';
+          loginInput.focus();
+          return;
+        }
       }
     } catch (_) {}
 
     // ☁️ 등록된 닉네임이면 PIN으로 저장본을 불러온다
-    const btn = document.getElementById('loginStartBtn');
-    btn.disabled = true; btn.textContent = '☁️ 저장본 확인 중...';
-    let loaded = false;
+    btn.textContent = '☁️ 저장본 확인 중...';
     try {
-      const res = await callCloud('v2_load', { p_nick: v, p_pin: pin });
-      if (res && res.data) {
-        localStorage.setItem('maple_v2_state', JSON.stringify(res.data));
-        setAuto({ nick: v, pin: pin, gameNick: res.data.nick || v });
-        loaded = true;
-        btn.textContent = '✅ 불러오는 중...';
-        state = res.data;
-        startGame();
-        return;
+      if (sb) {
+        const { data: res, error } = await sb.rpc('v2_load', { p_nick: v, p_pin: pin });
+        if (error) throw error;
+        if (res && res.status === 'ok' && res.data) {
+          localStorage.setItem('maple_v2_state', JSON.stringify(res.data));
+          setAuto({ nick: v, pin: pin, gameNick: res.data.nick || v });
+          btn.textContent = '✅ 불러오는 중...';
+          state = res.data;
+          startGame();
+          return;
+        }
+        if (res && (res.status === 'wrong_pin' || res.status === 'locked')) {
+          msgEl.textContent = res.status === 'locked'
+            ? '🔒 여러 번 틀려서 잠겼어요. 10분 뒤에 다시 해주세요.'
+            : '🔒 PIN이 맞지 않아요. 본인 PIN 4자리를 다시 확인해 주세요.';
+          msgEl.style.color = '#f87171';
+          btn.disabled = false; btn.textContent = '모험 시작 (확인) 🗡️';
+          pinEl.focus();
+          return;
+        }
       }
-      if (res && (res.error === 'pin' || res.code === 'pin')) { throw new Error('pin'); }
-    } catch (e) {
-      if (String(e.message).indexOf('pin') >= 0) {
-        msgEl.textContent = '🔒 PIN이 맞지 않아요. 본인 PIN 4자리를 다시 확인해 주세요.';
-        msgEl.style.color = '#f87171';
-        btn.disabled = false; btn.textContent = '모험 시작 (확인) 🗡️';
-        pinEl.focus();
-        return;
-      }
+    } catch (_) {
+      msgEl.textContent = '⚠️ 서버 연결이 불안정해요. 잠시 뒤 다시 눌러 주세요.';
+      msgEl.style.color = '#f87171';
+      btn.disabled = false; btn.textContent = '모험 시작 (확인) 🗡️';
+      return;
     }
     btn.disabled = false; btn.textContent = '모험 시작 (확인) 🗡️';
     state.nick = v;

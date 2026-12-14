@@ -2434,6 +2434,23 @@
     if (delta < 60) return '#a3e635';
     return '#ef4444';
   }
+  // 장비 스탯 점수(강화 반영) → 색 단계
+  function scoreColor(score) {
+    if (score == null) return '#94a3b8';
+    if (score < 30) return '#60a5fa';
+    if (score < 70) return '#a78bfa';
+    if (score < 130) return '#fde047';
+    if (score < 220) return '#a3e635';
+    return '#ef4444';
+  }
+  function itemScoreWithUp(id) {
+    const it = ITEM_DB[id] || {};
+    const up = itemUp(id);
+    let extra = 0;
+    if (it.kind === 'weapon' || it.kind === 'sub') extra = up * 3;
+    else if (it.slot === 'helmet') extra = Math.round(up * 4 / 4);
+    return itemStatScore(id) + extra;
+  }
   // 장비 스탯 점수: 공격력·방어·HP·주스텟·부스텟을 한 줄로 환산
   function itemStatScore(id) {
     const it = ITEM_DB[id] || {};
@@ -2462,8 +2479,8 @@
         '</div>' +
         lvBadge(o.reqLv, o.lvOk) +
       '</div>' +
-      '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;margin-bottom:9px;">' + (o.stat || '') +
-        (o.pct != null ? ' <b style="color:' + gainColor(o.pct) + ';">(' + (o.pct >= 0 ? '+' : '') + o.pct + ')</b>' : '') + '</div>' +
+      '<div style="font-size:11.5px;color:' + scoreColor(o.score) + ';line-height:1.6;margin-bottom:9px;">' + (o.stat || '') +
+        (o.score != null ? ' <b>(' + o.score + ')</b>' : '') + '</div>' +
       '<button type="button" onclick="' + o.btnOnclick + '" style="width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
         (o.can ? 'background:' + accent + ';color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">' + o.btnLabel + '</button>' +
     '</div>';
@@ -2504,7 +2521,7 @@
             icon: itemIconHtml(ITEM_DB[it.id]),
             name: it.name, sub: it.grade,
             stat: (((curJob() || {}).cls === 'mage') ? '마력 ' : '공격력 ') + (ITEM_DB[it.id].atk != null ? ITEM_DB[it.id].atk : (GRADE_ATK[it.grade] || 0)) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7),
-            reqLv: reqLv, lvOk: lvOk, pct: gainDeltaOf(it.id),
+            reqLv: reqLv, lvOk: lvOk, score: itemScoreWithUp(it.id),
             btnLabel: (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '다시 받기' : '🪙 ' + price + ' 해금'),
             btnOnclick: "buyGear('" + it.id + "','weapon'," + price + ")",
             can: can
@@ -2530,7 +2547,7 @@
             icon: '<img src="' + (it.img || '') + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">',
             name: it.name, sub: it.grade + ' · ' + (ARMOR_PART_NAME[it.slot] || it.slot),
             stat: '방어 ' + it.def + ' · HP ' + it.hp + ' · ' + (charStats().mainKey) + ' +' + it.main + ' · 업횟 ' + it.tuc,
-            reqLv: it.reqLv, lvOk: lvOk, pct: gainDeltaOf(it.id),
+            reqLv: it.reqLv, lvOk: lvOk, score: itemScoreWithUp(it.id),
             btnLabel: (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '다시 받기' : '🪙 ' + price + ' 해금'),
             btnOnclick: "buyGear('" + it.id + "','armor'," + price + ")",
             can: can
@@ -2590,7 +2607,7 @@
             name: it.name,
             sub: cardLocked ? '해금카드 필요' : (unlocked ? (own ? '해금 · 미착용' : '해금됨') : '미해금'),
             stat: it.desc,
-            reqLv: reqLv, lvOk: lvOk, pct: gainDeltaOf(it.id),
+            reqLv: reqLv, lvOk: lvOk, score: itemScoreWithUp(it.id),
             btnLabel: cardLocked ? '🎴 자쿰 카드 필요' : (unlocked ? (own ? '📜 작 하기' : '다시 받기') : '🪙 ' + it.price + ' 해금'),
             btnOnclick: cardLocked ? 'noop()' : (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')"),
             can: can

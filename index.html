@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141030';
+  var APP_VER = '202612141035';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2719,10 +2719,10 @@
       </div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="coopStatusText">동접 3명 이상일 때 떡잎마을에 반레온 등장! (초급→중급→하드→카오스 단계별 연속 돌파!)</div>
       <div class="chip-row" id="coopDiffTabs" style="margin-bottom:8px;">
-        <button type="button" class="chip active" data-cdiff="easy">🟢 초급 (3,000만)</button>
-        <button type="button" class="chip" data-cdiff="normal">🟡 중급 (4,500만)</button>
-        <button type="button" class="chip" data-cdiff="hard">🟠 하드 (7,000만)</button>
-        <button type="button" class="chip" data-cdiff="chaos">🔴 카오스 (9,000만)</button>
+        <button type="button" class="chip active" data-cdiff="easy">🟢 초급 (8,000만)</button>
+        <button type="button" class="chip" data-cdiff="normal">🟡 중급 (1.3억)</button>
+        <button type="button" class="chip" data-cdiff="hard">🟠 하드 (2억)</button>
+        <button type="button" class="chip" data-cdiff="chaos">🔴 카오스 (3억)</button>
       </div>
       <div id="coopPatternBox" style="display:none;margin-bottom:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(88,28,135,0.42),rgba(30,27,75,0.85));border:1.5px solid #c084fc;text-align:center;"></div>
       <div id="coopPartyStage" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:#18120d;border:1px solid var(--border);border-radius:12px;padding:8px;margin-bottom:8px;min-height:58px;">
@@ -10927,10 +10927,10 @@
         name: '🦁 사자왕 반레온',
         img: 'bosses/vonleon.png',
         diffs: {
-          easy:   { label: '🟢 초급', btnText: '🟢 초급 (3,000만)', hp: 30000000, next: 'normal', desc: '스탯 1~2 추옵' },
-          normal: { label: '🟡 중급', btnText: '🟡 중급 (4,500만)', hp: 45000000, next: 'hard',   desc: '최대 공/마 1%' },
-          hard:   { label: '🟠 하드', btnText: '🟠 하드 (7,000만)', hp: 70000000, next: 'chaos',  desc: '최대 공/마 1~3%' },
-          chaos:  { label: '🔴 카오스', btnText: '🔴 카오스 (9,000만)', hp: 90000000, next: null,   desc: '최대 공/마 3~5%' }
+          easy:   { label: '🟢 초급', btnText: '🟢 초급 (8,000만)', hp: 80000000, next: 'normal', desc: '스탯 1~2 추옵' },
+          normal: { label: '🟡 중급', btnText: '🟡 중급 (1.3억)', hp: 130000000, next: 'hard',   desc: '최대 공/마 1%' },
+          hard:   { label: '🟠 하드', btnText: '🟠 하드 (2억)', hp: 200000000, next: 'chaos',  desc: '최대 공/마 1~3%' },
+          chaos:  { label: '🔴 카오스', btnText: '🔴 카오스 (3억)', hp: 300000000, next: null,   desc: '최대 공/마 3~5%' }
         }
       },
       arkarium: {
@@ -10938,10 +10938,10 @@
         name: '🪨 시간의 신관 아카이럼',
         img: 'items/boss_arkarium.png',
         diffs: {
-          easy:   { label: '🟢 이지', btnText: '🟢 이지 (1.5억)', hp: 150000000, next: 'normal', desc: '도미네이터(스탯추옵)' },
-          normal: { label: '🟡 노말', btnText: '🟡 노말 (2.3억)', hp: 230000000, next: 'hard',   desc: '도미네이터(공마1~2%)' },
-          hard:   { label: '🟠 하드', btnText: '🟠 하드 (3.3억)', hp: 330000000, next: 'chaos',  desc: '도미네이터(공마2~4%)' },
-          chaos:  { label: '🔴 카오스', btnText: '🔴 카오스 (4.5억)', hp: 450000000, next: null,   desc: '도미네이터 극옵(공마4~7%)' }
+          easy:   { label: '🟢 이지', btnText: '🟢 이지 (2.5억)', hp: 250000000, next: 'normal', desc: '도미네이터(스탯추옵)' },
+          normal: { label: '🟡 노말', btnText: '🟡 노말 (4억)', hp: 400000000, next: 'hard',   desc: '도미네이터(공마1~2%)' },
+          hard:   { label: '🟠 하드', btnText: '🟠 하드 (6억)', hp: 600000000, next: 'chaos',  desc: '도미네이터(공마2~4%)' },
+          chaos:  { label: '🔴 카오스', btnText: '🔴 카오스 (9억)', hp: 900000000, next: null,   desc: '도미네이터 극옵(공마4~7%)' }
         }
       }
     };
@@ -10951,8 +10951,8 @@
     let curCoopDiff = 'easy';
     function getCoopMaxHp() { const d = getCurBossDiffs(); return (d[curCoopDiff] || d.easy).hp; }
     const COOP_RAID_MS = 3 * 60 * 1000;
-    const COOP_COOLDOWN_MS = 5 * 60 * 1000;
-    const COOP_ARK_COOLDOWN_MS = 15 * 60 * 1000;
+    const COOP_COOLDOWN_MS = 30 * 60 * 1000;
+    const COOP_ARK_COOLDOWN_MS = 60 * 60 * 1000;
     function getCurCoopCdMs() { return curCoopBoss === 'arkarium' ? COOP_ARK_COOLDOWN_MS : COOP_COOLDOWN_MS; }
     function getCurCoopCdKey() { return curCoopBoss === 'arkarium' ? 'maple_coop_ark_cd_v1' : KEY_COOP_COOLDOWN; }
     const coopBossTabsEl = document.getElementById('coopBossTabs');
@@ -11324,9 +11324,9 @@
         const myRankNum = myCoopRankIdx >= 0 ? (myCoopRankIdx + 1) : sortedDmgParty.length + 1;
         const myDealVal = coopContrib[myNick] || 0;
         const vlTierTable = (curCoopBoss === 'arkarium'
-          ? { easy: [6, 5, 4, 3], normal: [8, 6, 5, 4], hard: [10, 8, 6, 5], chaos: [15, 12, 9, 7] }
-          : { easy: [4, 3, 2, 1], normal: [5, 4, 3, 2], hard: [6, 5, 4, 3], chaos: [8, 6, 5, 4] }
-        )[curCoopDiff] || [4, 3, 2, 1];
+          ? { easy: [3, 2, 2, 1], normal: [4, 3, 2, 2], hard: [5, 4, 3, 2], chaos: [7, 5, 4, 3] }
+          : { easy: [2, 1, 1, 1], normal: [3, 2, 1, 1], hard: [4, 3, 2, 1], chaos: [5, 4, 3, 2] }
+        )[curCoopDiff] || [2, 1, 1, 1];
         const vlCoinReward = myDealVal > 0 ? (vlTierTable[Math.min(3, myRankNum - 1)] || 1) : 0;
         if (vlCoinReward > 0) {
           bossCoins += vlCoinReward;

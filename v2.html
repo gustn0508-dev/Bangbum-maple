@@ -1371,7 +1371,9 @@
       setTimeout(() => fl.classList.remove('shake'), 240);
     }
 
-    inRange.forEach(o => hitMob(o.m, Math.round(calcAtk() * 1.0)));
+    // 대상이 하나뿐이면(보스) 광역기가 그 한 마리에 1.5배로 몰린다
+    const focus = inRange.length === 1 ? 1.5 : 1.0;
+    inRange.forEach(o => hitMob(o.m, Math.round(calcAtk() * focus)));
     updateAoeBtn();
     updateHud();
   }

@@ -1858,6 +1858,8 @@
     }
     else { def = GRADE_DEF[it.grade] + up * 2; hp = GRADE_HP[it.grade] + up * 4; }
     const b = itemBonusRaw(it.id);
+    const extra = (state.itemStat || {})[it.id];
+    if (extra) { def += (extra.def || 0); hp += (extra.hp || 0); }
     const allStat = (it.allStat || 0) + b.all;
     atk += b.atk;
     return { atk, def, hp, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id,
@@ -2196,6 +2198,14 @@
       desc: '성공 시 +3~+10이 공격력(마력)·주스탯·부스탯 중 한 곳에', icon: '📜', mode: 'buy' }
   ];
 
+  // 무료 주문서 (무제한) — 놀긍혼만 코인으로 산다
+  const FREE_SCROLLS = [
+    { id: 'w60', name: '무기 주문서 60%',   icon: '📜', rate: 0.60, atk: 2, def: 0, hp: 0,  desc: '성공 시 공격력(마력) +2', forKind: 'weapon' },
+    { id: 'w10', name: '무기 주문서 10%',   icon: '🟨', rate: 0.10, atk: 5, def: 0, hp: 0,  desc: '성공 시 공격력(마력) +5', forKind: 'weapon' },
+    { id: 'a60', name: '방어구 주문서 60%', icon: '📜', rate: 0.60, atk: 0, def: 2, hp: 5,  desc: '성공 시 방어력 +2 · HP +5', forKind: 'armor' },
+    { id: 'a10', name: '방어구 주문서 10%', icon: '🟨', rate: 0.10, atk: 0, def: 5, hp: 15, desc: '성공 시 방어력 +5 · HP +15', forKind: 'armor' }
+  ];
+
   const GRADE_REQ_LV = { '10제': 10, '30제': 30, '70제': 70, '드래곤': 100, '리버스': 110, '타임리스': 120 };
   function gradeReqLv(g) { return GRADE_REQ_LV[g] || 10; }
 
@@ -2428,6 +2438,20 @@
         '<div style="font-weight:900;">💍 ' + (base.name || id) + '</div>' +
         '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">올스텟 +1 (기본) ' + (bonus ? '<b style="color:#6ee7b7;">+' + bonus + '</b>' : '') + ' · 남은 업횟 <b>' + left + ' / ' + (base.slots || 0) + '</b></div>' +
       '</div>' +
+      '<div style="font-size:11.5px;font-weight:900;color:#94a3b8;margin:0 0 6px;">무료 주문서 (무제한)</div>' +
+      FREE_SCROLLS.filter(fs => {
+        const k = (base.kind === 'weapon' || base.kind === 'sub') ? 'weapon' : 'armor';
+        return fs.forKind === k;
+      }).map(fs => {
+        const can = left > 0;
+        return '<div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:8px;">' +
+          '<div style="font-size:20px;">' + fs.icon + '</div>' +
+          '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">' + fs.name + '</div>' +
+          '<div style="font-size:11px;color:#94a3b8;">' + fs.desc + ' · 무료</div></div>' +
+          '<button type="button" onclick="applyFreeScroll(\'' + id + '\',\'' + fs.id + '\')" style="padding:7px 11px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
+          (can ? 'background:#38bdf8;color:#082f49;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button></div>';
+      }).join('') +
+      '<div style="font-size:11.5px;font-weight:900;color:#94a3b8;margin:10px 0 6px;">몬스터 코인 주문서</div>' +
       SCROLL_SHOP.map(sc => {
         const have = scrollBag()[sc.id] || 0;
         const onceUsed = sc.id === 'poschaos' && (state.poschaosUsed || {})[id];
@@ -2496,6 +2520,39 @@
   };
   function renderAccShopLastItem() {
     if (state.lastWorkItem) openItemWork(state.lastWorkItem);
+  }
+
+  function applyFreeScroll(itemId, fsId) {
+    const fs = FREE_SCROLLS.find(v => v.id === fsId);
+    const base = ITEM_DB[itemId] || {};
+    if (!fs) return;
+    const used = (state.itemUsed || {})[itemId] || 0;
+    const slots = base.slots || 0;
+    if (used >= slots) { showToast('업횟이 없어요.'); return; }
+    const whiteOn = !!state.useWhite && (scrollBag().white || 0) > 0;
+    if (whiteOn) scrollBag().white -= 1;
+    const ok = Math.random() < fs.rate;
+    state.itemUsed = state.itemUsed || {};
+    if (!ok) {
+      if (!whiteOn) state.itemUsed[itemId] = used + 1;
+      playUpgradeFx('fail', whiteOn ? '백의 주문서로 업횟 보호' : ('업횟 ' + (slots - used - 1) + '칸 남음'));
+      showToast('💨 ' + fs.name + ' 실패' + (whiteOn ? ' — 백의 주문서로 업횟을 지켰어요.' : '… 업횟만 날아갔어요.'));
+      saveState(); openItemWork(itemId); return;
+    }
+    state.itemUsed[itemId] = used + 1;
+    const b = itemBonusRaw(itemId);
+    if (fs.atk) b.atk = (b.atk || 0) + fs.atk;
+    if (fs.def || fs.hp) {
+      const st = (state.itemStat || {})[itemId] || { def: 0, hp: 0 };
+      st.def += fs.def; st.hp += fs.hp;
+      state.itemStat = state.itemStat || {};
+      state.itemStat[itemId] = st;
+    }
+    const label = fs.atk ? (((curJob() || {}).cls === 'mage') ? '마력' : '공격력') + ' +' + fs.atk
+                         : '방어 ' + fs.def + ' · HP +' + fs.hp;
+    playUpgradeFx('success', label);
+    showToast('✨ ' + fs.name + ' 성공! ' + label);
+    saveState(); openItemWork(itemId);
   }
 
   function applyScroll(itemId, scId) {

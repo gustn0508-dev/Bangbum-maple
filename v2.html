@@ -2309,7 +2309,7 @@
             '<button type="button" onclick="buyGear(\'' + it.id + '\',\'armor\',' + price + ')" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
             (equipped ? 'background:#1f2937;color:#6ee7b7;' : owned ? 'background:#1f2937;color:#94a3b8;' : unlocked ? 'background:#312e81;color:#c7d2fe;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
             (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '해금됨' : '🪙 ' + price) + '</button></div>';
-        }).join(''));
+        }).join('');
       }).join('');
     }
 

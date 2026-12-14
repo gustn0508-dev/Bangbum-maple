@@ -305,14 +305,25 @@
   /* 하단 빠른 강화 바 (아레나 내부 바닥 아래) */
   .arena-quick-bar {
     position: relative; z-index: 6;
-    display: flex; gap: 8px; padding: 10px 14px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    padding: 10px 14px;
     background: rgba(15,23,42,0.92); border-top: 1px solid rgba(255,255,255,0.12);
   }
   .q-btn {
-    flex: 1; padding: 9px 10px; border-radius: 10px; border: 1.5px solid rgba(245,185,53,0.4);
-    background: rgba(245,158,11,0.16); color: #fde68a; font-size: 12px; font-weight: 800; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 8px 6px; border-radius: 10px; border: 1.5px solid rgba(245,185,53,0.4);
+    background: rgba(245,158,11,0.16); color: #fde68a; cursor: pointer; line-height: 1.2;
   }
+  .q-btn .q-main { font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+  .q-btn .q-sub { font-size: 11px; font-weight: 700; opacity: 0.88; white-space: nowrap; }
   .q-btn:hover { background: rgba(245,158,11,0.28); }
+  .q-btn.active { border-color: #34d399; background: rgba(16,185,129,0.28); color: #d1fae5; }
+  .q-btn.active .q-sub { color: #6ee7b7; opacity: 1; }
+  .auto-chip {
+    font-size: 10.5px; font-weight: 900; color: #6ee7b7;
+    background: rgba(16,185,129,0.18); border: 1px solid rgba(52,211,153,0.5);
+    padding: 1px 7px; border-radius: 999px;
+  }
 
   /* 모달 공통 */
   .modal-backdrop {
@@ -388,6 +399,12 @@
     .field-mob img { width: 46px; height: 46px; }
     .field-mob.boss-mob img { width: 92px; height: 92px; }
     .mob-hp-mini { width: 42px; }
+    #hudJob, .auto-chip { display: none; }
+    .arena-topbar { padding: 9px 11px; gap: 6px; }
+    .arena-quick-bar { padding: 8px 9px; gap: 6px; }
+    .q-btn { padding: 7px 3px; }
+    .q-btn .q-main { font-size: 11px; }
+    .q-btn .q-sub { font-size: 10px; }
   }
 </style>
 </head>
@@ -457,6 +474,7 @@
             <span class="char-lv" id="hudLv">Lv.1</span>
             <span id="hudNick">모험가</span>
             <span id="hudJob" style="font-size:12px;color:#94a3b8;">(마법사)</span>
+            <span class="auto-chip">🤖 자동 사냥</span>
           </div>
           <div class="currency-pills">
             <div class="curr-item">🪙 <span id="hudMeso" style="color:#fde68a;">0 메소</span></div>
@@ -481,8 +499,18 @@
       </div>
 
       <div class="arena-quick-bar">
-        <button type="button" class="q-btn" id="upgradeAtkBtn">⚔️ 공격력 강화 (<span id="atkCostTxt">100</span>메소)</button>
-        <button type="button" class="q-btn" id="upgradeCritBtn">💥 치명타 강화 (<span id="critCostTxt">150</span>메소)</button>
+        <button type="button" class="q-btn" id="upgradeAtkBtn">
+          <span class="q-main">⚔️ 공격력 강화</span>
+          <span class="q-sub"><span id="atkCostTxt">100</span> 메소</span>
+        </button>
+        <button type="button" class="q-btn" id="upgradeCritBtn">
+          <span class="q-main">💥 치명타 강화</span>
+          <span class="q-sub"><span id="critCostTxt">150</span> 메소</span>
+        </button>
+        <button type="button" class="q-btn" id="autoClimbBtn">
+          <span class="q-main">🧗 자동 등반</span>
+          <span class="q-sub" id="autoClimbState">OFF</span>
+        </button>
       </div>
     </section>
 
@@ -639,6 +667,7 @@
     maxStage: 1,
     clearedStages: [],
     soundOn: true,
+    autoClimb: false,
     viewMode: 'pc',
     mails: [
       { id: 'm1', title: '👑 운영자 · 새단장 오픈 축하 우편', desc: '보스코인 30개 + 2,000 메소 지원!', coins: 30, meso: 2000, read: false },
@@ -770,7 +799,7 @@
     document.getElementById('hudNick').textContent = state.nick || '모험가';
     document.getElementById('heroTag').textContent = (state.nick || '모험가') + ' ⚔️';
     const jb = JOBS[state.job] || JOBS.mage;
-    document.getElementById('hudJob').textContent = '(' + jb.name + ')';
+    document.getElementById('hudJob').textContent = jb.name;
     document.getElementById('heroSprite').src = jb.img;
 
     document.getElementById('hudMeso').textContent = state.meso.toLocaleString() + ' 메소';
@@ -892,9 +921,16 @@
           showToast('🎉 Stage ' + state.stage + ' 보스 격파! (+' + (5 * state.stage) + '코인)');
         }
         if (state.stage < 10) {
-          state.stage += 1;
-          state.wave = 1;
-          state.maxStage = Math.max(state.maxStage, state.stage);
+          if (state.autoClimb) {
+            state.stage += 1;
+            state.wave = 1;
+            state.maxStage = Math.max(state.maxStage, state.stage);
+            showToast('🧗 Stage ' + state.stage + ' 자동 등반!');
+          } else {
+            state.maxStage = Math.max(state.maxStage, state.stage + 1);
+            state.wave = 1;
+            showToast('🎉 Stage ' + state.stage + ' 클리어! 자동 등반을 켜면 올라가요.');
+          }
         } else {
           state.wave = 1;
         }
@@ -991,8 +1027,9 @@
     document.getElementById('menuModalTitle').textContent = '📢 패치노트 (v2.0)';
     document.getElementById('menuModalBody').innerHTML =
       '• <b>떡잎마을 공책메이플</b> Stage 1~10 (100 Wave) 오픈!<br>' +
-      '• 20마리 처치 시 다음 Wave 이동, 10 Wave 보스 등장!<br>' +
-      '• 클리어한 사냥터 체크(✅)+회색 표시 및 자유 재입장 지원!';
+      '• 🤖 <b>자동 사냥</b>: 캐릭터가 필드 20마리를 알아서 찾아가 공격!<br>' +
+      '• 🧗 <b>자동 등반</b> 버튼 ON 시 Stage 클리어하면 다음 사냥터로 자동 이동!<br>' +
+      '• 10 Wave 보스 등장 · 클리어한 사냥터 체크(✅)+회색 표시!';
     document.getElementById('menuModal').classList.add('open');
   });
 
@@ -1022,6 +1059,22 @@
     state.meso -= cost; state.critLv += 1;
     saveState(); updateHud(); showToast('💥 치명타 강화 성공!');
   });
+
+  // 🧗 자동 등반 토글
+  function renderAutoClimbBtn() {
+    const btn = document.getElementById('autoClimbBtn');
+    const txt = document.getElementById('autoClimbState');
+    btn.classList.toggle('active', !!state.autoClimb);
+    txt.textContent = state.autoClimb ? 'ON · 올라가는 중' : 'OFF · 여기서 사냥';
+  }
+  document.getElementById('autoClimbBtn').addEventListener('click', () => {
+    state.autoClimb = !state.autoClimb;
+    saveState(); renderAutoClimbBtn();
+    showToast(state.autoClimb
+      ? '🧗 자동 등반 ON — Stage 클리어하면 다음 사냥터로 올라가요!'
+      : '🧗 자동 등반 OFF — 지금 사냥터에서 계속 사냥해요.');
+  });
+  renderAutoClimbBtn();
 
   // 우측 메뉴 탭 a~g
   document.querySelectorAll('.rail-btn').forEach(btn => {

@@ -1029,18 +1029,18 @@
     { id: 't1_thief', tier: 1, cls: 'thief', name: '도적', parent: null, basic: '럭키 세븐', aoe: '' },
     { id: 't1_pirate', tier: 1, cls: 'pirate', name: '해적', parent: null, basic: '스트레이트', aoe: '' },
 
-    { id: 'fighter', tier: 2, cls: 'warrior', name: '파이터', parent: 't1_warrior', basic: '파워 스트라이크', aoe: '소드 댄스', mark: '⚔️', fx: 'slash', markColor: '#fca5a5' },
-    { id: 'page', tier: 2, cls: 'warrior', name: '페이지', parent: 't1_warrior', basic: '슬래시 블래스트', aoe: '스윙', mark: '🛡️', fx: 'slash', markColor: '#cbd5e1' },
-    { id: 'spearman', tier: 2, cls: 'warrior', name: '스피어맨', parent: 't1_warrior', basic: '스피어 버스터', aoe: '파이널 런지', mark: '🔱', fx: 'slash', markColor: '#93c5fd' },
+    { id: 'fighter', tier: 2, cls: 'warrior', name: '파이터', parent: 't1_warrior', basic: '파워 스트라이크', aoe: '', mark: '⚔️', fx: 'slash', markColor: '#fca5a5' },
+    { id: 'page', tier: 2, cls: 'warrior', name: '페이지', parent: 't1_warrior', basic: '슬래시 블래스트', aoe: '', mark: '🛡️', fx: 'slash', markColor: '#cbd5e1' },
+    { id: 'spearman', tier: 2, cls: 'warrior', name: '스피어맨', parent: 't1_warrior', basic: '스피어 버스터', aoe: '', mark: '🔱', fx: 'slash', markColor: '#93c5fd' },
     { id: 'fpmage', tier: 2, cls: 'mage', name: '위자드 (불,독)', parent: 't1_mage', basic: '파이어 볼', aoe: '파이어 애로우', mark: '🔥', fx: 'fire', markColor: '#ff8a00' },
     { id: 'cleric', tier: 2, cls: 'mage', name: '클레릭', parent: 't1_mage', basic: '홀리 애로우', aoe: '힐링 버스트', mark: '✨', fx: 'holy', markColor: '#ffe066' },
     { id: 'ilmage', tier: 2, cls: 'mage', name: '위자드 (얼음,번개)', parent: 't1_mage', basic: '콜드 빔', aoe: '썬더 볼트', mark: '⚡', fx: 'thunder', markColor: '#ffe000' },
-    { id: 'hunter', tier: 2, cls: 'archer', name: '헌터', parent: 't1_archer', basic: '애로우 블로우', aoe: '애로우 봄', mark: '🏹', fx: 'arrow', markColor: '#fde68a' },
-    { id: 'crossbow', tier: 2, cls: 'archer', name: '사수', parent: 't1_archer', basic: '아이언 애로우', aoe: '피어싱 샷', mark: '🎯', fx: 'arrow', markColor: '#fdba74' },
-    { id: 'assassin', tier: 2, cls: 'thief', name: '어쌔신', parent: 't1_thief', basic: '럭키 세븐', aoe: '다크 세이버', mark: '🌑', fx: 'dark', markColor: '#a78bfa' },
-    { id: 'bandit', tier: 2, cls: 'thief', name: '시프', parent: 't1_thief', basic: '더블 스탭', aoe: '스틸 스매시', mark: '🔪', fx: 'slash', markColor: '#e2e8f0' },
-    { id: 'infighter', tier: 2, cls: 'pirate', name: '인파이터', parent: 't1_pirate', basic: '스트레이트', aoe: '스크류 펀치', mark: '👊', fx: 'fist', markColor: '#fca5a5' },
-    { id: 'gunslinger', tier: 2, cls: 'pirate', name: '건슬링거', parent: 't1_pirate', basic: '더블 배럴', aoe: '버스터 샷', mark: '🔫', fx: 'arrow', markColor: '#fde68a' },
+    { id: 'hunter', tier: 2, cls: 'archer', name: '헌터', parent: 't1_archer', basic: '애로우 블로우', aoe: '', mark: '🏹', fx: 'arrow', markColor: '#fde68a' },
+    { id: 'crossbow', tier: 2, cls: 'archer', name: '사수', parent: 't1_archer', basic: '아이언 애로우', aoe: '', mark: '🎯', fx: 'arrow', markColor: '#fdba74' },
+    { id: 'assassin', tier: 2, cls: 'thief', name: '어쌔신', parent: 't1_thief', basic: '럭키 세븐', aoe: '', mark: '🌑', fx: 'dark', markColor: '#a78bfa' },
+    { id: 'bandit', tier: 2, cls: 'thief', name: '시프', parent: 't1_thief', basic: '더블 스탭', aoe: '', mark: '🔪', fx: 'slash', markColor: '#e2e8f0' },
+    { id: 'infighter', tier: 2, cls: 'pirate', name: '인파이터', parent: 't1_pirate', basic: '스트레이트', aoe: '', mark: '👊', fx: 'fist', markColor: '#fca5a5' },
+    { id: 'gunslinger', tier: 2, cls: 'pirate', name: '건슬링거', parent: 't1_pirate', basic: '더블 배럴', aoe: '', mark: '🔫', fx: 'arrow', markColor: '#fde68a' },
 
     { id: 'crusader', tier: 3, cls: 'warrior', name: '크루세이더', parent: 'fighter', basic: '브레이브 슬래시', aoe: '아머 브레이크', mark: '🗡️', fx: 'slash', markColor: '#fca5a5' },
     { id: 'knight', tier: 3, cls: 'warrior', name: '나이트', parent: 'page', basic: '파이어 차지', aoe: '파일 버스터', mark: '🛡️', fx: 'slash', markColor: '#fde68a' },
@@ -1901,8 +1901,9 @@
     const j = curJob();
     const P = j.tier === 4 ? 1.6 : j.tier === 3 ? 1.25 : 1;
     if (!spec) {
-      showToast(j.tier < 2 ? '2차 전직부터 광역기를 쓸 수 있어요.'
-        : (j.tier === 2 ? '2차 광역기는 마법사 계열에만 있어요. 3차부터 열립니다.' : '광역기를 쓸 수 없어요.'));
+      showToast(j.cls === 'mage'
+        ? (j.tier < 2 ? '마법사는 2차 전직부터 광역기를 쓸 수 있어요.' : '광역기를 쓸 수 없어요.')
+        : (j.tier < 3 ? '2차 광역기는 마법사만 있고, 나머지 직업은 3차 전직부터 열려요.' : '광역기를 쓸 수 없어요.'));
       return;
     }
     const now = Date.now();
@@ -2013,7 +2014,7 @@
     const j = curJob();
     if (!spec) {
       nameEl.textContent = '⚡ 광역기';
-      stateEl.textContent = j.tier < 2 ? '2차 전직 후' : (j.tier === 2 ? '3차부터' : '사용 불가');
+      stateEl.textContent = j.cls === 'mage' ? (j.tier < 2 ? '2차 전직 후' : '사용 불가') : (j.tier < 3 ? '3차 전직 후' : '사용 불가');
       return;
     }
     nameEl.textContent = '⚡ ' + spec.name;
@@ -4537,7 +4538,7 @@
         '<div>⚔️ <b>기본 공격</b> ' + cur.basic + ' — 1마리씩</div>' +
         (spec
           ? '<div>⚡ <b>광역기</b> ' + spec.name + ' — 한 번에 최대 <b>' + spec.targets + '마리</b> · 쿨 ' + Math.round(spec.cd / 1000) + '초</div>'
-          : '<div style="color:#fbbf24;">⚡ <b>광역기</b> ' + (cur.tier < 2 ? '2차 전직부터 쓸 수 있어요.' : (cur.tier === 2 ? '2차 광역기는 마법사 계열에만 있어요. 3차 전직부터 열립니다.' : '사용할 수 없어요.')) + '</div>') +
+          : '<div style="color:#fbbf24;">⚡ <b>광역기</b> ' + (cur.cls === 'mage' ? (cur.tier < 2 ? '2차 전직부터 쓸 수 있어요.' : '사용할 수 없어요.') : (cur.tier < 3 ? '마법사 외 직업은 3차 전직부터 열립니다.' : '사용할 수 없어요.')) + '</div>') +
       '</div>';
 
     // 다음 전직

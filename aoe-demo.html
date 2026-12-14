@@ -333,7 +333,35 @@ function autoDemo() {
   demoIdx++;
   setTimeout(autoDemo, 1400);
 }
-setTimeout(autoDemo, 700);
+
+/* ── 캡처용 프레임 고정 모드 ──────────────────
+   ?only=fire&frame=0.35 로 열면 그 효과를 0.9초짜리로 고정해 해당 시점만 보여줍니다. */
+const QS = new URLSearchParams(location.search);
+const ONLY = QS.get('only');
+const FRAME = QS.get('frame');
+
+if (ONLY) {
+  const map = { fire: SKILLS[0], ice: SKILLS[2], thunder: SKILLS[4], holy: SKILLS[5],
+    dragon: SKILLS[8], arrows: SKILLS[9], shock: SKILLS[10], slash: SKILLS[7], wind: SKILLS[11] };
+  setTimeout(() => {
+    cast(map[ONLY] || SKILLS[0]);
+    if (FRAME !== null) {
+      const t = parseFloat(FRAME) || 0;
+      const style = document.createElement('style');
+      style.textContent = `
+        .fx, .fx * { animation-duration: 0.9s !important; animation-play-state: paused !important;
+          animation-delay: ${(-0.9 * t).toFixed(3)}s !important; }
+        .dmg { animation-duration: 0.9s !important; animation-play-state: paused !important;
+          animation-delay: ${(-0.9 * t).toFixed(3)}s !important; }
+        .mob.hit { animation-duration: 0.9s !important; animation-play-state: paused !important;
+          animation-delay: ${(-0.9 * t).toFixed(3)}s !important; }
+      `;
+      document.head.appendChild(style);
+    }
+  }, 400);
+} else {
+  setTimeout(autoDemo, 700);
+}
 </script>
 </body>
 </html>

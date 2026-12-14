@@ -2084,6 +2084,14 @@
     ear_altair:  { name: '알타이르 귀걸이', grade: '90제', kind: 'acc', slots: 3, allStat: 3, def: 10, img: 'items/altair_ear.png' },
     face_ice:    { name: '얼음 얼굴장식', grade: '70제', kind: 'acc', slots: 3, allStat: 2, def: 6, img: 'items/face_ice.png' },
     eye_bean:    { name: '검은콩 눈장식', grade: '70제', kind: 'acc', slots: 3, allStat: 2, def: 6, img: 'items/eye_blackbean.png' },
+    zk_helmet:  { name: '자쿰의 투구', grade: '110제', kind: 'acc', bossSlot: 'helmet', slots: 3, allStat: 6, def: 14, pAtk: 3, img: 'boss_items/zakum_helmet.png' },
+    zk_neck:    { name: '자쿰의 목걸이', grade: '110제', kind: 'acc', bossSlot: 'neck1', slots: 3, allStat: 6, def: 12, pCrit: 5, img: 'boss_items/zakum_neck.png' },
+    zk_cape:    { name: '자쿰의 망토', grade: '110제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 5, def: 12, pIgnore: 5, img: 'boss_items/zakum_cape.png' },
+    zk_belt:    { name: '자쿰의 벨트', grade: '110제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 5, def: 10, pCritDmg: 10, img: 'boss_items/zakum_belt.png' },
+    cz_helmet:  { name: '카오스 자쿰의 투구', grade: '150제', kind: 'acc', bossSlot: 'helmet', slots: 3, allStat: 12, def: 22, pAtk: 6, pCrit: 5, img: 'boss_items/czakum_helmet.png', chaos: true },
+    cz_neck:    { name: '카오스 자쿰의 목걸이', grade: '150제', kind: 'acc', bossSlot: 'neck1', slots: 3, allStat: 12, def: 18, pAtk: 4, pCritDmg: 15, pBoss: 10, img: 'boss_items/czakum_neck.png', chaos: true },
+    cz_cape:    { name: '카오스 자쿰의 망토', grade: '150제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 10, def: 18, pIgnore: 8, pCrit: 5, img: 'boss_items/czakum_cape.png', chaos: true },
+    cz_belt:    { name: '카오스 자쿰의 벨트', grade: '150제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 10, def: 16, pCritDmg: 20, pBoss: 5, img: 'boss_items/czakum_belt.png', chaos: true },
     zakum_neck:  { name: '자쿰의 목걸이', grade: '110제', kind: 'acc', slots: 3, allStat: 6, def: 12, pAtk: 3, pCrit: 5, pIgnore: 5, img: 'items/htp.png' },
     zakum_ring:  { name: '자쿰의 반지', grade: '110제', kind: 'acc', slots: 2, allStat: 5, pMatk: 3, pCritDmg: 10, img: 'rings/alchemy.png' },
     czakum_shoulder: { name: '카오스 자쿰의 견장', grade: '150제', kind: 'acc', slots: 3, allStat: 12, def: 20, pAtk: 6, pMatk: 6, pCrit: 8, pCritDmg: 12, pIgnore: 8, img: 'items/shoulder_zakum.png' },
@@ -3698,10 +3706,10 @@
   const COOP_BOSSES = [
     { id: 'zakum', name: '자쿰', emoji: '🦁', reqRound: 2, color: '#fbbf24',
       phases: [ { name: '팔', hp: 9000000 }, { name: '몸통', hp: 14000000 }, { name: '머리', hp: 22000000 } ],
-      limit: 180, rewards: ['zakum_neck', 'zakum_ring', 'sh_zakum'] },
+      limit: 180, rewards: ['zk_helmet', 'zk_neck', 'zk_cape', 'zk_belt'] },
     { id: 'czakum', name: '카오스 자쿰', emoji: '👹', reqRound: 2, color: '#c084fc',
       phases: [ { name: '팔', hp: 26000000 }, { name: '몸통', hp: 42000000 }, { name: '머리', hp: 68000000 } ],
-      limit: 240, rewards: ['czakum_shoulder', 'czakum_neck'] }
+      limit: 240, rewards: ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt'] }
   ];
   let coopTimer = null;
 
@@ -3892,8 +3900,56 @@
 
   const UPGRADE_RATE = 0.7;                     // 강화 성공률
 
-  function renderGearUpgrade() {
+  const BOSS_ITEM_IDS = {
+    '자쿰': ['zk_helmet', 'zk_neck', 'zk_cape', 'zk_belt'],
+    '카오스 자쿰': ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt']
+  };
+  let upgradeTab = 'normal';
+
+  function renderGearUpgrade(tab) {
+    if (tab) upgradeTab = tab;
     const bodyEl = document.getElementById('menuModalBody');
+    const tabBar =
+      '<div style="display:flex;gap:8px;margin-bottom:12px;">' +
+        '<button type="button" onclick="renderGearUpgrade(\'normal\')" style="flex:1;padding:10px;border-radius:11px;border:1px solid ' +
+          (upgradeTab === 'normal' ? '#fbbf24' : 'rgba(148,163,184,0.3)') + ';background:' +
+          (upgradeTab === 'normal' ? 'rgba(251,191,36,0.15)' : 'transparent') + ';color:' +
+          (upgradeTab === 'normal' ? '#fde68a' : '#94a3b8') + ';font-weight:900;font-size:12.5px;cursor:pointer;">📜 일반 장비 강화</button>' +
+        '<button type="button" onclick="renderGearUpgrade(\'boss\')" style="flex:1;padding:10px;border-radius:11px;border:1px solid ' +
+          (upgradeTab === 'boss' ? '#f87171' : 'rgba(148,163,184,0.3)') + ';background:' +
+          (upgradeTab === 'boss' ? 'rgba(248,113,113,0.15)' : 'transparent') + ';color:' +
+          (upgradeTab === 'boss' ? '#fca5a5' : '#94a3b8') + ';font-weight:900;font-size:12.5px;cursor:pointer;">🦁 보스 장비 강화</button>' +
+      '</div>';
+
+    if (upgradeTab === 'boss') {
+      const cleared = state.coopCleared || {};
+      let html = tabBar;
+      Object.keys(BOSS_ITEM_IDS).forEach(group => {
+        const isChaos = group.indexOf('카오스') >= 0;
+        const open = isChaos ? (cleared.czakum || 0) > 0 : (cleared.zakum || 0) > 0;
+        html += '<div style="font-size:12px;font-weight:900;color:' + (isChaos ? '#f87171' : '#fde68a') + ';margin:12px 0 7px;">' +
+          (isChaos ? '👹 ' : '🦁 ') + group + (open ? '' : ' · 🔒 미해금') + '</div>';
+        html += BOSS_ITEM_IDS[group].map(id => {
+          const it = ITEM_DB[id] || {};
+          const own = !!bagMap()[id] || Object.values(state.equip || {}).indexOf(id) >= 0;
+          const col = it.chaos ? '#f87171' : '#fde68a';
+          return '<div style="display:flex;align-items:center;gap:11px;padding:11px;border-radius:12px;border:1px solid ' + col + '44;background:rgba(15,23,42,0.75);margin-bottom:8px;' + (open ? '' : 'opacity:.45;') + '">' +
+            '<img src="' + (it.img || '') + '" alt="" style="width:36px;height:36px;image-rendering:pixelated;">' +
+            '<div style="flex:1;"><div style="font-weight:900;font-size:12.5px;color:' + col + ';">' + (it.name || id) + '</div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;">' + it.grade + ' · 올스텟 +' + (it.allStat || 0) + ' · 업횟 ' + (it.slots || 0) +
+              (it.pAtk ? ' · 공마 +' + it.pAtk + '%' : '') + (it.pCrit ? ' · 크확 +' + it.pCrit + '%' : '') +
+              (it.pCritDmg ? ' · 크뎀 +' + it.pCritDmg + '%' : '') + (it.pBoss ? ' · 보공 +' + it.pBoss + '%' : '') +
+              (it.pIgnore ? ' · 방무 +' + it.pIgnore + '%' : '') + '</div></div>' +
+            (own
+              ? '<button type="button" onclick="openItemWork(\'' + id + '\')" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;background:' + col + ';color:#1e293b;cursor:pointer;">강화</button>'
+              : '<div style="padding:8px 10px;border-radius:9px;background:#334155;color:#94a3b8;font-weight:900;font-size:11px;">🔒</div>') +
+          '</div>';
+        }).join('');
+      });
+      bodyEl.innerHTML = html + '<div style="font-size:11px;color:#94a3b8;margin-top:6px;">보스 장비는 협동보스 클리어 보상으로만 얻을 수 있어요.</div>';
+      return;
+    }
+
     const list = EQUIP_SLOTS.filter(s => isSlotUnlocked(s));
     const cards = list.map(s => {
       const st = equipStats(s.key);

@@ -2339,7 +2339,7 @@
   const FREE_SCROLLS = [
     { id: 'w60', name: '무기 주문서 60%',   icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 2, main: 2, sub: 1, desc: '공격력(마력) +2 · 주스텟 +2 · 부스텟 +1', forKind: 'weapon' },
     { id: 'w10', name: '무기 주문서 10%',   icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 5, main: 5, sub: 2, desc: '공격력(마력) +5 · 주스텟 +5 · 부스텟 +2', forKind: 'weapon' },
-    { id: 'c60', name: '혼돈의 주문서 60%', icon: 'scrolls/chaos.png',    rate: 0.60, chaos: true, desc: '공격력·주스텟이 오르내려요 (-2~+5)', forKind: 'any' },
+    { id: 'c60', name: '혼돈의 주문서 60%', icon: 'scrolls/chaos.png',    rate: 0.60, chaos: true, desc: '공격력·주스텟이 오르내려요 (-5~+5)', forKind: 'any' },
     { id: 'a60', name: '방어구 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 0, main: 2, sub: 1, desc: '주스텟 +2 · 부스텟 +1', forKind: 'armor' },
     { id: 'a10', name: '방어구 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 0, main: 5, sub: 2, desc: '주스텟 +5 · 부스텟 +2', forKind: 'armor' }
   ];
@@ -2757,8 +2757,8 @@
     state.itemUsed[itemId] = used + 1;
     const b = itemBonusRaw(itemId);
     if (fs.chaos) {
-      const dAtk = Math.floor(Math.random() * 8) - 2;      // -2 ~ +5
-      const dMain = Math.floor(Math.random() * 8) - 2;
+      const dAtk = Math.floor(Math.random() * 11) - 5;     // -5 ~ +5
+      const dMain = Math.floor(Math.random() * 11) - 5;
       b.atk = (b.atk || 0) + dAtk; b.main = (b.main || 0) + dMain;
       const lbl = (dAtk >= 0 ? '+' : '') + dAtk + ' · 주스텟 ' + (dMain >= 0 ? '+' : '') + dMain;
       playUpgradeFx(dAtk + dMain >= 0 ? 'success' : 'fail', lbl);

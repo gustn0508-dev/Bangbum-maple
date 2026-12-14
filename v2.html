@@ -4787,6 +4787,8 @@
 
   function startGame() {
     document.getElementById('loginScreen').classList.add('hidden');
+    try { if (applyTestSub()) showToast('🧪 테스트 보조무기 지급'); } catch (_) {}
+    try { if (applyTestUnlock()) showToast('🔓 테스트 해금 적용'); } catch (_) {}
     if (typeof updateHud === 'function') updateHud();
     spawnFieldWave();
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);

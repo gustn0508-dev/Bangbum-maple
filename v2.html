@@ -2517,10 +2517,11 @@
       })() +
       '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(226,232,240,0.35);background:rgba(226,232,240,0.08);margin-bottom:8px;">' +
         '<img src="scrolls/white.png" alt="" style="width:26px;height:26px;image-rendering:pixelated;">' +
-        '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">백의 주문서 1% <span style="color:#94a3b8;font-size:11px;">보유 ' + (scrollBag().white || 0) + '장</span></div>' +
-        '<div style="font-size:11px;color:#94a3b8;">켜 두면 실패해도 업횟이 날아가지 않아요 (성공·실패 어느 쪽이든 1장 소모)</div></div>' +
-        '<button type="button" onclick="toggleWhite()" style="padding:7px 12px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
-        (state.useWhite ? 'background:#e2e8f0;color:#0f172a;' : 'background:#334155;color:#94a3b8;') + '">' + (state.useWhite ? 'ON' : 'OFF') + '</button></div>' +
+        '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">백의 주문서 1% <span style="color:#94a3b8;font-size:11px;">보유 ' + (scrollBag().white || 0) + '장</span>' +
+          (((state.whiteArmed || {})[id]) ? ' <b style="color:#6ee7b7;font-size:11px;">보호 대기</b>' : '') + '</div>' +
+        '<div style="font-size:11px;color:#94a3b8;">한 장 사용하면 다음 작 1회가 실패해도 업횟이 남아요</div></div>' +
+        '<button type="button" onclick="useWhiteScroll(\'' + id + '\')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
+        ((scrollBag().white || 0) > 0 && !((state.whiteArmed || {})[id]) && left > 0 ? 'background:#e2e8f0;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">사용</button></div>' +
       (left === 0 ? (function () {
         const sgNow = calcStats().sgMax;
         const sgAfter = sgWithItem((function () { return slotKeyForItem(id); })(), id);
@@ -2543,11 +2544,16 @@
     if (state.lastWorkItem) openItemWork(state.lastWorkItem);
   };
 
-  window.toggleWhite = function () {
-    state.useWhite = !state.useWhite;
+  window.useWhiteScroll = function (itemId) {
+    const bag = scrollBag();
+    if (!(bag.white > 0)) { showToast('백의 주문서가 없어요.'); return; }
+    state.whiteArmed = state.whiteArmed || {};
+    if (state.whiteArmed[itemId]) { showToast('이미 백의 주문서를 준비해 뒀어요.'); return; }
+    bag.white -= 1;
+    state.whiteArmed[itemId] = true;
     saveState();
-    const cur = document.querySelector('[onclick*="toggleWhite"]');
-    renderAccShopLastItem();
+    showToast('⬜ 백의 주문서 1장 사용 — 다음 작 1회 실패 시 업횟을 지켜요.');
+    openItemWork(itemId);
   };
   function renderAccShopLastItem() {
     if (state.lastWorkItem) openItemWork(state.lastWorkItem);
@@ -2560,8 +2566,8 @@
     const used = (state.itemUsed || {})[itemId] || 0;
     const slots = base.slots || 0;
     if (used >= slots) { showToast('업횟이 없어요.'); return; }
-    const whiteOn = !!state.useWhite && (scrollBag().white || 0) > 0;
-    if (whiteOn) scrollBag().white -= 1;
+    const whiteOn = !!((state.whiteArmed || {})[itemId]);
+    if (whiteOn) delete state.whiteArmed[itemId];
     const ok = Math.random() < fs.rate;
     state.itemUsed = state.itemUsed || {};
     if (!ok) {
@@ -2609,8 +2615,8 @@
     const bag = scrollBag();
     if (!(bag[scId] > 0)) { showToast('주문서가 없어요. 몬스터 코인 상점에서 구매하세요.'); return; }
     bag[scId] -= 1;
-    const whiteOn = !!state.useWhite && (bag.white || 0) > 0;
-    if (whiteOn) bag.white -= 1;   // 백줌은 성공·실패 어느 쪽이든 1장 소모
+    const whiteOn = !!((state.whiteArmed || {})[itemId]);
+    if (whiteOn) delete state.whiteArmed[itemId];   // 준비해 둔 1장이 이번 작에 적용
 
     if (scId === 'poschaos') { state.poschaosUsed = state.poschaosUsed || {}; state.poschaosUsed[itemId] = true; }
     const ok = Math.random() < 0.6;

@@ -49,6 +49,15 @@
     35% { opacity: 1; }
     100% { opacity: 0; transform: translate(-50%,-50%) rotate(var(--rot)) scaleX(1.9); }
   }
+  .fx-burst { position: absolute; transform: translate(-50%,-50%) scale(.35); opacity: 0;
+    animation: burstPop .55s cubic-bezier(.2,.9,.3,1) forwards; font-size: 64px; line-height: 1;
+    filter: drop-shadow(0 0 18px currentColor); }
+  @keyframes burstPop {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(.35) rotate(-12deg); }
+    25% { opacity: 1; transform: translate(-50%,-50%) scale(1.18) rotate(4deg); }
+    60% { opacity: .95; transform: translate(-50%,-50%) scale(1.02) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(1.35) rotate(0deg); }
+  }
   .fx-strike { position: absolute; transform-origin: bottom center; opacity: 0;
     animation: strikeDown .30s cubic-bezier(.3,.9,.4,1) forwards; }
   @keyframes strikeDown {
@@ -166,6 +175,17 @@ function shake() {
   setTimeout(() => arena.classList.remove('hitstop'), 55);
 }
 
+function burst(emoji, x, y, size, color) {
+  const el = document.createElement('div');
+  el.className = 'fx fx-burst';
+  el.textContent = emoji;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.style.fontSize = (size || 64) + 'px';
+  el.style.color = color || '#fff';
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), window.__CAPTURE ? 600000 : 900);
+}
+
 function ghost(el) {
   if (window.__CAPTURE) return;
   const g = el.cloneNode(true);
@@ -225,6 +245,7 @@ const FX = {
       });
       if (i % 3 === 0) ghost(el);
     });
+    burst('🔥', x, y - 6, 92, '#ff7a00');
     flash('rgba(249,115,22,0.55)');
   },
   ice(x, y, opt) {
@@ -244,6 +265,7 @@ const FX = {
       });
       if (i % 3 === 0) ghost(el);
     });
+    burst('❄️', x, y - 6, 86, '#7dd3fc');
     flash('rgba(56,189,248,0.45)');
   },
   thunder(x, y, opt) {
@@ -308,6 +330,7 @@ const FX = {
       width: (o.size || 240) + 'px', height: (o.size || 240) * 0.6 + 'px', borderWidth: '5px',
       borderColor: 'rgba(253,224,71,0.95)', boxShadow: '0 0 34px rgba(253,224,71,0.85)'
     });
+    burst('✨', x, y - 6, 80, '#ffe066');
     flash('rgba(253,224,71,0.5)');
   },
   slash(x, y, opt) {
@@ -319,6 +342,7 @@ const FX = {
         boxShadow: '0 0 18px rgba(248,113,113,0.9)'
       });
     }
+    burst('⚔️', x, y - 6, 80, '#fca5a5');
     flash('rgba(248,113,113,0.35)');
   },
   dragon(x, y, opt) {
@@ -337,6 +361,7 @@ const FX = {
       });
       if (i % 3 === 0) ghost(el);
     });
+    burst('🐲', x, y - 10, 96, '#a78bfa');
     flash('rgba(139,92,246,0.5)');
   },
   arrows(x, y, opt) {
@@ -348,6 +373,7 @@ const FX = {
         boxShadow: '0 0 8px rgba(253,230,138,0.8)'
       }), i * 28);
     }
+    burst('🏹', x, y - 6, 76, '#fde68a');
     flash('rgba(253,230,138,0.32)');
   },
   shock(x, y, opt) {
@@ -373,6 +399,7 @@ const FX = {
         width: '28px', height: '6px', borderRadius: '3px'
       });
     });
+    burst('🌀', x, y - 6, 80, '#6ee7b7');
     flash('rgba(110,231,183,0.35)');
   }
 };

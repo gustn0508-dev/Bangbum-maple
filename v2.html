@@ -1071,22 +1071,33 @@
 
   // 물약: 엘릭서까지 4단계, 코인으로 3회 강화
   const POTION_TIERS = [
-    { name: '빨간 포션', pct: 0.15, cost: 0 },
-    { name: '주황 포션', pct: 0.30, cost: 60 },
-    { name: '하얀 포션', pct: 0.45, cost: 180 },
-    { name: '엘릭서',   pct: 0.50, cost: 450 }
+    { name: '빨간 포션', base: 0.15, cost: 40 },
+    { name: '주황 포션', base: 0.30, cost: 90 },
+    { name: '하얀 포션', base: 0.45, cost: 200 },
+    { name: '엘릭서',   base: 0.50, cost: 420 }
   ];
-  function potionLv() { return Math.max(0, Math.min(3, state.potionLv || 0)); }
-  function potionTier() { return POTION_TIERS[potionLv()]; }
-  window.tryPotionUp = function () {
+  const POTION_STEP = 0.03;   // 강화 1회당 회복 +3%p
+  const POTION_MAX_LV = 11;   // 4단계 × 3회 = 12칸(0~11)
+  function potionLv() { return Math.max(0, Math.min(POTION_MAX_LV, state.potionLv || 0)); }
+  function potionTier() {
     const lv = potionLv();
-    if (lv >= 3) { showToast('🧪 이미 엘릭서예요.'); return; }
-    const next = POTION_TIERS[lv + 1];
-    if ((state.coins || 0) < next.cost) { showToast('🪙 코인이 부족해요 (' + next.cost.toLocaleString() + ' 필요)'); return; }
-    state.coins -= next.cost;
-    state.potionLv = lv + 1;
+    const t = POTION_TIERS[Math.min(3, Math.floor(lv / 3))];
+    return { name: t.name, pct: t.base + (lv % 3) * POTION_STEP, lv };
+  }
+  function potionNext() {
+    const lv = potionLv();
+    if (lv >= POTION_MAX_LV) return null;
+    const t = POTION_TIERS[Math.min(3, Math.floor((lv + 1) / 3))];
+    return { name: t.name, cost: t.cost, pct: t.base + ((lv + 1) % 3) * POTION_STEP };
+  }
+  window.tryPotionUp = function () {
+    const nx = potionNext();
+    if (!nx) { showToast('🧪 물약이 최종 단계예요.'); return; }
+    if ((state.coins || 0) < nx.cost) { showToast('🪙 코인이 부족해요 (' + nx.cost.toLocaleString() + ' 필요)'); return; }
+    state.coins -= nx.cost;
+    state.potionLv = potionLv() + 1;
     saveState(); renderGearUpgrade(); updateHud();
-    showToast('🧪 ' + next.name + '으로 강화! 회복 ' + Math.round(next.pct * 100) + '%');
+    showToast('🧪 ' + nx.name + ' ' + Math.round(nx.pct * 100) + '% 강화!');
   };
 
   const WAVE_LIMIT = 90000;   // 일반 웨이브 90초
@@ -1981,11 +1992,14 @@
       '</div>' +
       '<div class="gear-grid">' + cards + '</div>' +
       (function () {
-        const lv = potionLv(), t = POTION_TIERS[lv], nx = POTION_TIERS[lv + 1];
+        const t = potionTier(), nx = potionNext();
+        const step = (potionLv() % 3);
         return '<div style="margin-top:14px;padding:11px 13px;border:1px solid #334155;border-radius:12px;background:#0f172a;">' +
-          '<div style="font-size:13px;color:#e2e8f0;margin-bottom:4px;">🧪 ' + t.name + ' <span style="color:#94a3b8;">회복 ' + Math.round(t.pct * 100) + '%</span>' +
-          (lv < 3 ? ' <span style="color:#fbbf24;">→ ' + nx.name + ' ' + nx.cost.toLocaleString() + '🪙</span>' : ' <span style="color:#6ee7b7;">최종</span>') + '</div>' +
-          (lv < 3 ? '<button onclick="tryPotionUp()" style="margin-top:6px;padding:7px 12px;border-radius:9px;border:none;background:#0ea5e9;color:#fff;font-size:12.5px;cursor:pointer;">코인으로 강화</button>' : '') +
+          '<div style="font-size:13px;color:#e2e8f0;margin-bottom:2px;">🧪 ' + t.name + ' +' + step + ' <span style="color:#94a3b8;">회복 ' + Math.round(t.pct * 100) + '%</span></div>' +
+          '<div style="font-size:12px;color:#94a3b8;">이 단계 ' + step + '/3 — 3회 채우면 다음 포션으로</div>' +
+          (nx ? '<div style="font-size:12px;color:#fbbf24;margin-top:4px;">다음: ' + nx.name + ' ' + Math.round(nx.pct * 100) + '% · ' + nx.cost.toLocaleString() + '🪙</div>' +
+                '<button onclick="tryPotionUp()" style="margin-top:7px;padding:7px 12px;border-radius:9px;border:none;background:#0ea5e9;color:#fff;font-size:12.5px;cursor:pointer;">코인으로 강화</button>'
+              : '<div style="font-size:12px;color:#6ee7b7;margin-top:4px;">최종 단계</div>') +
           '</div>';
       })();
   }

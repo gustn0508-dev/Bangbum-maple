@@ -1138,9 +1138,9 @@
   const BASE_ATK = 60;   // 공격력 성장 없음 (추후 확정)
   // 저DPS 직업 스킬 계수 상향 (2차 기준 · 3·4차는 부모 계승)
   const JOB_DMG_2ND = {
-    fighter: 1.56, page: 1.56, spearman: 1.73,
-    cleric: 1.55, fpmage: 1.69, ilmage: 1.69,
-    crossbow: 1.72, gunslinger: 1.58
+    fighter: 1.68, page: 1.68, spearman: 1.87,
+    cleric: 1.68, fpmage: 1.83, ilmage: 1.83,
+    crossbow: 1.86, gunslinger: 1.71
   };
   function jobDmgMult() {
     let j = curJob(), guard = 0;
@@ -1217,7 +1217,7 @@
   };
 
   const WAVE_LIMIT = 90000;   // 일반 웨이브 90초
-  const BOSS_LIMIT = 60000;   // 보스 웨이브 60초
+  const BOSS_LIMIT = 300000;  // 보스 웨이브 5분
   let waveStartedAt = Date.now();
   function waveLimit() { return state.wave === 10 ? BOSS_LIMIT : WAVE_LIMIT; }
   function spawnFieldWave() {

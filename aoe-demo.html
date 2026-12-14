@@ -448,7 +448,8 @@ const SKILLS = [
   { name: '드래곤 로어 (드래곤나이트)', fx: 'dragon', markImg: 'fx/drake_dark.png', markSize: 340, markColor: '#a78bfa', targets: 4, color: '#c4b5fd' },
   { name: '애로우 레인 (레인저)', fx: 'arrows', mark: '🏹', markSize: 100, markColor: '#fde68a', targets: 4, color: '#fde68a' },
   { name: '메소 익스플로전 (시프마스터)', fx: 'shock', mark: '💰', markSize: 104, markColor: '#fbbf24', targets: 4, color: '#a5f3fc' },
-  { name: '닌자 스톰 (나이트로드)', fx: 'wind', mark: '🌀', markSize: 106, markColor: '#6ee7b7', targets: 6, color: '#a7f3d0' }
+  { name: '닌자 스톰 (나이트로드)', fx: 'wind', mark: '🌀', markSize: 106, markColor: '#6ee7b7', targets: 6, color: '#a7f3d0' },
+  { name: '에어 스트라이크 (캡틴)', fx: 'arrows', mark: '🚢', markSize: 112, markColor: '#93c5fd', targets: 6, color: '#bfdbfe' }
 ];
 
 const bar = document.getElementById('bar');
@@ -489,7 +490,7 @@ window.__CAPTURE = !!ONLY;
 
 if (ONLY) {
   const map = { fire: SKILLS[0], ice: SKILLS[2], thunder: SKILLS[4], holy: SKILLS[5],
-    dragon: SKILLS[8], arrows: SKILLS[9], shock: SKILLS[10], slash: SKILLS[7], wind: SKILLS[11] };
+    dragon: SKILLS[8], arrows: SKILLS[9], shock: SKILLS[10], slash: SKILLS[7], wind: SKILLS[11], ship: SKILLS[12] };
   setTimeout(() => {
     cast(map[ONLY] || SKILLS[0]);
     if (FRAME !== null) {

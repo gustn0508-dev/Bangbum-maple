@@ -3868,12 +3868,56 @@
     }).join('');
   }
 
-  let arenaLocal = { atk: false, lastHp: null };
+  let arenaLocal = { atk: false, fxSeq: 0, fxAt: 0, lastSeen: {} };
+
+  function arenaMark() {
+    const j = (JOB_LIST || []).find(v => v.id === state.jobId) || {};
+    return j.mark || '⚡';
+  }
+
+  function arenaSkillName() {
+    try {
+      const j = JOB_LIST.find(v => v.id === state.jobId) || {};
+      const sk = (AOE_SIG && AOE_SIG[state.jobId]) || {};
+      return sk.name || j.aoe || '광역기';
+    } catch (e) { return '광역기'; }
+  }
+
+  function arenaCastFx(nick, mark, color, mine) {
+    const host = document.getElementById('arenaPlayers');
+    if (!host) return;
+    const card = host.querySelector('.arena-hero[data-nick="' + esc(nick) + '"]');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.textContent = mark;
+    el.style.cssText = 'position:fixed;left:' + (r.left + r.width / 2) + 'px;top:' + (r.top - 6) + 'px;transform:translate(-50%,-100%);' +
+      'font-size:30px;font-weight:900;color:' + (color || '#fde68a') + ';text-shadow:0 0 16px currentColor;pointer-events:none;z-index:10000;' +
+      (mine ? '' : 'opacity:.92;');
+    document.body.appendChild(el);
+    const a = el.animate([{ opacity: 0, transform: 'translate(-50%,-60%) scale(.5)' },
+                          { opacity: 1, transform: 'translate(-50%,-130%) scale(1.25)', offset: 0.35 },
+                          { opacity: 0, transform: 'translate(-50%,-200%) scale(1)' }], { duration: 900 });
+    a.onfinish = () => el.remove();
+    // 화면 흔들림
+    const boss = document.getElementById('arenaBoss');
+    if (boss) {
+      boss.animate([{ transform: 'translate(-50%,-50%) scale(1)' },
+                    { transform: 'translate(-50%,-50%) scale(1.12) rotate(-3deg)' },
+                    { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 260 });
+    }
+  }
 
   function arenaTick() {
     const box = document.getElementById('arenaBoss');
     if (!box) return;
     arenaLocal.atk = Math.floor(Date.now() / 400) % 2 === 0;
+    // 5초마다 광역기 시전
+    if (Date.now() - arenaLocal.fxAt > 5000) {
+      arenaLocal.fxAt = Date.now();
+      arenaLocal.fxSeq += 1;
+      arenaCastFx(state.nick || '나', arenaMark(), '#fde68a', true);
+    }
     box.style.transform = 'translate(-50%,-50%) scale(' + (arenaLocal.atk ? 1.04 : 1) + ')';
     const me = document.querySelector('.arena-hero[data-nick="' + esc(state.nick || '나') + '"]');
     if (me) me.style.transform = arenaLocal.atk ? 'translateY(-10px) scale(1.08)' : '';
@@ -3885,7 +3929,7 @@
     const b = COOP_BOSSES.find(v => v.id === room.boss);
     const r = await callCloud('v2_coop_sync', {
       p_code: room.code, p_nick: state.nick || '나',
-      p_state: { atk: arenaLocal.atk, t: Date.now() },
+      p_state: { atk: arenaLocal.atk, t: Date.now(), fx: arenaLocal.fxSeq, mark: arenaMark() },
       p_dmg: coopMyDps(),
       p_phase_hp: b.phases.map(p => p.hp)
     });
@@ -3899,7 +3943,18 @@
     if (nameEl) nameEl.textContent = b.name + ' · ' + (ph + 1) + '페이즈 ' + b.phases[ph].name;
     if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * r.hp / b.phases[ph].hp)) + '%';
     if (txt) txt.textContent = '남은 HP ' + Math.max(0, r.hp).toLocaleString() + ' · 경과 ' + (r.elapsed || 0) + '초 / ' + b.limit + '초';
-    if (pl) pl.innerHTML = arenaPlayersHtml(r.states, b);
+    if (pl) {
+      const nick = state.nick || '나';
+      Object.keys(r.states || {}).forEach(n => {
+        if (n === nick) return;
+        const st = r.states[n] || {};
+        if (st.fx && arenaLocal.lastSeen[n] !== st.fx) {
+          if (arenaLocal.lastSeen[n] != null) arenaCastFx(n, st.mark || '⚡', '#93c5fd', false);
+          arenaLocal.lastSeen[n] = st.fx;
+        }
+      });
+      pl.innerHTML = arenaPlayersHtml(r.states, b);
+    }
     if (r.phase >= 2 && r.hp <= 0) {
       closeArena();
       state.coopRewarded = state.coopRewarded || {};

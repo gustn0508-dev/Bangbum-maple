@@ -2424,10 +2424,13 @@
     });
     const wc = (wp && wp.wconst) ? wp.wconst : 4;
     const lvK = 1 + (state.lv || 1) / 300;   // 레벨 성장 계수 (Lv200 = 1.67배)
-    const sgMax = Math.round((cs.main * wc + cs.sub) * weaponAtk / 100 * lvK);
+    // 마법사는 마력에 비례 — 장비 공격력 합 대신 실제 마력(표시값)을 쓴다
+    const isMage = ((curJob() || {}).cls === 'mage');
+    const atkForSg = isMage ? Math.max(1, Math.round(atk)) : weaponAtk;
+    const sgMax = Math.round((cs.main * wc + cs.sub) * atkForSg / 100 * lvK);
     const sgMin = Math.round(sgMax * 0.9);
     return { atk: Math.round(atk), def, hpMax, power: Math.round((atk + def * 0.5) * wp.mult),
-             sgMax, sgMin, weaponAtk, wp, cs };
+             sgMax, sgMin, weaponAtk, atkForSg, wp, cs };
   }
 
   // 테스트용 전체 해금: 주소에 ?unlock=1 을 붙이면 이 브라우저 저장에만 적용된다

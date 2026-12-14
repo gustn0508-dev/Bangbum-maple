@@ -1422,7 +1422,8 @@
     // 쿨이 돌아왔고 사거리 안에 2마리 이상 있으면 광역기를 자동으로 쓴다
     if (Date.now() >= aoeReadyAt && aoeSpec()) {
       const near = fieldMobs.filter(m => m.hp > 0 && Math.hypot(m.x - heroPos.x, (m.y - heroPos.y) * 1.7) <= AOE_RANGE);
-      if (near.length >= 2) castAoe();
+      // 보스 웨이브(10웨이브)는 한 마리여도 광역기를 쓴다 (1.5배 집중)
+      if (near.length >= 2 || (state.wave === 10 && near.length >= 1)) castAoe();
     }
 
     if (dist > ATTACK_RANGE) {

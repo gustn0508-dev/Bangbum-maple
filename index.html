@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141055';
+  var APP_VER = '202612141200';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -4831,6 +4831,39 @@
     }
   })();
 
+  // 업횟 초과(인벤토리 버그 악용) 장비 전량 회수 (1회성)
+  (function wipeOverSlottedGearOnce() {
+    if (localStorage.getItem('maple_over_slot_wipe_1214_v1')) return;
+    function isOverSlotted(g) {
+      if (!g || !g.eqKey || !EQUIPS[g.eqKey]) return false;
+      const meta = EQUIPS[g.eqKey];
+      const maxAllow = (meta.slots || 0) + (meta.presetUsed || 0) + (g.whiteUsed || 0) + 1;
+      return (g.used || 0) > maxAllow;
+    }
+    let wiped = 0;
+    if (Array.isArray(avatarPresets)) {
+      let pChanged = false;
+      avatarPresets.forEach(p => {
+        if (!p || !p.gear) return;
+        Object.keys(p.gear).forEach(sl => {
+          if (isOverSlotted(p.gear[sl])) {
+            delete p.gear[sl];
+            pChanged = true;
+            wiped++;
+          }
+        });
+      });
+      if (pChanged) localStorage.setItem(KEY_AVATAR_PRESETS, JSON.stringify(avatarPresets));
+    }
+    const nextInv = gearInventory.filter(x => !isOverSlotted(x));
+    if (nextInv.length !== gearInventory.length) {
+      wiped += (gearInventory.length - nextInv.length);
+      gearInventory = nextInv;
+      localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
+    }
+    localStorage.setItem('maple_over_slot_wipe_1214_v1', '1');
+  })();
+
   function saveGearToInventory(snap) {
     if (!snap) return null;
     if (snap.invId && gearInventory.some(x => x.invId === snap.invId)) return snap;
@@ -4893,7 +4926,7 @@
         if (keyCmp !== 0) return keyCmp;
         return ((b.bonusSum || 0) + (b.success || 0)) - ((a.bonusSum || 0) + (a.success || 0));
       });
-      localStorage.setItem(KEY_GEAR_INV, JSON.stringify(gearInventory));
+      localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
       renderInventoryGrid();
     });
   }
@@ -4944,7 +4977,9 @@
             ? '<button type="button" class="btn-secondary" disabled style="flex:1;padding:5px 6px;font-size:11px;opacity:0.55;">직업 불일치</button>'
             : '<button type="button" class="btn-primary" data-invequip="' + idx + '" style="flex:1;padding:5px 6px;font-size:11px;">장착</button>'));
       const eqMetaInv = EQUIPS[item.eqKey];
-      const leftSlotsInv = eqMetaInv ? Math.max(0, (eqMetaInv.slots || 0) - (item.used || 0)) : 0;
+      const leftSlotsInv = eqMetaInv
+        ? (typeof item.slots === 'number' ? Math.max(0, item.slots) : Math.max(0, (eqMetaInv.slots || 0) + (item.whiteUsed || 0) - (item.used || 0)))
+        : 0;
       const scrollResumeBtn = (!isOther && leftSlotsInv > 0)
         ? '<button type="button" class="btn-secondary" data-invscroll="' + idx + '" style="padding:5px 7px;font-size:11px;color:#fde68a;border-color:rgba(245,185,53,0.45);">📜 ' + leftSlotsInv + '업</button>'
         : '';
@@ -4974,7 +5009,9 @@
         const snap = gearInventory[idx];
         if (!snap || !EQUIPS[snap.eqKey]) return;
         const eqMeta = EQUIPS[snap.eqKey];
-        const leftN = Math.max(0, (eqMeta.slots || 0) - (snap.used || 0));
+        const leftN = typeof snap.slots === 'number'
+          ? Math.max(0, snap.slots)
+          : Math.max(0, (eqMeta.slots || 0) + (snap.whiteUsed || 0) - (snap.used || 0));
         if (leftN <= 0) return;
         curEqKey = snap.eqKey;
         curItem = createFreshItem(snap.eqKey);
@@ -4990,15 +5027,23 @@
         curItem.used = snap.used || 0;
         curItem.success = snap.success || 0;
         curItem.failed = Math.max(0, curItem.used - curItem.success);
+        curItem.whiteUsed = snap.whiteUsed || 0;
         curItem.icogUsed = snap.icogUsed || 0;
-        const curPresetGear = (avatarPresets[activePresetIdx] && avatarPresets[activePresetIdx].gear) || {};
-        Object.keys(curPresetGear).forEach(sl => {
-          if (curPresetGear[sl] && snap.invId && curPresetGear[sl].invId === snap.invId) {
-            delete curPresetGear[sl];
-            if (equippedGear && equippedGear[sl] && equippedGear[sl].invId === snap.invId) delete equippedGear[sl];
+        curItem.slots = leftN;
+        if (snap.invId) {
+          avatarPresets.forEach(p => {
+            if (!p || !p.gear) return;
+            Object.keys(p.gear).forEach(sl => {
+              if (p.gear[sl] && p.gear[sl].invId === snap.invId) delete p.gear[sl];
+            });
+          });
+          if (equippedGear) {
+            Object.keys(equippedGear).forEach(sl => {
+              if (equippedGear[sl] && equippedGear[sl].invId === snap.invId) delete equippedGear[sl];
+            });
           }
-        });
-        savePresetGear();
+        }
+        savePresets();
         gearInventory.splice(idx, 1);
         localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
         renderAvatarGearTab();
@@ -5060,6 +5105,11 @@
                 if (p.gear[sl] && p.gear[sl].invId === removed.invId) delete p.gear[sl];
               });
             });
+            if (equippedGear) {
+              Object.keys(equippedGear).forEach(sl => {
+                if (equippedGear[sl] && equippedGear[sl].invId === removed.invId) delete equippedGear[sl];
+              });
+            }
           }
           gearInventory.splice(idx, 1);
           localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
@@ -5425,7 +5475,10 @@
       img: t.img,
       bonusSum: totalBonusSum(),
       used: curItem.used,
+      success: curItem.success || 0,
+      whiteUsed: curItem.whiteUsed || 0,
       icogUsed: curItem.icogUsed || 0,
+      slots: curItem.slots,
       stats: stats,
       fixedLines: Array.isArray(t.fixedLines) ? t.fixedLines.slice() : []
     };

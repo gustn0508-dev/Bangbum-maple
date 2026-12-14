@@ -2108,7 +2108,8 @@
     sh_broken:  { name: '부러진 견장',      grade: '10제', kind: 'acc', slots: 3, allStat: 1, def: 2,  img: 'items/shoulder_broken.png' },
     sh_shuriken:{ name: '수리검 견장',      grade: '30제', kind: 'acc', slots: 3, allStat: 2, def: 5,  img: 'items/shoulder_shuriken.png' },
     sh_blacktiger:{ name: '흑호 견장',      grade: '70제', kind: 'acc', slots: 3, allStat: 4, def: 9,  img: 'items/shoulder_black_tiger.png' },
-    sh_zakum:   { name: '자쿰의 견장',      grade: '110제', kind: 'acc', slots: 3, allStat: 7, def: 14, img: 'items/shoulder_zakum.png' },
+    sh_zakum:   { name: '자쿰의 견장',      grade: '70제', kind: 'acc', bossSlot: 'shoulder', slots: 3, allStat: 6, def: 12, img: 'items/shoulder_zakum.png' },
+    cz_shoulder:{ name: '카오스 자쿰의 견장', grade: '110제', kind: 'acc', bossSlot: 'shoulder', slots: 3, allStat: 9, def: 18, img: 'boss_items/czakum_shoulder.png', chaos: true },
     w_sword1_초보자: { name: '초보자 검', grade: '10제', kind: 'weapon', slots: 7, atk: 5, icon: 'items/beginner_1302077.png' },
     w_spear_초보자: { name: '초보자 창', grade: '10제', kind: 'weapon', slots: 7, atk: 5, icon: 'weapons/warrior/spear/1432000.png' },
     w_staff_초보자: { name: '초보자 스태프', grade: '10제', kind: 'weapon', slots: 7, atk: 5, icon: 'weapons/mage/staff/1382000.png' },
@@ -2409,6 +2410,7 @@
   };
 
   const CARD_DB = {
+    card_cz_shoulder:{ name: '카오스 자쿰의 견장 해금카드', target: 'cz_shoulder', desc: '카오스 자쿰 처치 시 35% 확률 · 카오스 자쿰의 견장을 연다' },
     card_zk_helmet: { name: '자쿰의 투구 해금카드', target: 'zk_helmet', desc: '협동보스 자쿰 처치 시 35% 확률 · 자쿰의 투구를 연다' },
     card_zk_neck:   { name: '자쿰의 목걸이 해금카드', target: 'zk_neck', desc: '협동보스 자쿰 처치 시 35% 확률 · 자쿰의 목걸이를 연다' },
     card_zk_cape:   { name: '자쿰의 망토 해금카드', target: 'zk_cape', desc: '협동보스 자쿰 처치 시 35% 확률 · 자쿰의 망토를 연다' },
@@ -2702,10 +2704,9 @@
     { id: 'eye_bean', name: '검은콩 눈장식', price: 1200, desc: '올스텟 +4 · 방어 10 · 업횟 3 · 70제', icon: '👁️', img: 'items/eye_blackbean.png', reqLv: 70, max: 1, slotKeys: ['eye'] },
     { id: 'eye_pap', name: '파풀라투스 눈장식', price: 3500, desc: '올스텟 +7 · 방어 16 · 업횟 3 · 110제', icon: '👁️', img: 'items/eye_pap.png', reqLv: 110, max: 1, slotKeys: ['eye'] },
     // 🎖️ 견장
-    { id: 'sh_broken', name: '부러진 견장', price: 300, desc: '올스텟 +1 · 방어 2 · 업횟 3 · 10제', icon: '🎖️', img: 'items/shoulder_broken.png', reqLv: 10, max: 1, slotKeys: ['shoulder'] },
     { id: 'sh_shuriken', name: '수리검 견장', price: 700, desc: '올스텟 +2 · 방어 5 · 업횟 3 · 30제', icon: '🎖️', img: 'items/shoulder_shuriken.png', reqLv: 30, max: 1, slotKeys: ['shoulder'] },
     { id: 'sh_blacktiger', name: '흑호 견장', price: 1500, desc: '올스텟 +4 · 방어 9 · 업횟 3 · 70제', icon: '🎖️', img: 'items/shoulder_black_tiger.png', reqLv: 70, max: 1, slotKeys: ['shoulder'] },
-    { id: 'sh_zakum', name: '자쿰의 견장', price: 0, cardOnly: true, desc: '올스텟 +7 · 방어 14 · 업횟 3 · 110제', icon: '🎖️', img: 'items/shoulder_zakum.png', reqLv: 110, max: 1, slotKeys: ['shoulder'] }
+    { id: 'sh_zakum', name: '자쿰의 견장', price: 0, cardOnly: true, desc: '올스텟 +6 · 방어 12 · 업횟 3 · 70제', icon: '🎖️', img: 'items/shoulder_zakum.png', reqLv: 70, max: 1, slotKeys: ['shoulder'] }
   ];
 
   const SCROLL_SHOP = [
@@ -3729,10 +3730,10 @@
   const COOP_BOSSES = [
     { id: 'zakum', name: '자쿰', emoji: '🦁', reqRound: 2, color: '#fbbf24',
       phases: [ { name: '팔', hp: 9000000 }, { name: '몸통', hp: 14000000 }, { name: '머리', hp: 22000000 } ],
-      limit: 180, rewards: ['zk_helmet', 'zk_neck', 'zk_cape', 'zk_belt'] },
+      limit: 180, rewards: ['zk_helmet', 'zk_neck', 'zk_cape', 'zk_belt', 'sh_zakum'] },
     { id: 'czakum', name: '카오스 자쿰', emoji: '👹', reqRound: 2, color: '#c084fc',
       phases: [ { name: '팔', hp: 27000000 }, { name: '몸통', hp: 42000000 }, { name: '머리', hp: 66000000 } ],
-      limit: 240, rewards: ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt'] }
+      limit: 240, rewards: ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt', 'cz_shoulder'] }
   ];
   let coopTimer = null;
 

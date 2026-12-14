@@ -1879,6 +1879,10 @@
   function charStats() {
     const cls = (curJob() || {}).cls || 'mage';
     const base = CLASS_STATS[cls] || CLASS_STATS.mage;
+    // 무기 기준 주스탯이 계열 기본과 다르면 바꿔 쓴다 (예: 해적 → 건슬링거는 DEX)
+    const wp0 = WEAPON_PROFILE[jobWeaponKey()] || null;
+    let mainKey = base.main, subKey = base.sub;
+    if (wp0 && wp0.stat && wp0.stat !== base.main) { mainKey = wp0.stat; subKey = base.main; }
     const lv = Math.max(1, state.lv || 1);
     let bonus = 0, bMain = 0, bSub = 0;   // 장비 올스텟 · 주스탯 · 부스탯
     EQUIP_SLOTS.forEach(sl => {
@@ -1893,7 +1897,7 @@
     });
     const main = 10 + lv * 3 + bonus + bMain;
     const sub = 10 + lv * 1 + bonus + bSub;
-    return { mainKey: base.main, subKey: base.sub, main, sub };
+    return { mainKey, subKey, main, sub };
   }
   function calcStats() {
     let atk = BASE_ATK, def = 0, accAtk = 0, armorDef = 0;

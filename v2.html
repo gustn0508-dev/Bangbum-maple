@@ -4967,8 +4967,65 @@
           { id: 'sg',    label: '⚔️ 스공',     col: 'atk' },
           { id: 'stage', label: '🗺️ 스테이지', col: 'stage' },
           { id: 'dojo',  label: '🥋 무릉',     col: 'dojo' },
-          { id: 'arena', label: '🦁 아레나',   col: 'arena' }
+          { id: 'arena', label: '🦁 아레나',   col: 'arena' },
+          { id: 'craft', label: '🔨 지작',     col: 'craft' }
         ];
+        const CRAFT_CLS = [
+          { id: 'warrior', label: '⚔️ 전사', subs: [['all','전체'],['sword1','한손검'],['spear','창'],['armor','방어구'],['acc','장신구'],['sub','보조무기']] },
+          { id: 'mage',    label: '🔮 마법사', subs: [['all','전체'],['staff','스태프'],['wand','완드'],['armor','방어구'],['acc','장신구'],['sub','보조무기']] },
+          { id: 'archer',  label: '🏹 궁수', subs: [['all','전체'],['bow','활'],['xbow','석궁'],['armor','방어구'],['acc','장신구'],['sub','보조무기']] },
+          { id: 'thief',   label: '🗡️ 도적', subs: [['all','전체'],['claw','아대'],['dagger','단검'],['armor','방어구'],['acc','장신구'],['sub','보조무기']] },
+          { id: 'pirate',  label: '⚓ 해적', subs: [['all','전체'],['knuckle','너클'],['gun','총'],['armor','방어구'],['acc','장신구'],['sub','보조무기']] }
+        ];
+        const WKEY_CLS = { sword1:'warrior', sword2:'warrior', spear:'warrior', staff:'mage', wand:'mage', bow:'archer', xbow:'archer', claw:'thief', dagger:'thief', knuckle:'pirate', gun:'pirate' };
+        let craftCls = (curJob() || {}).cls || 'warrior';
+        let craftSub = 'all';
+        window.setCraftFilter = function (c, s) { craftCls = c; if (s) craftSub = s; else craftSub = 'all'; renderRankTab('craft'); };
+        function classifyCraftItem(id) {
+          const it = ITEM_DB[id]; if (!it) return null;
+          if (it.kind === 'weapon') {
+            const m = id.match(/^w_([a-z0-9]+)_/);
+            const wk = m ? m[1] : 'sword1';
+            return { cls: WKEY_CLS[wk] || 'warrior', sub: wk };
+          }
+          const myCls = (curJob() || {}).cls || 'warrior';
+          if (it.kind === 'armor') return { cls: (it.cls && it.cls !== 'all') ? it.cls : myCls, sub: 'armor' };
+          if (it.kind === 'sub') return { cls: myCls, sub: 'sub' };
+          return { cls: myCls, sub: 'acc' };
+        }
+        function buildMyCraftBest() {
+          const ids = new Set(Object.keys(bagMap()).filter(k => bagMap()[k]));
+          Object.values(state.equip || {}).forEach(id => { if (id && id !== 'none') ids.add(id); });
+          const best = {};
+          ids.forEach(id => {
+            const it = ITEM_DB[id]; if (!it || id === 'none') return;
+            const b = itemBonusRaw(id);
+            const up = itemUp(id);
+            const sc = (b.atk || 0) * 3 + (b.matk || 0) * 3 + (b.all || 0) * 4 + (b.main || 0) * 2 + (b.sub || 0) + up * 2 + (it.atk || 0) + (it.allStat || 0) * 2;
+            if (sc <= 0 && up <= 0) return;
+            const cl = classifyCraftItem(id); if (!cl) return;
+            const key = cl.cls + '|' + cl.sub;
+            const parts = [];
+            const totAtk = (it.atk || 0) + (b.atk || 0);
+            const totMatk = (it.matk || 0) + (b.matk || 0);
+            const totAll = (it.allStat || 0) + (b.all || 0);
+            if (totAtk) parts.push('공+' + totAtk);
+            if (totMatk) parts.push('마+' + totMatk);
+            if (totAll) parts.push('올+' + totAll);
+            if (b.main) parts.push('주+' + b.main);
+            if (b.sub) parts.push('부+' + b.sub);
+            if (up) parts.push('+' + up + '작');
+            if (!best[key] || sc > best[key].score) {
+              best[key] = {
+                nick: state.nick || '야동', cls: cl.cls, sub_key: cl.sub,
+                item_id: id, item_name: it.name || id, item_img: it.icon || it.img || '',
+                name_color: nameColor(id), score: sc, stat_text: parts.join(' · ') || '기본',
+                updated_at: new Date().toISOString()
+              };
+            }
+          });
+          return Object.values(best);
+        }
         window.renderRankTab = async function (tab) {
           const body = document.getElementById('menuModalBody');
           const bar = '<div style="display:flex;gap:6px;margin-bottom:12px;">' +
@@ -4998,6 +5055,46 @@
               updated_at: new Date().toISOString()
             }, { onConflict: 'nick' });
           } catch (e) { /* 저장 실패해도 목록은 보여준다 */ }
+
+          if (tab === 'craft') {
+            try {
+              const mine = buildMyCraftBest();
+              if (mine.length) await sb.from('maple_v2_craft_ranks').upsert(mine, { onConflict: 'nick,cls,sub_key' });
+            } catch (_) {}
+            const clsObj = CRAFT_CLS.find(c => c.id === craftCls) || CRAFT_CLS[0];
+            const clsBar = '<div style="display:flex;gap:4px;margin-bottom:8px;">' +
+              CRAFT_CLS.map(c =>
+                '<button type="button" onclick="setCraftFilter(\'' + c.id + '\')" style="flex:1;padding:7px 2px;border-radius:8px;border:1px solid ' +
+                (craftCls === c.id ? '#38bdf8' : 'rgba(148,163,184,0.25)') + ';background:' +
+                (craftCls === c.id ? 'rgba(56,189,248,0.16)' : 'transparent') + ';color:' +
+                (craftCls === c.id ? '#bae6fd' : '#94a3b8') + ';font-weight:800;font-size:11px;cursor:pointer;">' + c.label + '</button>'
+              ).join('') + '</div>';
+            const subBar = '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;">' +
+              clsObj.subs.map(s =>
+                '<button type="button" onclick="setCraftFilter(\'' + craftCls + '\',\'' + s[0] + '\')" style="padding:5px 9px;border-radius:7px;border:1px solid ' +
+                (craftSub === s[0] ? '#fbbf24' : 'rgba(148,163,184,0.25)') + ';background:' +
+                (craftSub === s[0] ? 'rgba(251,191,36,0.15)' : 'transparent') + ';color:' +
+                (craftSub === s[0] ? '#fde68a' : '#94a3b8') + ';font-weight:800;font-size:11px;cursor:pointer;">' + s[1] + '</button>'
+              ).join('') + '</div>';
+            let q = sb.from('maple_v2_craft_ranks').select('nick,cls,sub_key,item_id,item_name,item_img,name_color,score,stat_text').eq('cls', craftCls);
+            if (craftSub !== 'all') q = q.eq('sub_key', craftSub);
+            const { data, error } = await q.order('score', { ascending: false }).limit(20);
+            if (error) {
+              body.innerHTML = bar + clsBar + subBar + '<div style="font-size:12px;color:#f87171;">지작 랭킹을 불러오지 못했어요 — Supabase에서 <code>sql/v2_craft_ranks.sql</code> 실행이 필요해요.</div>';
+              return;
+            }
+            body.innerHTML = bar + clsBar + subBar + ((data || []).map((r, i) =>
+              '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12px;">' +
+                '<span style="min-width:22px;">' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + '</span>' +
+                (r.item_img ? '<img src="' + esc(r.item_img) + '" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;">' : '') +
+                '<div style="flex:1;min-width:0;">' +
+                  '<div style="font-weight:900;color:' + esc(r.name_color || '#e2e8f0') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(r.item_name) + '</div>' +
+                  '<div style="font-size:11px;color:#94a3b8;">' + esc(r.stat_text) + ' · <b>' + esc(r.nick) + '</b></div>' +
+                '</div>' +
+                '<span style="color:#fde68a;font-weight:900;">' + (r.score || 0) + '점</span>' +
+              '</div>').join('') || '<div style="font-size:12px;color:#94a3b8;">아직 등록된 지작 장비가 없어요.</div>');
+            return;
+          }
 
           if (tab === 'arena') {
             const { data, error } = await sb.from('maple_v2_ranks')

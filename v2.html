@@ -2084,6 +2084,10 @@
     ear_altair:  { name: '알타이르 귀걸이', grade: '90제', kind: 'acc', slots: 3, allStat: 3, def: 10, img: 'items/altair_ear.png' },
     face_ice:    { name: '얼음 얼굴장식', grade: '70제', kind: 'acc', slots: 3, allStat: 2, def: 6, img: 'items/face_ice.png' },
     eye_bean:    { name: '검은콩 눈장식', grade: '70제', kind: 'acc', slots: 3, allStat: 2, def: 6, img: 'items/eye_blackbean.png' },
+    zakum_neck:  { name: '자쿰의 목걸이', grade: '110제', kind: 'acc', slots: 3, allStat: 6, def: 12, pAtk: 3, pCrit: 5, pIgnore: 5, img: 'items/htp.png' },
+    zakum_ring:  { name: '자쿰의 반지', grade: '110제', kind: 'acc', slots: 2, allStat: 5, pMatk: 3, pCritDmg: 10, img: 'rings/alchemy.png' },
+    czakum_shoulder: { name: '카오스 자쿰의 견장', grade: '150제', kind: 'acc', slots: 3, allStat: 12, def: 20, pAtk: 6, pMatk: 6, pCrit: 8, pCritDmg: 12, pIgnore: 8, img: 'items/shoulder_zakum.png' },
+    czakum_neck: { name: '카오스 자쿰의 목걸이', grade: '150제', kind: 'acc', slots: 3, allStat: 12, def: 16, pCrit: 8, pCritDmg: 15, pBoss: 10, img: 'items/chtp.png' },
     alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1, img: 'rings/alchemy.png' },
     star2:      { name: '빛나는 별의 반지 2캐럿', grade: '70제', kind: 'acc', slots: 1, allStat: 3, img: 'rings/star2.png' },
     moon3:      { name: '달의 돌 반지 3캐럿', grade: '타임리스', kind: 'acc', slots: 1, allStat: 6, img: 'rings/moon3.png' },
@@ -2317,6 +2321,17 @@
     const sub = 10 + lv * 1 + bonus + bSub + apSub + Math.floor(other / 4);
     return { mainKey, subKey, main, sub, ap: state.ap || 0 };
   }
+  function equipPct() {
+    const out = { atk: 0, matk: 0, crit: 0, critDmg: 0, ignore: 0, boss: 0 };
+    EQUIP_SLOTS.forEach(sl => {
+      if (!isSlotUnlocked(sl)) return;
+      const it = ITEM_DB[eqItemId(sl.key)];
+      if (!it) return;
+      ['atk','matk','crit','critDmg','ignore','boss'].forEach(k => { out[k] += (it['p' + k.charAt(0).toUpperCase() + k.slice(1)] || 0); });
+    });
+    return out;
+  }
+
   function calcStats() {
     let atk = BASE_ATK, def = 0, accAtk = 0, armorDef = 0;
     EQUIP_SLOTS.forEach(s => {
@@ -3345,12 +3360,13 @@
 
   function rollDamage(raw, forceNoCrit, isBoss) {
     if (Math.random() > hitRate()) return { dmg: 0, crit: false, miss: true };
-    const def = effMobDefPct();
-    const vs = isBoss ? coinUpPct('bossDmg') : coinUpPct('mobDmg');
-    let d = raw * diffAtkBuff() * (1 + vs / 100) * (1 - def / 100);
-    const critChance = 5 + coinUpPct('crit');
+    const pct = equipPct();
+    const def = Math.max(0, effMobDefPct() - pct.ignore);
+    const vs = isBoss ? coinUpPct('bossDmg') + pct.boss : coinUpPct('mobDmg');
+    let d = raw * diffAtkBuff() * (1 + (pct.atk + pct.matk) / 100) * (1 + vs / 100) * (1 - def / 100);
+    const critChance = 5 + coinUpPct('crit') + pct.crit;
     const isCrit = !forceNoCrit && Math.random() * 100 < critChance;
-    if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100);
+    if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100 + pct.critDmg / 100);
     return { dmg: Math.max(1, Math.round(d)), crit: isCrit };
   }
 
@@ -3675,6 +3691,96 @@
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);   // 선택하면 바로 사냥 시작
     notifyStageEntry(state.stage, true);
     showToast('👑 ' + curJob().name + ' 선택 완료! 사냥을 시작합니다');
+  }
+
+
+  // ── 협동보스 (자쿰 · 카오스 자쿰) ──
+  const COOP_BOSSES = [
+    { id: 'zakum', name: '자쿰', emoji: '🦁', reqRound: 2, color: '#fbbf24',
+      phases: [ { name: '팔', hp: 9000000 }, { name: '몸통', hp: 14000000 }, { name: '머리', hp: 22000000 } ],
+      limit: 180, rewards: ['zakum_neck', 'zakum_ring', 'sh_zakum'] },
+    { id: 'czakum', name: '카오스 자쿰', emoji: '👹', reqRound: 2, color: '#c084fc',
+      phases: [ { name: '팔', hp: 26000000 }, { name: '몸통', hp: 42000000 }, { name: '머리', hp: 68000000 } ],
+      limit: 240, rewards: ['czakum_shoulder', 'czakum_neck'] }
+  ];
+  let coopTimer = null;
+
+  function coopUnlocked() { return (state.maxRound || 0) >= 2; }
+
+  function renderCoopBoss() {
+    const bodyEl = document.getElementById('menuModalBody');
+    if (!coopUnlocked()) {
+      bodyEl.innerHTML = '<div style="padding:16px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);">' +
+        '<div style="font-weight:900;font-size:14px;color:#fde68a;margin-bottom:6px;">🔒 하드 난이도부터 도전 가능</div>' +
+        '<div style="font-size:12px;color:#cbd5e1;line-height:1.6;">이지 Stage 10 → 노말 Stage 10 → 하드에 입장하면 열려요.<br>자쿰은 3페이즈(팔 · 몸통 · 머리)로 이어지고, 각 페이즈 제한시간이 있어요.</div>' +
+      '</div>';
+      return;
+    }
+    const done = state.coopCleared || {};
+    bodyEl.innerHTML = COOP_BOSSES.map(b => {
+      const c = done[b.id] || 0;
+      return '<div style="padding:14px;border-radius:14px;border:1px solid ' + b.color + '55;background:rgba(15,23,42,0.78);margin-bottom:10px;">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
+          '<div style="font-size:22px;">' + b.emoji + '</div>' +
+          '<div style="font-weight:900;font-size:14px;color:' + b.color + ';">' + b.name + '</div>' +
+          '<div style="font-size:10.5px;color:#94a3b8;">클리어 ' + c + '회</div></div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + (p.hp/10000).toFixed(0) + '만').join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 보상 ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
+        '<button type="button" onclick="startCoop(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">⚔️ 도전하기</button>' +
+      '</div>';
+    }).join('') + '<div id="coopFight"></div>';
+  }
+
+  function startCoop(id) {
+    const b = COOP_BOSSES.find(v => v.id === id);
+    const box = document.getElementById('coopFight');
+    if (!b || !box) return;
+    const st = calcStats();
+    const pct = equipPct();
+    const critAvg = 1 + (5 + coinUpPct('crit') + pct.crit) / 100 * (0.5 + coinUpPct('critDmg')/100 + pct.critDmg/100);
+    const dps = calcAtk() * diffAtkBuff() * 2.9 * hitRate() * critAvg * (1 + (pct.atk + pct.matk)/100);
+    let phase = 0, t0 = Date.now(), hp = b.phases[0].hp;
+    box.innerHTML = '<div style="padding:13px;border-radius:14px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);">' +
+      '<div id="coopTitle" style="font-weight:900;font-size:13px;color:#fde68a;"></div>' +
+      '<div style="height:14px;border-radius:99px;background:#0f172a;border:1px solid #334155;overflow:hidden;margin:8px 0;">' +
+        '<div id="coopBar" style="height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f87171);"></div></div>' +
+      '<div id="coopInfo" style="font-size:11.5px;color:#cbd5e1;"></div></div>';
+    if (coopTimer) clearInterval(coopTimer);
+    coopTimer = setInterval(() => {
+      const el = document.getElementById('coopFight');
+      const title = document.getElementById('coopTitle');
+      const bar = document.getElementById('coopBar');
+      const info = document.getElementById('coopInfo');
+      if (!title || !bar || !info) { clearInterval(coopTimer); return; }
+      const elSec = (Date.now() - t0) / 1000;
+      hp -= dps * 0.2;
+      const left = Math.max(0, Math.min(1, hp / b.phases[phase].hp));
+      title.textContent = b.name + ' · ' + (phase + 1) + '페이즈 ' + b.phases[phase].name;
+      bar.style.width = (100 * left) + '%';
+      bar.style.background = left > 0.5 ? 'linear-gradient(90deg,#22c55e,#86efac)' : left > 0.2 ? 'linear-gradient(90deg,#f59e0b,#fde68a)' : 'linear-gradient(90deg,#dc2626,#f87171)';
+      info.textContent = '남은 HP ' + Math.max(0, Math.round(hp)).toLocaleString() + ' · 경과 ' + elSec.toFixed(1) + '초 / ' + b.limit + '초';
+      if (hp <= 0) {
+        phase++;
+        if (phase >= b.phases.length) { clearInterval(coopTimer); coopTimer = null; finishCoop(b); return; }
+        hp = b.phases[phase].hp; t0 = Date.now();
+      } else if (elSec > b.limit) {
+        clearInterval(coopTimer); coopTimer = null;
+        if (el) el.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(248,113,113,0.5);background:rgba(248,113,113,0.1);font-weight:900;color:#f87171;">⏰ 시간 초과 — ' + (phase + 1) + '페이즈 ' + b.phases[phase].name + '에서 실패</div>';
+      }
+    }, 200);
+  }
+
+  function finishCoop(b) {
+    state.coopCleared = state.coopCleared || {};
+    state.coopCleared[b.id] = (state.coopCleared[b.id] || 0) + 1;
+    const got = b.rewards.filter(id => ITEM_DB[id]);
+    got.forEach(id => { bagMap()[id] = true; setPermaUnlock && setPermaUnlock(id); });
+    state.coins = (state.coins || 0) + 3000;
+    saveState();
+    const el = document.getElementById('coopFight');
+    if (el) el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
+      '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🏆 ' + b.name + ' 클리어!</div>' +
+      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상: ' + got.map(id => ITEM_DB[id].name).join(', ') + ' · 🪙 3,000</div></div>';
+    renderCoopBoss();
   }
 
   function notifyStageEntry(stageId, force) {
@@ -4171,11 +4277,12 @@
           gear: ['🛡️ 내 장비', '장비·강화 시스템은 다음 업데이트에서 연결됩니다.'],
           event: ['🎪 떡잎마을 길드 이벤트', '운영자 핫타임 · 럭키 보물상자 이벤트 탭입니다.'],
           dojo: ['🥋 무릉도장 (허수아비)', '15초 허수아비 DPS 측정 및 무릉 상점(놀긍혼) 탭입니다.'],
-          coop: ['🦁 협동보스', '길드원들과 함께 공략하는 반레온 협동 레이드 탭입니다.'],
+          coop: ['🦁 협동보스', ''],
           preset: ['💾 프리셋 불러오기', '저장된 장비·직업 프리셋 전환 탭입니다.']
         };
         titleEl.textContent = map[m][0];
         bodyEl.innerHTML = map[m][1];
+        if (m === 'coop') renderCoopBoss();
       }
       document.getElementById('menuModal').classList.add('open');
     });

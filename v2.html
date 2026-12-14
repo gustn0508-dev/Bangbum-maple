@@ -888,8 +888,7 @@
       document.getElementById('hudKillText').textContent = '👑 ' + STAGES[state.stage - 1].boss + ' HP ' + pct + '%';
       document.getElementById('hudKillBar').style.width = (100 - pct) + '%';
     } else {
-      const aliveCount = aliveMobs().length;
-      document.getElementById('hudKillText').textContent = '처치: ' + state.kills + ' / 20 · 남은 ' + aliveCount;
+      document.getElementById('hudKillText').textContent = '처치: ' + state.kills + ' / 20';
       document.getElementById('hudKillBar').style.width = Math.min(100, (state.kills / goal) * 100) + '%';
     }
 

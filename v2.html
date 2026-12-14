@@ -2592,7 +2592,12 @@
             '<div style="display:flex;align-items:center;gap:7px;">' +
               '<img src="' + (fs.icon || '') + '" alt="" style="width:26px;height:26px;image-rendering:pixelated;">' +
               '<div style="font-weight:900;font-size:11.5px;line-height:1.25;">' + fs.name + '</div></div>' +
-            '<div style="font-size:10.5px;color:#94a3b8;line-height:1.35;min-height:26px;">' + fs.desc.replace('공격력(마력)', ((curJob() || {}).cls === 'mage' ? '마력' : '공격력')) + '</div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;line-height:1.35;min-height:26px;">' + (function () {
+              const isMage = (curJob() || {}).cls === 'mage';
+              const cs = charStats();
+              return fs.desc.replace('공격력(마력)', isMage ? '마력' : '공격력')
+                .replace(/주스텟|주스탯/g, cs.mainKey).replace(/부스텟|부스탯/g, cs.subKey);
+            })() + '</div>' +
             '<button type="button" onclick="applyFreeScroll(\'' + id + '\',\'' + fs.id + '\')" style="width:100%;padding:8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
             (can ? 'background:#38bdf8;color:#082f49;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button></div>';
         }).join('') +
@@ -2604,7 +2609,12 @@
             '<div style="display:flex;align-items:center;gap:7px;">' +
               '<img src="' + (sc.iconImg || '') + '" alt="" style="width:26px;height:26px;image-rendering:pixelated;">' +
               '<div style="font-weight:900;font-size:11.5px;line-height:1.25;">' + sc.name + '</div></div>' +
-            '<div style="font-size:10.5px;color:#94a3b8;line-height:1.35;min-height:26px;">' + sc.desc + (onceUsed ? ' · <b style="color:#fbbf24;">이미 사용</b>' : ' · 보유 ' + have + '장') + '</div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;line-height:1.35;min-height:26px;">' + (function () {
+              const isMage = (curJob() || {}).cls === 'mage';
+              const cs = charStats();
+              return sc.desc.replace('공격력(마력)', isMage ? '마력' : '공격력')
+                .replace(/주스텟|주스탯/g, cs.mainKey).replace(/부스텟|부스탯/g, cs.subKey);
+            })() + (onceUsed ? ' · <b style="color:#fbbf24;">이미 사용</b>' : ' · 보유 ' + have + '장') + '</div>' +
             '<button type="button" onclick="applyScroll(\'' + id + '\',\'' + sc.id + '\')" style="width:100%;padding:8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
             (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button></div>';
         }).join('') +

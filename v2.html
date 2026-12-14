@@ -2441,10 +2441,10 @@
     if (!base) return '#e2e8f0';
     const pct = (cur - base) / base * 100;
     if (pct <= 0) return '#e2e8f0';       // 흰색: 기본
-    if (pct < 10) return '#60a5fa';       // 파랑
-    if (pct < 25) return '#a78bfa';       // 보라
-    if (pct < 50) return '#fde047';       // 노랑
-    if (pct < 100) return '#a3e635';      // 연두
+    if (pct < 6) return '#60a5fa';        // 파랑
+    if (pct < 15) return '#a78bfa';       // 보라
+    if (pct < 35) return '#fde047';       // 노랑
+    if (pct < 70) return '#a3e635';       // 연두
     return '#ef4444';                     // 빨강
   }
   function scoreColor(score) { return nameColorScoreFallback(score); }

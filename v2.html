@@ -3539,7 +3539,9 @@
     const el = document.getElementById('jobSelectModal');
     if (el) el.remove();
     updateHud(); spawnFieldWave();
-    showToast('👑 ' + curJob().name + ' 선택 완료!');
+    if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);   // 선택하면 바로 사냥 시작
+    notifyStageEntry(state.stage, true);
+    showToast('👑 ' + curJob().name + ' 선택 완료! 사냥을 시작합니다');
   }
 
   function notifyStageEntry(stageId, force) {

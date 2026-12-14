@@ -1190,7 +1190,7 @@
   // 스테이지별 기준 HP (0회차 · Lv12~120 실측 데미지에 일반몹 5방 맞춤)
   const STAGE_HP = [24000, 40000, 45000, 60000, 65000, 82000, 89000, 96000, 116000, 140000];
   // 보스 HP — 요구 스공 기준 (1스테이지 700 → 10스테이지 10,000), 270초에 잡히는 값
-  const BOSS_HP = [3825000, 5686000, 7899000, 10444000, 13708000, 17642000, 22207000, 45618000, 55184000, 65000000];
+  const BOSS_HP = [1275000, 2848000, 4301000, 6138000, 8758000, 12092000, 16085000, 35760000, 48034000, 65675000];
   function calcMobMaxHp() {
     const st = Math.max(1, Math.min(10, state.stage || 1));
     const base = STAGE_HP[st - 1] || STAGE_HP[9];
@@ -2699,6 +2699,16 @@
       .filter(id => ARMOR_DB[id].cls === cls)
       .map(id => Object.assign({ id }, ARMOR_DB[id]));
   }
+
+  // 무기 등급별 주·부스텟 (스공 목표: Lv120 타임리스 = 1만 이상)
+  const WPN_MAIN = { '10제': 8, '30제': 20, '70제': 45, '드래곤': 80, '리버스': 110, '타임리스': 150 };
+  const WPN_SUB  = { '10제': 3, '30제': 8, '70제': 16, '드래곤': 30, '리버스': 40, '타임리스': 55 };
+  Object.keys(ITEM_DB).forEach(id => {
+    const it = ITEM_DB[id];
+    if (!it || it.kind !== 'weapon') return;
+    if (it.main == null) it.main = WPN_MAIN[it.grade] || 0;
+    if (it.sub == null) it.sub = WPN_SUB[it.grade] || 0;
+  });
 
   const WEAPON_EMOJI = { sword1: '🗡️', sword2: '⚔️', spear: '🔱', pole: '🪓', wand: '🪄', staff: '🔮',
                         bow: '🏹', xbow: '🎯', dagger: '🗡️', claw: '🐾', knuckle: '🥊', gun: '🔫' };

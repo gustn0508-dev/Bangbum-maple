@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140900';
+  var APP_VER = '202612140915';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -11459,7 +11459,6 @@
       if (!spec) { coopShipBtnEl.style.display = 'none'; return; }
       coopShipBtnEl.style.display = 'inline-flex';
       if (coopSkillImgEl && coopSkillImgEl.getAttribute('src') !== spec.icon) coopSkillImgEl.src = spec.icon;
-      const now = Date.now();
       if (now < coopShipActiveUntil) {
         coopShipBtnEl.disabled = true;
         coopShipBtnEl.classList.add('is-active');

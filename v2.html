@@ -1644,7 +1644,9 @@
     s_basic:    { name: '초보자 신발',      grade: '10제', kind: 'armor',  slots: 7 },
     c_basic:    { name: '초보자 망토',      grade: '10제', kind: 'armor',  slots: 7 },
     sub_basic:  { name: '초보자 보조무기',  grade: '10제', kind: 'sub',    slots: 7 },
-    alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1 },
+    alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1, img: 'rings/alchemy.png' },
+    spiegel:    { name: '스피겔만의 반지',  grade: '70제', kind: 'acc',    slots: 2, allStat: 3, img: 'rings/spiegel.png' },
+    moon3:      { name: '달의 돌 반지 3캐럿', grade: '타임리스', kind: 'acc', slots: 3, allStat: 6, img: 'rings/moon3.png' },
     none:       { name: '비어 있음',        grade: '10제', kind: 'acc',    slots: 0 },
     acc_basic:  { name: '초보자 장신구',    grade: '10제', kind: 'acc',    slots: 7 },
     ear_basic:  { name: '초보자 귀걸이',    grade: '10제', kind: 'acc',    slots: 7 },
@@ -1850,7 +1852,9 @@
 
   // ───────────────────────── 상점 3종 ─────────────────────────
   const ACC_SHOP = [
-    { id: 'alchemy', name: '연금술사의 반지', price: 120, desc: '올스텟 +1 · 업횟 1', icon: '💍', max: 2, slotKeys: ['ring1', 'ring2'] }
+    { id: 'alchemy', name: '연금술사의 반지',   price: 120,  desc: '올스텟 +1 · 업횟 1 · 10제', icon: '💍', img: 'rings/alchemy.png', max: 2, slotKeys: ['ring1', 'ring2'] },
+    { id: 'spiegel', name: '스피겔만의 반지',   price: 450,  desc: '올스텟 +3 · 업횟 2 · 50제', icon: '💍', img: 'rings/spiegel.png', max: 2, slotKeys: ['ring1', 'ring2'] },
+    { id: 'moon3',   name: '달의 돌 반지 3캐럿', price: 1200, desc: '올스텟 +6 · 업횟 3 · 100제', icon: '💍', img: 'rings/moon3.png', max: 2, slotKeys: ['ring1', 'ring2'] }
   ];
 
   const SCROLL_SHOP = [
@@ -1931,7 +1935,7 @@
         const own = ownedCount(it.id);
         const can = coins >= it.price && own < it.max;
         return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
-          '<div style="font-size:26px;">' + it.icon + '</div>' +
+          '<img src="' + (it.img || '') + '" alt="" style="width:32px;height:32px;image-rendering:pixelated;">' +
           '<div style="flex:1;"><div style="font-weight:900;font-size:14px;">' + it.name + ' <span style="color:#94a3b8;font-size:11px;">' + own + '/' + it.max + '</span></div>' +
           '<div style="font-size:11.5px;color:#94a3b8;">' + it.desc + '</div></div>' +
           '<button type="button" onclick="' + (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')") + '" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +

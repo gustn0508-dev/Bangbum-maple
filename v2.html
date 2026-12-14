@@ -738,6 +738,7 @@
         </div>
       </div>
 
+      <div id="diffBar" style="display:flex;gap:6px;padding:0 10px 8px;font-size:10.5px;font-weight:900;"></div>
       <div class="arena-quick-bar">
         <button type="button" class="q-btn" id="aoeBtn">
           <span class="q-main" id="aoeName">⚡ 광역기</span>
@@ -1344,7 +1345,24 @@
     return best;
   }
 
+
+  function renderDiffBar() {
+    const el = document.getElementById('diffBar');
+    if (!el) return;
+    const cur = state.round || 0;
+    el.innerHTML = DIFFS.map((d, i) => {
+      const done = cur > i, now = cur === i;
+      const color = done ? '#6ee7b7' : now ? d.color : '#475569';
+      const mark = done ? '✓' : now ? '▶' : '🔒';
+      return '<div style="flex:1;text-align:center;padding:5px 0;border-radius:8px;' +
+        'border:1px solid ' + (now ? d.color : 'rgba(148,163,184,0.22)') + ';' +
+        'background:' + (now ? 'rgba(148,163,184,0.12)' : 'transparent') + ';color:' + color + ';">' +
+        mark + ' ' + d.name + '</div>';
+    }).join('');
+  }
+
   function updateHud() {
+    try { renderDiffBar(); } catch (e) {}
     const st = STAGES[state.stage - 1];
     document.getElementById('hudMapName').textContent = st.id + '단계 · ' + st.name;
     document.getElementById('hudWaveText').textContent = st.id + '단계 · WAVE ' + state.wave + ' / 10';

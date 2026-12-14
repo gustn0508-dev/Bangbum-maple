@@ -3260,13 +3260,33 @@
     const used = (state.itemUsed || {})[id] || 0;
     const left = Math.max(0, (base.slots || 0) - used);
     const bonus = itemBonus(id);
+    const bRaw = itemBonusRaw(id);
+    const cs = charStats();
+    const isMage = ((curJob() || {}).cls === 'mage');
+    const statChips = [];
+    const totAtk = (base.atk || 0) + (bRaw.atk || 0);
+    const totMatk = (base.matk || 0) + (bRaw.matk || 0);
+    const totAll = (base.allStat || 0) + (bRaw.all || 0);
+    const totDef = (base.def || 0);
+    if (totAtk || bRaw.atk) statChips.push('공격력 ' + (totAtk >= 0 ? '+' : '') + totAtk + (bRaw.atk ? ' <span style="color:#6ee7b7;">(' + (bRaw.atk > 0 ? '+' : '') + bRaw.atk + ')</span>' : ''));
+    if (totMatk || bRaw.matk) statChips.push('마력 ' + (totMatk >= 0 ? '+' : '') + totMatk + (bRaw.matk ? ' <span style="color:#6ee7b7;">(' + (bRaw.matk > 0 ? '+' : '') + bRaw.matk + ')</span>' : ''));
+    if (totAll || bRaw.all) statChips.push('올스텟 +' + totAll + (bRaw.all ? ' <span style="color:#6ee7b7;">(+' + bRaw.all + ')</span>' : ''));
+    if (bRaw.main) statChips.push(cs.mainKey + ' <span style="color:#fde68a;">' + (bRaw.main > 0 ? '+' : '') + bRaw.main + '</span>');
+    if (bRaw.sub) statChips.push(cs.subKey + ' <span style="color:#93c5fd;">' + (bRaw.sub > 0 ? '+' : '') + bRaw.sub + '</span>');
+    if (totDef) statChips.push('방어 +' + totDef);
+    if (base.pDmg) statChips.push('뎀증 +' + base.pDmg + '%');
+    if (base.pIed) statChips.push('방무 +' + base.pIed + '%');
+    if (base.pCrit) statChips.push('크확 +' + base.pCrit + '%');
+    const lastLog = window.__lastScrollMsg && window.__lastScrollMsg.id === id ? window.__lastScrollMsg.html : '';
     bodyEl.innerHTML = coinHeaderHtml() +
       '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:12px;">' +
         '<div style="display:flex;align-items:center;gap:10px;">' +
           (base.icon || base.img ? '<img src="' + (base.icon || base.img) + '" alt="" style="width:40px;height:40px;object-fit:contain;image-rendering:pixelated;">' : '') +
-          '<div style="font-weight:900;color:' + nameColor(id) + ';">' + (base.name || id) + '</div>' +
+          '<div><div style="font-weight:900;color:' + nameColor(id) + ';">' + (base.name || id) + '</div>' +
+          '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">남은 업횟 <b style="color:#fde68a;">' + left + ' / ' + (base.slots || 0) + '</b></div></div>' +
         '</div>' +
-        '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">올스텟 +' + ((base.allStat || 0) + bonus) + ' · 남은 업횟 <b>' + left + ' / ' + (base.slots || 0) + '</b></div>' +
+        '<div style="font-size:12px;color:#e2e8f0;margin-top:8px;line-height:1.55;">' + (statChips.length ? statChips.join(' · ') : '기본 스탯 없음') + '</div>' +
+        (lastLog ? '<div style="margin-top:7px;padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.75);font-size:11.5px;font-weight:800;">' + lastLog + '</div>' : '') +
       '</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;">' +
         '<span style="font-size:12px;font-weight:900;color:#cbd5e1;">주문서</span>' +
@@ -3414,19 +3434,23 @@
     state.itemUsed = state.itemUsed || {};
     if (!ok) {
       if (!whiteOn) state.itemUsed[itemId] = used + 1;
-      playUpgradeFx('fail', whiteOn ? '백의 주문서로 업횟 보호' : ('업횟 ' + (slots - used - 1) + '칸 남음'));
+      const fMsg = whiteOn ? '백의 주문서로 업횟 보호' : ('업횟 ' + (slots - used - 1) + '칸 남음');
+      window.__lastScrollMsg = { id: itemId, html: '<span style="color:#f87171;">💨 ' + fs.name + ' 실패</span> · ' + fMsg };
+      playUpgradeFx('fail', fMsg);
       showToast('💨 ' + fs.name + ' 실패' + (whiteOn ? ' — 백의 주문서로 업횟을 지켰어요.' : '… 업횟만 날아갔어요.'));
       saveState(); openItemWork(itemId); return;
     }
     state.itemUsed[itemId] = used + 1;
     const b = itemBonusRaw(itemId);
+    const cs = charStats();
     if (fs.chaos) {
       const dAtk = Math.floor(Math.random() * 11) - 5;     // -5 ~ +5
       const dMain = Math.floor(Math.random() * 11) - 5;
       b.atk = (b.atk || 0) + dAtk; b.main = (b.main || 0) + dMain;
-      const lbl = (dAtk >= 0 ? '+' : '') + dAtk + ' · 주스텟 ' + (dMain >= 0 ? '+' : '') + dMain;
+      const lbl = '공격력 ' + (dAtk >= 0 ? '+' : '') + dAtk + ' · ' + cs.mainKey + ' ' + (dMain >= 0 ? '+' : '') + dMain;
+      window.__lastScrollMsg = { id: itemId, html: '<span style="color:#93c5fd;">🌀 혼돈의 주문서</span> · ' + lbl };
       playUpgradeFx(dAtk + dMain >= 0 ? 'success' : 'fail', lbl);
-      showToast('🌀 혼돈의 주문서 — 공격력 ' + lbl);
+      showToast('🌀 혼돈의 주문서 — ' + lbl);
       saveState(); openItemWork(itemId); return;
     }
     // 주문서는 주스텟 · 부스텟 · 공격력(마력)만 올린다 (HP·방어력은 절대 안 오른다)
@@ -3440,9 +3464,10 @@
     const parts = [];
     if (fs.atk) parts.push('공격력 +' + fs.atk);
     if (fs.matk) parts.push('마력 +' + fs.matk);
-    if (fs.main || (fs.physMain && !isMage) || (fs.mageMain && isMage)) parts.push('주스텟 +' + (fs.main || fs.physMain || fs.mageMain));
-    if (fs.sub) parts.push('부스텟 +' + fs.sub);
-    const label = parts.join(' · ');
+    if (fs.main || (fs.physMain && !isMage) || (fs.mageMain && isMage)) parts.push(cs.mainKey + ' +' + (fs.main || fs.physMain || fs.mageMain));
+    if (fs.sub) parts.push(cs.subKey + ' +' + fs.sub);
+    const label = parts.join(' · ') || '변동 없음';
+    window.__lastScrollMsg = { id: itemId, html: '<span style="color:#6ee7b7;">✨ ' + fs.name + ' 성공!</span> ' + label };
     playUpgradeFx('success', label);
     showToast('✨ ' + fs.name + ' 성공! ' + label);
     saveState(); openItemWork(itemId);
@@ -3469,11 +3494,13 @@
     const ok = Math.random() < (sc.rate == null ? 0.6 : sc.rate);
     if (!ok) {
       if (whiteOn) {
+        window.__lastScrollMsg = { id: itemId, html: '<span style="color:#f87171;">💨 ' + sc.name + ' 실패</span> · 백의 주문서로 업횟 보호' };
         playUpgradeFx('fail', '백의 주문서로 업횟 보호');
         showToast('💨 ' + sc.name + ' 실패 — 백의 주문서로 업횟을 지켰어요.');
       } else {
         state.itemUsed = state.itemUsed || {};
         state.itemUsed[itemId] = used + 1;   // 실패 시 업횟 소모
+        window.__lastScrollMsg = { id: itemId, html: '<span style="color:#f87171;">💨 ' + sc.name + ' 실패</span> · 업횟 ' + (slots - used - 1) + '칸 남음' };
         playUpgradeFx('fail', '업횟 ' + (slots - used - 1) + '칸 남음');
         showToast('💨 ' + sc.name + ' 실패… 업횟만 날아갔어요.');
       }
@@ -3490,6 +3517,7 @@
     addItemBonus(itemId, pick, d);
     const label = pick === 'atk' ? (((curJob() || {}).cls === 'mage') ? '마력' : '공격력')
                  : (pick === 'main' ? charStats().mainKey : charStats().subKey);
+    window.__lastScrollMsg = { id: itemId, html: '<span style="color:#6ee7b7;">✨ ' + sc.name + ' 성공!</span> ' + label + ' +' + d };
     playUpgradeFx('success', label + ' +' + d);
     showToast('✨ ' + sc.name + ' 성공! ' + label + ' +' + d);
     saveState();

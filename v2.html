@@ -1953,10 +1953,10 @@
     else if (it.kind === 'sub') { atk = GRADE_SUB[it.grade] + up * 3; }
     else if (it.kind === 'acc') { atk = 0; }   // 장신구는 공격력 없이 올스텟·고유 스탯만
     else if (it.slot) {   // 직업별 방어구(개별 수치) — HP는 투구만
-      def = (it.def || 0) + up * 2;
+      def = (it.def || 0);
       hp = (it.hp || 0) + (it.slot === 'helmet' ? up * 4 : 0);
     }
-    else { def = GRADE_DEF[it.grade] + up * 2; hp = GRADE_HP[it.grade] + up * 4; }
+    else { def = GRADE_DEF[it.grade]; hp = GRADE_HP[it.grade] + (it.slot === 'helmet' ? up * 4 : 0); }
     const b = itemBonusRaw(it.id);
     const extra = (state.itemStat || {})[it.id];
     if (extra) { def += (extra.def || 0); hp += (extra.hp || 0); }

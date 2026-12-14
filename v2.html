@@ -1863,8 +1863,13 @@
       showToast('🪙 코인이 ' + (item.price - (state.coins || 0)).toLocaleString() + '개 부족해요.');
       return;
     }
+    const ringSlotOk = ['ring1', 'ring2'].filter(k => {
+      const sl = EQUIP_SLOTS.find(v => v.key === k);
+      return sl && isSlotUnlocked(sl);
+    });
+    if (!ringSlotOk.length) { showToast('반지 슬롯을 먼저 해금해 주세요. (반지 1 = 200코인)'); return; }
     const eq = state.equip = state.equip || {};
-    const empty = ['ring1', 'ring2'].find(k => !eq[k] || eq[k] === 'none');
+    const empty = ringSlotOk.find(k => !eq[k] || eq[k] === 'none');
     if (!empty) { showToast('끼울 반지 칸이 없어요.'); return; }
     eq[empty] = id;
     state.coins -= item.price;

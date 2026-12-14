@@ -271,31 +271,36 @@ const FX = {
   thunder(x, y, opt) {
     const o = opt || {};
     const W = o.size || 300;
-    // 1) 하늘에서 내리꽂히는 낙뢰 3줄
-    for (let k = 0; k < 3; k++) {
+    // 1) 하늘에서 내리꽂히는 낙뢰 (가운데 굵게 + 좌우 잔줄 + 가지)
+    const bolts = [
+      { dx: 0, w: 40, delay: 0, h: 1.00 },
+      { dx: -W * 0.16, w: 22, delay: 60, h: 0.78 },
+      { dx: W * 0.17, w: 18, delay: 110, h: 0.68 }
+    ];
+    bolts.forEach(b => {
       setTimeout(() => {
-        const bx = x + (rnd() - 0.5) * W * 0.55;
-        const h = y;
+        const bx = x + b.dx;
+        const h = y * b.h;
         const zig = [];
-        const seg = 7;
+        const seg = 9;
         for (let i = 0; i <= seg; i++) {
           const yy = (i / seg) * 100;
-          const xx = 50 + (i === 0 || i === seg ? 0 : (rnd() - 0.5) * 58);
+          const xx = 50 + (i === 0 || i === seg ? 0 : (rnd() - 0.5) * 72);
           zig.push(xx.toFixed(1) + '% ' + yy.toFixed(1) + '%');
         }
         const el = document.createElement('div');
         el.className = 'fx fx-strike';
         el.style.left = bx + 'px';
         el.style.bottom = (arena.clientHeight - y) + 'px';
-        el.style.width = (22 + k * 6) + 'px';
-        el.style.height = Math.max(120, h) + 'px';
-        el.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,236,64,0.95) 55%, rgba(255,180,0,0.9))';
+        el.style.width = b.w + 'px';
+        el.style.height = Math.max(140, h) + 'px';
+        el.style.background = 'linear-gradient(180deg, rgba(255,255,255,1), rgba(255,255,255,1) 30%, rgba(255,240,80,0.98) 70%, rgba(255,190,0,0.95))';
         el.style.clipPath = 'polygon(' + zig.join(',') + ')';
-        el.style.filter = 'drop-shadow(0 0 14px rgba(255,224,0,0.95))';
+        el.style.filter = 'drop-shadow(0 0 10px rgba(255,255,255,0.95)) drop-shadow(0 0 22px rgba(255,220,0,0.9))';
         arena.appendChild(el);
         setTimeout(() => el.remove(), window.__CAPTURE ? 600000 : 900);
-      }, k * 70);
-    }
+      }, b.delay);
+    });
     // 2) 착탄 지점 폭발 링
     setTimeout(() => {
       add('fx fx-ring', x, y, {

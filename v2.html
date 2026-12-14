@@ -441,6 +441,7 @@
     60% { opacity: .5; transform: translate(-50%, 50%) scale(1.05); }
     100% { opacity: 0; transform: translate(-50%, 50%) scale(1.18); }
   }
+  body.slowfx .aoe-mark { animation-duration: 9s !important; }
   .aoe-shard {
     position: absolute; border-radius: 50%; pointer-events: none; z-index: 3;
     transform: translate(-50%, 50%); animation: aoeShard .62s ease-out forwards;
@@ -906,7 +907,7 @@
 
     { id: 'crusader', tier: 3, cls: 'warrior', name: '크루세이더', parent: 'fighter', basic: '브레이브 슬래시', aoe: '아머 브레이크', mark: '🗡️', fx: 'slash', markColor: '#fca5a5' },
     { id: 'knight', tier: 3, cls: 'warrior', name: '나이트', parent: 'page', basic: '파이어 차지', aoe: '파일 버스터', mark: '🛡️', fx: 'slash', markColor: '#fde68a' },
-    { id: 'dragonknight', tier: 3, cls: 'warrior', name: '드래곤나이트', parent: 'spearman', basic: '드래곤 버스터', aoe: '드래곤 스러스트', mark: 'DRAGON', fx: 'dragon', markColor: '#c4b5fd' },
+    { id: 'dragonknight', tier: 3, cls: 'warrior', name: '드래곤나이트', parent: 'spearman', basic: '드래곤 버스터', aoe: '드래곤 스러스트', mark: '🐉', fx: 'dragon', markColor: '#c4b5fd' },
     { id: 'fpmage3', tier: 3, cls: 'mage', name: '파이어·포이즌 매지션', parent: 'fpmage', basic: '파이어 볼', aoe: '파이슨 미스트', mark: '☠️', fx: 'poison', markColor: '#a3e635' },
     { id: 'priest', tier: 3, cls: 'mage', name: '프리스트', parent: 'cleric', basic: '홀리 애로우', aoe: '샤이닝 레이', mark: '✨', fx: 'holy', markColor: '#ffe066' },
     { id: 'ilmage3', tier: 3, cls: 'mage', name: '아이스·라이트닝 매지션', parent: 'ilmage', basic: '라이트닝 볼트', aoe: '아이스 스트라이크', mark: '❄️', fx: 'ice', markColor: '#7dd3fc' },
@@ -919,7 +920,7 @@
 
     { id: 'hero', tier: 4, cls: 'warrior', name: '히어로', parent: 'crusader', basic: '브레이브 슬래시', aoe: '레이징 블로우', mark: '🔥', fx: 'fire', markColor: '#ff8a00' },
     { id: 'paladin', tier: 4, cls: 'warrior', name: '팔라딘', parent: 'knight', basic: '디바인 차지', aoe: '헤븐즈 해머', mark: '🔨', fx: 'holy', markColor: '#fef08a' },
-    { id: 'darkknight', tier: 4, cls: 'warrior', name: '다크나이트', parent: 'dragonknight', basic: '다크 포스', aoe: '베히모스', mark: 'DRAGON', fx: 'dragon', markColor: '#a78bfa' },
+    { id: 'darkknight', tier: 4, cls: 'warrior', name: '다크나이트', parent: 'dragonknight', basic: '다크 포스', aoe: '베히모스', mark: '🐉', fx: 'dragon', markColor: '#a78bfa' },
     { id: 'archfpmage', tier: 4, cls: 'mage', name: '아크메이지 (불,독)', parent: 'fpmage3', basic: '파이어 오라', aoe: '메테오', mark: '☄️', fx: 'fire', markColor: '#ff6a00' },
     { id: 'bishop', tier: 4, cls: 'mage', name: '비숍', parent: 'priest', basic: '엔젤레이', aoe: '제네시스', mark: '👼', fx: 'holy', markColor: '#fff3a0' },
     { id: 'archilmage', tier: 4, cls: 'mage', name: '아크메이지 (썬,콜)', parent: 'ilmage3', basic: '체인 라이트닝', aoe: '블리자드', mark: '❄️', fx: 'ice', markColor: '#7dd3fc' },
@@ -934,6 +935,7 @@
   JOB_LIST.forEach(j => { JOB_BY_ID[j.id] = j; });
   const JOB_GATE = { 1: 0, 2: 3, 3: 6, 4: 10 };   // 전직 조건: 해당 스테이지 클리어
 
+  if (new URLSearchParams(location.search).has('slowfx')) document.body.classList.add('slowfx');
   function curJob() { return JOB_BY_ID[state.jobId] || JOB_BY_ID['t1_mage']; }
   function jobImg(j) { return (JOB_CLASS[j.cls] || JOB_CLASS.mage).img; }
   function jobFx(j) { return (JOB_CLASS[j.cls] || JOB_CLASS.mage).fx; }
@@ -1284,13 +1286,7 @@
       mark.style.left = heroPos.x + '%';
       mark.style.bottom = (heroPos.y + 6) + '%';
       mark.style.color = j.markColor || '#fff';
-      if (j.mark === 'DRAGON') {
-        const im = document.createElement('img');
-        im.src = 'fx/drake_dark.png';
-        mark.appendChild(im);
-      } else {
-        mark.textContent = j.mark;
-      }
+      mark.textContent = j.mark;
       layer.appendChild(mark);
       setTimeout(() => mark.remove(), 1800);
     }

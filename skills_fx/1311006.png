@@ -1,0 +1,6 @@
+{
+  "error": "The requested endpoint GET /api/GMS/83/skill/1311006/icon does not exist",
+  "pending": false,
+  "complete": false,
+  "message": "The requested endpoint GET /api/GMS/83/skill/1311006/icon does not exist"
+}

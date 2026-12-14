@@ -1236,11 +1236,14 @@
       heroPos.x = Math.max(5, Math.min(95, heroPos.x));
       heroPos.y = Math.max(8, Math.min(50, heroPos.y));
       applyHeroPos();
-    } else if (Date.now() - lastAtkAt >= ATTACK_INTERVAL) {
+    } else if (Date.now() - lastAtkAt >= attackInterval()) {
       lastAtkAt = Date.now();
       attackMob(tgt);
     }
   }
+
+  function weaponProfile() { return WEAPON_PROFILE[jobWeaponKey()] || WEAPON_PROFILE.sword1; }
+  function attackInterval() { return weaponProfile().speed || ATTACK_INTERVAL; }
 
   function attackMob(mob) {
     const heroEl = document.getElementById('heroField');
@@ -1437,6 +1440,36 @@
   const GRADE_SUB  = { '10제': 3,  '30제': 6,  '70제': 10, '드래곤': 14, '리버스': 18, '타임리스': 22 };
 
 
+
+  // ── 직업·무기 차이 ──────────────────────────────
+  // 무기 유형별 프로필: 주스탯, 데미지 배율, 타수, 공격 간격(ms)
+  const WEAPON_PROFILE = {
+    sword1:  { label: '한손검', stat: 'STR', mult: 1.04, hits: 1, speed: 360 },
+    spear:   { label: '창',     stat: 'STR', mult: 1.00, hits: 1, speed: 420 },
+    staff:   { label: '스태프', stat: 'INT', mult: 0.98, hits: 1, speed: 460 },
+    wand:    { label: '완드',   stat: 'INT', mult: 1.02, hits: 1, speed: 400 },
+    bow:     { label: '활',     stat: 'DEX', mult: 1.05, hits: 2, speed: 380 },
+    xbow:    { label: '석궁',   stat: 'DEX', mult: 1.08, hits: 1, speed: 440 },
+    dagger:  { label: '단검',   stat: 'LUK', mult: 1.06, hits: 2, speed: 320 },
+    claw:    { label: '아대',   stat: 'LUK', mult: 1.00, hits: 3, speed: 300 },
+    knuckle: { label: '너클',   stat: 'STR', mult: 1.02, hits: 2, speed: 340 },
+    gun:     { label: '총',     stat: 'DEX', mult: 1.00, hits: 1, speed: 380 }
+  };
+  // 슬롯/루트 → 무기 유형
+  const SLOT_WEAPON = {
+    fighter: 'sword1', page: 'sword1', spearman: 'spear', fpmage: 'staff', cleric: 'wand',
+    ilmage: 'staff', hunter: 'bow', crossbow: 'xbow', assassin: 'claw', bandit: 'dagger',
+    infighter: 'knuckle', gunslinger: 'gun'
+  };
+  // 직업 계열별 주스탯 (레벨업 시 주스탯 +3, 부스탯 +1)
+  const CLASS_STATS = {
+    warrior: { main: 'STR', sub: 'DEX' },
+    mage:    { main: 'INT', sub: 'LUK' },
+    archer:  { main: 'DEX', sub: 'STR' },
+    thief:   { main: 'LUK', sub: 'DEX' },
+    pirate:  { main: 'STR', sub: 'DEX' }
+  };
+
   // ── 장비 아이템 DB: 업횟은 '슬롯'이 아니라 '장비'에 붙는다 ──
   const ITEM_DB = {
     w_basic:    { name: '초보자용 검',      grade: '10제', kind: 'weapon', slots: 7 },
@@ -1523,6 +1556,24 @@
     return { atk, def, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id };
   }
 
+  function jobWeaponKey() {
+    let j = curJob();
+    while (j && j.parent) {
+      const m = SLOT_WEAPON[j.id];
+      if (m) return m;
+      j = JOB_BY_ID[j.parent];
+    }
+    const cs = (curJob() || {}).cls || 'mage';
+    return cs === 'mage' ? 'staff' : (cs === 'archer' ? 'bow' : (cs === 'thief' ? 'dagger' : (cs === 'pirate' ? 'knuckle' : 'sword1')));
+  }
+  function charStats() {
+    const cls = (curJob() || {}).cls || 'mage';
+    const base = CLASS_STATS[cls] || CLASS_STATS.mage;
+    const lv = Math.max(1, state.lv || 1);
+    const main = 10 + lv * 3;
+    const sub = 10 + lv * 1;
+    return { mainKey: base.main, subKey: base.sub, main, sub };
+  }
   function calcStats() {
     let atk = BASE_ATK, def = 0, accAtk = 0, armorDef = 0;
     EQUIP_SLOTS.forEach(s => {
@@ -1533,8 +1584,12 @@
       else armorDef += st.def;
     });
     atk += accAtk + Math.floor(armorDef / 4);
+    const cs = charStats();
+    const statScore = cs.main * 0.5 + cs.sub * 0.2;
+    atk += statScore;
     def = armorDef;
-    return { atk: Math.round(atk), def, power: Math.round(atk + def * 0.5) };
+    const wp = WEAPON_PROFILE[jobWeaponKey()] || WEAPON_PROFILE.sword1;
+    return { atk: Math.round(atk), def, power: Math.round((atk + def * 0.5) * wp.mult), wp, cs };
   }
 
   function eqCellHtml(key) {

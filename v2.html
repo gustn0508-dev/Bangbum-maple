@@ -2264,11 +2264,11 @@
     let list;
     if (tab === 'weapon') {
       const items = equipShopList();
-      const groups = ['10제', '30제', '70제', '드래곤', '리버스', '타임리스'];
-      list = groups.map(function (g) {
-        const rows = items.filter(function (it) { return it.grade === g; });
+      const lvGroups = [[10, 'Lv.10'], [30, 'Lv.30'], [70, 'Lv.70'], [100, 'Lv.100 (드래곤)'], [110, 'Lv.110 (리버스)'], [120, 'Lv.120 (타임리스)']];
+      list = lvGroups.map(function (g) {
+        const rows = items.filter(function (it) { return gradeReqLv(it.grade) === g[0]; });
         if (!rows.length) return '';
-        return shopSection(g, rows.map(function (it) {
+        return shopSection(g[1], rows.map(function (it) {
           const price = GEO_PRICE[it.grade] || 100;
           const equipped = (state.equip || {}).weapon === it.id;
           const reqLv = gradeReqLv(it.grade);
@@ -2288,11 +2288,13 @@
       }).join('');
     } else {
       const armor = armorShopList();
-      const parts = ['overall', 'hat', 'glove', 'shoes', 'cape', 'shoulder'];
-      list = parts.map(function (part) {
-        const rows = armor.filter(function (it) { return it.slot === part; });
+      const lvGroups2 = [10, 30, 70, 100, 110, 120];
+      const partOrder = ['hat', 'overall', 'glove', 'shoes', 'cape', 'shoulder'];
+      list = lvGroups2.map(function (lv) {
+        const rows = armor.filter(function (it) { return it.reqLv === lv; });
         if (!rows.length) return '';
-        return shopSection((ARMOR_PART_NAME[part] || part), rows.map(function (it) {
+        rows.sort(function (a, b) { return partOrder.indexOf(a.slot) - partOrder.indexOf(b.slot); });
+        return '<div style="margin:14px 0 7px;display:flex;align-items:center;gap:8px;"><span style="font-size:12.5px;font-weight:900;color:#fde68a;">Lv.' + lv + '</span><span style="font-size:10.5px;color:#94a3b8;">' + (rows[0].grade) + '</span></div>' + rows.map(function (it) {
           const price = ((GEO_PRICE[it.grade] || 100) * (it.slot === 'overall' ? 1.4 : 1)) | 0;
           const lvOk = (state.lv || 1) >= it.reqLv;
           const owned = !!bagMap()[it.id];

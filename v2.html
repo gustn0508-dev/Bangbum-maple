@@ -2387,11 +2387,16 @@
     const ok = unlockedSlotKeys(item.slotKeys);
     if (!ok.length) { showToast('반지 슬롯을 먼저 해금해 주세요. (반지 1 = 200코인)'); return; }
     state.coins -= item.price;
-    bagMap()[id] = true;
     setPermaUnlock(id);
+    eqItem(id, ok[0]);          // 해금과 동시에 바로 열린다 (착용 + 작 화면)
     saveState();
-    showToast('💍 ' + item.name + ' 해금 — 🎒 장비 보관함에서 장착하세요.');
-    renderAccShop();
+    showToast('🔓 ' + item.name + ' 해금 — ' + (EQUIP_SLOTS.find(function (x) { return x.key === ok[0]; }) || {}).name || '' + ' 자리에 바로 착용했어요.');
+    openItemWork(id);
+  }
+
+  function eqItem(id, slotKey) {
+    state.equip = state.equip || {};
+    state.equip[slotKey] = id;
   }
 
   // ── 작(주문서) 화면 ──

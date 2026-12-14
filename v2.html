@@ -2099,6 +2099,11 @@
     sub_quiver:  { name: '4차 화살통', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_quiver.png' },
     sub_dagger:  { name: '4차 단검', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_dagger.png' },
     sub_gun:     { name: '4차 총', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_gun.png' },
+    submid_shield: { name: '중급 방패', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_shield.png' },
+    submid_book:   { name: '중급 마법서', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_book.png' },
+    submid_quiver: { name: '중급 화살통', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_quiver.png' },
+    submid_dagger: { name: '중급 단검', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_dagger.png' },
+    submid_gun:    { name: '중급 총', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_gun.png' },
     moon3:      { name: '달의 돌 반지 3캐럿', grade: '100제', kind: 'acc', slots: 1, allStat: 8, img: 'rings/moon3.png' },
     belt_white:  { name: '화이트 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 1, img: 'belts/white.png' },
     belt_yellow: { name: '옐로우 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 2, img: 'belts/yellow.png' },
@@ -2331,12 +2336,12 @@
     return { mainKey, subKey, main, sub, ap: state.ap || 0 };
   }
   function equipPct() {
-    const out = { atk: 0, matk: 0, crit: 0, critDmg: 0, ignore: 0, boss: 0 };
+    const out = { atk: 0, matk: 0, crit: 0, critDmg: 0, ignore: 0, boss: 0, dmg: 0 };
     EQUIP_SLOTS.forEach(sl => {
       if (!isSlotUnlocked(sl)) return;
       const it = ITEM_DB[eqItemId(sl.key)];
       if (!it) return;
-      ['atk','matk','crit','critDmg','ignore','boss'].forEach(k => { out[k] += (it['p' + k.charAt(0).toUpperCase() + k.slice(1)] || 0); });
+      ['atk','matk','crit','critDmg','ignore','boss','dmg'].forEach(k => { out[k] += (it['p' + k.charAt(0).toUpperCase() + k.slice(1)] || 0); });
     });
     return out;
   }
@@ -2414,6 +2419,7 @@
   };
 
   const CARD_DB = {
+    card_sub_mid:   { name: '중급 보조무기 해금카드', clsPick: true, desc: '무릉 30층 돌파 보상 · 내 직업의 중급 보조무기를 연다' },
     card_cz_shoulder:{ name: '카오스 자쿰의 견장 해금카드', target: 'cz_shoulder', desc: '카오스 자쿰 처치 시 35% 확률 · 카오스 자쿰의 견장을 연다' },
     card_zk_helmet: { name: '자쿰의 투구 해금카드', target: 'zk_helmet', desc: '협동보스 자쿰 처치 시 35% 확률 · 자쿰의 투구를 연다' },
     card_zk_neck:   { name: '자쿰의 목걸이 해금카드', target: 'zk_neck', desc: '협동보스 자쿰 처치 시 35% 확률 · 자쿰의 목걸이를 연다' },
@@ -2649,7 +2655,13 @@
     const bag = cardBag();
     if (!(bag[k] > 0)) { showToast('카드가 없어요.'); return; }
     const c = CARD_DB[k];
-    if (c.targets && c.targets.length) {
+    if (c.clsPick) {
+      const clsMap = { warrior: 'submid_shield', mage: 'submid_book', archer: 'submid_quiver', thief: 'submid_dagger', pirate: 'submid_gun' };
+      const jb = JOB_LIST.find(v => v.id === state.jobId) || {};
+      const target = clsMap[jb.cls] || 'submid_shield';
+      setPermaUnlock(target);
+      bagMap()[target] = true;
+    } else if (c.targets && c.targets.length) {
       c.targets.forEach(id => {
         if (!ITEM_DB[id]) return;
         setPermaUnlock(id);
@@ -3385,7 +3397,7 @@
     if (Math.random() > hitRate()) return { dmg: 0, crit: false, miss: true };
     const pct = equipPct();
     const def = Math.max(0, effMobDefPct() - pct.ignore);
-    const vs = isBoss ? coinUpPct('bossDmg') + pct.boss : coinUpPct('mobDmg');
+    const vs = (isBoss ? coinUpPct('bossDmg') + pct.boss : coinUpPct('mobDmg')) + (pct.dmg || 0);
     let d = raw * diffAtkBuff() * (1 + (pct.atk + pct.matk) / 100) * (1 + vs / 100) * (1 - def / 100);
     const critChance = 5 + coinUpPct('crit') + pct.crit;
     const isCrit = !forceNoCrit && Math.random() * 100 < critChance;
@@ -4383,6 +4395,11 @@
         clearInterval(dojoTimer); dojoTimer = null;
         const reached = dojoState.floor - 1;
         if (!state.dojoBest || reached > state.dojoBest) state.dojoBest = reached;
+        if (reached >= 30 && !state.subMidGiven) {
+          state.subMidGiven = true;
+          grantCard('card_sub_mid', 1);
+          showToast('🎴 무릉 30층 돌파 — 중급 보조무기 해금카드 지급!');
+        }
         dojoSubmit(state.dojoBest || 0);
         state.coins = (state.coins || 0) + reached * 20;   // 층 보상 한 번 더 정산
         saveState();

@@ -1086,7 +1086,7 @@
   const POTION_STEP = 0.03;   // 강화 1회당 회복 +3%p
   const POTION_MAX_LV = 11;   // 4단계 × 3회 = 12칸(0~11)
   function expNeed(lv) { return 40 + 12 * lv; }
-  function stageExpPerRun(stage) { return 192 * Math.pow(1.28, stage - 1); }
+  function stageExpPerRun(stage) { return 210 * Math.pow(1.26, stage - 1); }
   function mobExp() { return Math.max(1, Math.round(stageExpPerRun(state.stage) / 210)); }
   function potionLv() { return Math.max(0, Math.min(POTION_MAX_LV, state.potionLv || 0)); }
   function potionTier() {

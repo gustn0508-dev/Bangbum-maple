@@ -1987,6 +1987,30 @@
   }
 
   // 테스트용 전체 해금: 주소에 ?unlock=1 을 붙이면 이 브라우저 저장에만 적용된다
+  // 테스트용 DPS 측정: ?dps=10 → 10초 누적 데미지 측정
+  function startDpsHarness() {
+    const m = /[?&]dps=(\d+)/.exec(location.search);
+    if (!m) return;
+    const secs = Math.max(3, Math.min(60, parseInt(m[1], 10)));
+    let total = 0, hits = 0;
+    const orig = hitMob;
+    hitMob = function (mob, dmg, primary) {
+      if (dmg > 0) { total += dmg; hits += 1; }
+      return orig(mob, dmg, primary);
+    };
+    setTimeout(function () {
+      const j = curJob();
+      const dps = Math.round(total / secs);
+      const el = document.createElement('div');
+      el.id = 'dpsResult';
+      el.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#000;color:#0f0;font:16px monospace;padding:10px;line-height:1.5';
+      el.textContent = '#DPS job=' + j.id + ' name=' + j.name + ' tier=' + j.tier + ' lv=' + state.lv +
+        ' total=' + total + ' hits=' + hits + ' sec=' + secs + ' dps=' + dps;
+      document.body.appendChild(el);
+      document.title = 'DPS ' + dps;
+    }, secs * 1000);
+  }
+
   // 테스트용 직업 지정: 주소에 ?job=captain&lv=120&stage=10 을 붙이면 그 직업으로 열린다
   function applyTestJob() {
     const m = /[?&]job=([a-zA-Z0-9_]+)/.exec(location.search);
@@ -3159,6 +3183,7 @@
     if (applyTestUnlock()) {
       setTimeout(() => showToast('🔓 테스트 해금 적용 — 슬롯 전체 · 코인 99,999 · 놀긍혼 30장'), 600);
     }
+    startDpsHarness();
     document.getElementById('loginScreen').classList.add('hidden');
     spawnFieldWave();
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);

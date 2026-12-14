@@ -3464,9 +3464,19 @@
       const snap = snapshot();
       const res = await rpc('v2_save', { p_nick: acc.nick, p_pin: acc.pin, p_data: Object.assign(JSON.parse(snap), { cloudRev: rev }) });
       if (res.status === 'conflict') {          // 다른 기기가 먼저 저장함
-        setAuto(null);
-        showToast('⚠️ 다른 기기가 먼저 저장했어요. 자동저장을 껐어요 — "불러오기"로 최신 저장본을 받아 주세요.');
-        return false;
+        if (!manual) {
+          setAuto(null);
+          showToast('⚠️ 다른 기기가 먼저 저장했어요. 자동저장을 껐어요 — "불러오기"로 최신 저장본을 받아 주세요.');
+          return false;
+        }
+        // 직접 저장은 유저가 고른 덮어쓰기 → 확인 후 서버 최신 rev 기준으로 한 번 더 시도
+        const serverNow = (res.rev || 0);
+        if (!confirm('다른 기기의 저장본이 더 최신이에요(rev ' + serverNow + ').\n그래도 이 기기 상태로 덮어쓸까요?')) return false;
+        const forced = serverNow + 1;
+        const res2 = await rpc('v2_save', { p_nick: acc.nick, p_pin: acc.pin, p_data: Object.assign(JSON.parse(snap), { cloudRev: forced }) });
+        if (res2.status !== 'ok') { showToast(CLOUD_MSG[res2.status] || '저장하지 못했어요.'); return false; }
+        state.cloudRev = forced; saveState(); lastSaved = snap;
+        return true;
       }
       if (res.status !== 'ok') { showToast(CLOUD_MSG[res.status] || '저장하지 못했어요.'); return false; }
       state.cloudRev = rev;

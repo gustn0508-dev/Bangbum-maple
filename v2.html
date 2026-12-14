@@ -1564,6 +1564,7 @@
   const GRADE_DEF  = { '10제': 8,  '30제': 14, '70제': 20, '드래곤': 26, '리버스': 32, '타임리스': 40 };
   const GRADE_ACC  = { '10제': 2,  '30제': 4,  '70제': 6,  '드래곤': 8,  '리버스': 10, '타임리스': 12 };
   const GRADE_SUB  = { '10제': 3,  '30제': 6,  '70제': 10, '드래곤': 14, '리버스': 18, '타임리스': 22 };
+  const GRADE_HP   = { '10제': 20, '30제': 40, '70제': 60, '드래곤': 90, '리버스': 120, '타임리스': 150 };
 
 
 
@@ -1588,6 +1589,13 @@
     infighter: 'knuckle', gunslinger: 'gun'
   };
   // 직업 계열별 주스탯 (레벨업 시 주스탯 +3, 부스탯 +1)
+  const CLASS_HP = {
+    warrior: { base: 120, grow: 28 },
+    pirate:  { base: 110, grow: 24 },
+    archer:  { base: 95,  grow: 20 },
+    thief:   { base: 90,  grow: 18 },
+    mage:    { base: 80,  grow: 15 }
+  };
   const CLASS_STATS = {
     warrior: { main: 'STR', sub: 'DEX' },
     mage:    { main: 'INT', sub: 'LUK' },
@@ -1738,12 +1746,12 @@
     if (!slot) return { atk: 0, def: 0, up: 0, grade: '10제' };
     const it = eqItem(key);
     const up = itemUp(it.id);
-    let atk = 0, def = 0;
+    let atk = 0, def = 0, hp = 0;
     if (it.kind === 'weapon') { atk = GRADE_ATK[it.grade] + up * 3; }
     else if (it.kind === 'sub') { atk = GRADE_SUB[it.grade] + up * 3; }
     else if (it.kind === 'acc') { atk = GRADE_ACC[it.grade] + up * 1; }
-    else { def = GRADE_DEF[it.grade] + up * 2; }
-    return { atk, def, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id };
+    else { def = GRADE_DEF[it.grade] + up * 2; hp = GRADE_HP[it.grade] + up * 4; }
+    return { atk, def, hp, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id };
   }
 
   function jobWeaponKey() {
@@ -1779,7 +1787,14 @@
     atk += statScore;
     def = armorDef;
     const wp = WEAPON_PROFILE[jobWeaponKey()] || WEAPON_PROFILE.sword1;
-    const hpMax = Math.round(100 + (state.lv || 1) * 20 + def * 3);
+    let armorHp = 0;
+    EQUIP_SLOTS.forEach(sl => {
+      if (!isSlotUnlocked(sl)) return;
+      const st2 = equipStats(sl.key);
+      if (st2.hp) armorHp += st2.hp;
+    });
+    const chp = CLASS_HP[(curJob() || {}).cls || 'mage'] || CLASS_HP.mage;
+    const hpMax = Math.round(chp.base + (state.lv || 1) * chp.grow + armorHp);
     return { atk: Math.round(atk), def, hpMax, power: Math.round((atk + def * 0.5) * wp.mult), wp, cs };
   }
 

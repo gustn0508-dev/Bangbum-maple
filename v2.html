@@ -1229,6 +1229,12 @@
     const dy = tgt.y - heroPos.y;
     const dist = Math.hypot(dx, dy * 1.7);
 
+    // 쿨이 돌아왔고 사거리 안에 2마리 이상 있으면 광역기를 자동으로 쓴다
+    if (Date.now() >= aoeReadyAt && aoeSpec()) {
+      const near = fieldMobs.filter(m => m.hp > 0 && Math.hypot(m.x - heroPos.x, (m.y - heroPos.y) * 1.7) <= AOE_RANGE);
+      if (near.length >= 2) castAoe();
+    }
+
     if (dist > ATTACK_RANGE) {
       const step = Math.min(HERO_SPEED, dist);
       heroPos.x += (dx / (dist || 1)) * step;
@@ -1249,7 +1255,11 @@
     const heroEl = document.getElementById('heroField');
     heroEl.classList.add('attack');
     setTimeout(() => heroEl.classList.remove('attack'), 140);
-    hitMob(mob, Math.round(calcAtk() * (0.9 + Math.random() * 0.2)), true);
+    const wp = weaponProfile();
+    const total = Math.round(calcAtk() * wp.mult * (0.9 + Math.random() * 0.2));
+    const hits = Math.max(1, wp.hits || 1);
+    const per = Math.max(1, Math.round(total / hits));
+    for (let i = 0; i < hits; i++) hitMob(mob, per, i === hits - 1);
   }
 
   // 광역기: 기본 공격 1마리와 별개로 쿨타임을 가진 스킬

@@ -1174,12 +1174,15 @@
   }
   // 스테이지별 기준 HP (0회차 · Lv12~120 실측 데미지에 일반몹 5방 맞춤)
   const STAGE_HP = [24000, 40000, 45000, 60000, 65000, 82000, 89000, 96000, 116000, 140000];
+  // 보스 HP — 요구 스공 기준 (1스테이지 700 → 10스테이지 10,000), 270초에 잡히는 값
+  const BOSS_HP = [6400000, 9500000, 13200000, 17400000, 22800000, 29400000, 37000000, 45600000, 55200000, 65600000];
   function calcMobMaxHp() {
     const st = Math.max(1, Math.min(10, state.stage || 1));
     const base = STAGE_HP[st - 1] || STAGE_HP[9];
     const byWave = base * (1 + (state.wave - 1) * 0.02);
     const roundMul = roundInfo().mul;
-    return Math.round((state.wave === 10 ? byWave * 260 : byWave) * roundMul);   // 보스는 도달 레벨로 못 잡게 (성장 유도)
+    const hp = state.wave === 10 ? BOSS_HP[st - 1] : byWave;
+    return Math.round(hp * roundMul);
   }
 
 

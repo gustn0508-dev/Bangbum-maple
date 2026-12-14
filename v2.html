@@ -859,6 +859,20 @@
 </div>
 
 <script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) {
+    window.__errs.push((e && e.message ? e.message : String(e)) + ' @' + (e && e.filename ? e.filename.split('/').pop() : '') + ':' + (e && e.lineno ? e.lineno : ''));
+    var d = document.getElementById('__errbox');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = '__errbox';
+      d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;max-width:70%;background:#7f1d1d;color:#fff;font:11px/1.4 monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;';
+      document.body.appendChild(d);
+    }
+    d.textContent = 'JS 오류 ' + window.__errs.length + '\n' + window.__errs.slice(-3).join('\n');
+  });
+</script>
+<script>
   const SB_URL = 'https://ltrnrycmcmsvjbfcwagj.supabase.co';
   const SB_KEY = 'sb_publishable_9xZu9mLwK2Z9mQSVHly8yA_Yc6s45sK';
   const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
@@ -1813,7 +1827,9 @@
   function eqItem(slotKey) {
     const id = eqItemId(slotKey);
     const base = ITEM_DB[id] || ITEM_DB[DEFAULT_EQUIP[slotKey]] || ITEM_DB.none;
-    return { id, name: base.name, grade: base.grade, kind: base.kind, slots: base.slots };
+    return { id, name: base.name, grade: base.grade, kind: base.kind, slots: base.slots,
+             img: base.img, allStat: base.allStat, def: base.def, hp: base.hp,
+             main: base.main, sub: base.sub, slot: base.slot, reqLv: base.reqLv };
   }
   function itemUp(id) { return (state.itemUp || {})[id] || 0; }
   function itemUsed(id) { return (state.itemUsed || {})[id] || 0; }
@@ -2237,6 +2253,9 @@
       .map(id => Object.assign({ id }, ARMOR_DB[id]));
   }
 
+  const WEAPON_EMOJI = { sword1: '🗡️', sword2: '⚔️', spear: '🔱', pole: '🪓', wand: '🪄', staff: '🔮',
+                        bow: '🏹', xbow: '🎯', dagger: '🗡️', claw: '🐾', knuckle: '🥊', gun: '🔫' };
+
   function lvBadge(reqLv, lvOk) {
     return '<div style="text-align:center;min-width:46px;padding:6px 6px;border-radius:10px;' +
       'background:' + (lvOk ? 'rgba(52,211,153,0.14)' : 'rgba(148,163,184,0.14)') + ';' +
@@ -2277,7 +2296,8 @@
           const owned = !!bagMap()[it.id];
           const can = (coins >= price || unlocked) && !equipped && lvOk && !owned;
           return '<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.7);margin-bottom:7px;">' +
-            '<img src="' + (it.img || ('weapons/' + (curJob() || {}).tree + '/' + it.id + '.png')) + '" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;">' +
+            (it.img ? '<img src="' + it.img + '" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;">'
+                    : '<div style="width:28px;text-align:center;font-size:18px;">' + (WEAPON_EMOJI[jobWeaponKey()] || '⚔️') + '</div>') +
             '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + it.name + '</div>' +
             '<div style="font-size:10.5px;color:#94a3b8;">공격력 ' + (GRADE_ATK[it.grade] || 0) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7) + '</div></div>' +
             lvBadge(reqLv, lvOk) +
@@ -2421,6 +2441,7 @@
       (function () {
         const slotKey = slotKeyForItem(id);
         const curId = (state.equip || {})[slotKey];
+        const isEquipped = curId === id;
         const cur = ITEM_DB[curId || 'none'] || ITEM_DB.none;
         const curSt = equipStats(slotKey);
         const curBonus = itemBonusRaw(curId || 'none');
@@ -2429,7 +2450,7 @@
         return '<button type="button" onclick="toggleCompare()" style="width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(129,140,248,0.45);background:rgba(99,102,241,0.12);margin-bottom:8px;color:#e2e8f0;font-weight:800;font-size:12px;cursor:pointer;">' +
           '🔍 지금 착용 장비와 비교 ' + (state.showCompare ? '▲' : '▼') + '</button>' +
           (state.showCompare ? '<div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.35);margin-bottom:8px;font-size:12px;line-height:1.9;">' +
-            '<div style="color:#94a3b8;font-weight:900;margin-bottom:4px;">지금 착용 중</div>' +
+            '<div style="color:#94a3b8;font-weight:900;margin-bottom:4px;">' + (isEquipped ? '이 장비는 지금 착용 중이에요' : '지금 착용 중') + '</div>' +
             '<div>' + (cur.name || '없음') + ' · ' + (cur.grade || '') + '</div>' +
             '<div>공격력 +' + (curSt.atk || 0) + ' · 방어 ' + (curSt.def || 0) + ' · 올스텟 +' + (curSt.allStat || 0) + '</div>' +
             '<div>남은 업횟 ' + (curSt.left || 0) + ' / ' + (curSt.slots || 0) + '</div>' +

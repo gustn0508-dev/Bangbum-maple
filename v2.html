@@ -2655,28 +2655,6 @@
             (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button></div>';
         }).join('') +
       '</div>' +
-      (function () {
-        const slotKey = slotKeyForItem(id);
-        const curId = (state.equip || {})[slotKey];
-        const isEquipped = curId === id;
-        const cur = ITEM_DB[curId || 'none'] || ITEM_DB.none;
-        const curSt = equipStats(slotKey);
-        const curBonus = itemBonusRaw(curId || 'none');
-        const sgNow = calcStats().sgMax;
-        const sgAfter = sgWithItem(slotKey, id);
-        return '<button type="button" onclick="toggleCompare()" style="width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(129,140,248,0.45);background:rgba(99,102,241,0.12);margin-bottom:8px;color:#e2e8f0;font-weight:800;font-size:12px;cursor:pointer;">' +
-          '🔍 지금 착용 장비와 비교 ' + (state.showCompare ? '▲' : '▼') + '</button>' +
-          (state.showCompare ? '<div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.35);margin-bottom:8px;font-size:12px;line-height:1.9;">' +
-            '<div style="color:#94a3b8;font-weight:900;margin-bottom:4px;">' + (isEquipped ? '이 장비는 지금 착용 중이에요' : '지금 착용 중') + '</div>' +
-            '<div>' + (cur.name || '없음') + ' · ' + (cur.grade || '') + '</div>' +
-            '<div>' + (((curJob() || {}).cls === 'mage') ? '마력 +' : '공격력 +') + (curSt.atk || 0) + ' · 방어 ' + (curSt.def || 0) + ' · 올스텟 +' + (curSt.allStat || 0) + '</div>' +
-            '<div>남은 업횟 ' + (curSt.left || 0) + ' / ' + (curSt.slots || 0) + '</div>' +
-            '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.25);">' +
-              '내 스공 <b>' + sgNow.toLocaleString() + '</b> → 이 장비 끼면 <b style="color:' + (sgAfter >= sgNow ? '#6ee7b7' : '#f87171') + ';">' + sgAfter.toLocaleString() + '</b>' +
-              ' (' + (sgAfter - sgNow >= 0 ? '▲ ' + (sgAfter - sgNow) : '▼ ' + Math.abs(sgAfter - sgNow)) + ')</div>' +
-            '<div style="font-size:11px;color:#94a3b8;">비교는 작이 끝난 뒤 확정돼요</div>' +
-          '</div>' : '');
-      })() +
       '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(226,232,240,0.35);background:rgba(226,232,240,0.08);margin-bottom:8px;">' +
         '<img src="scrolls/white.png" alt="" style="width:26px;height:26px;image-rendering:pixelated;">' +
         '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">백의 주문서 1% <span style="color:#94a3b8;font-size:11px;">무제한</span>' +
@@ -2697,6 +2675,32 @@
             '<button type="button" onclick="discardFromBag(\'' + id + '\')" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(248,113,113,0.6);background:transparent;color:#f87171;font-weight:900;font-size:12px;cursor:pointer;">폐기</button>' +
           '</div></div>';
       })() : '') +
+      (function () {
+        const slotKey = slotKeyForItem(id);
+        const curId = (state.equip || {})[slotKey];
+        const isEquipped = curId === id;
+        const cur = ITEM_DB[curId || 'none'] || ITEM_DB.none;
+        const curSt = equipStats(slotKey);
+        const curBonus = itemBonusRaw(curId || 'none');
+        const sgNow = calcStats().sgMax;
+        const sgAfter = sgWithItem(slotKey, id);
+        return '<button type="button" onclick="toggleCompare()" style="width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(129,140,248,0.45);background:rgba(99,102,241,0.12);margin-bottom:8px;color:#e2e8f0;font-weight:800;font-size:12px;cursor:pointer;">' +
+          '🔍 지금 착용 장비와 비교 ' + (state.showCompare ? '▲' : '▼') + '</button>' +
+          (state.showCompare ? '<div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.35);margin-bottom:8px;font-size:12px;line-height:1.9;">' +
+            '<div style="color:#94a3b8;font-weight:900;margin-bottom:4px;">' + (isEquipped ? '이 장비는 지금 착용 중이에요' : '지금 착용 중') + '</div>' +
+            '<div>' + (cur.name || '없음') + ' · ' + (cur.grade || '') + '</div>' +
+            '<div>' + (((curJob() || {}).cls === 'mage') ? '마력 +' : '공격력 +') + (curSt.atk || 0) + ' · 방어 ' + (curSt.def || 0) + ' · 올스텟 +' + (curSt.allStat || 0) + '</div>' +
+            '<div>남은 업횟 ' + (curSt.left || 0) + ' / ' + (curSt.slots || 0) + '</div>' +
+            '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.25);">' +
+              (function () {
+                const pct = sgNow ? (sgAfter - sgNow) / sgNow * 100 : (sgAfter > 0 ? 100 : 0);
+                const col = pct >= 10 ? '#34d399' : pct >= 3 ? '#6ee7b7' : pct > 0 ? '#a7f3d0' : pct === 0 ? '#94a3b8' : '#f87171';
+                return '내 스공 <b>' + sgNow.toLocaleString() + '</b> → 이 장비 끼면 <b style="color:' + col + ';">' + sgAfter.toLocaleString() + '</b> ('
+                  + (sgAfter - sgNow >= 0 ? '▲ ' + (sgAfter - sgNow) : '▼ ' + Math.abs(sgAfter - sgNow)) + ' · ' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%)';
+              })() + '</div>' +
+            '<div style="font-size:11px;color:#94a3b8;">비교는 작이 끝난 뒤 확정돼요</div>' +
+          '</div>' : '');
+      })() +
       '<button type="button" onclick="renderAccShop()" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 상점으로</button>';
   }
 

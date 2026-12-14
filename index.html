@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141200';
+  var APP_VER = '202612141415';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -4862,6 +4862,52 @@
       localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
     }
     localStorage.setItem('maple_over_slot_wipe_1214_v1', '1');
+  })();
+
+  (function restorePyodomaengGearOnce() {
+    const nick = (localStorage.getItem('maple_scroll_nick_v1') || '').trim();
+    if (nick !== '표도맹') return;
+    if (localStorage.getItem('maple_restore_pyodomaeng_1214_v1')) return;
+    const backupItems = [
+      {"eqKey":"ifia_ear","slot":"ear","name":"[반레온] 이피아의 귀고리","title":"[반레온] 이피아의 귀고리","img":"items/ifia_ear.png","bonusSum":4,"used":0,"stats":{"STR":2,"DEX":2,"INT":4,"LUK":3,"마력%":1},"fixedLines":[],"invId":"inv_1797173295827_27218"},
+      {"eqKey":"dr_claw","slot":"weapon","name":"드래곤 그린 슬레브","title":"드래곤 그린 슬레브","img":"items/dr_claw.png","bonusSum":3,"used":0,"stats":{"DEX":2,"LUK":14,"공격력":47,"크리티컬":1,"회피율":8},"fixedLines":["표창 3연타 : 최종 데미지 ×2.35 · 공속 +17.5% · 크리티컬 +5%"],"invId":"inv_1797172895907_69090"},
+      {"eqKey":"cape_vl","slot":"cape","name":"[망토] 반 레온 망토","title":"[망토] 반 레온 망토 (+2)","img":"items/cape_vl.png","bonusSum":11,"used":5,"stats":{"STR":5,"DEX":5,"LUK":4,"공격력%":1},"fixedLines":[],"invId":"inv_1797172784931_79684"},
+      {"eqKey":"dr_claw","slot":"weapon","name":"드래곤 그린 슬레브","title":"드래곤 그린 슬레브 (+3)","img":"items/dr_claw.png","bonusSum":15,"used":7,"stats":{"DEX":2,"LUK":12,"공격력":61,"크리티컬":1,"회피율":8},"fixedLines":["표창 3연타 : 최종 데미지 ×2.35 · 공속 +17.5% · 크리티컬 +5%"],"invId":"inv_1797172672512_21117"},
+      {"eqKey":"white_belt","slot":"belt","name":"[벨트] 하얀색 벨트","title":"[벨트] 하얀색 벨트 (+2)","img":"items/white_belt.png","bonusSum":6,"used":3,"stats":{"LUK":10},"fixedLines":[],"invId":"inv_1797172639044_71975"},
+      {"eqKey":"goddess","slot":"glove","name":"여신의 팔찌","title":"여신의 팔찌 (+3)","img":"items/goddess.png","bonusSum":-4,"used":5,"stats":{"공격력":10,"물리방어력":11,"마법방어력":7},"fixedLines":[],"invId":"inv_1797172565445_41032"},
+      {"eqKey":"shoulder_tiger","slot":"shoulder","name":"[견장] 검정호랑이 발톱","title":"[견장] 검정호랑이 발톱","img":"items/shoulder_black_tiger.png","bonusSum":0,"used":0,"stats":{"STR":1,"DEX":1,"INT":1,"LUK":1,"공격력":1,"마력":1},"fixedLines":[],"invId":"inv_1797172507518_48150"},
+      {"eqKey":"spiegel_neck","slot":"pendant","name":"슈피겔만의 목걸이","title":"슈피겔만의 목걸이 (+1)","img":"items/spiegel_neck.png","bonusSum":10,"used":3,"stats":{"STR":5,"DEX":1,"LUK":5,"물리방어력":27,"마법방어력":30},"fixedLines":[],"invId":"inv_1797172496889_43119"},
+      {"eqKey":"alch_ring","slot":"ring","name":"[반지] 연금술사의 반지","title":"[반지] 연금술사의 반지 (+1)","img":"items/alch_ring.png","bonusSum":9,"used":1,"stats":{"STR":3,"DEX":2,"INT":3,"LUK":5},"fixedLines":[],"invId":"inv_1797172488279_40534"},
+      {"eqKey":"altair_ear","slot":"ear","name":"[귀고리] 알테어 이어링","title":"[귀고리] 알테어 이어링 (+2)","img":"items/altair_ear.png","bonusSum":17,"used":5,"stats":{"STR":1,"DEX":6,"INT":6,"LUK":8},"fixedLines":[],"invId":"inv_1797172476536_97033"},
+      {"eqKey":"eye_aqua","slot":"eye","name":"[눈장식] 아쿠아틱 레터","title":"[눈장식] 아쿠아틱 레터 (+3)","img":"items/eye_aqua.png","bonusSum":9,"used":3,"stats":{"DEX":5,"LUK":8},"fixedLines":[],"invId":"inv_1797172449680_83319"},
+      {"eqKey":"face_ice","slot":"face","name":"[얼굴장식] 얼음결정 페이스페인팅","title":"[얼굴장식] 얼음결정 페이스페인팅 (+1)","img":"items/face_ice.png","bonusSum":8,"used":3,"stats":{"STR":4,"DEX":5,"INT":3,"LUK":4},"fixedLines":[],"invId":"inv_1797172428098_51657"},
+      {"eqKey":"cape_worn","slot":"cape","name":"[망토] 허름한 망토","title":"[망토] 허름한 망토 (+4)","img":"items/cape_worn.png","bonusSum":19,"used":5,"stats":{"STR":5,"DEX":7,"INT":7,"LUK":7},"fixedLines":[],"invId":"inv_1797172423323_98910"},
+      {"eqKey":"cape_vl","slot":"cape","name":"[망토] 반 레온 망토","title":"[망토] 반 레온 망토 (+5)","img":"items/cape_vl.png","bonusSum":28,"used":5,"stats":{"STR":9,"DEX":14,"LUK":7,"공격력%":1},"fixedLines":[],"invId":"inv_1797172384702_40802"},
+      {"eqKey":"vl_belt","slot":"belt","name":"[반레온] 반 레온 벨트","title":"[반레온] 반 레온 벨트 (+2)","img":"items/vl_belt.png","bonusSum":16,"used":3,"stats":{"STR":11,"DEX":11,"LUK":8},"fixedLines":[],"invId":"inv_1797169686165_1178"},
+      {"eqKey":"goddess","slot":"glove","name":"여신의 팔찌","title":"여신의 팔찌 (+5)","img":"items/goddess.png","bonusSum":16,"used":5,"stats":{"공격력":15,"물리방어력":21,"마법방어력":15},"fixedLines":[],"invId":"inv_1797169574930_71491"},
+      {"eqKey":"vl_belt","slot":"belt","name":"[반레온] 반 레온 벨트","title":"[반레온] 반 레온 벨트 (+1)","img":"items/vl_belt.png","bonusSum":12,"used":3,"stats":{"STR":7,"DEX":9,"LUK":10},"fixedLines":[],"invId":"inv_1797169215116_51952"},
+      {"eqKey":"friends","slot":"glove","name":"판타스틱 프렌즈 팔찌","title":"판타스틱 프렌즈 팔찌 (+2)","img":"items/friends.png","bonusSum":36,"used":5,"stats":{"STR":12,"DEX":14,"INT":5,"LUK":15,"공격력":5,"마력":2,"물리방어력":50,"마법방어력":49},"fixedLines":[],"invId":"inv_restore_pdm_friends2"},
+      {"eqKey":"friends","slot":"glove","name":"판타스틱 프렌즈 팔찌","title":"판타스틱 프렌즈 팔찌 (+4)","img":"items/friends.png","bonusSum":7,"used":5,"stats":{"STR":8,"DEX":4,"INT":4,"LUK":12,"공격력":4,"물리방어력":51,"마법방어력":40},"fixedLines":[],"invId":"inv_restore_pdm_friends4"},
+      {"eqKey":"ravana_helm","slot":"hat","name":"라바나의 투구","title":"라바나의 투구 (+4)","img":"items/ravana_helm.png","bonusSum":0,"used":7,"stats":{"STR":12,"DEX":14,"INT":18,"LUK":25,"물리방어력":109,"마법방어력":95,"명중률":9,"회피율":7,"이동속도":8,"점프력":2},"fixedLines":[],"invId":"inv_restore_pdm_ravana4"},
+      {"eqKey":"black_belt","slot":"belt","name":"[벨트] 검정색 벨트","title":"[벨트] 검정색 벨트 (+1)","img":"items/black_belt.png","bonusSum":2,"used":3,"stats":{"DEX":7,"INT":7,"LUK":8},"fixedLines":[],"invId":"inv_restore_pdm_blackbelt1"},
+      {"eqKey":"alch_ring","slot":"ring","name":"[반지] 연금술사의 반지","title":"[반지] 연금술사의 반지 (+1)","img":"items/alch_ring.png","bonusSum":6,"used":1,"stats":{"INT":4,"LUK":6},"fixedLines":[],"invId":"inv_restore_pdm_alch1"},
+      {"eqKey":"shoulder_tiger","slot":"shoulder","name":"[견장] 검정호랑이 발톱","title":"[견장] 검정호랑이 발톱 (+4)","img":"items/shoulder_black_tiger.png","bonusSum":13,"used":5,"stats":{"DEX":9,"LUK":6,"공격력":4},"fixedLines":[],"invId":"inv_restore_pdm_sh4"},
+      {"eqKey":"shoulder_tiger","slot":"shoulder","name":"[견장] 검정호랑이 발톱","title":"[견장] 검정호랑이 발톱 (+2)","img":"items/shoulder_black_tiger.png","bonusSum":3,"used":5,"stats":{"DEX":2,"LUK":3,"공격력":4},"fixedLines":[],"invId":"inv_restore_pdm_sh2"},
+      {"eqKey":"shoulder_tiger","slot":"shoulder","name":"[견장] 검정호랑이 발톱","title":"[견장] 검정호랑이 발톱 (+3)","img":"items/shoulder_black_tiger.png","bonusSum":14,"used":5,"stats":{"STR":8,"INT":5,"마력":7},"fixedLines":[],"invId":"inv_restore_pdm_sh3"}
+    ];
+    let added = 0;
+    backupItems.forEach(item => {
+      const exists = gearInventory.some(x => x && (x.invId === item.invId || (x.title === item.title && Number(x.bonusSum) === Number(item.bonusSum))));
+      if (!exists) {
+        gearInventory.push(item);
+        added++;
+      }
+    });
+    if (added > 0) {
+      gearInventory = gearInventory.slice(0, 40);
+      localStorage.setItem(KEY_INVENTORY, JSON.stringify(gearInventory));
+    }
+    localStorage.setItem('maple_restore_pyodomaeng_1214_v1', '1');
   })();
 
   function saveGearToInventory(snap) {

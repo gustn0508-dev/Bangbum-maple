@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141005';
+  var APP_VER = '202612141010';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -3213,6 +3213,7 @@
               &nbsp;&nbsp;- 🏴‍☠️ <b>해적(총)</b>: 배틀쉽 유지 + <b>💣 융단폭격</b>(3초간 <b>20발 × 150%</b> 폭격, 쿨 20초)<br>
               • <b>🥋 무릉도장 &amp; 무릉 상점</b>: 매일 00:00 초기화 샌드백 순위전 (1등 10 / 2등 7 / 3등 5 / 이외 3 무릉코인) + 놀긍혼 구매(5코인) · 보스코인 5개 교환(1코인)<br>
               • <b>🌈 놀긍혼 개편 (🎁 접속자 전원 1장 지급!)</b>: <b>리버스 무기 최대 1장</b> · <b>타임리스 무기 최대 2장</b> (업횟 소모) · 추가분은 무릉 상점 구매<br>
+              • <b>🪙 보스 코인 수급 개편</b>: 하위·중간 개인 보스는 <b>장비/강화 전용</b>으로 분리! 코인은 <b>협동 보스 · 무릉 교환 · 상위(자쿰~블빈 2~3개) · 최상위(카혼/시그너스 4~5개)</b>에서 획득<br>
               • <b>📦 인벤토리 부위별 탭 &amp; 개인 보스 4단계(하위·중간·상위·최상위) 분류</b>
             </div>
           </div>
@@ -4303,14 +4304,14 @@
   let curWeaponTier = 'dr';
 
   const BOSS_COIN_REWARD = {
-    mano: 1, kingslime: 1, stumpy: 1, dyle: 2, ravana: 2, alishar: 2, kingclang: 2, mushmom: 2,
-    jrbalrog: 3, leviathan: 3, anego: 3, papulatus: 4, zakum: 4, horntail: 5, pinkbean: 5, blackbean: 5
+    mano: 0, kingslime: 0, stumpy: 0, dyle: 0, ravana: 0, alishar: 0, kingclang: 0, mushmom: 0,
+    jrbalrog: 0, leviathan: 0, anego: 0, papulatus: 0,
+    zakum: 2, horntail: 2, pinkbean: 3, blackbean: 3, chaos_horntail: 4, cygnus: 5
   };
   const BOSS_COIN_CHANCE = {
-    mano: 0.05, kingslime: 0.06, stumpy: 0.07, dyle: 0.09, ravana: 0.10, alishar: 0.12, kingclang: 0.13,
-    mushmom: 0.15,
-    jrbalrog: 0.17, leviathan: 0.18,
-    anego: 0.20, papulatus: 0.22, zakum: 0.24, horntail: 0.26, pinkbean: 0.28, blackbean: 0.30
+    mano: 0, kingslime: 0, stumpy: 0, dyle: 0, ravana: 0, alishar: 0, kingclang: 0, mushmom: 0,
+    jrbalrog: 0, leviathan: 0, anego: 0, papulatus: 0,
+    zakum: 0.15, horntail: 0.18, pinkbean: 0.20, blackbean: 0.22, chaos_horntail: 0.30, cygnus: 0.35
   };
 
   function updateCoinBadge() {
@@ -5554,8 +5555,9 @@
       const btn2 = document.getElementById('ultimateAdv2Btn');
       if (btn2) {
         btn2.addEventListener('click', () => {
-          if (getPresetUltLevel(activePresetIdx) !== 1 || bossCoins < 150) return;
-          bossCoins -= 150;
+          const curCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
+          if (getPresetUltLevel(activePresetIdx) !== 1 || curCoins < 150) return;
+          bossCoins = Math.max(0, curCoins - 150);
           ultimateAdvMap[String(activePresetIdx)] = 2;
           localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
           localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
@@ -5564,6 +5566,7 @@
           renderHyperStats();
           renderAvatarGearTab();
           renderRaidUI();
+          alert('👑 [' + pName + '] 2차 궁모 전직 완료! (🪙 150코인 소모 · 남은 코인: ' + bossCoins + '개)');
         });
       }
       return;
@@ -5580,8 +5583,9 @@
     const btn = document.getElementById('ultimateAdvBtn');
     if (btn) {
       btn.addEventListener('click', () => {
-        if (isPresetUltAdv(activePresetIdx) || bossCoins < 100) return;
-        bossCoins -= 100;
+        const curCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
+        if (isPresetUltAdv(activePresetIdx) || curCoins < 100) return;
+        bossCoins = Math.max(0, curCoins - 100);
         ultimateAdvMap[String(activePresetIdx)] = 1;
         localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
         localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
@@ -5590,6 +5594,7 @@
         renderHyperStats();
         renderAvatarGearTab();
         renderRaidUI();
+        alert('🌟 [' + pName + '] 1차 궁모 전직 완료! (🪙 100코인 소모 · 남은 코인: ' + bossCoins + '개)');
       });
     }
   }
@@ -7604,10 +7609,12 @@
     const av = p.avatar || savedAvatar;
     const jobIdx = ((av && av.job) || 0) % 5;
     const wKey = (p.gear && p.gear.weapon && p.gear.weapon.eqKey) || '';
+    if (jobIdx === 0) return { id: 'stance_passive', name: '스탠스 (패시브)', icon: 'items/skill_stance.png', passive: true, durMs: 0, cdMs: 0, desc: '윈드10초+상태이상 회피+3타 200%' };
     if (jobIdx === 1) return { id: 'blizzard', name: '블리자드', icon: 'items/skill_blizzard.png', durMs: 0, cdMs: 15000, desc: 'DPS 500% 일격!' };
     if (jobIdx === 2) return { id: 'shadow_partner', name: '쉐도우 파트너', icon: 'items/skill_shadow_partner.png', durMs: 5000, cdMs: 15000, desc: '5초 뎀+50%·방무25%' };
-    if (jobIdx === 4 && wKey.endsWith('_knuckle')) return { id: 'nautilus', name: '노틸러스', icon: 'items/skill_nautilus.png', durMs: 0, cdMs: 20000, desc: '고래 10타×200%!' };
+    if (jobIdx === 3) return { id: 'crystal_ilbi_passive', name: '크리스탈 일비', icon: 'items/item_crystal_ilbi.png', passive: true, durMs: 0, cdMs: 0, desc: '뎀+20%·방무+25%·쿼드라 50%' };
     if (jobIdx === 4 && wKey.endsWith('_gun')) return { id: 'air_strike', name: '융단폭격', icon: 'items/skill_air_strike.png', durMs: 3000, cdMs: 20000, desc: '3초 20발×150% 폭격!' };
+    if (jobIdx === 4) return { id: 'nautilus', name: '노틸러스', icon: 'items/skill_nautilus.png', durMs: 0, cdMs: 20000, desc: '고래 10타×200%!' };
     return null;
   }
 
@@ -7799,7 +7806,13 @@
       } else {
         soloShipBtn2El.style.display = 'inline-flex';
         if (soloSkill2ImgEl && soloSkill2ImgEl.getAttribute('src') !== spec2.icon) soloSkill2ImgEl.src = spec2.icon;
-        if (now < soloShip2ActiveUntil) {
+        if (spec2.passive) {
+          soloShipBtn2El.disabled = false;
+          soloShipBtn2El.classList.add('is-active');
+          if (soloSkill2SweepEl) soloSkill2SweepEl.style.display = 'none';
+          if (soloSkill2TxtEl) soloSkill2TxtEl.textContent = spec2.name;
+          soloShipBtn2El.style.opacity = '1';
+        } else if (now < soloShip2ActiveUntil) {
           soloShipBtn2El.disabled = true;
           soloShipBtn2El.classList.add('is-active');
           if (soloSkill2SweepEl) soloSkill2SweepEl.style.display = 'none';
@@ -7896,7 +7909,9 @@
       const now = Date.now();
       const pIdx = raidState === 'running' ? raidChosenPresetIdx : activePresetIdx;
       const spec2 = getUltActiveSkill2Spec(pIdx);
-      if (!spec2 || now < soloShip2ActiveUntil || now < soloShip2CooldownUntil || now < soloSealUntil) return;
+      if (!spec2) return;
+      if (spec2.passive) { alert('✨ [' + spec2.name + '] 상시 적용 중! (' + spec2.desc + ')'); return; }
+      if (now < soloShip2ActiveUntil || now < soloShip2CooldownUntil || now < soloSealUntil) return;
       soloUlt2ActiveId = spec2.id;
       soloShip2CdTotalMs = spec2.cdMs;
       soloShip2CooldownUntil = now + spec2.cdMs;
@@ -8109,11 +8124,11 @@
       statTier = 'high';
       atkTier = 'mid';
     } else if (bossKey === 'horntail') {
-      pool = ['chtp', 'czhelm', 'eye_pap', 'anego', 'friends'];
+      pool = ['chtp', 'eye_pap', 'anego', 'friends'];
       statTier = 'boss';
       atkTier = 'high';
     } else if (bossKey === 'pinkbean' || bossKey === 'blackbean') {
-      pool = ['eye_blackbean', 'chtp', 'czhelm', 'eye_pap', 'anego', 'friends'];
+      pool = ['eye_blackbean', 'chtp', 'eye_pap', 'anego', 'friends'];
       statTier = 'boss';
       atkTier = 'high';
     }
@@ -8173,9 +8188,9 @@
     }
     if (cleared) {
       playWin();
-      const cProb = BOSS_COIN_CHANCE[curRaidBossKey] || 0.10;
-      if (Math.random() < cProb) {
-        const coinGain = BOSS_COIN_REWARD[curRaidBossKey] || 3;
+      const cProb = BOSS_COIN_CHANCE[curRaidBossKey] || 0;
+      if (cProb > 0 && Math.random() < cProb) {
+        const coinGain = BOSS_COIN_REWARD[curRaidBossKey] || 2;
         bossCoins += coinGain;
         localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
         updateCoinBadge();
@@ -8183,7 +8198,9 @@
           raidResultBannerEl.textContent += ' · 🪙 +' + coinGain + '코인 획득!';
         }
       } else if (raidResultBannerEl) {
-        raidResultBannerEl.textContent += ' · 🪙 코인 미드랍 (' + Math.round(cProb * 100) + '%)';
+        raidResultBannerEl.textContent += cProb > 0
+          ? ' · 🪙 코인 미드랍 (' + Math.round(cProb * 100) + '%)'
+          : ' · ⚔️ 장비 전용 보스 (코인은 자쿰 이상·협동·무릉!)';
       }
       if (curRaidBossKey === 'papulatus') {
         if (Math.random() < 0.25) {
@@ -11661,7 +11678,13 @@
         } else {
           coopShipBtn2El.style.display = 'inline-flex';
           if (coopSkill2ImgEl && coopSkill2ImgEl.getAttribute('src') !== spec2.icon) coopSkill2ImgEl.src = spec2.icon;
-          if (now < coopShip2ActiveUntil) {
+          if (spec2.passive) {
+            coopShipBtn2El.disabled = false;
+            coopShipBtn2El.classList.add('is-active');
+            if (coopSkill2SweepEl) coopSkill2SweepEl.style.display = 'none';
+            if (coopSkill2TxtEl) coopSkill2TxtEl.textContent = spec2.name;
+            coopShipBtn2El.style.opacity = '1';
+          } else if (now < coopShip2ActiveUntil) {
             coopShipBtn2El.disabled = true;
             coopShipBtn2El.classList.add('is-active');
             if (coopSkill2SweepEl) coopSkill2SweepEl.style.display = 'none';
@@ -11746,7 +11769,9 @@
       coopShipBtn2El.addEventListener('click', () => {
         const now = Date.now();
         const spec2 = getUltActiveSkill2Spec(activePresetIdx);
-        if (!spec2 || now < coopShip2ActiveUntil || now < coopShip2CooldownUntil) return;
+        if (!spec2) return;
+        if (spec2.passive) { alert('✨ [' + spec2.name + '] 상시 적용 중! (' + spec2.desc + ')'); return; }
+        if (now < coopShip2ActiveUntil || now < coopShip2CooldownUntil) return;
         coopUlt2ActiveId = spec2.id;
         coopShip2CdTotalMs = spec2.cdMs;
         coopShip2CooldownUntil = now + spec2.cdMs;

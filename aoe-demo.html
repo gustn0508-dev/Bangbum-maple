@@ -117,7 +117,7 @@ function add(cls, x, y, style, life) {
   el.style.left = x + 'px'; el.style.top = y + 'px';
   if (style) Object.assign(el.style, style);
   arena.appendChild(el);
-  setTimeout(() => el.remove(), life || 900);
+  setTimeout(() => el.remove(), window.__CAPTURE ? 600000 : (life || 900));
   return el;
 }
 
@@ -339,6 +339,7 @@ function autoDemo() {
 const QS = new URLSearchParams(location.search);
 const ONLY = QS.get('only');
 const FRAME = QS.get('frame');
+window.__CAPTURE = !!ONLY;
 
 if (ONLY) {
   const map = { fire: SKILLS[0], ice: SKILLS[2], thunder: SKILLS[4], holy: SKILLS[5],

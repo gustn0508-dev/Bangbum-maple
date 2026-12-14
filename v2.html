@@ -383,6 +383,8 @@
   .jt-branch { display: flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 0; flex-wrap: wrap; }
   .jt-chip { padding: 2.5px 9px; border-radius: 8px; background: rgba(30,41,59,0.95);
     border: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
+  .jt-chip.t2 { color: #7dd3fc; border-color: rgba(125,211,252,0.42); background: rgba(125,211,252,0.12); }
+  .jt-chip.t3 { color: #c4b5fd; border-color: rgba(196,181,253,0.42); background: rgba(196,181,253,0.12); }
   .jt-chip.t4 { color: #fde68a; border-color: rgba(253,230,138,0.42); background: rgba(253,230,138,0.11); font-weight: 900; }
   .jt-arrow { color: #64748b; font-size: 11px; }
   .jt-foot { display: flex; gap: 8px; margin-top: 14px; }
@@ -1897,8 +1899,8 @@
         const j3 = JOB_LIST.find(j => j.parent === j2.id && j.tier === 3);
         const j4 = j3 ? JOB_LIST.find(j => j.parent === j3.id && j.tier === 4) : null;
         return '<div class="jt-branch">' +
-          '<span class="jt-chip">' + j2.name + '</span><span class="jt-arrow">→</span>' +
-          '<span class="jt-chip">' + (j3 ? j3.name : '-') + '</span><span class="jt-arrow">→</span>' +
+          '<span class="jt-chip t2">' + j2.name + '</span><span class="jt-arrow">→</span>' +
+          '<span class="jt-chip t3">' + (j3 ? j3.name : '-') + '</span><span class="jt-arrow">→</span>' +
           '<span class="jt-chip t4">' + (j4 ? j4.name : '-') + '</span>' +
         '</div>';
       }).join('');

@@ -92,6 +92,8 @@
 </div>
 <script>
 const arena = document.getElementById('arena');
+let __seed = 20261214;
+function rnd() { __seed = (__seed * 9301 + 49297) % 233280; return __seed / 233280; }
 const MOBS = ['마이너 좀비','파이어 불독','쿨리 좀비','웨어울프','블러드 하프','플라이아이'];
 const mobs = [];
 
@@ -122,6 +124,16 @@ function add(cls, x, y, style, life) {
   arena.appendChild(el);
   setTimeout(() => el.remove(), window.__CAPTURE ? 600000 : (life || 900));
   return el;
+}
+
+function spokes(n, radius, aspect) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + rnd() * 0.35;
+    const d = radius * (0.55 + rnd() * 0.45);
+    out.push({ dx: Math.cos(a) * d, dy: Math.sin(a) * d * (aspect || 0.6) });
+  }
+  return out;
 }
 
 function flash(color) {
@@ -165,15 +177,14 @@ const FX = {
       borderWidth: '6px', borderColor: 'rgba(249,115,22,0.9)',
       boxShadow: '0 0 40px rgba(249,115,22,0.75), inset 0 0 30px rgba(251,191,36,0.6)'
     });
-    for (let i = 0; i < 14; i++) {
-      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 90;
+    spokes(14, 120, 0.6).forEach((p, i) => {
       add('fx-shard', x, y, {
-        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d * 0.6 + 'px',
+        '--dx': p.dx + 'px', '--dy': p.dy + 'px',
         background: i % 2 ? 'radial-gradient(circle,#fde68a,#f97316)' : 'radial-gradient(circle,#fb923c,#dc2626)',
-        width: (7 + Math.random() * 10) + 'px', height: (7 + Math.random() * 10) + 'px',
+        width: (10 + (i % 4) * 3) + 'px', height: (10 + (i % 4) * 3) + 'px',
         borderRadius: '50%', boxShadow: '0 0 14px rgba(249,115,22,0.95)'
       });
-    }
+    });
     flash('rgba(249,115,22,0.55)');
   },
   ice(x, y, opt) {
@@ -183,26 +194,25 @@ const FX = {
       borderWidth: '6px', borderColor: 'rgba(125,211,252,0.95)',
       boxShadow: '0 0 36px rgba(56,189,248,0.8), inset 0 0 26px rgba(186,230,253,0.7)'
     });
-    for (let i = 0; i < 12; i++) {
-      const a = Math.random() * Math.PI * 2, d = 55 + Math.random() * 85;
+    spokes(12, 110, 0.6).forEach((p, i) => {
       add('fx-shard', x, y, {
-        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d * 0.6 + 'px',
+        '--dx': p.dx + 'px', '--dy': p.dy + 'px',
         background: 'linear-gradient(160deg,#e0f2fe,#38bdf8)',
-        width: '10px', height: '16px', borderRadius: '2px',
+        width: '12px', height: '20px', borderRadius: '2px',
         clipPath: 'polygon(50% 0,100% 65%,50% 100%,0 65%)',
         boxShadow: '0 0 12px rgba(125,211,252,0.9)'
       });
-    }
+    });
     flash('rgba(56,189,248,0.45)');
   },
   thunder(x, y, opt) {
     const o = opt || {};
     const w = o.size || 260;
     for (let i = 0; i < 9; i++) {
-      const bx = x + (Math.random() - 0.5) * w;
-      const by = y + (Math.random() - 0.5) * w * 0.5;
+      const bx = x + (rnd() - 0.5) * w;
+      const by = y + (rnd() - 0.5) * w * 0.5;
       add('fx fx-bolt', bx, by, {
-        height: (60 + Math.random() * 120) + 'px',
+        height: (70 + rnd() * 110) + 'px',
         background: 'linear-gradient(180deg,#fef08a,#facc15,#f59e0b)',
         boxShadow: '0 0 16px rgba(250,204,21,0.95)', borderRadius: '3px'
       });
@@ -216,7 +226,7 @@ const FX = {
   holy(x, y, opt) {
     const o = opt || {};
     for (let i = 0; i < 7; i++) {
-      const bx = x + (Math.random() - 0.5) * (o.size || 240);
+      const bx = x + (rnd() - 0.5) * (o.size || 240);
       add('fx', bx, y + 60, {
         width: '14px', height: '150px',
         background: 'linear-gradient(180deg, rgba(254,240,138,0.95), rgba(253,224,71,0.05))',
@@ -248,22 +258,21 @@ const FX = {
       borderColor: 'rgba(167,139,250,0.95)',
       boxShadow: '0 0 46px rgba(139,92,246,0.85), inset 0 0 32px rgba(196,181,253,0.7)'
     });
-    for (let i = 0; i < 10; i++) {
-      const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 100;
+    spokes(10, 130, 0.6).forEach(p => {
       add('fx-shard', x, y, {
-        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d * 0.6 + 'px',
+        '--dx': p.dx + 'px', '--dy': p.dy + 'px',
         background: 'radial-gradient(circle,#ddd6fe,#7c3aed)',
-        width: '12px', height: '12px', borderRadius: '50%',
+        width: '14px', height: '14px', borderRadius: '50%',
         boxShadow: '0 0 16px rgba(124,58,237,0.95)'
       });
-    }
+    });
     flash('rgba(139,92,246,0.5)');
   },
   arrows(x, y, opt) {
     const o = opt || {};
     for (let i = 0; i < 16; i++) {
-      const bx = x + (Math.random() - 0.5) * (o.size || 300);
-      setTimeout(() => add('fx fx-arrow', bx, y + (Math.random() - 0.5) * 40, {
+      const bx = x + (rnd() - 0.5) * (o.size || 300);
+      setTimeout(() => add('fx fx-arrow', bx, y + (rnd() - 0.5) * 40, {
         background: 'linear-gradient(180deg,#fde68a,#b45309)',
         boxShadow: '0 0 8px rgba(253,230,138,0.8)'
       }), i * 28);
@@ -286,14 +295,13 @@ const FX = {
       width: (o.size || 250) + 'px', height: (o.size || 250) * 0.6 + 'px', borderWidth: '5px',
       borderColor: 'rgba(110,231,183,0.9)', boxShadow: '0 0 30px rgba(110,231,183,0.75)'
     });
-    for (let i = 0; i < 12; i++) {
-      const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 90;
+    spokes(12, 120, 0.6).forEach(p => {
       add('fx-shard', x, y, {
-        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d * 0.6 + 'px',
+        '--dx': p.dx + 'px', '--dy': p.dy + 'px',
         background: 'linear-gradient(90deg, rgba(167,243,208,0.9), rgba(16,185,129,0.2))',
-        width: '26px', height: '5px', borderRadius: '3px'
+        width: '28px', height: '6px', borderRadius: '3px'
       });
-    }
+    });
     flash('rgba(110,231,183,0.35)');
   }
 };

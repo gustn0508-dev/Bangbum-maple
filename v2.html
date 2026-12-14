@@ -3746,10 +3746,7 @@
         '<button type="button" onclick="coopCreate(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (3인)</button>' +
       '</div>';
     }).join('') +
-      '<div style="display:flex;gap:8px;margin-top:6px;">' +
-        '<input id="coopCode" maxlength="4" inputmode="numeric" placeholder="방 코드 4자리" style="flex:1;padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-weight:900;font-size:12.5px;">' +
-        '<button type="button" onclick="coopJoin()" style="padding:10px 14px;border-radius:10px;border:none;background:#818cf8;color:#111827;font-weight:900;font-size:12.5px;cursor:pointer;">참가</button>' +
-      '</div>' +
+      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">버튼을 누르면 같은 보스 대기방에 들어가고, 3명이 모이면 자동으로 시작해요.</div>' +
       '<div id="coopFight"></div>';
   }
 
@@ -3757,7 +3754,7 @@
   let coopPoll = null, coopFightTimer = null;
 
   async function coopCreate(bossId) {
-    const code = String(Math.floor(1000 + Math.random() * 9000));
+    const code = bossId === 'czakum' ? 'CZAKUM' : 'ZAKUM';   // 보스별 하나의 대기방
     const b = COOP_BOSSES.find(v => v.id === bossId);
     state.coopRoom = { code: code, boss: bossId, hp: b.phases[0].hp, phase: 0 };
     const r = await callCloud('v2_coop_create', { p_code: code, p_boss: bossId, p_nick: state.nick || '나', p_hp: b.phases[0].hp });
@@ -3814,11 +3811,12 @@
     }
     room.phase = r.phase; room.hp = r.hp;
     const lob = document.getElementById('coopLobby');
+    if (!r.started && r.count >= 3) { coopStart(); return; }
     if (!r.started && lob) {
       lob.innerHTML = '👥 참가자 ' + r.count + '명 / 3명 — ' + (r.players || []).join(', ') +
         (r.count >= 3
           ? '<br><button type="button" onclick="coopStart()" style="margin-top:8px;padding:9px 13px;border-radius:10px;border:none;background:#22c55e;color:#052e16;font-weight:900;font-size:12px;cursor:pointer;">🚀 보스 입장 (3명 준비됨)</button>'
-          : '<br><span style="color:#94a3b8;">3명이 모이면 시작할 수 있어요</span>');
+          : '<br><span style="color:#94a3b8;">3명이 모이면 자동으로 시작해요</span>');
       return;
     }
     // 전투 중

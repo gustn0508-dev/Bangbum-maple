@@ -2388,27 +2388,15 @@
     if (!ok.length) { showToast('반지 슬롯을 먼저 해금해 주세요. (반지 1 = 200코인)'); return; }
     state.coins -= item.price;
     setPermaUnlock(id);
-    eqItem(id, ok[0]);          // 해금과 동시에 바로 열린다 (착용 + 작 화면)
+    state.equip = state.equip || {};
+    state.equip[ok[0]] = id;    // 해금과 동시에 바로 열린다 (착용 + 작 화면)
     saveState();
     showToast('🔓 ' + item.name + ' 해금 — ' + ((EQUIP_SLOTS.find(function (x) { return x.key === ok[0]; }) || {}).name || '') + ' 자리에 바로 착용했어요.');
-    try { openItemWork(id); }
-    catch (e) { document.getElementById('menuModalBody').innerHTML = '<div style="color:#f87171;font-size:12px;white-space:pre-wrap;">DEBUG ' + (e && e.message) + '</div>'; }
-  }
-
-  function eqItem(id, slotKey) {
-    state.equip = state.equip || {};
-    state.equip[slotKey] = id;
+    openItemWork(id);
   }
 
   // ── 작(주문서) 화면 ──
   function openItemWork(id) {
-    try { return openItemWorkInner(id); }
-    catch (e) {
-      document.getElementById('menuModalBody').innerHTML = '<div style="color:#f87171;white-space:pre-wrap;font-size:12px;">DEBUG ' + (e && (e.message || e)) + '</div>';
-    }
-  }
-
-  function openItemWorkInner(id) {
     state.lastWorkItem = id;
     const bodyEl = document.getElementById('menuModalBody');
     const base = ITEM_DB[id] || {};

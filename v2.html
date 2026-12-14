@@ -1054,7 +1054,7 @@
   const BASE_ATK = 60;   // 공격력 성장 없음 (추후 확정)
   function calcAtk() { return calcStats().atk; }
   function calcMobMaxHp() {
-    const base = 530 * Math.pow(1.135, state.stage - 1);
+    const base = 560 * Math.pow(1.09, state.stage - 1);
     const byWave = base * (1 + (state.wave - 1) * 0.02);
     return Math.round(state.wave === 10 ? byWave * 4.2 : byWave);
   }
@@ -1542,7 +1542,7 @@
         '<div><span>공격력</span><b>' + (st.atk ? '+' + st.atk : '—') + '</b></div>' +
         '<div><span>방어력</span><b>' + (st.def ? '+' + st.def : '—') + '</b></div>' +
         '<div><span>강화</span><b>+' + st.up + '</b></div>' +
-        '<div><span>남은 업횟</span><b>' + ((state.gearSlots || {})[key] === undefined ? 7 : (state.gearSlots || {})[key]) + '</b></div>' +
+        '<div><span>다음 강화</span><b>🪙 ' + (10 + 5 * st.up) + '</b></div>' +
       '</div>';
     box.classList.add('open');
   }
@@ -1680,46 +1680,50 @@
     showToast('👑 ' + j.name + ' 전직 완료!');
   });
 
+  const UPGRADE_RATE = 0.7;                     // 강화 성공률
+  function upgradeCost(lv) { return 10 + 5 * lv; }   // n강 시도 비용
+
   function renderGearUpgrade() {
     const bodyEl = document.getElementById('menuModalBody');
     state.gearUp = state.gearUp || {};
-    state.gearSlots = state.gearSlots || {};
-    const cards = GEAR_SLOTS.map(s => {
+    const list = EQUIP_SLOTS.filter(s => isSlotUnlocked(s));
+    const cards = list.map(s => {
       const lv = state.gearUp[s.key] || 0;
-      const left = state.gearSlots[s.key] === undefined ? s.slots : state.gearSlots[s.key];
-      return '<div class="gear-card' + (lv >= s.max ? ' max' : '') + '" onclick="tryGearUp(\'' + s.key + '\')">' +
+      const cost = upgradeCost(lv);
+      return '<div class="gear-card" onclick="tryGearUp(\'' + s.key + '\')">' +
         '<div class="gear-ico">' + s.icon + '</div>' +
         '<div class="gear-name">' + s.name + '</div>' +
         '<div class="gear-lv">+' + lv + '강</div>' +
-        '<div class="gear-slots">업횟 ' + left + '</div>' +
+        '<div class="gear-slots" style="color:#fbbf24;">🪙 ' + cost.toLocaleString() + '</div>' +
       '</div>';
     }).join('');
     bodyEl.innerHTML =
       '<div style="font-size:12.5px;color:#94a3b8;line-height:1.55;margin-bottom:12px;">' +
-        '슬롯을 누르면 강화를 시도해요. 성공 <b style="color:#6ee7b7;">' + Math.round(GEAR_RATE * 100) + '%</b> · 실패하면 업횟만 차감.<br>' +
-        '<span style="color:#fbbf24;">재화·확률·스탯 상승은 다음 업데이트에서 확정할게요.</span>' +
+        '슬롯을 누르면 강화를 시도해요. 성공 <b style="color:#6ee7b7;">' + Math.round(UPGRADE_RATE * 100) + '%</b>' +
+        ' · 업횟 제한은 없고, 실패해도 코인만 나갑니다.<br>' +
+        '<span style="color:#fbbf24;">보유 코인 🪙 ' + (state.coins || 0).toLocaleString() + '</span>' +
       '</div>' +
       '<div class="gear-grid">' + cards + '</div>';
   }
 
   window.tryGearUp = function (key) {
-    const slot = GEAR_SLOTS.find(s => s.key === key);
-    if (!slot) return;
+    const slot = EQUIP_SLOTS.find(s => s.key === key);
+    if (!slot || !isSlotUnlocked(slot)) { showToast('먼저 슬롯을 해금해 주세요.'); return; }
     state.gearUp = state.gearUp || {};
-    state.gearSlots = state.gearSlots || {};
     const lv = state.gearUp[key] || 0;
-    const left = state.gearSlots[key] === undefined ? slot.slots : state.gearSlots[key];
-    if (lv >= slot.max) { showToast('이미 최대 강화예요!'); return; }
-    if (left <= 0) { showToast('업횟이 없어요 (다음 업데이트에서 복구 예정)'); return; }
-
-    state.gearSlots[key] = left - 1;
-    const ok = Math.random() < GEAR_RATE;
+    const cost = upgradeCost(lv);
+    if ((state.coins || 0) < cost) {
+      showToast('🪙 코인이 ' + (cost - (state.coins || 0)).toLocaleString() + '개 부족해요.');
+      return;
+    }
+    state.coins -= cost;
+    const ok = Math.random() < UPGRADE_RATE;
     if (ok) state.gearUp[key] = lv + 1;
     saveState();
     renderGearUpgrade();
     showToast(ok
-      ? '✨ ' + slot.name + ' +' + (lv + 1) + '강 성공!'
-      : '💨 ' + slot.name + ' 강화 실패 (업횟 -1)');
+      ? '✨ ' + slot.name + ' +' + (lv + 1) + '강 성공! (🪙 ' + cost + ')'
+      : '💨 ' + slot.name + ' 강화 실패 (🪙 ' + cost + ' 소모)');
   };
 
   function renderWorldMap() {

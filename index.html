@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141045';
+  var APP_VER = '202612141050';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -5617,14 +5617,16 @@
   }
 
   (function bindUltimateAdvDelegation() {
-    const box = document.getElementById('ultimateAdvBox');
-    if (!box || box.dataset.ultBound) return;
-    box.dataset.ultBound = '1';
-    box.addEventListener('click', (ev) => {
+    document.addEventListener('click', (ev) => {
       const btn2 = ev.target && ev.target.closest ? ev.target.closest('#ultimateAdv2Btn') : null;
       if (btn2) {
+        ev.preventDefault();
+        ev.stopPropagation();
         const curCoins = Math.max(bossCoins, parseInt(localStorage.getItem(KEY_BOSS_COINS) || '0', 10) || 0);
-        if (getPresetUltLevel(activePresetIdx) !== 1) return;
+        if (getPresetUltLevel(activePresetIdx) >= 2) {
+          alert('👑 이미 2차 궁모 전직이 완료된 상태입니다!');
+          return;
+        }
         if (curCoins < 150) {
           alert('🪙 보스 코인이 부족해요! (2차 궁모 필요: 150개 / 현재 보유: ' + curCoins + '개)');
           return;
@@ -5642,13 +5644,19 @@
         renderHyperStats();
         renderAvatarGearTab();
         renderRaidUI();
+        if (typeof updateCoopShipBtn === 'function') updateCoopShipBtn();
         alert('👑 [' + pName + '] 2차 궁모 전직 완료! (🪙 150코인 소모 · 남은 코인: ' + bossCoins + '개)');
         return;
       }
       const btn1 = ev.target && ev.target.closest ? ev.target.closest('#ultimateAdvBtn') : null;
       if (btn1) {
+        ev.preventDefault();
+        ev.stopPropagation();
         const curCoins = Math.max(bossCoins, parseInt(localStorage.getItem(KEY_BOSS_COINS) || '0', 10) || 0);
-        if (isPresetUltAdv(activePresetIdx)) return;
+        if (isPresetUltAdv(activePresetIdx)) {
+          alert('🌟 이미 1차 궁모 전직이 완료된 상태입니다!');
+          return;
+        }
         if (curCoins < 100) {
           alert('🪙 보스 코인이 부족해요! (1차 궁모 필요: 100개 / 현재 보유: ' + curCoins + '개)');
           return;
@@ -5666,6 +5674,7 @@
         renderHyperStats();
         renderAvatarGearTab();
         renderRaidUI();
+        if (typeof updateCoopShipBtn === 'function') updateCoopShipBtn();
         alert('🌟 [' + pName + '] 1차 궁모 전직 완료! (🪙 100코인 소모 · 남은 코인: ' + bossCoins + '개)');
       }
     });

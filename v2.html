@@ -2202,7 +2202,7 @@
 
   function ownedCount(id) {
     const eq = state.equip || {};
-    return ['ring1', 'ring2'].filter(k => eq[k] === id).length;
+    return Object.keys(eq).filter(k => eq[k] === id).length;
   }
   function unlockedSlotKeys(keys) {
     return keys.filter(k => {

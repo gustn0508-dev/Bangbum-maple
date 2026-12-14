@@ -1136,7 +1136,21 @@
   }
 
   const BASE_ATK = 60;   // 공격력 성장 없음 (추후 확정)
-  function calcAtk() { return calcStats().atk; }
+  // 저DPS 직업 스킬 계수 상향 (2차 기준 · 3·4차는 부모 계승)
+  const JOB_DMG_2ND = {
+    fighter: 1.56, page: 1.56, spearman: 1.73,
+    cleric: 1.55, fpmage: 1.69, ilmage: 1.69,
+    crossbow: 1.72, gunslinger: 1.58
+  };
+  function jobDmgMult() {
+    let j = curJob(), guard = 0;
+    while (j && guard++ < 5) {
+      if (JOB_DMG_2ND[j.id]) return JOB_DMG_2ND[j.id];
+      j = j.parent ? JOB_BY_ID[j.parent] : null;
+    }
+    return 1;
+  }
+  function calcAtk() { return Math.round(calcStats().atk * jobDmgMult()); }
   function calcMobMaxHp() {
     const base = 560 * Math.pow(1.09, state.stage - 1);
     const byWave = base * (1 + (state.wave - 1) * 0.02);

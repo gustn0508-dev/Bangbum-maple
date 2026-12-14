@@ -2048,6 +2048,7 @@
       state.ap = (state.ap || 0) + 5;
       showToast('🎉 Lv.' + state.lv + ' 달성! 포인트 +5');
     }
+    if (leveled) playSfx('levelup');
     if (state.lv >= LV_CAP) state.exp = 0;
 
     const goal = state.wave === 10 ? 1 : 20;

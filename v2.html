@@ -3370,6 +3370,14 @@
     renderCoinShop();
   }
 
+  function itemIconSrc(id) {
+    const it = ITEM_DB[id];
+    if (it && (it.icon || it.img)) return it.icon || it.img;
+    const ar = ARMOR_DB[id];
+    if (ar && ar.img) return ar.img;
+    return null;
+  }
+
   function eqCellHtml(key) {
     if (!key) return '<div class="eq-cell blank"></div>';
     const s = EQUIP_SLOTS.find(v => v.key === key);
@@ -3387,7 +3395,7 @@
     const col = GRADE_COLOR[st.grade];
     const hasMedal = (s.key === 'medal' && state.medalPeak);
     return '<div class="eq-cell eq-slot unlocked" style="border-color:' + col + '55;box-shadow:inset 0 0 12px ' + col + '33;" onclick="showEquipDetail(\'' + s.key + '\')">' +
-      '<div class="eq-ico">' + (hasMedal ? '🏅' : ((function(){const e=eqItem(s.key); const ic=(e.id!=='none')?(e.icon||e.img):null; return ic? '<img src="'+ic+'" alt="" style="max-width:30px;max-height:30px;image-rendering:pixelated;">' : s.icon;})())) + '</div>' +
+      '<div class="eq-ico">' + (hasMedal ? '🏅' : (function(){ const ic = itemIconSrc(eqItemId(s.key)); return ic ? '<img src="' + ic + '" alt="" style="max-width:34px;max-height:34px;image-rendering:pixelated;">' : s.icon; })()) + '</div>' +
       '<div class="eq-name">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
       '<div class="eq-cond" style="color:' + col + ';">+' + st.up + ' · 업횟 ' + st.left + '</div>' +
     '</div>';
@@ -3491,6 +3499,47 @@
     wrap.innerHTML = '<div class="megaphone">📢</div><div class="line">📣 ' + text + '</div>';
     document.body.appendChild(wrap);
     setTimeout(() => wrap.remove(), 9200);
+  }
+
+
+  // 첫 접속 직업 선택 팝업
+  const JOB_SELECT_KEY = 'maple_v2_jobsel';
+  function showJobSelect() {
+    const wrap = document.createElement('div');
+    wrap.id = 'jobSelectModal';
+    wrap.className = 'modal-backdrop open';
+    wrap.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9997;background:rgba(2,6,23,0.82);';
+    const cards = [
+      { id: 't1_warrior', name: '전사',        emoji: '⚔️', desc: '근접 · 높은 HP',   color: '#f87171' },
+      { id: 't1_mage',    name: '마법사',      emoji: '🔮', desc: '원거리 · 광역기',  color: '#93c5fd' },
+      { id: 't1_archer',  name: '궁수',        emoji: '🏹', desc: '원거리 · 단일딜',  color: '#6ee7b7' },
+      { id: 't1_thief',   name: '도적',        emoji: '🗡️', desc: '빠른 공속 · 크리', color: '#c4b5fd' },
+      { id: 't1_pirate',  name: '해적',        emoji: '⚓', desc: '근접 · 밸런스',    color: '#fde68a' }
+    ];
+    wrap.innerHTML =
+      '<div style="width:min(560px,92vw);max-height:86vh;overflow:auto;background:#0f172a;border:1px solid rgba(251,191,36,0.5);border-radius:18px;padding:18px;">' +
+        '<div style="font-size:17px;font-weight:900;margin-bottom:4px;">👑 직업을 선택하세요</div>' +
+        '<div style="font-size:12px;color:#94a3b8;margin-bottom:14px;">나중에 Stage 3·6·10에서 전직할 수 있어요. 처음 선택은 바꿀 수 있지만 신중하게!</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;">' +
+          cards.map(c =>
+            '<button type="button" onclick="pickJob(\'' + c.id + '\')" style="text-align:left;padding:12px;border-radius:13px;cursor:pointer;' +
+            'background:rgba(15,23,42,0.9);border:2px solid ' + c.color + '55;">' +
+              '<div style="font-size:24px;">' + c.emoji + '</div>' +
+              '<div style="font-weight:900;font-size:14px;color:' + c.color + ';margin-top:6px;">' + c.name + '</div>' +
+              '<div style="font-size:11px;color:#94a3b8;">' + c.desc + '</div>' +
+            '</button>').join('') +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+  }
+  function pickJob(id) {
+    state.jobId = id;
+    try { localStorage.setItem(JOB_SELECT_KEY, '1'); } catch (_) {}
+    saveState();
+    const el = document.getElementById('jobSelectModal');
+    if (el) el.remove();
+    updateHud(); spawnFieldWave();
+    showToast('👑 ' + curJob().name + ' 선택 완료!');
   }
 
   function notifyStageEntry(stageId, force) {
@@ -3827,6 +3876,9 @@
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
     notifyStageEntry(state.stage, true);
     maybeShowJobTree();
+    let doneJobSel = false;
+    try { doneJobSel = !!localStorage.getItem(JOB_SELECT_KEY); } catch (_) {}
+    if (!doneJobSel && (state.jobId === 't1_mage' || !state.jobId) && (state.lv || 1) <= 1) setTimeout(showJobSelect, 700);
   });
 
   // 저장된 PIN이 있으면 로그인 화면에 미리 채워 둔다

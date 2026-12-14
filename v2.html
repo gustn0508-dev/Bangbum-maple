@@ -3862,9 +3862,13 @@
     return keys.map(n => {
       const st = (states || {})[n] || {};
       const isMe = n === nick;
-      return '<div style="text-align:center;">' +
+      const lv = st.lv || (isMe ? (state.lv || 1) : 1);
+      const job = st.job || (isMe ? ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가') : '모험가');
+      return '<div style="text-align:center;min-width:96px;">' +
         '<div class="arena-hero" data-nick="' + esc(n) + '" style="font-size:44px;transition:transform .1s;' + (st.atk ? 'transform:translateY(-10px) scale(1.08);' : '') + '">' + (isMe ? '🧑‍🚀' : '🧙') + '</div>' +
-        '<div style="font-size:10.5px;color:' + (isMe ? '#fde68a' : '#cbd5e1') + ';font-weight:900;">' + esc(n) + '</div></div>';
+        '<div style="font-size:11px;color:#e2e8f0;font-weight:900;margin-top:2px;">' + esc(n) + '</div>' +
+        '<div style="font-size:10.5px;color:#f87171;font-weight:900;">Lv.' + lv + '</div>' +
+        '<div style="font-size:10.5px;color:#86efac;font-weight:800;">' + esc(job) + '</div></div>';
     }).join('');
   }
 
@@ -3929,7 +3933,8 @@
     const b = COOP_BOSSES.find(v => v.id === room.boss);
     const r = await callCloud('v2_coop_sync', {
       p_code: room.code, p_nick: state.nick || '나',
-      p_state: { atk: arenaLocal.atk, t: Date.now(), fx: arenaLocal.fxSeq, mark: arenaMark() },
+      p_state: { atk: arenaLocal.atk, t: Date.now(), fx: arenaLocal.fxSeq, mark: arenaMark(),
+                 lv: state.lv || 1, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가') },
       p_dmg: coopMyDps(),
       p_phase_hp: b.phases.map(p => p.hp)
     });

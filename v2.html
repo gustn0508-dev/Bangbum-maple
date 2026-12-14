@@ -4648,6 +4648,11 @@
 
   // 초기화 및 이벤트 바인딩
   loadState();
+  // ☁️ 이미 이 기기에 저장본과 계정이 있으면 로그인 화면을 건너뛴다
+  try {
+    const _auto = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null');
+    if (_auto && _auto.gameNick && state.nick && state.nick === _auto.gameNick) setTimeout(() => startGame(), 0);
+  } catch (_) {}
   // 자동 등반 기본 ON 1회 적용
   try {
     if (!localStorage.getItem('maple_v2_auto_on_mig')) {
@@ -4710,7 +4715,8 @@
         setAuto({ nick: v, pin: pin, gameNick: res.data.nick || v });
         loaded = true;
         btn.textContent = '✅ 불러오는 중...';
-        location.reload();
+        state = res.data;
+        startGame();
         return;
       }
       if (res && (res.error === 'pin' || res.code === 'pin')) { throw new Error('pin'); }
@@ -4731,7 +4737,12 @@
     if (applyTestUnlock()) {
       setTimeout(() => showToast('🔓 테스트 해금 적용 — 슬롯 전체 · 코인 99,999 · 놀긍혼 30장'), 600);
     }
+    startGame();
+  });
+
+  function startGame() {
     document.getElementById('loginScreen').classList.add('hidden');
+    if (typeof updateHud === 'function') updateHud();
     spawnFieldWave();
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
     notifyStageEntry(state.stage, true);
@@ -4739,7 +4750,8 @@
     let doneJobSel = false;
     try { doneJobSel = !!localStorage.getItem(JOB_SELECT_KEY); } catch (_) {}
     if (!doneJobSel && (state.jobId === 't1_mage' || !state.jobId) && (state.lv || 1) <= 1) setTimeout(showJobSelect, 700);
-  });
+  }
+  window.startGame = startGame;
 
   // 저장된 PIN이 있으면 로그인 화면에 미리 채워 둔다
   try {

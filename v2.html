@@ -3148,7 +3148,7 @@
         : '<span style="font-size:22px;opacity:.4;">' + s.icon + '</span>';
       return '<div class="gear-card' + (st.left === 0 ? ' max' : '') + '" onclick="openWorkFor(\'' + s.key + '\')">' +
         '<div class="gear-ico">' + ico + '</div>' +
-        '<div class="gear-name">' + st.name + '</div>' +
+        '<div class="gear-name" style="color:' + (st.itemId && st.itemId !== 'none' ? nameColor(st.itemId) : '#e2e8f0') + ';">' + st.name + '</div>' +
         '<div class="gear-lv">+' + st.up + '강</div>' +
         '<div class="gear-slots">업횟 ' + st.left + ' / ' + st.slots + '</div>' +
       '</div>';

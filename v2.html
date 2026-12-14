@@ -3865,6 +3865,8 @@
         msgEl.textContent = '🚫 "' + chk.owner + '" 닉네임의 변형(' + v + ')으로는 새로 시작할 수 없어요. 원래 닉네임으로 들어와 주세요.';
         msgEl.style.color = '#f87171';
         alert('이미 있는 닉네임의 변형으로는 캐릭터를 새로 만들 수 없어요.\n원래 닉네임(' + chk.owner + ')으로 접속해 주세요.');
+        btn.disabled = false; btn.textContent = '모험 시작 (확인) 🗡️';
+        loginInput.focus();
         return;
       }
       if (!chk && base !== v) {

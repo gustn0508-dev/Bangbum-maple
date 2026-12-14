@@ -4210,6 +4210,78 @@
   let upgradeTab = 'normal';
 
 
+
+  // ── PvP 아레나 ──
+  let pvpTimer = null;
+
+  function myPvpDps() { return Math.max(1, Math.round(coopMyDps())); }
+  function myPvpHp() { try { const h = calcStats().hpMax || calcStats().hp || 1000; return Math.max(1, Math.round(h)); } catch (e) { return 1000; } }
+
+  function closePvp() {
+    if (pvpTimer) { clearInterval(pvpTimer); pvpTimer = null; }
+    const el = document.getElementById('pvpArena');
+    if (el) el.remove();
+  }
+
+  async function startPvp(row) {
+    closePvp();
+    const me = state.nick || '야동';
+    if (row.nick === me) { showToast('본인과는 대결할 수 없어요.'); return; }
+    const myHp0 = myPvpHp(), myDps = myPvpDps();
+    const opHp0 = Math.max(1, Number(row.php) || 1000), opDps = Math.max(1, Number(row.pdps) || 100);
+    let myHp = myHp0, opHp = opHp0;
+
+    const el = document.createElement('div');
+    el.id = 'pvpArena';
+    el.style.cssText = 'position:fixed;inset:0;z-index:9998;background:radial-gradient(circle at 50% 40%,#2a1230,#020617 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;';
+    el.innerHTML =
+      '<div style="display:flex;gap:40px;align-items:flex-end;">' +
+        '<div style="text-align:center;">' +
+          '<div id="pvpMeBar" style="width:180px;height:14px;border-radius:99px;background:#0f172a;border:1px solid #475569;overflow:hidden;"><div style="height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#86efac);"></div></div>' +
+          '<div style="font-size:34px;margin-top:8px;">🧑‍🚀</div>' +
+          '<div style="font-weight:900;font-size:12px;color:#fde68a;">' + esc(me) + '</div>' +
+          '<div style="font-size:10.5px;color:#f87171;">Lv.' + (state.lv || 1) + '</div>' +
+          '<div style="font-size:10.5px;color:#86efac;">' + ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가') + '</div></div>' +
+        '<div style="font-size:26px;font-weight:900;color:#fca5a5;margin-bottom:40px;">VS</div>' +
+        '<div style="text-align:center;">' +
+          '<div id="pvpOpBar" style="width:180px;height:14px;border-radius:99px;background:#0f172a;border:1px solid #475569;overflow:hidden;"><div style="height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f87171);"></div></div>' +
+          '<div style="font-size:34px;margin-top:8px;">🧙</div>' +
+          '<div style="font-weight:900;font-size:12px;color:#e2e8f0;">' + esc(row.nick) + '</div>' +
+          '<div style="font-size:10.5px;color:#94a3b8;">' + esc(row.weapon || '') + '</div></div>' +
+      '</div>' +
+      '<div id="pvpLog" style="font-size:12px;color:#cbd5e1;height:20px;"></div>' +
+      '<button type="button" onclick="closePvp()" style="padding:9px 14px;border-radius:10px;border:1px solid #475569;background:transparent;color:#94a3b8;font-weight:900;font-size:11.5px;cursor:pointer;">나가기</button>';
+    document.body.appendChild(el);
+
+    pvpTimer = setInterval(() => {
+      myHp -= opDps * 0.3;
+      opHp -= myDps * 0.3;
+      const meBar = el.querySelector('#pvpMeBar > div');
+      const opBar = el.querySelector('#pvpOpBar > div');
+      if (meBar) meBar.style.width = Math.max(0, 100 * myHp / myHp0) + '%';
+      if (opBar) opBar.style.width = Math.max(0, 100 * opHp / opHp0) + '%';
+      const log = el.querySelector('#pvpLog');
+      if (log) log.textContent = '내 HP ' + Math.max(0, Math.round(myHp)).toLocaleString() + '  ·  상대 HP ' + Math.max(0, Math.round(opHp)).toLocaleString();
+
+      if (myHp <= 0 || opHp <= 0) {
+        clearInterval(pvpTimer); pvpTimer = null;
+        const win = opHp <= 0 && myHp > 0;
+        if (log) log.innerHTML = win
+          ? '<b style="color:#6ee7b7;font-size:15px;">🏆 승리!</b>'
+          : '<b style="color:#f87171;font-size:15px;">💀 패배…</b>';
+        reportPvp(win ? me : row.nick, win ? row.nick : me, win);
+      }
+    }, 300);
+  }
+
+  async function reportPvp(winner, loser, iWon) {
+    try {
+      await coopRpc('v2_pvp_result', { p_winner: winner, p_loser: loser });
+    } catch (e) {}
+    if (iWon) { state.coins = (state.coins || 0) + 100; saveState(); }
+    setTimeout(() => { closePvp(); renderRankTab('arena'); }, 1400);
+  }
+
   // ── 무릉도장 (허수아비) ──
   let dojoTimer = null, dojoState = null;
 
@@ -4721,9 +4793,31 @@
               stage: stageNum,
               dojo: state.dojoBest || 0,
               arena: clears,
+              php: myPvpHp(),
+              pdps: myPvpDps(),
               updated_at: new Date().toISOString()
             }, { onConflict: 'nick' });
           } catch (e) { /* 저장 실패해도 목록은 보여준다 */ }
+
+          if (tab === 'arena') {
+            const { data, error } = await sb.from('maple_ranks')
+              .select('nick,weapon,pvp_win,pvp_lose,php,pdps')
+              .order('pvp_win', { ascending: false }).limit(20);
+            if (error) {
+              body.innerHTML = bar + '<div style="font-size:12px;color:#f87171;">PvP 랭킹을 불러오지 못했어요 — SQL 실행이 필요해요.</div>';
+              return;
+            }
+            body.innerHTML = bar +
+              '<div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">상대를 누르면 1:1 대결이 시작돼요. 이기면 🪙 100.</div>' +
+              ((data || []).map((r, i) =>
+                '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px;">' +
+                  '<span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + (r.pvp_win || 0) + '승 ' + (r.pvp_lose || 0) + '패</span></span>' +
+                  (r.nick === (state.nick || '야동')
+                    ? '<span style="color:#fde68a;font-weight:900;">나</span>'
+                    : '<button type="button" onclick="startPvp(decodeURIComponent(\'' + encodeURIComponent(r.nick) + '\'))" style="padding:6px 10px;border-radius:8px;border:none;background:#f87171;color:#1e293b;font-weight:900;font-size:11px;cursor:pointer;">대결</button>') +
+                '</div>').join('') || '<div style="font-size:12px;color:#94a3b8;">아직 대결 기록이 없어요.</div>');
+            return;
+          }
 
           const { data, error } = await sb.from('maple_ranks')
             .select('nick,weapon,atk,stage,dojo,arena')

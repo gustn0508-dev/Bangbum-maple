@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>광역기 이펙트 데모 · 공책 메이플</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #0b1020; color: #f8fafc;
+    font-family: 'Noto Sans KR', sans-serif; overflow: hidden; user-select: none; }
+  .wrap { width: 100%; height: 100%; display: flex; flex-direction: column; }
+  .head { padding: 12px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .head h1 { font-family: 'Jua', sans-serif; font-size: 19px; color: #fde68a; }
+  .head .sub { font-size: 11.5px; color: #94a3b8; }
+  .arena { position: relative; flex: 1; overflow: hidden; background: radial-gradient(circle at 50% 120%, #17352a 0%, #0d1b2a 55%, #0b1020 100%); }
+  .ground { position: absolute; inset: 0; background-image:
+      linear-gradient(rgba(110,231,183,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110,231,183,0.05) 1px, transparent 1px);
+    background-size: 46px 46px; }
+  .hero { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); text-align: center; z-index: 5; }
+  .hero img { width: 74px; image-rendering: pixelated; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.6)); }
+  .hero .tag { font-family: 'Jua', sans-serif; font-size: 11px; color: #fde68a; margin-top: 2px; }
+  .mob { position: absolute; width: 46px; height: 46px; image-rendering: pixelated; transition: opacity .25s; }
+  .mob.hit { animation: mobHit .4s ease-out; }
+  @keyframes mobHit { 0% { filter: brightness(2.4); transform: scale(1.16); }
+    100% { filter: brightness(1); transform: scale(1); } }
+
+  /* ▼ 광역 이펙트 공통 */
+  .fx { position: absolute; pointer-events: none; z-index: 8; }
+  .fx-ring { border-radius: 50%; border-style: solid; transform: translate(-50%,-50%) scale(.2); opacity: 0;
+    animation: ringExpand .62s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes ringExpand {
+    0% { transform: translate(-50%,-50%) scale(.15); opacity: .95; }
+    70% { opacity: .55; }
+    100% { transform: translate(-50%,-50%) scale(1); opacity: 0; }
+  }
+  .fx-shard { position: absolute; width: 9px; height: 9px; transform: translate(-50%,-50%); opacity: 0;
+    animation: shardFly .62s ease-out forwards; }
+  @keyframes shardFly {
+    0% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.3) rotate(240deg); }
+  }
+  .fx-slash { position: absolute; width: 120px; height: 14px; transform-origin: center; opacity: 0;
+    filter: blur(.3px); animation: slashSweep .45s ease-out forwards; }
+  @keyframes slashSweep {
+    0% { opacity: 0; transform: translate(-50%,-50%) rotate(var(--rot)) scaleX(.2); }
+    35% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%,-50%) rotate(var(--rot)) scaleX(1.9); }
+  }
+  .fx-bolt { position: absolute; width: 6px; transform-origin: top center; opacity: 0;
+    animation: boltDrop .38s ease-out forwards; }
+  @keyframes boltDrop {
+    0% { opacity: 0; transform: translate(-50%,-100%) scaleY(.2); }
+    25% { opacity: 1; transform: translate(-50%,-50%) scaleY(1); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scaleY(1.15); }
+  }
+  .fx-arrow { position: absolute; width: 5px; height: 26px; border-radius: 3px 3px 1px 1px; opacity: 0;
+    animation: arrowFall .55s ease-in forwards; }
+  @keyframes arrowFall {
+    0% { opacity: 0; transform: translate(-50%,-160%) rotate(12deg); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%,10%) rotate(12deg); }
+  }
+  .fx-flash { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
+    animation: flashOut .38s ease-out forwards; }
+  @keyframes flashOut { 0% { opacity: .55; } 100% { opacity: 0; } }
+  .dmg { position: absolute; font-family: 'Jua', sans-serif; font-size: 17px; color: #fff; z-index: 9;
+    text-shadow: 0 2px 0 rgba(0,0,0,.55); animation: dmgUp .85s ease-out forwards; }
+  @keyframes dmgUp { 0% { opacity: 0; transform: translate(-50%,0) scale(.7); }
+    25% { opacity: 1; transform: translate(-50%,-14px) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%,-46px) scale(1); } }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .bar button { font-family: 'Jua', sans-serif; font-size: 12.5px; padding: 9px 12px; border-radius: 11px;
+    border: 1.5px solid rgba(255,255,255,0.16); background: rgba(30,41,59,0.92); color: #cbd5e1; cursor: pointer; }
+  .bar button:hover { border-color: rgba(110,231,183,0.6); color: #6ee7b7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>광역기 이펙트 데모</h1>
+    <span class="sub">아래 버튼을 눌러 확인 · 실제 게임에는 컨펌 후 적용</span>
+  </div>
+  <div class="arena" id="arena">
+    <div class="ground"></div>
+    <div class="hero"><img src="avatars/mage_m.png" alt="hero"><div class="tag">야동 ⚔️</div></div>
+  </div>
+  <div class="bar" id="bar"></div>
+</div>
+<script>
+const arena = document.getElementById('arena');
+const MOBS = ['마이너 좀비','파이어 불독','쿨리 좀비','웨어울프','블러드 하프','플라이아이'];
+const mobs = [];
+
+function spawnMobs() {
+  const W = arena.clientWidth, H = arena.clientHeight;
+  for (let i = 0; i < 20; i++) {
+    const img = document.createElement('img');
+    img.className = 'mob';
+    img.src = 'mobs/' + encodeURIComponent(MOBS[i % MOBS.length]) + '.png';
+    const col = i % 5, row = Math.floor(i / 5);
+    const x = (W * 0.12) + col * (W * 0.18) + (Math.random() * 20 - 10);
+    const y = (H * 0.18) + row * (H * 0.15) + (Math.random() * 14 - 7);
+    img.style.left = x + 'px'; img.style.top = y + 'px';
+    arena.appendChild(img);
+    mobs.push(img);
+  }
+}
+spawnMobs();
+
+function add(cls, x, y, style, life) {
+  const el = document.createElement('div');
+  el.className = 'fx ' + cls;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  if (style) Object.assign(el.style, style);
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), life || 900);
+  return el;
+}
+
+function flash(color) {
+  const el = document.createElement('div');
+  el.className = 'fx-flash';
+  el.style.background = 'radial-gradient(circle at 50% 55%, ' + color + ', transparent 70%)';
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), 420);
+}
+
+function damage(x, y, val, color) {
+  const d = document.createElement('div');
+  d.className = 'dmg'; d.textContent = val;
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  if (color) d.style.color = color;
+  arena.appendChild(d);
+  setTimeout(() => d.remove(), 900);
+}
+
+function hitMobs(count, color) {
+  const list = [...mobs].sort(() => Math.random() - 0.5).slice(0, count || mobs.length);
+  list.forEach((m, i) => {
+    setTimeout(() => {
+      m.classList.add('hit');
+      setTimeout(() => m.classList.remove('hit'), 420);
+      const r = m.getBoundingClientRect(), a = arena.getBoundingClientRect();
+      damage(r.left - a.left + 22, r.top - a.top + 6, '-' + (40 + Math.floor(Math.random() * 120)), color);
+    }, i * 45);
+  });
+  return list;
+}
+
+/* ── 이펙트 종류 ───────────────────────────── */
+const FX = {
+  fire(x, y, opt) {
+    const o = opt || {};
+    const ring = add('fx fx-ring', x, y, {
+      width: (o.size || 240) + 'px', height: (o.size || 240) * 0.62 + 'px',
+      borderWidth: '6px', borderColor: 'rgba(249,115,22,0.9)',
+      boxShadow: '0 0 40px rgba(249,115,22,0.75), inset 0 0 30px rgba(251,191,36,0.6)'
+    });
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 90;
+      add('fx-shard', x, y, {
+        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d * 0.6 + 'px',
+        background: i % 2 ? 'radial-gradient(circle,#fde68a,#f97316)' : 'radial-gradient(circle,#fb923c,#dc2626)',
+        width: (7 + Math.random() * 10) + 'px', height: (7 + Math.random() * 10) + 'px',
+        borderRadius: '50%', boxShadow: '0 0 14px rgba(249,115,22,0.95)'
+      });
+    }
+    flash('rgba(249,115,22,0.55)');
+  },
+  ice(x, y, opt) {
+    const o = opt || {};
+    add('fx fx-ring', x, y, {
+      width: (o.size || 240) + 'px', height: (o.size || 240) * 0.62 + 'px',
+      borderWidth: '6px', borderColor: 'rgba(125,211,252,0.95)',
+      boxShadow: '0 0 36px rgba(56,189,248,0.8), inset 0 0 26px rgba(186,230,253,0.7)'
+    });
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * Math.PI * 2, d = 55 + Math.random() * 85;
+      add('fx-shard', x, y, {
+        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d * 0.6 + 'px',
+        background: 'linear-gradient(160deg,#e0f2fe,#38bdf8)',
+        width: '10px', height: '16px', borderRadius: '2px',
+        clipPath: 'polygon(50% 0,100% 65%,50% 100%,0 65%)',
+        boxShadow: '0 0 12px rgba(125,211,252,0.9)'
+      });
+    }
+    flash('rgba(56,189,248,0.45)');
+  },
+  thunder(x, y, opt) {
+    const o = opt || {};
+    const w = o.size || 260;
+    for (let i = 0; i < 9; i++) {
+      const bx = x + (Math.random() - 0.5) * w;
+      const by = y + (Math.random() - 0.5) * w * 0.5;
+      add('fx fx-bolt', bx, by, {
+        height: (60 + Math.random() * 120) + 'px',
+        background: 'linear-gradient(180deg,#fef08a,#facc15,#f59e0b)',
+        boxShadow: '0 0 16px rgba(250,204,21,0.95)', borderRadius: '3px'
+      });
+    }
+    add('fx fx-ring', x, y, {
+      width: w + 'px', height: w * 0.6 + 'px', borderWidth: '4px',
+      borderColor: 'rgba(250,204,21,0.9)', boxShadow: '0 0 34px rgba(250,204,21,0.8)'
+    });
+    flash('rgba(250,204,21,0.5)');
+  },
+  holy(x, y, opt) {
+    const o = opt || {};
+    for (let i = 0; i < 7; i++) {
+      const bx = x + (Math.random() - 0.5) * (o.size || 240);
+      add('fx', bx, y + 60, {
+        width: '14px', height: '150px',
+        background: 'linear-gradient(180deg, rgba(254,240,138,0.95), rgba(253,224,71,0.05))',
+        borderRadius: '50%', filter: 'blur(1px)',
+        animation: 'boltDrop .7s ease-out forwards'
+      }, 900);
+    }
+    add('fx fx-ring', x, y, {
+      width: (o.size || 240) + 'px', height: (o.size || 240) * 0.6 + 'px', borderWidth: '5px',
+      borderColor: 'rgba(253,224,71,0.95)', boxShadow: '0 0 34px rgba(253,224,71,0.85)'
+    });
+    flash('rgba(253,224,71,0.5)');
+  },
+  slash(x, y, opt) {
+    const o = opt || {};
+    for (let i = 0; i < 3; i++) {
+      add('fx fx-slash', x + (i - 1) * 26, y, {
+        '--rot': (-18 + i * 18) + 'deg',
+        background: 'linear-gradient(90deg, transparent, #fff, #fca5a5, transparent)',
+        boxShadow: '0 0 18px rgba(248,113,113,0.9)'
+      });
+    }
+    flash('rgba(248,113,113,0.35)');
+  },
+  dragon(x, y, opt) {
+    const o = opt || {};
+    add('fx fx-ring', x, y, {
+      width: (o.size || 280) + 'px', height: (o.size || 280) * 0.62 + 'px', borderWidth: '8px',
+      borderColor: 'rgba(167,139,250,0.95)',
+      boxShadow: '0 0 46px rgba(139,92,246,0.85), inset 0 0 32px rgba(196,181,253,0.7)'
+    });
+    for (let i = 0; i < 10; i++) {
+      const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 100;
+      add('fx-shard', x, y, {
+        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d * 0.6 + 'px',
+        background: 'radial-gradient(circle,#ddd6fe,#7c3aed)',
+        width: '12px', height: '12px', borderRadius: '50%',
+        boxShadow: '0 0 16px rgba(124,58,237,0.95)'
+      });
+    }
+    flash('rgba(139,92,246,0.5)');
+  },
+  arrows(x, y, opt) {
+    const o = opt || {};
+    for (let i = 0; i < 16; i++) {
+      const bx = x + (Math.random() - 0.5) * (o.size || 300);
+      setTimeout(() => add('fx fx-arrow', bx, y + (Math.random() - 0.5) * 40, {
+        background: 'linear-gradient(180deg,#fde68a,#b45309)',
+        boxShadow: '0 0 8px rgba(253,230,138,0.8)'
+      }), i * 28);
+    }
+    flash('rgba(253,230,138,0.32)');
+  },
+  shock(x, y, opt) {
+    const o = opt || {};
+    for (let k = 0; k < 2; k++) {
+      setTimeout(() => add('fx fx-ring', x, y, {
+        width: (o.size || 260) + 'px', height: (o.size || 260) * 0.6 + 'px', borderWidth: '6px',
+        borderColor: 'rgba(34,211,238,0.95)', boxShadow: '0 0 34px rgba(34,211,238,0.8)'
+      }), k * 110);
+    }
+    flash('rgba(34,211,238,0.42)');
+  },
+  wind(x, y, opt) {
+    const o = opt || {};
+    add('fx fx-ring', x, y, {
+      width: (o.size || 250) + 'px', height: (o.size || 250) * 0.6 + 'px', borderWidth: '5px',
+      borderColor: 'rgba(110,231,183,0.9)', boxShadow: '0 0 30px rgba(110,231,183,0.75)'
+    });
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 90;
+      add('fx-shard', x, y, {
+        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d * 0.6 + 'px',
+        background: 'linear-gradient(90deg, rgba(167,243,208,0.9), rgba(16,185,129,0.2))',
+        width: '26px', height: '5px', borderRadius: '3px'
+      });
+    }
+    flash('rgba(110,231,183,0.35)');
+  }
+};
+
+const SKILLS = [
+  { name: '익스플로전 (불,독)', fx: 'fire', targets: 4, color: '#fdba74' },
+  { name: '메테오 (아크메이지 불,독)', fx: 'fire', targets: 6, color: '#fdba74', size: 340 },
+  { name: '블리자드 (아크메이지 썬,콜)', fx: 'ice', targets: 6, color: '#bae6fd', size: 340 },
+  { name: '아이스 스트라이크 (썬,콜)', fx: 'ice', targets: 4, color: '#bae6fd' },
+  { name: '썬더 스피어 (썬,콜)', fx: 'thunder', targets: 4, color: '#fde047' },
+  { name: '제네시스 (비숍)', fx: 'holy', targets: 6, color: '#fef08a', size: 340 },
+  { name: '샤이닝 레이 (프리스트)', fx: 'holy', targets: 4, color: '#fef08a' },
+  { name: '샤우트 (크루세이더)', fx: 'slash', targets: 4, color: '#fca5a5' },
+  { name: '드래곤 로어 (드래곤나이트)', fx: 'dragon', targets: 4, color: '#c4b5fd' },
+  { name: '애로우 레인 (레인저)', fx: 'arrows', targets: 4, color: '#fde68a' },
+  { name: '메소 익스플로전 (시프마스터)', fx: 'shock', targets: 4, color: '#a5f3fc' },
+  { name: '닌자 스톰 (나이트로드)', fx: 'wind', targets: 6, color: '#a7f3d0' }
+];
+
+const bar = document.getElementById('bar');
+SKILLS.forEach(s => {
+  const b = document.createElement('button');
+  b.textContent = s.name;
+  b.onclick = () => cast(s);
+  bar.appendChild(b);
+});
+
+function cast(s) {
+  const W = arena.clientWidth, H = arena.clientHeight;
+  const x = W * 0.5, y = H * 0.42;
+  FX[s.fx](x, y, { size: s.size });
+  hitMobs(s.targets, s.color);
+}
+
+// 자동 데모: 페이지 열면 불 광역부터 순서대로
+let demoIdx = 0;
+function autoDemo() {
+  const order = ['fire', 'ice', 'thunder', 'holy', 'dragon', 'arrows'];
+  const map = { fire: SKILLS[0], ice: SKILLS[2], thunder: SKILLS[4], holy: SKILLS[5], dragon: SKILLS[8], arrows: SKILLS[9] };
+  if (demoIdx >= order.length) return;
+  cast(map[order[demoIdx]]);
+  demoIdx++;
+  setTimeout(autoDemo, 1400);
+}
+setTimeout(autoDemo, 700);
+</script>
+</body>
+</html>

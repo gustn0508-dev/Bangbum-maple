@@ -2603,6 +2603,26 @@
       .map(id => Object.assign({ id }, ARMOR_DB[id]));
   }
 
+  // ── 장비 스탯 스케일 (Lv200 · 스공 15,000 목표) ──
+  (function () {
+    const G_MAIN = { '10제': [5, 7, 4, 4], '30제': [12, 18, 10, 10], '70제': [30, 45, 25, 25],
+                     '드래곤': [55, 80, 45, 45], '리버스': [75, 110, 58, 58], '타임리스': [90, 130, 70, 70] };
+    const G_GLOVE_ATK = { '10제': 0, '30제': 0, '70제': 4, '드래곤': 10, '리버스': 18, '타임리스': 25 };
+    const idx = { helmet: 0, overall: 1, glove: 2, shoes: 3 };
+    Object.keys(ARMOR_DB).forEach(id => {
+      const a = ARMOR_DB[id]; if (!a) return;
+      const g = G_MAIN[a.grade]; if (!g) return;
+      const i = idx[a.slot]; if (i == null) return;
+      a.main = g[i];
+      a.sub = Math.round(g[i] * 0.4);
+      if (a.slot === 'glove') a.atk = G_GLOVE_ATK[a.grade] || 0;
+    });
+  })();
+  // 악세 공격력 (옛메 후반처럼 총공을 끌어올린다)
+  const ACC_ATK = { alchemy: 6, star2: 14, moon3: 22, belt_white: 3, belt_yellow: 6, belt_blue: 12, belt_black: 20,
+                    sh_broken: 4, sh_shuriken: 9, sh_blacktiger: 16, sh_zakum: 28 };
+  Object.keys(ACC_ATK).forEach(id => { if (ITEM_DB[id]) ITEM_DB[id].atk = ACC_ATK[id]; });
+
   const WEAPON_EMOJI = { sword1: '🗡️', sword2: '⚔️', spear: '🔱', pole: '🪓', wand: '🪄', staff: '🔮',
                         bow: '🏹', xbow: '🎯', dagger: '🗡️', claw: '🐾', knuckle: '🥊', gun: '🔫' };
 

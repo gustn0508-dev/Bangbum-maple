@@ -102,8 +102,8 @@ function spawnMobs() {
     img.className = 'mob';
     img.src = 'mobs/' + encodeURIComponent(MOBS[i % MOBS.length]) + '.png';
     const col = i % 5, row = Math.floor(i / 5);
-    const x = (W * 0.12) + col * (W * 0.18) + (Math.random() * 20 - 10);
-    const y = (H * 0.18) + row * (H * 0.15) + (Math.random() * 14 - 7);
+    const x = (W * 0.12) + col * (W * 0.18);
+    const y = (H * 0.18) + row * (H * 0.15);
     img.style.left = x + 'px'; img.style.top = y + 'px';
     arena.appendChild(img);
     mobs.push(img);
@@ -139,14 +139,16 @@ function damage(x, y, val, color) {
 }
 
 function hitMobs(count, color) {
-  const list = [...mobs].sort(() => Math.random() - 0.5).slice(0, count || mobs.length);
-  list.forEach((m, i) => {
+  const pool = mobs.map((m, i) => ({ m: m, i: i }));
+  const list = pool.slice(0, count || mobs.length);
+  list.forEach((item, idx) => {
+    const m = item.m;
     setTimeout(() => {
       m.classList.add('hit');
       setTimeout(() => m.classList.remove('hit'), 420);
       const r = m.getBoundingClientRect(), a = arena.getBoundingClientRect();
-      damage(r.left - a.left + 22, r.top - a.top + 6, '-' + (40 + Math.floor(Math.random() * 120)), color);
-    }, i * 45);
+      damage(r.left - a.left + 22, r.top - a.top + 6, '-' + (48 + (item.i * 37) % 110), color);
+    }, idx * 45);
   });
   return list;
 }

@@ -517,6 +517,23 @@
   }
 
   /* 장비 강화 탭 */
+  .equip-statbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .equip-statbar > div { background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.22); border-radius: 10px; padding: 7px 6px; text-align: center; }
+  .equip-statbar span { display: block; font-size: 10.5px; color: #94a3b8; }
+  .equip-statbar b { font-size: 14px; color: #e2e8f0; font-family: 'Jua', sans-serif; }
+  .equip-detail { display: none; margin-top: 8px; background: rgba(15,23,42,0.92); border: 1px solid rgba(148,163,184,0.3); border-radius: 12px; padding: 10px 12px; }
+  .equip-detail.open { display: block; }
+  .ed-head { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+  .ed-ico { font-size: 18px; }
+  .ed-name { font-size: 13px; color: #e2e8f0; font-weight: 700; }
+  .ed-grade { margin-left: auto; font-size: 10.5px; border: 1px solid; border-radius: 999px; padding: 1px 7px; }
+  .ed-rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 10px; font-size: 11.5px; color: #94a3b8; }
+  .ed-rows > div { display: flex; justify-content: space-between; }
+  .ed-rows b { color: #fde68a; }
+  .equip-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .equip-actions button { padding: 9px 6px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.3);
+    background: rgba(30,41,59,0.85); color: #e2e8f0; font-size: 12.5px; cursor: pointer; }
+  .equip-actions button:hover { border-color: #f59e0b; color: #fde68a; }
   .gear-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .gear-card {
     background: rgba(15,23,42,0.85); border: 1.5px solid rgba(255,255,255,0.14);
@@ -966,6 +983,8 @@
     autoClimb: true,
     gearUp: {},
     gearSlots: {},
+    coins: 0,
+    slotUnlocks: {},
     viewMode: 'pc',
     mails: [
       { id: 'm1', title: '👑 운영자 · 새단장 오픈 안내', desc: '떡잎마을 공책메이플 새단장 오픈! 자동 사냥과 자동 등반으로 Stage 1~10을 올라가 보세요.', read: false },
@@ -1033,7 +1052,7 @@
   }
 
   const BASE_ATK = 60;   // 공격력 성장 없음 (추후 확정)
-  function calcAtk() { return BASE_ATK; }
+  function calcAtk() { return calcStats().atk; }
   function calcMobMaxHp() {
     const base = 120 + (state.stage - 1) * 8;
     const byWave = base * (1 + (state.wave - 1) * 0.05);
@@ -1348,6 +1367,7 @@
     if (targetId === mob.id) targetId = null;
 
     state.kills += 1;
+    state.coins = (state.coins || 0) + (state.wave === 10 ? 30 : 1);
 
     const goal = state.wave === 10 ? 1 : 20;
     if (state.kills >= goal) {
@@ -1405,24 +1425,31 @@
   const GEAR_RATE = 0.7;   // 강화 성공률(추후 확정)
 
   // 장비 창 슬롯 (unlock: 0 = 기본, N = Stage N 클리어 시 해금)
+  const GRADE_COLOR = { '10제': '#94a3b8', '30제': '#38bdf8', '70제': '#a78bfa', '드래곤': '#fb923c', '리버스': '#34d399', '타임리스': '#f43f5e' };
+  const GRADE_ATK  = { '10제': 10, '30제': 22, '70제': 38, '드래곤': 55, '리버스': 72, '타임리스': 90 };
+  const GRADE_DEF  = { '10제': 8,  '30제': 14, '70제': 20, '드래곤': 26, '리버스': 32, '타임리스': 40 };
+  const GRADE_ACC  = { '10제': 2,  '30제': 4,  '70제': 6,  '드래곤': 8,  '리버스': 10, '타임리스': 12 };
+  const GRADE_SUB  = { '10제': 3,  '30제': 6,  '70제': 10, '드래곤': 14, '리버스': 18, '타임리스': 22 };
+
+  // 장비 슬롯 (cost: 0 = 기본 해금, N = 몬스터 코인 N개로 해금)
   const EQUIP_SLOTS = [
-    { key: 'helmet', name: '투구', icon: '⛑️', unlock: 0 },
-    { key: 'medal', name: '훈장', icon: '🏅', unlock: 0 },
-    { key: 'acc', name: '장신구', icon: '👑', unlock: 0 },
-    { key: 'ring1', name: '반지 1', icon: '💍', unlock: 0 },
-    { key: 'ring2', name: '반지 2', icon: '💍', unlock: 0 },
-    { key: 'face', name: '얼굴장식', icon: '😷', unlock: 6 },
-    { key: 'eye', name: '눈장식', icon: '👁️', unlock: 6 },
-    { key: 'ear', name: '귀걸이', icon: '💎', unlock: 4 },
-    { key: 'cape', name: '망토', icon: '🧣', unlock: 3 },
-    { key: 'overall', name: '전신', icon: '🧥', unlock: 0 },
-    { key: 'sub', name: '보조무기', icon: '🗡️', unlock: 5 },
-    { key: 'weapon', name: '무기', icon: '⚔️', unlock: 0 },
-    { key: 'neck1', name: '목걸이 1', icon: '📿', unlock: 8 },
-    { key: 'neck2', name: '목걸이 2', icon: '📿', unlock: 9 },
-    { key: 'shoulder', name: '견장', icon: '🎖️', unlock: 7 },
-    { key: 'glove', name: '장갑', icon: '🧤', unlock: 0 },
-    { key: 'shoes', name: '신발', icon: '👟', unlock: 2 }
+    { key: 'helmet',  name: '투구',      icon: '⛑️', cost: 0,    grade: '10제', kind: 'armor' },
+    { key: 'medal',   name: '훈장',      icon: '🏅', cost: 2400, grade: '타임리스', kind: 'acc' },
+    { key: 'acc',     name: '장신구',    icon: '👑', cost: 300,  grade: '30제', kind: 'acc' },
+    { key: 'ring1',   name: '반지 1',    icon: '💍', cost: 150,  grade: '10제', kind: 'acc' },
+    { key: 'ring2',   name: '반지 2',    icon: '💍', cost: 200,  grade: '10제', kind: 'acc' },
+    { key: 'face',    name: '얼굴장식',  icon: '😷', cost: 800,  grade: '70제', kind: 'acc' },
+    { key: 'eye',     name: '눈장식',    icon: '👁️', cost: 1000, grade: '70제', kind: 'acc' },
+    { key: 'ear',     name: '귀걸이',    icon: '💎', cost: 450,  grade: '30제', kind: 'acc' },
+    { key: 'cape',    name: '망토',      icon: '🧣', cost: 300,  grade: '10제', kind: 'armor' },
+    { key: 'overall', name: '전신',      icon: '🧥', cost: 0,    grade: '10제', kind: 'armor' },
+    { key: 'sub',     name: '보조무기',  icon: '🗡️', cost: 600,  grade: '70제', kind: 'sub' },
+    { key: 'weapon',  name: '무기',      icon: '⚔️', cost: 0,    grade: '10제', kind: 'weapon' },
+    { key: 'neck1',   name: '목걸이 1',  icon: '📿', cost: 1550, grade: '리버스', kind: 'acc' },
+    { key: 'neck2',   name: '목걸이 2',  icon: '📿', cost: 1900, grade: '리버스', kind: 'acc' },
+    { key: 'shoulder',name: '견장',      icon: '🎖️', cost: 1250, grade: '드래곤', kind: 'acc' },
+    { key: 'glove',   name: '장갑',      icon: '🧤', cost: 0,    grade: '10제', kind: 'armor' },
+    { key: 'shoes',   name: '신발',      icon: '👟', cost: 200,  grade: '10제', kind: 'armor' }
   ];
   // 5열 격자 배치 (null = 마네킹이 보이는 빈칸)
   const EQUIP_GRID = [
@@ -1434,38 +1461,118 @@
   ];
 
   function isSlotUnlocked(s) {
-    return s.unlock === 0 || state.clearedStages.includes(s.unlock);
+    return s.cost === 0 || !!(state.slotUnlocks && state.slotUnlocks[s.key]);
   }
 
-  function equipSlotHtml(key) {
+  function equipStats(key) {
+    const s = EQUIP_SLOTS.find(v => v.key === key);
+    if (!s) return { atk: 0, def: 0, up: 0, grade: '10제' };
+    const up = (state.gearUp || {})[key] || 0;
+    let atk = 0, def = 0;
+    if (s.kind === 'weapon') { atk = GRADE_ATK[s.grade] + up * 3; }
+    else if (s.kind === 'sub') { atk = GRADE_SUB[s.grade] + up * 3; }
+    else if (s.kind === 'acc') { atk = GRADE_ACC[s.grade] + up * 1; }
+    else { def = GRADE_DEF[s.grade] + up * 2; }
+    return { atk, def, up, grade: s.grade, name: s.name, icon: s.icon, kind: s.kind };
+  }
+
+  function calcStats() {
+    let atk = BASE_ATK, def = 0, accAtk = 0, armorDef = 0;
+    EQUIP_SLOTS.forEach(s => {
+      if (!isSlotUnlocked(s)) return;
+      const st = equipStats(s.key);
+      if (s.kind === 'weapon' || s.kind === 'sub') atk += st.atk;
+      else if (s.kind === 'acc') accAtk += st.atk;
+      else armorDef += st.def;
+    });
+    atk += accAtk + Math.floor(armorDef / 4);
+    def = armorDef;
+    return { atk: Math.round(atk), def, power: Math.round(atk + def * 0.5) };
+  }
+
+  function eqCellHtml(key) {
     if (!key) return '<div class="eq-cell blank"></div>';
     const s = EQUIP_SLOTS.find(v => v.key === key);
     if (!s) return '<div class="eq-cell blank"></div>';
     const open = isSlotUnlocked(s);
-    const hasItem = (s.key === 'medal' && state.medalPeak);
-    return '<div class="eq-cell eq-slot ' + (open ? 'unlocked' : 'locked') + '">' +
-      '<div class="eq-ico">' + (open ? s.icon : '🔒') + '</div>' +
-      '<div class="eq-name">' + (hasItem ? '[정점] 훈장' : s.name) + '</div>' +
-      (open
-        ? (hasItem ? '<div class="eq-cond" style="color:#fde68a;">획득</div>' : '')
-        : '<div class="eq-cond">Stage ' + s.unlock + ' 클리어</div>') +
+    if (!open) {
+      return '<div class="eq-cell eq-slot locked" onclick="tryUnlockSlot(\'' + s.key + '\')">' +
+        '<div class="eq-ico">🔒</div>' +
+        '<div class="eq-name">' + s.name + '</div>' +
+        '<div class="eq-cond" style="color:#fbbf24;">🪙 ' + s.cost.toLocaleString() + '</div>' +
+      '</div>';
+    }
+    const st = equipStats(s.key);
+    const col = GRADE_COLOR[st.grade];
+    const hasMedal = (s.key === 'medal' && state.medalPeak);
+    return '<div class="eq-cell eq-slot unlocked" style="border-color:' + col + '55;box-shadow:inset 0 0 12px ' + col + '33;" onclick="showEquipDetail(\'' + s.key + '\')">' +
+      '<div class="eq-ico">' + (hasMedal ? '🏅' : s.icon) + '</div>' +
+      '<div class="eq-name">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
+      '<div class="eq-cond" style="color:' + col + ';">' + st.grade + ' +' + st.up + '</div>' +
     '</div>';
+  }
+
+  function tryUnlockSlot(key) {
+    const s = EQUIP_SLOTS.find(v => v.key === key);
+    if (!s || isSlotUnlocked(s)) return;
+    if ((state.coins || 0) < s.cost) {
+      showToast('🪙 몬스터 코인이 ' + (s.cost - (state.coins || 0)).toLocaleString() + '개 부족해요.');
+      return;
+    }
+    state.coins -= s.cost;
+    state.slotUnlocks = state.slotUnlocks || {};
+    state.slotUnlocks[key] = true;
+    saveState();
+    renderEquipWindow();
+    showToast('🔓 ' + s.name + ' 슬롯 해금! (' + s.cost.toLocaleString() + '코인 사용)');
+  }
+
+  function showEquipDetail(key) {
+    const s = EQUIP_SLOTS.find(v => v.key === key);
+    if (!s) return;
+    const st = equipStats(key);
+    const col = GRADE_COLOR[st.grade];
+    const box = document.getElementById('equipDetailBox');
+    if (!box) return;
+    box.innerHTML =
+      '<div class="ed-head"><span class="ed-ico">' + s.icon + '</span>' +
+        '<span class="ed-name">' + s.name + '</span>' +
+        '<span class="ed-grade" style="color:' + col + ';border-color:' + col + '66;">' + st.grade + '</span></div>' +
+      '<div class="ed-rows">' +
+        '<div><span>공격력</span><b>' + (st.atk ? '+' + st.atk : '—') + '</b></div>' +
+        '<div><span>방어력</span><b>' + (st.def ? '+' + st.def : '—') + '</b></div>' +
+        '<div><span>강화</span><b>+' + st.up + '</b></div>' +
+        '<div><span>남은 업횟</span><b>' + ((state.gearSlots || {})[key] === undefined ? 7 : (state.gearSlots || {})[key]) + '</b></div>' +
+      '</div>';
+    box.classList.add('open');
   }
 
   function renderEquipWindow() {
     const bodyEl = document.getElementById('menuModalBody');
     const jb = curJob();
+    const st = calcStats();
     bodyEl.innerHTML =
+      '<div class="equip-statbar">' +
+        '<div><span>공격력</span><b>' + st.atk + '</b></div>' +
+        '<div><span>방어력</span><b>' + st.def + '</b></div>' +
+        '<div><span>전투력</span><b style="color:#fde68a;">' + st.power + '</b></div>' +
+        '<div><span>코인</span><b style="color:#fbbf24;">🪙 ' + (state.coins || 0).toLocaleString() + '</b></div>' +
+      '</div>' +
       '<div class="equip-stage">' +
         '<img src="' + jb.img + '" alt="내 캐릭터" class="equip-mannequin">' +
-        '<div class="equip-grid">' + EQUIP_GRID.map(equipSlotHtml).join('') + '</div>' +
+        '<div class="equip-grid">' + EQUIP_GRID.map(k => eqCellHtml(k)).join('') + '</div>' +
       '</div>' +
+      '<div id="equipDetailBox" class="equip-detail"></div>' +
       '<div class="equip-info">' +
         '<div class="equip-nick">' + esc(state.nick || '모험가') + '</div>' +
         '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + ' · Stage ' + state.stage + ' 진행 중</div>' +
       '</div>' +
+      '<div class="equip-actions">' +
+        '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;upgrade&quot;]\').click()">📜 장비 강화</button>' +
+        '<button type="button" onclick="showToast(\'🪙 코인 상점은 다음 업데이트에서 열려요.\')">🪙 코인 상점</button>' +
+      '</div>' +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
-        '슬롯은 스테이지 클리어로 하나씩 해금돼요. Stage 10을 클리어하면 [정점] 훈장이 지급됩니다.' +
+        '잠긴 슬롯은 몬스터 코인으로 해금돼요. 해금한 장비를 누르면 강화 수치가 보여요.' +
       '</div>';
   }
 
@@ -1476,18 +1583,18 @@
     if (!force && noticedStage === stageId) return;
     noticedStage = stageId;
     const st = STAGES[stageId - 1];
-    const slots = EQUIP_SLOTS.filter(s => s.unlock === stageId && stageId > 0);
+    const slots = stageId >= 10 ? [{ name: '[정점] 훈장' }] : [];
     const done = state.clearedStages.includes(stageId);
     const names = slots.map(s => '<b>' + s.name + '</b>').join(', ');
     let msg;
     if (slots.length) {
       msg = done
-        ? '이미 클리어한 사냥터예요. ' + names + ' 슬롯이 해금되어 있어요.'
-        : '이 스테이지를 클리어하면 ' + names + ' 슬롯이 해금됩니다!';
+        ? '이미 클리어한 사냥터예요. 몬스터 코인으로 장비 슬롯을 해금할 수 있어요.'
+        : '몬스터 코인을 모으면 이 지역 장비 슬롯을 해금할 수 있어요.';
     } else if (stageId === 10) {
       msg = done
         ? 'Stage 10 클리어! <b>[정점] 훈장</b>을 받았습니다.'
-        : 'Stage 10을 클리어하면 <b>[정점] 훈장</b>이 지급됩니다. 핑크빈이 기다리고 있죠.';
+        : 'Stage 10을 클리어하면 <b>[정점] 훈장</b>이 지급되고, 코인으로 훈장 슬롯도 열 수 있어요.';
     } else {
       msg = '이 스테이지에서는 해금되는 장비가 없어요. 다음 사냥터를 노려보세요!';
     }

@@ -2721,19 +2721,19 @@
         '<div style="font-size:11px;color:#94a3b8;">업횟을 다 쓴 장비에 발라 업횟 1칸을 되살려요 · 1% 성공 / 2% 파괴 / 97% 실패 (무제한)</div></div>' +
         '<button type="button" onclick="useWhiteScroll(\'' + id + '\')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
         (left === 0 ? 'background:#e2e8f0;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">사용</button></div>' +
-      (left === 0 ? (function () {
+      (function () {
         const sgNow = calcStats().sgMax;
         const sgAfter = sgWithItem((function () { return slotKeyForItem(id); })(), id);
         const d = sgAfter - sgNow;
         return '<div style="padding:12px;border-radius:12px;border:1px solid rgba(110,231,183,0.45);background:rgba(16,185,129,0.10);margin-bottom:8px;">' +
-          '<div style="font-weight:900;font-size:12.5px;margin-bottom:4px;">✅ 작 완료 — 이제 정하면 돼요</div>' +
+          '<div style="font-weight:900;font-size:12.5px;margin-bottom:4px;">' + (left === 0 ? '✅ 작 완료 — 이제 정하면 돼요' : '🧭 작을 마쳤으면 여기서 정하면 돼요 (남은 업횟 ' + left + ')') + '</div>' +
           '<div style="font-size:12px;color:#cbd5e1;">스공 ' + sgNow.toLocaleString() + ' → <b style="color:' + (d >= 0 ? '#6ee7b7' : '#f87171') + ';">' + sgAfter.toLocaleString() + '</b> (' + (d >= 0 ? '▲ ' + d : '▼ ' + Math.abs(d)) + ')</div>' +
           '<div style="font-size:11px;color:#94a3b8;margin:4px 0 8px;">장착하면 지금 끼던 장비는 자동으로 폐기돼요</div>' +
           '<div style="display:flex;gap:8px;">' +
             '<button type="button" onclick="equipFromBag(\'' + id + '\')" style="flex:1;padding:10px;border-radius:10px;border:none;background:' + (d >= 0 ? '#34d399' : '#fbbf24') + ';color:#0f172a;font-weight:900;font-size:12px;cursor:pointer;">장착하기</button>' +
             '<button type="button" onclick="discardFromBag(\'' + id + '\')" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(248,113,113,0.6);background:transparent;color:#f87171;font-weight:900;font-size:12px;cursor:pointer;">폐기</button>' +
           '</div></div>';
-      })() : '') +
+      })() +
       (function () {
         const slotKey = slotKeyForItem(id);
         const curId = (state.equip || {})[slotKey];

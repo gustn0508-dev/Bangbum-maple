@@ -1843,7 +1843,10 @@
     state.kills += 1;
 
     // 경험치: 일반 몹 8, 보스 300
-    const expGain = Math.round((state.wave === 10 ? mobExp() * 30 : mobExp()) * (1 + coinUpPct('exp') / 100));
+    const DIFF_EXP = [1, 1.5, 2, 3];
+    const rIdx = Math.min(state.round || 0, DIFF_EXP.length - 1);
+    const expMul = DIFF_EXP[rIdx] + ((state.round || 0) > 3 ? (state.round - 3) * 0.5 : 0);
+    const expGain = Math.round((state.wave === 10 ? mobExp() * 30 : mobExp()) * expMul);
     state.exp = (state.exp || 0) + expGain;
     while (state.exp >= expNeed(state.lv) && state.lv < LV_CAP) {
       state.exp -= expNeed(state.lv);

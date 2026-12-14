@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140920';
+  var APP_VER = '202612140930';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -603,24 +603,84 @@
     backdrop-filter: blur(4px);
   }
 
-  /* 상단 탭 */
+  /* 상단 싱글 헤더바 + 석삼(☰) 메뉴 드로어 */
+  .nav-bar-wrap {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .nav-single-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 9px 12px;
+  }
+  .nav-active-title {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-hamburger-btn {
+    background: linear-gradient(180deg, #f5b935, #d98218);
+    border: 1.5px solid var(--gold-bright);
+    color: #241407;
+    border-radius: 11px;
+    padding: 7px 13px;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 14.5px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 3px 10px rgba(245, 185, 53, 0.25);
+  }
+  .nav-menu-drawer {
+    display: none;
+    margin-top: 8px;
+    background: #1c1510;
+    border: 1.5px solid rgba(245, 185, 53, 0.45);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  }
+  .nav-menu-drawer.open {
+    display: block;
+  }
+  .nav-menu-group-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #d6c7b4;
+    margin: 8px 0 6px;
+    opacity: 0.85;
+  }
+  .nav-menu-group-title:first-child {
+    margin-top: 0;
+  }
   .top-tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-    margin-bottom: 14px;
   }
 
   .tab-btn {
-    background: var(--panel);
+    background: #261d16;
     border: 1.5px solid var(--border);
     color: var(--muted);
-    border-radius: 13px;
-    padding: 11px 12px;
+    border-radius: 11px;
+    padding: 9px 8px;
     font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 15.5px;
+    font-size: 13.5px;
     cursor: pointer;
     transition: 0.15s;
+    text-align: center;
   }
 
   .tab-btn.active {
@@ -2189,19 +2249,35 @@
     <button type="button" id="cloudSyncNowBtn" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--cream);border-radius:8px;padding:3px 9px;font-size:11px;cursor:pointer;">🔄 지금 갱신</button>
   </div>
 
-  <nav class="top-tabs">
-    <button class="tab-btn active" data-tab="scroll">📜 주문서 강화</button>
-    <button class="tab-btn" data-tab="avatar">🎒 내 아바타</button>
-    <button class="tab-btn" data-tab="jobrank">🏆 직업 랭킹</button>
-    <button class="tab-btn" data-tab="raid">⚔️ 보스 레이드</button>
-    <button class="tab-btn" data-tab="dojo" style="border-color:rgba(245,158,11,0.45);color:#fde68a;">🥋 무릉도장</button>
-    <button class="tab-btn" data-tab="growth">👑 내실 · 궁모</button>
-    <button class="tab-btn" data-tab="pvp">⚔️ 1:1 결투장</button>
-    <button class="tab-btn tab-btn-event" data-tab="event">🎉 길드 이벤트</button>
-    <button class="tab-btn" data-tab="rates">📊 확률표</button>
-    <button class="tab-btn" data-tab="patchnotes">📢 패치노트</button>
-    <button class="tab-btn" data-tab="roulette">🪙 메소 룰렛</button>
-  </nav>
+  <div class="nav-bar-wrap">
+    <div class="nav-single-bar">
+      <div class="nav-active-title" id="navActiveTitle">📜 주문서 강화</div>
+      <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" aria-expanded="false">☰ 메뉴</button>
+    </div>
+    <nav class="nav-menu-drawer" id="navMenuDrawer">
+      <div class="nav-menu-group-title">📜 장비 · 성장</div>
+      <div class="top-tabs">
+        <button class="tab-btn active" data-tab="scroll">📜 주문서 강화</button>
+        <button class="tab-btn" data-tab="avatar">🎒 내 아바타</button>
+        <button class="tab-btn" data-tab="growth">👑 내실 · 궁모</button>
+      </div>
+      <div class="nav-menu-group-title">⚔️ 전투 · 레이드</div>
+      <div class="top-tabs">
+        <button class="tab-btn" data-tab="raid">⚔️ 개인 보스</button>
+        <button class="tab-btn" data-tab="coop" style="border-color:rgba(248,113,113,0.45);color:#fecaca;">🦁 협동 레이드</button>
+        <button class="tab-btn" data-tab="dojo" style="border-color:rgba(245,158,11,0.45);color:#fde68a;">🥋 무릉도장</button>
+        <button class="tab-btn" data-tab="pvp">⚔️ 1:1 결투장</button>
+      </div>
+      <div class="nav-menu-group-title">🏆 랭킹 · 이벤트 · 정보</div>
+      <div class="top-tabs">
+        <button class="tab-btn" data-tab="jobrank">🏆 직업 랭킹</button>
+        <button class="tab-btn tab-btn-event" data-tab="event">🎉 길드 이벤트</button>
+        <button class="tab-btn" data-tab="roulette">🪙 메소 룰렛</button>
+        <button class="tab-btn" data-tab="rates">📊 확률표</button>
+        <button class="tab-btn" data-tab="patchnotes">📢 패치노트</button>
+      </div>
+    </nav>
+  </div>
 
   <div class="tab-pane" id="tab-roulette">
   <div class="grid">
@@ -2661,8 +2737,11 @@
       <div class="card-title"><span>👑 자쿰+ 최초 · ⚡ 최단 클리어 명예의 전당</span></div>
       <div id="firstClearSoloBox" style="font-size:12px;color:#e8dfd2;display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
     </section>
+  </div>
 
-    <section class="card" style="margin-top:12px;" id="coopRaidCard">
+  <!-- ══ 🦁 협동 레이드 전용 탭 ══ -->
+  <div class="tab-pane" id="tab-coop">
+    <section class="card" id="coopRaidCard">
       <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <span id="coopCardTitle">🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -3164,11 +3243,11 @@
               </div>
             </div>
             <div style="font-size:12px;color:#e0d7ca;line-height:1.58;">
-              • <b>👑 2차 궁극의 모험가 전직 (🪙100)</b>: 기본(최종뎀 +85% · 크리 +18% · 올스탯 +35) + <b>직업별 2차 궁모 스킬!</b><br>
+              • <b>👑 2차 궁극의 모험가 전직 (🪙150)</b>: 기본(최종뎀 +85% · 크리 +18% · 올스탯 +35) + <b>직업별 2차 궁모 스킬!</b><br>
               &nbsp;&nbsp;- ⚔️ <b>전사</b>: 윈드부스터 <b>10초</b>(공속+500%) + <b>스탠스</b>(10초간 모든 상태이상 회피) + <b>3타마다 200% 추가타</b><br>
               &nbsp;&nbsp;- 🪄 <b>마법사</b>: 매직부스터 유지 + <b>❄️ 블리자드</b>(번개·빙결 이펙트 + <b>현재 DPS 500% 일격</b>, 쿨 15초)<br>
               &nbsp;&nbsp;- 🏹 <b>궁수</b>: 하이퍼 샵(쿨 <b>12초</b> · 크뎀 <b>+300%</b>) + <b>🥷 쉐도우 파트너</b>(5초 뎀+50%·방무25%)<br>
-              &nbsp;&nbsp;- 🥷 <b>도적</b>: 전용 슬롯 <b>💎 크리스탈 일비</b> 해금(<b>뎀퍼 +15% · 쿼드라 스로우 확률 50%</b>)<br>
+              &nbsp;&nbsp;- 🥷 <b>도적</b>: 전용 슬롯 <b>💎 크리스탈 일비</b> 해금(<b>뎀퍼 +20% · 상시 방무 +25% · 쿼드라 스로우 50%</b>)<br>
               &nbsp;&nbsp;- 🏴‍☠️ <b>해적(너클)</b>: 쓸만한 분노 <b>10초</b> + <b>🐋 노틸러스</b>(거대 고래 <b>10타 × 200%</b>, 쿨 20초)<br>
               &nbsp;&nbsp;- 🏴‍☠️ <b>해적(총)</b>: 배틀쉽 유지 + <b>💣 융단폭격</b>(3초간 <b>20발 × 150%</b> 폭격, 쿨 20초)<br>
               • <b>🥋 무릉도장 &amp; 무릉 상점</b>: 매일 00:00 초기화 샌드백 순위전 (1등 10 / 2등 7 / 3등 5 / 이외 3 무릉코인) + 놀긍혼 구매(5코인) · 보스코인 5개 교환(1코인)<br>
@@ -3429,13 +3508,17 @@
     <div id="welcomeAvSlot" class="av-preview-box" style="margin:0 auto 10px;width:72px;height:72px;"></div>
     <h2 id="welcomeModalTitle" style="margin-bottom:6px;">🍁 환영합니다!</h2>
     <p id="welcomeModalSub" style="font-size:14px;font-weight:800;color:var(--gold-bright);margin-bottom:10px;">오늘의 지작 아이템은 ?!?!?!</p>
-    <div style="text-align:left;background:rgba(0,0,0,0.32);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:14px;font-size:11.5px;line-height:1.5;color:#e8dfd2;max-height:185px;overflow-y:auto;">
-      <div style="font-weight:900;color:#6ee7b7;margin-bottom:4px;">📢 [정식출시] V.1</div>
-      • <b>🍁 캐릭터 커스텀 & 프리셋</b>: 캐릭터 10종 + 색감·오라·장식 꾸미기 & 2~5번 프리셋 30코인 해금!<br>
-      • <b>⚔️ 보스전 & 반레온 협동전</b>: 옛날 메이플 스킬 컷씬, 히든 블랙빈, 코인 최대 5개 드랍!<br>
-      • <b>🎉 길드 이벤트 & 💬 실시간 채팅</b>: 6레인 경마·롱코스 핀볼·길드 채팅 팝업!
+    <div style="text-align:left;background:rgba(15,10,7,0.75);border:1.5px solid rgba(251,191,36,0.55);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:12px;line-height:1.55;color:#f5efe6;max-height:220px;overflow-y:auto;">
+      <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:6px;">📢 패치노트 확인하세요 !</div>
+      • <b style="color:#fca5a5;">🐉 최상위 개인 보스 2종</b>: <b>카오스 혼테일</b>(1.5억) · <b>여제 시그너스</b>(2.5억) 정식 오픈!<br>
+      • <b style="color:#c4b5fd;">👑 2차 궁모 전직 (🪙150)</b>: 직업별 필살기 6종(스탠스·블리자드·노틸러스·융단폭격·일비 등)<br>
+      • <b style="color:#6ee7b7;">🥋 무릉도장 &amp; 🌈 놀긍혼</b>: 매일 00시 초기화 순위전 · 무릉 상점(놀긍혼/보스코인)<br>
+      • <b style="color:#7dd3fc;">☰ 메뉴 &amp; 🦁 협동 레이드</b>: 우측 석삼(☰) 메뉴 정리 &amp; 반레온·아카이럼 전용 탭 분리!
     </div>
-    <button type="button" class="nick-modal-start" id="welcomeModalClose">가즈아! 🔥</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" class="av-opt-btn" id="welcomeGoPatchBtn" style="padding:10px;font-size:12.5px;border-radius:10px;">📢 패치노트 보기</button>
+      <button type="button" class="nick-modal-start" id="welcomeModalClose" style="padding:10px;font-size:12.5px;">가즈아! 🔥</button>
+    </div>
   </div>
 </div>
 
@@ -3532,7 +3615,7 @@
       • ⚔️ <b>전사</b>: 윈드부스터 10초 + 스탠스(상태이상 회피) + 3타당 200% 추가타<br>
       • 🪄 <b>마법사</b>: ❄️ 블리자드 (현재 DPS 500% 일격, 쿨 15초)<br>
       • 🏹 <b>궁수</b>: 하이퍼 샵(쿨 12초·크뎀+300%) + 🥷 쉐도우 파트너<br>
-      • 🥷 <b>도적</b>: 전용 슬롯 💎 크리스탈 일비 (뎀+15%·쿼드라 50%)<br>
+      • 🥷 <b>도적</b>: 전용 슬롯 💎 크리스탈 일비 (뎀+20%·방무+25%·쿼드라 50%)<br>
       • 🏴‍☠️ <b>너클</b>: 쓸만한 분노 10초 + 🐋 노틸러스 (10타×200%)<br>
       • 🏴‍☠️ <b>총</b>: 💣 융단폭격 (3초간 20발×150% 폭격)<br>
       <div style="font-weight:900;color:#6ee7b7;margin:8px 0 4px;">🥋 무릉도장 · 🌈 놀긍혼 · 📦 인벤 분류</div>
@@ -4053,12 +4136,26 @@
     drawWheel();
   });
 
-  // 탭 전환
+  // 탭 전환 + ☰ 메뉴 드로어
+  const navHamburgerBtnEl = document.getElementById('navHamburgerBtn');
+  const navMenuDrawerEl = document.getElementById('navMenuDrawer');
+  const navActiveTitleEl = document.getElementById('navActiveTitle');
+  if (navHamburgerBtnEl && navMenuDrawerEl) {
+    navHamburgerBtnEl.addEventListener('click', () => {
+      const open = navMenuDrawerEl.classList.toggle('open');
+      navHamburgerBtnEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + target));
+      if (navActiveTitleEl) navActiveTitleEl.textContent = btn.textContent.trim();
+      if (navMenuDrawerEl) {
+        navMenuDrawerEl.classList.remove('open');
+        if (navHamburgerBtnEl) navHamburgerBtnEl.setAttribute('aria-expanded', 'false');
+      }
       if (target === 'growth') {
         try { if (typeof renderHyperStats === 'function') renderHyperStats(); } catch (_) {}
         try { if (typeof renderUltimateAdvBox === 'function') renderUltimateAdvBox(); } catch (_) {}
@@ -5407,13 +5504,13 @@
       if (jIdx === 0) job2Desc = '⚔️ 윈드부스터 10초 · 스탠스(상태이상 회피) · 3타당 200% 추가타';
       else if (jIdx === 1) job2Desc = '🪄 매직부스터 유지 · ❄️ 블리자드(DPS 500% 일격, 쿨 15초) 해금!';
       else if (jIdx === 2) job2Desc = '🏹 하이퍼 샵(쿨 12초·크뎀 +300%) · 🥷 쉐도우 파트너 해금!';
-      else if (jIdx === 3) job2Desc = '🥷 전용 슬롯 [💎 크리스탈 일비] 자동 장착! (뎀퍼 +15% · 쿼드라 확률 50%)';
+      else if (jIdx === 3) job2Desc = '🥷 전용 슬롯 [💎 크리스탈 일비] 자동 장착! (뎀퍼 +20% · 상시 방무 +25% · 쿼드라 50%)';
       else if (jIdx === 4 && wK.endsWith('_knuckle')) job2Desc = '🏴‍☠️ 쓸만한 분노 10초 · 🐋 노틸러스(고래 10타×200%, 쿨 20초) 해금!';
       else if (jIdx === 4 && wK.endsWith('_gun')) job2Desc = '🏴‍☠️ 배틀쉽 유지 · 💣 융단폭격(3초 20발×150%, 쿨 20초) 해금!';
       const ilbiSlotHtml = (jIdx === 3)
         ? '<div style="margin-top:8px;display:flex;align-items:center;gap:8px;background:rgba(168,85,247,0.16);border:1px solid rgba(192,132,252,0.55);border-radius:10px;padding:7px 10px;">' +
             '<img src="items/item_crystal_ilbi.png" alt="크리스탈 일비" style="width:28px;height:28px;image-rendering:pixelated;">' +
-            '<div style="font-size:11.5px;color:#e9d5ff;line-height:1.4;"><b>💎 도적 2차 궁모 전용 슬롯 [크리스탈 일비]</b><br>장착 중 · 데미지 +15% · 쿼드라 스로우 확률 +20%p (총 50%)</div>' +
+            '<div style="font-size:11.5px;color:#e9d5ff;line-height:1.4;"><b>💎 도적 2차 궁모 전용 슬롯 [크리스탈 일비]</b><br>장착 중 · 데미지 +20% · 상시 방무 +25% · 쿼드라 스로우 50%</div>' +
           '</div>'
         : '';
       box.innerHTML =
@@ -5428,7 +5525,7 @@
       return;
     }
     if (ultLv === 1) {
-      const canBuy2 = bossCoins >= 100;
+      const canBuy2 = bossCoins >= 150;
       box.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
           '<div>' +
@@ -5439,13 +5536,13 @@
         '</div>' +
         '<div style="font-size:12px;color:#fde68a;margin-bottom:8px;line-height:1.5;">• <b>2차 궁모 전직 시</b>: 최종 데미지 <b>+85%</b> · 크리티컬 <b>+18%</b> · 올스탯 <b>+35</b>로 강화!</div>' +
         '<button type="button" id="ultimateAdv2Btn" class="' + (canBuy2 ? 'btn-primary' : 'btn-secondary') + '" ' + (canBuy2 ? '' : 'disabled ') + 'style="width:100%;padding:10px 14px;font-size:13px;font-weight:900;opacity:' + (canBuy2 ? '1' : '0.55') + ';">' +
-          '👑 [' + escapeHtml(pName) + '] 2차 궁모 전직하기 (🪙 100코인)' +
+          '👑 [' + escapeHtml(pName) + '] 2차 궁모 전직하기 (🪙 150코인)' +
         '</button>';
       const btn2 = document.getElementById('ultimateAdv2Btn');
       if (btn2) {
         btn2.addEventListener('click', () => {
-          if (getPresetUltLevel(activePresetIdx) !== 1 || bossCoins < 100) return;
-          bossCoins -= 100;
+          if (getPresetUltLevel(activePresetIdx) !== 1 || bossCoins < 150) return;
+          bossCoins -= 150;
           ultimateAdvMap[String(activePresetIdx)] = 2;
           localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
           localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
@@ -7133,6 +7230,14 @@
   if (welcomeModalCloseBtn && welcomeModalEl) {
     welcomeModalCloseBtn.addEventListener('click', () => welcomeModalEl.classList.remove('open'));
   }
+  const welcomeGoPatchBtn = document.getElementById('welcomeGoPatchBtn');
+  if (welcomeGoPatchBtn && welcomeModalEl) {
+    welcomeGoPatchBtn.addEventListener('click', () => {
+      welcomeModalEl.classList.remove('open');
+      const tabBtn = document.querySelector('.tab-btn[data-tab="patchnotes"]');
+      if (tabBtn) tabBtn.click();
+    });
+  }
 
   renderItem();
   renderBestList();
@@ -7187,8 +7292,8 @@
     horntail: { name: '🐉 혼테일', img: 'bosses/horntail.png', hp: 30000000, recDmg: 300000 },
     pinkbean: { name: '🌸 핑크빈', img: 'bosses/pinkbean.png', hp: 45000000, recDmg: 450000 },
     blackbean: { name: '🖤 [히든] 블랙빈', img: 'bosses/blackbean.png', hp: 60000000, recDmg: 600000 },
-    chaos_horntail: { name: '🐉 카오스 혼테일', img: 'bosses/chaos_horntail.png', hp: 150000000, recDmg: 1200000, timeLimit: 120, phases: [50000000, 50000000, 50000000], isTopTier: true, isTeaser: TOP_BOSS_TEASER },
-    cygnus: { name: '🦋 여제 시그너스', img: 'bosses/cygnus.png', hp: 250000000, recDmg: 1600000, timeLimit: 180, phases: [100000000, 150000000], isTopTier: true, hasVeils: true, isTeaser: TOP_BOSS_TEASER }
+    chaos_horntail: { name: '🐉 카오스 혼테일', img: 'bosses/chaos_horntail.png', hp: 150000000, recDmg: 1200000, timeLimit: 120, bossDefRate: 0.60, phases: [50000000, 50000000, 50000000], isTopTier: true, isTeaser: TOP_BOSS_TEASER },
+    cygnus: { name: '🦋 여제 시그너스', img: 'bosses/cygnus.png', hp: 250000000, recDmg: 1600000, timeLimit: 180, bossDefRate: 0.75, phases: [100000000, 150000000], isTopTier: true, hasVeils: true, isTeaser: TOP_BOSS_TEASER }
   };
   let soloSeduceUntil = 0;
   let soloStunUntil = 0;
@@ -7515,9 +7620,32 @@
     const bossMult = 1 + ((hyperStats.bossDmg || 0) * 0.02) + (vlSet >= 2 ? 0.05 : 0);
     const subKey = (gMap.subweapon && gMap.subweapon.eqKey) || '';
     const subDmgMult = (subKey === 'sub_mag_prelude') ? 1.05 : 1.0;
-    const ilbiMult = (jobIdx === 3 && ultLv >= 2) ? 1.15 : 1.0; // 도적 2차 궁모 크리스탈 일비 뎀퍼 +15%
+    const ilbiMult = (jobIdx === 3 && ultLv >= 2) ? 1.20 : 1.0; // 도적 2차 궁모 크리스탈 일비 뎀퍼 +20%
     const ultMult = (ultLv >= 2 ? 1.85 : (ultLv === 1 ? 1.50 : 1.0)) * subDmgMult * ilbiMult;
     return Math.max(120, Math.round((120 + score * 42) * wMult * bossMult * ultMult));
+  }
+
+  function getPresetTotalIed(pIdx) {
+    const p = avatarPresets[pIdx] || avatarPresets[0];
+    const av = (p && p.avatar) ? p.avatar : savedAvatar;
+    const gMap = (p && p.gear) ? p.gear : {};
+    const jobIdx = ((av && av.job) || 0) % 5;
+    const wKey = (gMap.weapon && gMap.weapon.eqKey) || '';
+    const totals = getEquippedTotals(gMap);
+    const vlSet = getVonLeonSetCount(gMap);
+    const cbSet = getChaosBossSetCount(gMap);
+    const ultLv = getPresetUltLevel(pIdx);
+    const nowTs = Date.now();
+    const spActive = (nowTs < soloShipActiveUntil && soloUltActiveId === 'shadow_partner') || (nowTs < soloShip2ActiveUntil && soloUlt2ActiveId === 'shadow_partner');
+    const clawBaseIed = (jobIdx === 3 && wKey.endsWith('_claw')) ? (ultLv >= 2 ? 25 : 10) : 0; // 아대 도적 후반 방무 보정 (기본 +10% / 2차 궁모 일비 +25%)
+    const total = (totals['방어력 무시'] || 0) + (vlSet >= 4 ? 5 : 0) + (cbSet >= 2 ? 10 : (cbSet >= 1 ? 5 : 0)) + clawBaseIed + (spActive ? 25 : 0);
+    return Math.min(95, Math.max(0, total));
+  }
+
+  function getSoloBossDefMult(pIdx, b) {
+    if (!b || !b.bossDefRate) return 1.0;
+    const ied = getPresetTotalIed(pIdx);
+    return Math.max(0.15, 1 - b.bossDefRate * (1 - ied / 100));
   }
 
   function getPresetCritChance(presetIdx) {
@@ -7711,14 +7839,14 @@
       updateSoloShipBtn();
       if (raidState !== 'running') return;
       if (spec2.id === 'blizzard') {
-        const blizzDmg = Math.round(getSoloCurrentDpsEstimate(pIdx) * 5.0);
+        const blizzDmg = Math.round(getSoloCurrentDpsEstimate(pIdx) * 5.0 * getSoloBossDefMult(pIdx, RAID_BOSSES[curRaidBossKey]));
         raidTotalDmg += blizzDmg;
         raidHpLeft = Math.max(0, raidHpLeft - blizzDmg);
         triggerMapleSkillEffect(blizzDmg, true, { name: '❄️⚡ 블리자드!! (500%)', type: 'blizzard', color: '#38bdf8' });
         renderRaidUI();
         if (raidHpLeft <= 0) finishRaid(true);
       } else if (spec2.id === 'nautilus') {
-        const oneHit = Math.round(getPresetHitDmg(pIdx) * 2.0);
+        const oneHit = Math.round(getPresetHitDmg(pIdx) * 2.0 * getSoloBossDefMult(pIdx, RAID_BOSSES[curRaidBossKey]));
         const total10 = oneHit * 10;
         raidTotalDmg += total10;
         raidHpLeft = Math.max(0, raidHpLeft - total10);
@@ -7730,7 +7858,7 @@
         const carpetTimer = setInterval(() => {
           if (raidState !== 'running' || shot >= 20) { clearInterval(carpetTimer); return; }
           shot += 1;
-          const d = Math.round(getPresetHitDmg(pIdx) * 1.5);
+          const d = Math.round(getPresetHitDmg(pIdx) * 1.5 * getSoloBossDefMult(pIdx, RAID_BOSSES[curRaidBossKey]));
           raidTotalDmg += d;
           raidHpLeft = Math.max(0, raidHpLeft - d);
           triggerMapleSkillEffect(d, true, { name: '💣 융단폭격!! (' + shot + '/20)', type: 'cannon', color: '#f97316' });
@@ -7760,8 +7888,11 @@
       if (raidBossNameEl) raidBossNameEl.textContent = b.name + (b.phases ? ' [Phase ' + (getSoloPhaseInfo(b, raidHpLeft).idx + 1) + '/' + b.phases.length + ']' : '');
       if (raidRecPowerLabelEl) {
         const ok = baseDmg >= b.recDmg;
+        const defNote = b.bossDefRate
+          ? ' · <span style="color:#c4b5fd;font-weight:700;">🛡️ 방어율 ' + Math.round(b.bossDefRate * 100) + '% (내 방무 ' + getPresetTotalIed(raidState === 'running' ? raidChosenPresetIdx : activePresetIdx) + '% → 실효 ' + Math.round(getSoloBossDefMult(raidState === 'running' ? raidChosenPresetIdx : activePresetIdx, b) * 100) + '%)</span>'
+          : '';
         raidRecPowerLabelEl.innerHTML = '권장 평타 <strong style="color:#ffd875;">' + b.recDmg.toLocaleString() + '+</strong> · ' +
-          (ok ? '<span style="color:#4ade80;font-weight:700;">✅ 적정 전투력</span>' : '<span style="color:#ff8a80;font-weight:700;">⚠️ 스펙 부족 (도전 주의)</span>');
+          (ok ? '<span style="color:#4ade80;font-weight:700;">✅ 적정 전투력</span>' : '<span style="color:#ff8a80;font-weight:700;">⚠️ 스펙 부족 (도전 주의)</span>') + defNote;
       }
       if (raidBossVisualEl) {
         const extraGlow = curRaidBossKey === 'chaos_horntail' ? 'hue-rotate(-25deg) saturate(1.45) drop-shadow(0 0 10px rgba(239,68,68,0.75))' : 'drop-shadow(0 4px 8px rgba(0,0,0,0.6))';
@@ -8572,6 +8703,7 @@
       }
     }
 
+    dmg = Math.max(1, Math.round(dmg * getSoloBossDefMult(raidChosenPresetIdx, curB)));
     raidTotalDmg += dmg;
     raidHpLeft = Math.max(0, raidHpLeft - dmg);
     if (!silentSound) playTick();
@@ -10896,11 +11028,11 @@
 
     if (coopJoinBtnEl) {
       coopJoinBtnEl.addEventListener('click', () => {
-        const raidTab = document.querySelector('[data-tab="raid"]');
-        if (raidTab) raidTab.click();
+        const coopTab = document.querySelector('[data-tab="coop"]');
+        if (coopTab) coopTab.click();
         setTimeout(() => {
           const card = document.getElementById('coopRaidCard');
-          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 60);
       });
     }
@@ -11403,11 +11535,11 @@
         coopParty[myNick] = { nick: myNick, avatar: savedAvatar };
         coopCh.send({ type: 'broadcast', event: 'party_join', payload: { nick: myNick, avatar: savedAvatar, raidEndAt: coopRaidEndAt } });
         renderCoopRaidUI();
-        const raidTab = document.querySelector('[data-tab="raid"]');
-        if (raidTab) raidTab.click();
+        const coopTab = document.querySelector('[data-tab="coop"]');
+        if (coopTab) coopTab.click();
         setTimeout(() => {
           const card = document.getElementById('coopRaidCard');
-          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 60);
       });
     }

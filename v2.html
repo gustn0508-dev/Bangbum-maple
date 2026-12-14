@@ -1952,7 +1952,7 @@
     const DIFF_EXP = [1, 1.5, 2, 3];
     const rIdx = Math.min(state.round || 0, DIFF_EXP.length - 1);
     const expMul = DIFF_EXP[rIdx] + ((state.round || 0) > 3 ? (state.round - 3) * 0.5 : 0);
-    const EXP_SCALE = 2.25;   // 전 구간 경험치 배율 — 스테이지 10 도달 시 Lv.120 목표
+    const EXP_SCALE = 3.2;   // 전 구간 경험치 배율 — 스테이지 10 도달 시 Lv.120 목표
     const expGain = Math.round((state.wave === 10 ? mobExp() * 30 : mobExp()) * expMul * EXP_SCALE);
     state.exp = (state.exp || 0) + expGain;
     while (state.exp >= expNeed(state.lv) && state.lv < LV_CAP) {
@@ -4396,7 +4396,7 @@
   let dojoTimer = null, dojoState = null;
 
   const DOJO_MAX = 50;
-  function dojoHp(floor) { return Math.round(120000 * Math.pow(1.082, floor - 1)); }
+  function dojoHp(floor) { return Math.round(120000 * Math.pow(1.0773, floor - 1)); }
 
   function renderDojo() {
     const bodyEl = document.getElementById('menuModalBody');
@@ -4405,7 +4405,7 @@
     bodyEl.innerHTML =
       '<div style="padding:14px;border-radius:14px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.8);margin-bottom:10px;">' +
         '<div style="font-weight:900;color:#fde68a;font-size:13.5px;">🥋 무릉도장 — 허수아비</div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">15초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 8.2%씩 늘고, 층당 코인 20개를 받아요.</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">15초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 7.7%씩 늘고, 층당 코인 20개를 받아요.</div>' +
         '<div style="display:flex;gap:8px;margin-top:9px;">' +
           '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">최고 기록</div><div style="font-weight:900;color:#fde68a;">' + (best ? best + '층' : '—') + '</div></div>' +
           '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">내 DPS</div><div style="font-weight:900;color:#86efac;">' + dps.toLocaleString() + '</div></div>' +

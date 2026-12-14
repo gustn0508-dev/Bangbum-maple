@@ -964,7 +964,7 @@
     if (j.tier === 2 && j.cls !== 'mage') return null;
     return {
       name: j.aoe,
-      targets: j.tier === 2 ? 2 : (j.tier === 3 ? 4 : 6),
+      targets: j.tier === 2 ? 3 : (j.tier === 3 ? 4 : 6),
       cd: j.tier === 2 ? 8000 : (j.tier === 3 ? 5000 : 4000)
     };
   }
@@ -1444,15 +1444,15 @@
   // ── 직업·무기 차이 ──────────────────────────────
   // 무기 유형별 프로필: 주스탯, 데미지 배율, 타수, 공격 간격(ms)
   const WEAPON_PROFILE = {
-    sword1:  { label: '한손검', stat: 'STR', mult: 1.04, hits: 1, speed: 360 },
+    sword1:  { label: '한손검', stat: 'STR', mult: 0.95, hits: 1, speed: 360 },
     spear:   { label: '창',     stat: 'STR', mult: 1.00, hits: 1, speed: 420 },
-    staff:   { label: '스태프', stat: 'INT', mult: 0.98, hits: 1, speed: 460 },
-    wand:    { label: '완드',   stat: 'INT', mult: 1.02, hits: 1, speed: 400 },
-    bow:     { label: '활',     stat: 'DEX', mult: 1.05, hits: 2, speed: 380 },
+    staff:   { label: '스태프', stat: 'INT', mult: 1.05, hits: 1, speed: 460 },
+    wand:    { label: '완드',   stat: 'INT', mult: 1.00, hits: 1, speed: 400 },
+    bow:     { label: '활',     stat: 'DEX', mult: 0.95, hits: 2, speed: 380 },
     xbow:    { label: '석궁',   stat: 'DEX', mult: 1.08, hits: 1, speed: 440 },
-    dagger:  { label: '단검',   stat: 'LUK', mult: 1.06, hits: 2, speed: 320 },
-    claw:    { label: '아대',   stat: 'LUK', mult: 1.00, hits: 3, speed: 300 },
-    knuckle: { label: '너클',   stat: 'STR', mult: 1.02, hits: 2, speed: 340 },
+    dagger:  { label: '단검',   stat: 'LUK', mult: 0.88, hits: 2, speed: 320 },
+    claw:    { label: '아대',   stat: 'LUK', mult: 0.80, hits: 3, speed: 300 },
+    knuckle: { label: '너클',   stat: 'STR', mult: 0.88, hits: 2, speed: 340 },
     gun:     { label: '총',     stat: 'DEX', mult: 1.00, hits: 1, speed: 380 }
   };
   // 슬롯/루트 → 무기 유형

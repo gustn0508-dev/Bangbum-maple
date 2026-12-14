@@ -1748,8 +1748,8 @@
   ];
 
   function isSlotUnlocked(s) {
-    // 훈장은 Stage 10 클리어([정점] 훈장)로만 열린다 — 코인으로 못 산다
-    if (s.key === 'medal') return !!state.medalPeak;
+    // 훈장 슬롯은 처음부터 열려 있다 (코인 없음). [정점] 훈장 아이템만 Stage 10 클리어로 받는다
+    if (s.key === 'medal') return true;
     return s.cost === 0 || !!(state.slotUnlocks && state.slotUnlocks[s.key]);
   }
 

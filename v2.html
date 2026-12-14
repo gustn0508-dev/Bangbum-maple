@@ -2337,11 +2337,11 @@
 
   // 무료 주문서 (무제한) — 놀긍혼만 코인으로 산다
   const FREE_SCROLLS = [
-    { id: 'w60', name: '무기 주문서 60%',   icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 2, main: 2, def: 0, hp: 0,  desc: '공격력(마력) +2 · 주스텟 +2', forKind: 'weapon' },
-    { id: 'w10', name: '무기 주문서 10%',   icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 5, main: 5, def: 0, hp: 0,  desc: '공격력(마력) +5 · 주스텟 +5', forKind: 'weapon' },
+    { id: 'w60', name: '무기 주문서 60%',   icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 2, main: 2, sub: 1, desc: '공격력(마력) +2 · 주스텟 +2 · 부스텟 +1', forKind: 'weapon' },
+    { id: 'w10', name: '무기 주문서 10%',   icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 5, main: 5, sub: 2, desc: '공격력(마력) +5 · 주스텟 +5 · 부스텟 +2', forKind: 'weapon' },
     { id: 'c60', name: '혼돈의 주문서 60%', icon: 'scrolls/chaos.png',    rate: 0.60, chaos: true, desc: '공격력·주스텟이 오르내려요 (-2~+5)', forKind: 'any' },
-    { id: 'a60', name: '방어구 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 0, main: 2, def: 2, hp: 5,  desc: '방어 +2 · HP +5 · 주스텟 +2', forKind: 'armor' },
-    { id: 'a10', name: '방어구 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 0, main: 5, def: 5, hp: 15, desc: '방어 +5 · HP +15 · 주스텟 +5', forKind: 'armor' }
+    { id: 'a60', name: '방어구 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 0, main: 2, sub: 1, desc: '주스텟 +2 · 부스텟 +1', forKind: 'armor' },
+    { id: 'a10', name: '방어구 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 0, main: 5, sub: 2, desc: '주스텟 +5 · 부스텟 +2', forKind: 'armor' }
   ];
 
   const GRADE_REQ_LV = { '10제': 10, '30제': 30, '70제': 70, '드래곤': 100, '리버스': 110, '타임리스': 120 };
@@ -2765,16 +2765,15 @@
       showToast('🌀 혼돈의 주문서 — 공격력 ' + lbl);
       saveState(); openItemWork(itemId); return;
     }
+    // 주문서는 주스텟 · 부스텟 · 공격력(마력)만 올린다 (HP·방어력은 절대 안 오른다)
     if (fs.atk) b.atk = (b.atk || 0) + fs.atk;
     if (fs.main) b.main = (b.main || 0) + fs.main;
-    if (fs.def || fs.hp) {
-      const st = (state.itemStat || {})[itemId] || { def: 0, hp: 0 };
-      st.def += fs.def; st.hp += fs.hp;
-      state.itemStat = state.itemStat || {};
-      state.itemStat[itemId] = st;
-    }
-    const label = fs.atk ? (((curJob() || {}).cls === 'mage') ? '마력' : '공격력') + ' +' + fs.atk
-                         : '방어 ' + fs.def + ' · HP +' + fs.hp;
+    if (fs.sub) b.sub = (b.sub || 0) + fs.sub;
+    const parts = [];
+    if (fs.atk) parts.push(((curJob() || {}).cls === 'mage' ? '마력' : '공격력') + ' +' + fs.atk);
+    if (fs.main) parts.push('주스텟 +' + fs.main);
+    if (fs.sub) parts.push('부스텟 +' + fs.sub);
+    const label = parts.join(' · ');
     playUpgradeFx('success', label);
     showToast('✨ ' + fs.name + ' 성공! ' + label);
     saveState(); openItemWork(itemId);

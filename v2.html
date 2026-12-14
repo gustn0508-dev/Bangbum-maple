@@ -3371,15 +3371,22 @@
       '<div style="font-weight:900;font-size:12.5px;">🔮 레벨 보정 (Lv.' + state.lv + ')</div>' +
       '<div style="font-weight:900;font-size:13px;color:#93c5fd;">스공 ×' + lvK.toFixed(2) + ' <span style="color:#64748b;font-size:11px;">(+' + Math.round((lvK - 1) * 100) + '%)</span></div></div>';
 
-    html += '<div style="padding:12px;border-radius:12px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.75);margin-bottom:8px;">' +
-      '<div style="display:flex;align-items:center;gap:9px;">' +
-        '<div style="font-weight:900;font-size:13px;color:#fde68a;min-width:52px;">' + mainKey + '</div>' +
-        '<div style="flex:1;font-size:12px;color:#cbd5e1;">기본 ' + base + ' + AP ' + allocated + ' = <b style="color:#fde68a;">' + (base + allocated) + '</b></div>' +
-        '<button type="button" onclick="allocStat(\'' + mainKey + '\',1)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
-          (ap > 0 ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>' +
-        '<button type="button" onclick="allocStat(\'' + mainKey + '\',5)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;margin-left:6px;' +
-          (ap >= 5 ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+5</button>' +
-      '</div></div>';
+    const subKey = cs.subKey;
+    const subAlloc = alloc[subKey] || 0;
+    const subBase = 10 + state.lv;
+    const rowHtml = (key, baseVal, allocVal, color, tag) =>
+      '<div style="padding:12px;border-radius:12px;border:1px solid ' + color + '55;background:rgba(15,23,42,0.75);margin-bottom:8px;">' +
+        '<div style="display:flex;align-items:center;gap:9px;">' +
+          '<div style="font-weight:900;font-size:13px;color:' + color + ';min-width:52px;">' + key +
+            ' <span style="font-size:9px;color:' + color + '99;">' + tag + '</span></div>' +
+          '<div style="flex:1;font-size:12px;color:#cbd5e1;">기본 ' + baseVal + ' + AP ' + allocVal + ' = <b style="color:' + color + ';">' + (baseVal + allocVal) + '</b></div>' +
+          '<button type="button" onclick="allocStat(\'' + key + '\',1)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
+            (ap > 0 ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>' +
+          '<button type="button" onclick="allocStat(\'' + key + '\',5)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;margin-left:6px;' +
+            (ap >= 5 ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+5</button>' +
+        '</div></div>';
+    html += rowHtml(mainKey, base, allocated, '#fde68a', '주');
+    html += rowHtml(subKey, subBase, subAlloc, '#93c5fd', '부');
     html += '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
       '<div style="flex:1;padding:9px 11px;border-radius:11px;border:1px solid rgba(110,231,183,0.4);background:rgba(110,231,183,0.08);">' +
         '<div style="font-size:10.5px;color:#94a3b8;">🎯 명중</div>' +

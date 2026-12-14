@@ -72,6 +72,18 @@
     25% { opacity: 1; transform: translate(-50%,-14px) scale(1.15); }
     100% { opacity: 0; transform: translate(-50%,-46px) scale(1); } }
 
+  @keyframes shakeKf {
+    0% { transform: translate(0,0); }
+    15% { transform: translate(-5px,4px); }
+    30% { transform: translate(6px,-3px); }
+    45% { transform: translate(-4px,-4px); }
+    60% { transform: translate(5px,3px); }
+    80% { transform: translate(-3px,2px); }
+    100% { transform: translate(0,0); }
+  }
+  .arena.shake { animation: shakeKf .24s ease-out; }
+  .arena.hitstop .mob, .arena.hitstop .dmg, .arena.hitstop .fx * { animation-play-state: paused !important; }
+
   .bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(255,255,255,0.08); }
   .bar button { font-family: 'Jua', sans-serif; font-size: 12.5px; padding: 9px 12px; border-radius: 11px;
     border: 1.5px solid rgba(255,255,255,0.16); background: rgba(30,41,59,0.92); color: #cbd5e1; cursor: pointer; }
@@ -136,6 +148,25 @@ function spokes(n, radius, aspect) {
   return out;
 }
 
+function shake() {
+  if (window.__CAPTURE) return;
+  arena.classList.remove('shake');
+  void arena.offsetWidth;
+  arena.classList.add('shake');
+  setTimeout(() => arena.classList.remove('shake'), 260);
+  arena.classList.add('hitstop');
+  setTimeout(() => arena.classList.remove('hitstop'), 55);
+}
+
+function ghost(el) {
+  if (window.__CAPTURE) return;
+  const g = el.cloneNode(true);
+  g.style.opacity = '0.45';
+  g.style.filter = 'blur(.4px)';
+  el.parentNode.appendChild(g);
+  setTimeout(() => g.remove(), 700);
+}
+
 function flash(color) {
   const el = document.createElement('div');
   el.className = 'fx-flash';
@@ -174,16 +205,17 @@ const FX = {
     const o = opt || {};
     const ring = add('fx fx-ring', x, y, {
       width: (o.size || 240) + 'px', height: (o.size || 240) * 0.62 + 'px',
-      borderWidth: '6px', borderColor: 'rgba(249,115,22,0.9)',
-      boxShadow: '0 0 40px rgba(249,115,22,0.75), inset 0 0 30px rgba(251,191,36,0.6)'
+      borderWidth: '7px', borderColor: 'rgba(255,94,0,1)',
+      boxShadow: '0 0 56px rgba(255,69,0,0.95), inset 0 0 34px rgba(255,170,0,0.8)'
     });
-    spokes(14, 120, 0.6).forEach((p, i) => {
-      add('fx-shard', x, y, {
+    spokes(24, 130, 0.6).forEach((p, i) => {
+      const el = add('fx-shard', x, y, {
         '--dx': p.dx + 'px', '--dy': p.dy + 'px',
-        background: i % 2 ? 'radial-gradient(circle,#fde68a,#f97316)' : 'radial-gradient(circle,#fb923c,#dc2626)',
-        width: (10 + (i % 4) * 3) + 'px', height: (10 + (i % 4) * 3) + 'px',
-        borderRadius: '50%', boxShadow: '0 0 14px rgba(249,115,22,0.95)'
+        background: i % 2 ? 'radial-gradient(circle,#fff7cc,#ff7a00)' : 'radial-gradient(circle,#ffb347,#e11d48)',
+        width: (11 + (i % 4) * 4) + 'px', height: (11 + (i % 4) * 4) + 'px',
+        borderRadius: '50%', boxShadow: '0 0 18px rgba(255,94,0,1)'
       });
+      if (i % 3 === 0) ghost(el);
     });
     flash('rgba(249,115,22,0.55)');
   },
@@ -191,45 +223,46 @@ const FX = {
     const o = opt || {};
     add('fx fx-ring', x, y, {
       width: (o.size || 240) + 'px', height: (o.size || 240) * 0.62 + 'px',
-      borderWidth: '6px', borderColor: 'rgba(125,211,252,0.95)',
-      boxShadow: '0 0 36px rgba(56,189,248,0.8), inset 0 0 26px rgba(186,230,253,0.7)'
+      borderWidth: '7px', borderColor: 'rgba(56,189,248,1)',
+      boxShadow: '0 0 50px rgba(2,132,199,0.95), inset 0 0 30px rgba(224,242,254,0.85)'
     });
-    spokes(12, 110, 0.6).forEach((p, i) => {
-      add('fx-shard', x, y, {
+    spokes(22, 120, 0.6).forEach((p, i) => {
+      const el = add('fx-shard', x, y, {
         '--dx': p.dx + 'px', '--dy': p.dy + 'px',
-        background: 'linear-gradient(160deg,#e0f2fe,#38bdf8)',
-        width: '12px', height: '20px', borderRadius: '2px',
+        background: 'linear-gradient(160deg,#ffffff,#0284c7)',
+        width: '13px', height: '22px', borderRadius: '2px',
         clipPath: 'polygon(50% 0,100% 65%,50% 100%,0 65%)',
-        boxShadow: '0 0 12px rgba(125,211,252,0.9)'
+        boxShadow: '0 0 16px rgba(56,189,248,1)'
       });
+      if (i % 3 === 0) ghost(el);
     });
     flash('rgba(56,189,248,0.45)');
   },
   thunder(x, y, opt) {
     const o = opt || {};
     const w = o.size || 260;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 14; i++) {
       const bx = x + (rnd() - 0.5) * w;
       const by = y + (rnd() - 0.5) * w * 0.5;
       add('fx fx-bolt', bx, by, {
         height: (70 + rnd() * 110) + 'px',
-        background: 'linear-gradient(180deg,#fef08a,#facc15,#f59e0b)',
-        boxShadow: '0 0 16px rgba(250,204,21,0.95)', borderRadius: '3px'
+        background: 'linear-gradient(180deg,#ffffff,#ffe400,#f59e0b)',
+        boxShadow: '0 0 22px rgba(255,214,0,1)', borderRadius: '3px'
       });
     }
     add('fx fx-ring', x, y, {
       width: w + 'px', height: w * 0.6 + 'px', borderWidth: '4px',
-      borderColor: 'rgba(250,204,21,0.9)', boxShadow: '0 0 34px rgba(250,204,21,0.8)'
+      borderColor: 'rgba(255,214,0,1)', boxShadow: '0 0 46px rgba(255,200,0,0.95)'
     });
     flash('rgba(250,204,21,0.5)');
   },
   holy(x, y, opt) {
     const o = opt || {};
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 12; i++) {
       const bx = x + (rnd() - 0.5) * (o.size || 240);
       add('fx', bx, y + 60, {
         width: '14px', height: '150px',
-        background: 'linear-gradient(180deg, rgba(254,240,138,0.95), rgba(253,224,71,0.05))',
+        background: 'linear-gradient(180deg, rgba(255,251,204,1), rgba(255,214,0,0.08))',
         borderRadius: '50%', filter: 'blur(1px)',
         animation: 'boltDrop .7s ease-out forwards'
       }, 900);
@@ -255,16 +288,17 @@ const FX = {
     const o = opt || {};
     add('fx fx-ring', x, y, {
       width: (o.size || 280) + 'px', height: (o.size || 280) * 0.62 + 'px', borderWidth: '8px',
-      borderColor: 'rgba(167,139,250,0.95)',
-      boxShadow: '0 0 46px rgba(139,92,246,0.85), inset 0 0 32px rgba(196,181,253,0.7)'
+      borderColor: 'rgba(139,92,246,1)',
+      boxShadow: '0 0 58px rgba(109,40,217,0.95), inset 0 0 36px rgba(196,181,253,0.85)'
     });
-    spokes(10, 130, 0.6).forEach(p => {
-      add('fx-shard', x, y, {
+    spokes(20, 140, 0.6).forEach((p, i) => {
+      const el = add('fx-shard', x, y, {
         '--dx': p.dx + 'px', '--dy': p.dy + 'px',
-        background: 'radial-gradient(circle,#ddd6fe,#7c3aed)',
-        width: '14px', height: '14px', borderRadius: '50%',
-        boxShadow: '0 0 16px rgba(124,58,237,0.95)'
+        background: 'radial-gradient(circle,#ede9fe,#6d28d9)',
+        width: '15px', height: '15px', borderRadius: '50%',
+        boxShadow: '0 0 20px rgba(109,40,217,1)'
       });
+      if (i % 3 === 0) ghost(el);
     });
     flash('rgba(139,92,246,0.5)');
   },
@@ -295,10 +329,10 @@ const FX = {
       width: (o.size || 250) + 'px', height: (o.size || 250) * 0.6 + 'px', borderWidth: '5px',
       borderColor: 'rgba(110,231,183,0.9)', boxShadow: '0 0 30px rgba(110,231,183,0.75)'
     });
-    spokes(12, 120, 0.6).forEach(p => {
+    spokes(22, 130, 0.6).forEach(p => {
       add('fx-shard', x, y, {
         '--dx': p.dx + 'px', '--dy': p.dy + 'px',
-        background: 'linear-gradient(90deg, rgba(167,243,208,0.9), rgba(16,185,129,0.2))',
+        background: 'linear-gradient(90deg, rgba(52,211,153,1), rgba(4,120,87,0.25))',
         width: '28px', height: '6px', borderRadius: '3px'
       });
     });
@@ -333,6 +367,7 @@ function cast(s) {
   const W = arena.clientWidth, H = arena.clientHeight;
   const x = W * 0.5, y = H * 0.42;
   FX[s.fx](x, y, { size: s.size });
+  shake();
   hitMobs(s.targets, s.color);
 }
 

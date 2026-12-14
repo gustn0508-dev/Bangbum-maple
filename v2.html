@@ -427,6 +427,35 @@
     0% { transform: scale(0.35); opacity: 1; }
     100% { transform: scale(1); opacity: 0; }
   }
+  .aoe-mark {
+    position: absolute; transform: translate(-50%, 50%) scale(.5);
+    font-size: 96px; line-height: 1; opacity: 0; pointer-events: none;
+    animation: aoeMark 1.7s ease-out forwards; z-index: 1;
+    filter: drop-shadow(0 0 18px currentColor);
+  }
+  .aoe-mark img { width: 260px; height: auto; image-rendering: pixelated; }
+  @keyframes aoeMark {
+    0% { opacity: 0; transform: translate(-50%, 50%) scale(.5) rotate(-8deg); }
+    10% { opacity: 1; transform: translate(-50%, 50%) scale(1.1) rotate(3deg); }
+    24% { opacity: .92; transform: translate(-50%, 50%) scale(1) rotate(0deg); }
+    60% { opacity: .5; transform: translate(-50%, 50%) scale(1.05); }
+    100% { opacity: 0; transform: translate(-50%, 50%) scale(1.18); }
+  }
+  .aoe-shard {
+    position: absolute; border-radius: 50%; pointer-events: none; z-index: 3;
+    transform: translate(-50%, 50%); animation: aoeShard .62s ease-out forwards;
+  }
+  @keyframes aoeShard {
+    0% { opacity: 1; transform: translate(-50%, 50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(50% - var(--dy))) scale(.4); }
+  }
+  #arenaField.shake { animation: fieldShake .22s ease-out; }
+  @keyframes fieldShake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-4px, 3px); }
+    50% { transform: translate(4px, -3px); }
+    75% { transform: translate(-3px, -2px); }
+  }
   .field-hero.aoe-cast img { filter: brightness(1.6) drop-shadow(0 0 14px rgba(96,165,250,0.9)); }
 
   /* 장비 창 — 격자 인벤토리 + 희미한 캐릭터 마네킹 */
@@ -862,43 +891,43 @@
     { id: 't1_thief', tier: 1, cls: 'thief', name: '도적', parent: null, basic: '럭키 세븐', aoe: '' },
     { id: 't1_pirate', tier: 1, cls: 'pirate', name: '해적', parent: null, basic: '스트레이트', aoe: '' },
 
-    { id: 'fighter', tier: 2, cls: 'warrior', name: '파이터', parent: 't1_warrior', basic: '파워 스트라이크', aoe: '소드 댄스' },
-    { id: 'page', tier: 2, cls: 'warrior', name: '페이지', parent: 't1_warrior', basic: '슬래시 블래스트', aoe: '스윙' },
-    { id: 'spearman', tier: 2, cls: 'warrior', name: '스피어맨', parent: 't1_warrior', basic: '스피어 버스터', aoe: '파이널 런지' },
-    { id: 'fpmage', tier: 2, cls: 'mage', name: '위자드 (불,독)', parent: 't1_mage', basic: '파이어 볼', aoe: '파이어 애로우' },
-    { id: 'cleric', tier: 2, cls: 'mage', name: '클레릭', parent: 't1_mage', basic: '홀리 애로우', aoe: '힐링 버스트' },
-    { id: 'ilmage', tier: 2, cls: 'mage', name: '위자드 (얼음,번개)', parent: 't1_mage', basic: '콜드 빔', aoe: '썬더 볼트' },
-    { id: 'hunter', tier: 2, cls: 'archer', name: '헌터', parent: 't1_archer', basic: '애로우 블로우', aoe: '애로우 봄' },
-    { id: 'crossbow', tier: 2, cls: 'archer', name: '사수', parent: 't1_archer', basic: '아이언 애로우', aoe: '피어싱 샷' },
-    { id: 'assassin', tier: 2, cls: 'thief', name: '어쌔신', parent: 't1_thief', basic: '럭키 세븐', aoe: '다크 세이버' },
-    { id: 'bandit', tier: 2, cls: 'thief', name: '시프', parent: 't1_thief', basic: '더블 스탭', aoe: '스틸 스매시' },
-    { id: 'infighter', tier: 2, cls: 'pirate', name: '인파이터', parent: 't1_pirate', basic: '스트레이트', aoe: '스크류 펀치' },
-    { id: 'gunslinger', tier: 2, cls: 'pirate', name: '건슬링거', parent: 't1_pirate', basic: '더블 배럴', aoe: '버스터 샷' },
+    { id: 'fighter', tier: 2, cls: 'warrior', name: '파이터', parent: 't1_warrior', basic: '파워 스트라이크', aoe: '소드 댄스', mark: '⚔️', fx: 'slash', markColor: '#fca5a5' },
+    { id: 'page', tier: 2, cls: 'warrior', name: '페이지', parent: 't1_warrior', basic: '슬래시 블래스트', aoe: '스윙', mark: '🛡️', fx: 'slash', markColor: '#cbd5e1' },
+    { id: 'spearman', tier: 2, cls: 'warrior', name: '스피어맨', parent: 't1_warrior', basic: '스피어 버스터', aoe: '파이널 런지', mark: '🔱', fx: 'slash', markColor: '#93c5fd' },
+    { id: 'fpmage', tier: 2, cls: 'mage', name: '위자드 (불,독)', parent: 't1_mage', basic: '파이어 볼', aoe: '파이어 애로우', mark: '🔥', fx: 'fire', markColor: '#ff8a00' },
+    { id: 'cleric', tier: 2, cls: 'mage', name: '클레릭', parent: 't1_mage', basic: '홀리 애로우', aoe: '힐링 버스트', mark: '✨', fx: 'holy', markColor: '#ffe066' },
+    { id: 'ilmage', tier: 2, cls: 'mage', name: '위자드 (얼음,번개)', parent: 't1_mage', basic: '콜드 빔', aoe: '썬더 볼트', mark: '⚡', fx: 'thunder', markColor: '#ffe000' },
+    { id: 'hunter', tier: 2, cls: 'archer', name: '헌터', parent: 't1_archer', basic: '애로우 블로우', aoe: '애로우 봄', mark: '🏹', fx: 'arrow', markColor: '#fde68a' },
+    { id: 'crossbow', tier: 2, cls: 'archer', name: '사수', parent: 't1_archer', basic: '아이언 애로우', aoe: '피어싱 샷', mark: '🎯', fx: 'arrow', markColor: '#fdba74' },
+    { id: 'assassin', tier: 2, cls: 'thief', name: '어쌔신', parent: 't1_thief', basic: '럭키 세븐', aoe: '다크 세이버', mark: '🌑', fx: 'dark', markColor: '#a78bfa' },
+    { id: 'bandit', tier: 2, cls: 'thief', name: '시프', parent: 't1_thief', basic: '더블 스탭', aoe: '스틸 스매시', mark: '🔪', fx: 'slash', markColor: '#e2e8f0' },
+    { id: 'infighter', tier: 2, cls: 'pirate', name: '인파이터', parent: 't1_pirate', basic: '스트레이트', aoe: '스크류 펀치', mark: '👊', fx: 'fist', markColor: '#fca5a5' },
+    { id: 'gunslinger', tier: 2, cls: 'pirate', name: '건슬링거', parent: 't1_pirate', basic: '더블 배럴', aoe: '버스터 샷', mark: '🔫', fx: 'arrow', markColor: '#fde68a' },
 
-    { id: 'crusader', tier: 3, cls: 'warrior', name: '크루세이더', parent: 'fighter', basic: '브레이브 슬래시', aoe: '아머 브레이크' },
-    { id: 'knight', tier: 3, cls: 'warrior', name: '나이트', parent: 'page', basic: '파이어 차지', aoe: '파일 버스터' },
-    { id: 'dragonknight', tier: 3, cls: 'warrior', name: '드래곤나이트', parent: 'spearman', basic: '드래곤 버스터', aoe: '드래곤 스러스트' },
-    { id: 'fpmage3', tier: 3, cls: 'mage', name: '파이어·포이즌 매지션', parent: 'fpmage', basic: '파이어 볼', aoe: '파이슨 미스트' },
-    { id: 'priest', tier: 3, cls: 'mage', name: '프리스트', parent: 'cleric', basic: '홀리 애로우', aoe: '샤이닝 레이' },
-    { id: 'ilmage3', tier: 3, cls: 'mage', name: '아이스·라이트닝 매지션', parent: 'ilmage', basic: '라이트닝 볼트', aoe: '아이스 스트라이크' },
-    { id: 'ranger', tier: 3, cls: 'archer', name: '레인저', parent: 'hunter', basic: '애로우 이럽트', aoe: '스트레이프' },
-    { id: 'sniper', tier: 3, cls: 'archer', name: '저격수', parent: 'crossbow', basic: '파이어 샷', aoe: '블리자드' },
-    { id: 'hermit', tier: 3, cls: 'thief', name: '허밋', parent: 'assassin', basic: '아보크', aoe: '트리플 스로우' },
-    { id: 'chiefbandit', tier: 3, cls: 'thief', name: '셰도어', parent: 'bandit', basic: '메소 익스플로전', aoe: '어썰터' },
-    { id: 'buccaneer', tier: 3, cls: 'pirate', name: '버커니어', parent: 'infighter', basic: '더블 파이어', aoe: '에너지 블래스트' },
-    { id: 'valkyrie', tier: 3, cls: 'pirate', name: '발키리', parent: 'gunslinger', basic: '플레임 샷', aoe: '아이언 웨이브' },
+    { id: 'crusader', tier: 3, cls: 'warrior', name: '크루세이더', parent: 'fighter', basic: '브레이브 슬래시', aoe: '아머 브레이크', mark: '🗡️', fx: 'slash', markColor: '#fca5a5' },
+    { id: 'knight', tier: 3, cls: 'warrior', name: '나이트', parent: 'page', basic: '파이어 차지', aoe: '파일 버스터', mark: '🛡️', fx: 'slash', markColor: '#fde68a' },
+    { id: 'dragonknight', tier: 3, cls: 'warrior', name: '드래곤나이트', parent: 'spearman', basic: '드래곤 버스터', aoe: '드래곤 스러스트', mark: 'DRAGON', fx: 'dragon', markColor: '#c4b5fd' },
+    { id: 'fpmage3', tier: 3, cls: 'mage', name: '파이어·포이즌 매지션', parent: 'fpmage', basic: '파이어 볼', aoe: '파이슨 미스트', mark: '☠️', fx: 'poison', markColor: '#a3e635' },
+    { id: 'priest', tier: 3, cls: 'mage', name: '프리스트', parent: 'cleric', basic: '홀리 애로우', aoe: '샤이닝 레이', mark: '✨', fx: 'holy', markColor: '#ffe066' },
+    { id: 'ilmage3', tier: 3, cls: 'mage', name: '아이스·라이트닝 매지션', parent: 'ilmage', basic: '라이트닝 볼트', aoe: '아이스 스트라이크', mark: '❄️', fx: 'ice', markColor: '#7dd3fc' },
+    { id: 'ranger', tier: 3, cls: 'archer', name: '레인저', parent: 'hunter', basic: '애로우 이럽트', aoe: '스트레이프', mark: '🏹', fx: 'arrow', markColor: '#fde68a' },
+    { id: 'sniper', tier: 3, cls: 'archer', name: '저격수', parent: 'crossbow', basic: '파이어 샷', aoe: '블리자드', mark: '❄️', fx: 'ice', markColor: '#bae6fd' },
+    { id: 'hermit', tier: 3, cls: 'thief', name: '허밋', parent: 'assassin', basic: '아보크', aoe: '트리플 스로우', mark: '🗡️', fx: 'dark', markColor: '#a78bfa' },
+    { id: 'chiefbandit', tier: 3, cls: 'thief', name: '셰도어', parent: 'bandit', basic: '메소 익스플로전', aoe: '어썰터', mark: '💰', fx: 'money', markColor: '#fbbf24' },
+    { id: 'buccaneer', tier: 3, cls: 'pirate', name: '버커니어', parent: 'infighter', basic: '더블 파이어', aoe: '에너지 블래스트', mark: '👊', fx: 'fist', markColor: '#fca5a5' },
+    { id: 'valkyrie', tier: 3, cls: 'pirate', name: '발키리', parent: 'gunslinger', basic: '플레임 샷', aoe: '아이언 웨이브', mark: '💥', fx: 'fist', markColor: '#fdba74' },
 
-    { id: 'hero', tier: 4, cls: 'warrior', name: '히어로', parent: 'crusader', basic: '브레이브 슬래시', aoe: '레이징 블로우' },
-    { id: 'paladin', tier: 4, cls: 'warrior', name: '팔라딘', parent: 'knight', basic: '디바인 차지', aoe: '헤븐즈 해머' },
-    { id: 'darkknight', tier: 4, cls: 'warrior', name: '다크나이트', parent: 'dragonknight', basic: '다크 포스', aoe: '베히모스' },
-    { id: 'archfpmage', tier: 4, cls: 'mage', name: '아크메이지 (불,독)', parent: 'fpmage3', basic: '파이어 오라', aoe: '메테오' },
-    { id: 'bishop', tier: 4, cls: 'mage', name: '비숍', parent: 'priest', basic: '엔젤레이', aoe: '제네시스' },
-    { id: 'archilmage', tier: 4, cls: 'mage', name: '아크메이지 (썬,콜)', parent: 'ilmage3', basic: '체인 라이트닝', aoe: '블리자드' },
-    { id: 'bowmaster', tier: 4, cls: 'archer', name: '보우마스터', parent: 'ranger', basic: '허리케인', aoe: '애로우 레인' },
-    { id: 'marksman', tier: 4, cls: 'archer', name: '신궁', parent: 'sniper', basic: '스나이핑', aoe: '피어싱 애로우' },
-    { id: 'nightlord', tier: 4, cls: 'thief', name: '나이트로드', parent: 'hermit', basic: '쇼다운', aoe: '트리플 스로우' },
-    { id: 'shadower', tier: 4, cls: 'thief', name: '섀도어', parent: 'chiefbandit', basic: '부메랑 스텝', aoe: '메소 익스플로전' },
-    { id: 'viper', tier: 4, cls: 'pirate', name: '바이퍼', parent: 'buccaneer', basic: '피스트 오브 퓨리', aoe: '드래곤 스트라이크' },
+    { id: 'hero', tier: 4, cls: 'warrior', name: '히어로', parent: 'crusader', basic: '브레이브 슬래시', aoe: '레이징 블로우', mark: '🔥', fx: 'fire', markColor: '#ff8a00' },
+    { id: 'paladin', tier: 4, cls: 'warrior', name: '팔라딘', parent: 'knight', basic: '디바인 차지', aoe: '헤븐즈 해머', mark: '🔨', fx: 'holy', markColor: '#fef08a' },
+    { id: 'darkknight', tier: 4, cls: 'warrior', name: '다크나이트', parent: 'dragonknight', basic: '다크 포스', aoe: '베히모스', mark: 'DRAGON', fx: 'dragon', markColor: '#a78bfa' },
+    { id: 'archfpmage', tier: 4, cls: 'mage', name: '아크메이지 (불,독)', parent: 'fpmage3', basic: '파이어 오라', aoe: '메테오', mark: '☄️', fx: 'fire', markColor: '#ff6a00' },
+    { id: 'bishop', tier: 4, cls: 'mage', name: '비숍', parent: 'priest', basic: '엔젤레이', aoe: '제네시스', mark: '👼', fx: 'holy', markColor: '#fff3a0' },
+    { id: 'archilmage', tier: 4, cls: 'mage', name: '아크메이지 (썬,콜)', parent: 'ilmage3', basic: '체인 라이트닝', aoe: '블리자드', mark: '❄️', fx: 'ice', markColor: '#7dd3fc' },
+    { id: 'bowmaster', tier: 4, cls: 'archer', name: '보우마스터', parent: 'ranger', basic: '허리케인', aoe: '애로우 레인', mark: '🏹', fx: 'arrow', markColor: '#fde68a' },
+    { id: 'marksman', tier: 4, cls: 'archer', name: '신궁', parent: 'sniper', basic: '스나이핑', aoe: '피어싱 애로우', mark: '🎯', fx: 'arrow', markColor: '#fdba74' },
+    { id: 'nightlord', tier: 4, cls: 'thief', name: '나이트로드', parent: 'hermit', basic: '쇼다운', aoe: '트리플 스로우', mark: '🌑', fx: 'dark', markColor: '#a78bfa' },
+    { id: 'shadower', tier: 4, cls: 'thief', name: '섀도어', parent: 'chiefbandit', basic: '부메랑 스텝', aoe: '메소 익스플로전', mark: '💰', fx: 'money', markColor: '#fbbf24' },
+    { id: 'viper', tier: 4, cls: 'pirate', name: '바이퍼', parent: 'buccaneer', basic: '피스트 오브 퓨리', aoe: '드래곤 스트라이크', mark: '👊', fx: 'fist', markColor: '#fca5a5' },
     { id: 'captain', tier: 4, cls: 'pirate', name: '캡틴', parent: 'valkyrie', basic: '배틀쉽', aoe: '에어 스트라이크' }
   ];
   const JOB_BY_ID = {};
@@ -1240,12 +1269,58 @@
     const heroEl = document.getElementById('heroField');
     heroEl.classList.add('aoe-cast');
     setTimeout(() => heroEl.classList.remove('aoe-cast'), 260);
+    const layer = document.getElementById('skillFxLayer');
     const ring = document.createElement('div');
     ring.className = 'aoe-ring';
     ring.style.left = heroPos.x + '%';
     ring.style.bottom = heroPos.y + '%';
-    document.getElementById('skillFxLayer').appendChild(ring);
+    layer.appendChild(ring);
     setTimeout(() => ring.remove(), 520);
+
+    // 시그니처 마크: 크게 떠오른 뒤 천천히 흐려지고, 그동안 기술 이펙트는 계속
+    if (j.mark) {
+      const mark = document.createElement('div');
+      mark.className = 'aoe-mark';
+      mark.style.left = heroPos.x + '%';
+      mark.style.bottom = (heroPos.y + 6) + '%';
+      mark.style.color = j.markColor || '#fff';
+      if (j.mark === 'DRAGON') {
+        const im = document.createElement('img');
+        im.src = 'fx/drake_dark.png';
+        mark.appendChild(im);
+      } else {
+        mark.textContent = j.mark;
+      }
+      layer.appendChild(mark);
+      setTimeout(() => mark.remove(), 1800);
+    }
+
+    // 파티클
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const dist = 40 + Math.random() * 60;
+      const sh = document.createElement('div');
+      sh.className = 'aoe-shard';
+      sh.style.left = heroPos.x + '%';
+      sh.style.bottom = heroPos.y + '%';
+      sh.style.width = (6 + Math.random() * 6) + 'px';
+      sh.style.height = (6 + Math.random() * 6) + 'px';
+      sh.style.background = j.markColor || '#fff';
+      sh.style.boxShadow = '0 0 12px ' + (j.markColor || '#fff');
+      sh.style.setProperty('--dx', Math.cos(a) * dist + 'px');
+      sh.style.setProperty('--dy', (Math.sin(a) * dist * 0.6) + 'px');
+      layer.appendChild(sh);
+      setTimeout(() => sh.remove(), 700);
+    }
+
+    // 화면 흔들림
+    const fl = document.getElementById('arenaField');
+    if (fl) {
+      fl.classList.remove('shake');
+      void fl.offsetWidth;
+      fl.classList.add('shake');
+      setTimeout(() => fl.classList.remove('shake'), 240);
+    }
 
     inRange.forEach(o => hitMob(o.m, Math.round(calcAtk() * 0.9)));
     updateAoeBtn();

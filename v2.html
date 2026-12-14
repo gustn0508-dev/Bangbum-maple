@@ -4790,7 +4790,7 @@
           try {
             const clears = Object.keys(state.coopCleared || {}).reduce((a, k) => a + (state.coopCleared[k] || 0), 0);
             const stageNum = (state.maxRound || 0) * 10 + (state.maxStage || state.stage || 1);
-            await sb.from('maple_ranks').upsert({
+            await sb.from('maple_v2_ranks').upsert({
               nick: state.nick || '야동',
               weapon: (curJob() || {}).name || '모험가',
               atk: calcStats().sgMax,
@@ -4804,7 +4804,7 @@
           } catch (e) { /* 저장 실패해도 목록은 보여준다 */ }
 
           if (tab === 'arena') {
-            const { data, error } = await sb.from('maple_ranks')
+            const { data, error } = await sb.from('maple_v2_ranks')
               .select('nick,weapon,pvp_win,pvp_lose,pvp_score,pvp_title,php,pdps')
               .order('pvp_score', { ascending: false }).limit(20);
             if (error) {
@@ -4825,7 +4825,7 @@
             return;
           }
 
-          const { data, error } = await sb.from('maple_ranks')
+          const { data, error } = await sb.from('maple_v2_ranks')
             .select('nick,weapon,atk,stage,dojo,arena')
             .order(cur.col, { ascending: false }).limit(20);
 

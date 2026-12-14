@@ -3725,6 +3725,20 @@
 
   function coopUnlocked() { return (state.maxRound || 0) >= 2; }
 
+  async function coopRefreshCounts() {
+    for (const b of COOP_BOSSES) {
+      const code = b.id === 'czakum' ? 'CZAKUM' : 'ZAKUM';
+      const r = await callCloud('v2_coop_state', { p_code: code });
+      const el = document.getElementById('coopCount_' + b.id);
+      if (!el) continue;
+      if (!r || !r.ok) { el.textContent = '대기 0/3'; el.style.color = '#94a3b8'; continue; }
+      const n = r.count || 0;
+      el.textContent = '대기 ' + n + '/3' + (n >= 3 ? ' · 활성' : '');
+      el.style.color = n >= 3 ? '#6ee7b7' : '#94a3b8';
+      el.style.fontWeight = n >= 3 ? '900' : '700';
+    }
+  }
+
   function renderCoopBoss() {
     const bodyEl = document.getElementById('menuModalBody');
     if (!coopUnlocked()) {
@@ -3741,13 +3755,15 @@
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
           '<div style="font-size:22px;">' + b.emoji + '</div>' +
           '<div style="font-weight:900;font-size:14px;color:' + b.color + ';">' + b.name + '</div>' +
-          '<div style="font-size:10.5px;color:#94a3b8;">클리어 ' + c + '회</div></div>' +
+          '<div style="font-size:10.5px;color:#94a3b8;">클리어 ' + c + '회</div>' +
+          '<div id="coopCount_' + b.id + '" style="margin-left:auto;font-size:10.5px;color:#94a3b8;">대기 확인 중…</div></div>' +
         '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + (p.hp/10000).toFixed(0) + '만').join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 보상 ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
         '<button type="button" onclick="coopCreate(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (3인)</button>' +
       '</div>';
     }).join('') +
-      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">버튼을 누르면 같은 보스 대기방에 들어가고, 3명이 모이면 자동으로 시작해요.</div>' +
+      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">3명 이상 모이면 그 보스가 활성화돼요. 버튼을 누르면 대기방으로 들어가요.</div>' +
       '<div id="coopFight"></div>';
+    setTimeout(coopRefreshCounts, 60);
   }
 
   // ── 파티 방 ──

@@ -1,0 +1,10277 @@
+[
+  {
+    "id": 100100,
+    "name": "Snail",
+    "mobType": "0",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 100101,
+    "name": "Blue Snail",
+    "mobType": "0",
+    "level": 2,
+    "isBoss": false
+  },
+  {
+    "id": 100120,
+    "name": "Tino",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 100121,
+    "name": "Tiv",
+    "level": 3,
+    "isBoss": false
+  },
+  {
+    "id": 100122,
+    "name": "Timu",
+    "level": 5,
+    "isBoss": false
+  },
+  {
+    "id": 100123,
+    "name": "Tiru",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 100124,
+    "name": "Tiguru",
+    "level": 9,
+    "isBoss": false
+  },
+  {
+    "id": 100130,
+    "name": "Muru",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 100131,
+    "name": "Murupa",
+    "level": 3,
+    "isBoss": false
+  },
+  {
+    "id": 100132,
+    "name": "Murupia",
+    "level": 5,
+    "isBoss": false
+  },
+  {
+    "id": 100133,
+    "name": "Murumuru",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 100134,
+    "name": "Murukun",
+    "level": 9,
+    "isBoss": false
+  },
+  {
+    "id": 1110100,
+    "name": "Green Mushroom",
+    "mobType": "4",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 1110101,
+    "name": "Dark Stump",
+    "mobType": "4",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 1110130,
+    "name": "Dejected Green Mushroom",
+    "mobType": "4",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 1120100,
+    "name": "Octopus",
+    "mobType": "0",
+    "level": 12,
+    "isBoss": false
+  },
+  {
+    "id": 1130100,
+    "name": "Axe Stump",
+    "mobType": "4",
+    "level": 17,
+    "isBoss": false
+  },
+  {
+    "id": 1140100,
+    "name": "Ghost Stump",
+    "mobType": "4",
+    "level": 19,
+    "isBoss": false
+  },
+  {
+    "id": 1140130,
+    "name": "Smirking Ghost Stump",
+    "mobType": "4",
+    "level": 19,
+    "isBoss": false
+  },
+  {
+    "id": 120100,
+    "name": "Shroom",
+    "mobType": "4",
+    "level": 2,
+    "isBoss": false
+  },
+  {
+    "id": 1210100,
+    "name": "Pig",
+    "mobType": "0",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 1210101,
+    "name": "Ribbon Pig",
+    "mobType": "0",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 1210102,
+    "name": "Orange Mushroom",
+    "mobType": "4",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 1210103,
+    "name": "Bubbling",
+    "mobType": "5",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 1210111,
+    "name": "Strange Pig"
+  },
+  {
+    "id": 130100,
+    "name": "Stump",
+    "mobType": "4",
+    "level": 4,
+    "isBoss": false
+  },
+  {
+    "id": 130101,
+    "name": "Red Snail",
+    "mobType": "0",
+    "level": 4,
+    "isBoss": false
+  },
+  {
+    "id": 2100100,
+    "name": "Desert Rabbit (F)",
+    "mobType": "0",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 2100101,
+    "name": "Desert Rabbit (M)",
+    "mobType": "0",
+    "level": 21,
+    "isBoss": false
+  },
+  {
+    "id": 2100102,
+    "name": "Jr. Cactus",
+    "mobType": "4",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 2100103,
+    "name": "Cactus",
+    "mobType": "4",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 2100104,
+    "name": "Royal Cactus",
+    "mobType": "4",
+    "level": 28,
+    "isBoss": false
+  },
+  {
+    "id": 2100105,
+    "name": "Bellamoa",
+    "mobType": "1",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 2100106,
+    "name": "Ear Plug Plead",
+    "mobType": "1",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 2100107,
+    "name": "Scarf Plead",
+    "mobType": "1",
+    "level": 27,
+    "isBoss": false
+  },
+  {
+    "id": 2100108,
+    "name": "Meerkat",
+    "mobType": "0",
+    "level": 29,
+    "isBoss": false
+  },
+  {
+    "id": 210100,
+    "name": "Slime",
+    "mobType": "5",
+    "level": 6,
+    "isBoss": false
+  },
+  {
+    "id": 2110200,
+    "name": "Horny Mushroom",
+    "mobType": "4",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 2110300,
+    "name": "Sand Rat",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 2110301,
+    "name": "Scorpion",
+    "mobType": "0",
+    "level": 29,
+    "isBoss": false
+  },
+  {
+    "id": 2130100,
+    "name": "Dark Axe Stump",
+    "mobType": "4",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 2130103,
+    "name": "Jr. Necki",
+    "mobType": "1",
+    "level": 21,
+    "isBoss": false
+  },
+  {
+    "id": 2220000,
+    "name": "Mano ",
+    "mobType": "0",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 2220100,
+    "name": "Blue Mushroom",
+    "mobType": "4",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 2220110,
+    "name": "Crying Blue Mushroom"
+  },
+  {
+    "id": 2230100,
+    "name": "Evil Eye",
+    "mobType": "1",
+    "level": 27,
+    "isBoss": false
+  },
+  {
+    "id": 2230101,
+    "name": "Zombie Mushroom",
+    "mobType": "7",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 2230102,
+    "name": "Wild Boar",
+    "mobType": "0",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 2230103,
+    "name": "Trixter",
+    "mobType": "8",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 2230104,
+    "name": "Green Trixter",
+    "mobType": "8",
+    "level": 28,
+    "isBoss": false
+  },
+  {
+    "id": 2230105,
+    "name": "Seacle",
+    "mobType": "3",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 2230106,
+    "name": "Cico",
+    "mobType": "3",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 2230107,
+    "name": "Krappy",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 2230108,
+    "name": "Pinboom",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 2230109,
+    "name": "Bubble Fish",
+    "level": 28,
+    "isBoss": false
+  },
+  {
+    "id": 2230110,
+    "name": "Wooden Mask",
+    "mobType": "6",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 2230111,
+    "name": "Rocky Mask",
+    "mobType": "6",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 2230112,
+    "name": "Terrified Wild Boar"
+  },
+  {
+    "id": 2230131,
+    "name": "Annoyed Zombie Mushroom",
+    "mobType": "7",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 2230200,
+    "name": "Flower Fish",
+    "mobType": "3",
+    "level": 29,
+    "isBoss": false
+  },
+  {
+    "id": 2300100,
+    "name": "Stirge",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 3000000,
+    "name": "Sentinel",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3000001,
+    "name": "Fairy 1",
+    "mobType": "5",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3000002,
+    "name": "Fairy 2",
+    "mobType": "5",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3000003,
+    "name": "Fairy 3",
+    "mobType": "5",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3000004,
+    "name": "Fairy 4",
+    "mobType": "5",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3000005,
+    "name": "Brown Teddy",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3000006,
+    "name": "Krip",
+    "mobType": "3",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3100101,
+    "name": "Sand Dwarf ",
+    "mobType": "5",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 3100102,
+    "name": "Kiyo",
+    "mobType": "2",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3110100,
+    "name": "Ligator",
+    "mobType": "1",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 3110101,
+    "name": "Pink Teddy",
+    "mobType": "8",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 3110102,
+    "name": "Ratz",
+    "mobType": "8",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 3110300,
+    "name": "Cube Slime",
+    "mobType": "8",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 3110301,
+    "name": "Dark Sand Dwarf ",
+    "mobType": "5",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 3110302,
+    "name": "Rumo",
+    "mobType": "8",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3110303,
+    "name": "Triple Rumo",
+    "mobType": "8",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 3210100,
+    "name": "Fire Boar",
+    "mobType": "0",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 3210200,
+    "name": "Jr. Cellion",
+    "mobType": "0",
+    "level": 33,
+    "isBoss": false
+  },
+  {
+    "id": 3210201,
+    "name": "Jr. Lioner",
+    "mobType": "0",
+    "level": 33,
+    "isBoss": false
+  },
+  {
+    "id": 3210202,
+    "name": "Jr. Grupin",
+    "mobType": "0",
+    "level": 33,
+    "isBoss": false
+  },
+  {
+    "id": 3210203,
+    "name": "Panda Teddy",
+    "mobType": "8",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 3210204,
+    "name": "Roloduck",
+    "mobType": "8",
+    "level": 34,
+    "isBoss": false
+  },
+  {
+    "id": 3210205,
+    "name": "Black Ratz",
+    "mobType": "8",
+    "level": 34,
+    "isBoss": false
+  },
+  {
+    "id": 3210206,
+    "name": "Helly",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 3210207,
+    "name": "Tick",
+    "mobType": "5",
+    "level": 34,
+    "isBoss": false
+  },
+  {
+    "id": 3210208,
+    "name": "Retz",
+    "mobType": "8",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 3210450,
+    "name": "Scuba Pepe",
+    "mobType": "0",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 3210800,
+    "name": "Lupin",
+    "mobType": "0",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 3220000,
+    "name": "Stumpy",
+    "mobType": "4",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 3220001,
+    "name": "Deo",
+    "mobType": "4",
+    "level": 38,
+    "isBoss": true
+  },
+  {
+    "id": 3230100,
+    "name": "Curse Eye",
+    "mobType": "1",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3230101,
+    "name": "Jr. Wraith",
+    "mobType": "7",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3230102,
+    "name": "Lorang",
+    "mobType": "3",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 3230103,
+    "name": "King Bloctopus",
+    "mobType": "8",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 3230104,
+    "name": "Mask Fish",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 3230200,
+    "name": "Star Pixie",
+    "mobType": "5",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3230300,
+    "name": "Jr. Boogie 1",
+    "mobType": "5",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3230301,
+    "name": "Jr. Boogie 2",
+    "mobType": "5",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3230302,
+    "name": "Bloctopus",
+    "mobType": "8",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3230303,
+    "name": "Propelly",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 3230304,
+    "name": "Planey",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 3230305,
+    "name": "Toy Trojan",
+    "mobType": "8",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 3230306,
+    "name": "Chronos",
+    "mobType": "5",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 3230307,
+    "name": "Chirppy",
+    "level": 31,
+    "isBoss": false
+  },
+  {
+    "id": 3230308,
+    "name": "Tweeter",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 3230400,
+    "name": "Drumming Bunny",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3230405,
+    "name": "Jr. Seal",
+    "mobType": "0",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 3300000,
+    "name": "Renegade Spores",
+    "mobType": "0",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3300001,
+    "name": "Poison Mushroom",
+    "mobType": "0",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 3300002,
+    "name": "Intoxicated Pig",
+    "mobType": "0",
+    "level": 31,
+    "isBoss": false
+  },
+  {
+    "id": 3300003,
+    "name": "Helmet Pepe",
+    "mobType": "0",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 3300004,
+    "name": "Royal Guard Pepe",
+    "mobType": "0",
+    "level": 33,
+    "isBoss": false
+  },
+  {
+    "id": 3300005,
+    "name": "Grey Yeti and King Pepe",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3300006,
+    "name": "Gold Yeti and King Pepe",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3300007,
+    "name": "White Yeti and King Pepe",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3300008,
+    "name": "Prime Minister",
+    "mobType": "8",
+    "level": 38,
+    "isBoss": true
+  },
+  {
+    "id": 3400000,
+    "name": "Cherry Bubble Tea",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3400001,
+    "name": "Mango Bubble Tea",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 3400002,
+    "name": "Melon Bubble Tea",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 3400003,
+    "name": "Yeti Doll Claw Game",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 3400004,
+    "name": "Yeti Doll  ",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3400005,
+    "name": "Jr. Pepe Doll Claw Game",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 3400006,
+    "name": "Jr. Pepe Doll  ",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 3400007,
+    "name": "Transformed Doll Claw Game",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 3400008,
+    "name": "Transformed Doll Claw Game",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 4090000,
+    "name": "Iron Hook",
+    "mobType": "0",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4110300,
+    "name": "Iron Mutae",
+    "mobType": "8",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4110301,
+    "name": "Reinforced Iron Mutae",
+    "mobType": "8",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4110302,
+    "name": "Mithril  mutae",
+    "mobType": "8",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 4130100,
+    "name": "Copper Drake",
+    "mobType": "1",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4130101,
+    "name": "Tortie",
+    "mobType": "1",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 4130102,
+    "name": "Dark Nependeath",
+    "mobType": "4",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 4130103,
+    "name": "Rombot",
+    "mobType": "8",
+    "level": 47,
+    "isBoss": true
+  },
+  {
+    "id": 4130104,
+    "name": "Dark Nependeath",
+    "mobType": "4",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 4220000,
+    "name": "Seruf",
+    "level": 45,
+    "isBoss": true
+  },
+  {
+    "id": 4220001,
+    "name": "Seruf",
+    "mobType": "3",
+    "level": 45,
+    "isBoss": true
+  },
+  {
+    "id": 4230100,
+    "name": "Cold Eye",
+    "mobType": "1",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4230101,
+    "name": "Zombie Lupin",
+    "mobType": "7",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4230102,
+    "name": "Wraith",
+    "mobType": "7",
+    "level": 48,
+    "isBoss": false
+  },
+  {
+    "id": 4230103,
+    "name": "Iron Hog",
+    "mobType": "0",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4230104,
+    "name": "Clang",
+    "mobType": "3",
+    "level": 48,
+    "isBoss": false
+  },
+  {
+    "id": 4230105,
+    "name": "Nependeath",
+    "mobType": "4",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4230106,
+    "name": "Lunar Pixie",
+    "mobType": "5",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4230107,
+    "name": "Flyeye",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 4230108,
+    "name": "Jr. Cerebes",
+    "mobType": "0",
+    "level": 43,
+    "isBoss": false
+  },
+  {
+    "id": 4230109,
+    "name": "Block Golem",
+    "mobType": "8",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4230110,
+    "name": "King Block Golem",
+    "mobType": "8",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4230111,
+    "name": "Robo",
+    "mobType": "8",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 4230112,
+    "name": "Master Robo",
+    "mobType": "8",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 4230113,
+    "name": "Tick-Tock",
+    "mobType": "5",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4230114,
+    "name": "Platoon Chronos",
+    "mobType": "5",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 4230115,
+    "name": "Master Chronos",
+    "mobType": "5",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 4230116,
+    "name": "Barnard Gray",
+    "mobType": "5",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4230117,
+    "name": "Zeta Gray",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4230118,
+    "name": "Ultra Gray",
+    "mobType": "5",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4230119,
+    "name": "Mateon",
+    "mobType": "5",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 4230120,
+    "name": "Plateon",
+    "mobType": "8",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 4230121,
+    "name": "Mecateon",
+    "mobType": "5",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 4230122,
+    "name": "Nependeath",
+    "mobType": "4",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4230123,
+    "name": "Sparker",
+    "mobType": "0",
+    "level": 43,
+    "isBoss": false
+  },
+  {
+    "id": 4230124,
+    "name": "Freezer",
+    "mobType": "0",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4230125,
+    "name": "Skeledog",
+    "mobType": "7",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 4230126,
+    "name": "Mummydog",
+    "mobType": "7",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 4230200,
+    "name": "Poopa",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4230201,
+    "name": "Poison Poopa",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4230300,
+    "name": "Moon Bunny",
+    "mobType": "0",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4230400,
+    "name": "Iron Boar",
+    "mobType": "0",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4230500,
+    "name": "Chipmunk",
+    "mobType": "0",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4230501,
+    "name": "Red Porky",
+    "mobType": "0",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 4230502,
+    "name": "Black Porky",
+    "mobType": "5",
+    "level": 43,
+    "isBoss": false
+  },
+  {
+    "id": 4230503,
+    "name": "Blue Flower Serpent",
+    "mobType": "1",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4230504,
+    "name": "Red Flower Serpent",
+    "mobType": "1",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4230505,
+    "name": "Jar",
+    "mobType": "8",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 4230506,
+    "name": "Ginseng Jar",
+    "mobType": "8",
+    "level": 48,
+    "isBoss": false
+  },
+  {
+    "id": 4230600,
+    "name": "Desert Giant ",
+    "mobType": "5",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4240000,
+    "name": "Chief Gray",
+    "mobType": "5",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 4250000,
+    "name": "Mossy Snail",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4250001,
+    "name": "Tree Rod",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 4300000,
+    "name": "Blue Perfume",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4300001,
+    "name": "Blue Perfume",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 4300002,
+    "name": "Yellow Perfume",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 4300003,
+    "name": "Yellow Perfume",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 4300004,
+    "name": "Pink Perfume",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4300005,
+    "name": "Pink Perfume",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 4300006,
+    "name": "Kid Mannequin",
+    "level": 43,
+    "isBoss": false
+  },
+  {
+    "id": 4300007,
+    "name": "Female Mannequin",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 4300008,
+    "name": "Male Mannequin",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 4300009,
+    "name": "Latest Hits Compilation",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 4300010,
+    "name": "Greatest Oldies",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 4300011,
+    "name": "Cheap Amplifier",
+    "level": 48,
+    "isBoss": false
+  },
+  {
+    "id": 4300012,
+    "name": "Fancy Amplifier ",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 4300013,
+    "name": "Spirit of Rock",
+    "mobType": "7",
+    "level": 49,
+    "isBoss": true
+  },
+  {
+    "id": 4300014,
+    "name": "Greatest Oldies",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 4300015,
+    "name": "Cheap Amplifier",
+    "level": 48,
+    "isBoss": false
+  },
+  {
+    "id": 4300016,
+    "name": "Fancy Amplifier ",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 4300017,
+    "name": "Spirit of Rock\u0027s Soul",
+    "level": 40,
+    "isBoss": true
+  },
+  {
+    "id": 5090000,
+    "name": "Shade",
+    "level": 56,
+    "isBoss": true
+  },
+  {
+    "id": 5090001,
+    "name": "Master Dummy",
+    "level": 59,
+    "isBoss": true
+  },
+  {
+    "id": 5100000,
+    "name": "Jr. Yeti",
+    "mobType": "0",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 5100001,
+    "name": "Transforming Jr. Yeti",
+    "mobType": "0",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 5100002,
+    "name": "Firebomb",
+    "mobType": "5",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 5100003,
+    "name": "Hodori",
+    "mobType": "0",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 5100004,
+    "name": "Samiho",
+    "mobType": "0",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 5100005,
+    "name": "Hogul",
+    "mobType": "0",
+    "level": 53,
+    "isBoss": false
+  },
+  {
+    "id": 5110300,
+    "name": "Reinforced Mithril Mutae ",
+    "mobType": "8",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 5110301,
+    "name": "Roid ",
+    "mobType": "8",
+    "level": 54,
+    "isBoss": false
+  },
+  {
+    "id": 5110302,
+    "name": "Neo Huroid",
+    "mobType": "8",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 5120000,
+    "name": "Luster Pixie",
+    "mobType": "5",
+    "level": 52,
+    "isBoss": false
+  },
+  {
+    "id": 5120001,
+    "name": "Cellion",
+    "mobType": "0",
+    "level": 53,
+    "isBoss": false
+  },
+  {
+    "id": 5120002,
+    "name": "Lioner",
+    "mobType": "0",
+    "level": 53,
+    "isBoss": false
+  },
+  {
+    "id": 5120003,
+    "name": "Grupin",
+    "mobType": "0",
+    "level": 53,
+    "isBoss": false
+  },
+  {
+    "id": 5120100,
+    "name": "MT-09",
+    "mobType": "8",
+    "level": 54,
+    "isBoss": true
+  },
+  {
+    "id": 5120500,
+    "name": "Grizzly",
+    "mobType": "0",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 5120501,
+    "name": "Bellflower Root",
+    "mobType": "4",
+    "level": 53,
+    "isBoss": false
+  },
+  {
+    "id": 5120502,
+    "name": "Sr. Bellflower Root",
+    "mobType": "4",
+    "level": 54,
+    "isBoss": false
+  },
+  {
+    "id": 5120503,
+    "name": "Straw Target Dummy",
+    "mobType": "8",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 5120504,
+    "name": "Wooden Target Dummy",
+    "mobType": "8",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 5120505,
+    "name": "Reindeer",
+    "mobType": "0",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 5120506,
+    "name": "The Book Ghost",
+    "mobType": "5",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 5130100,
+    "name": "Drake",
+    "mobType": "1",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 5130101,
+    "name": "Stone Golem",
+    "mobType": "8",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 5130102,
+    "name": "Dark Stone Golem",
+    "mobType": "8",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 5130103,
+    "name": "Croco",
+    "mobType": "1",
+    "level": 52,
+    "isBoss": false
+  },
+  {
+    "id": 5130104,
+    "name": "Hector",
+    "mobType": "0",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 5130105,
+    "name": "Dark Jr. Yeti",
+    "mobType": "0",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 5130106,
+    "name": "Transforming Dark Jr. Yeti",
+    "mobType": "0",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 5130107,
+    "name": "Coolie Zombie",
+    "mobType": "7",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 5130108,
+    "name": "Miner Zombie",
+    "mobType": "7",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 5140000,
+    "name": "White Fang",
+    "mobType": "0",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 5150000,
+    "name": "Mixed Golem",
+    "mobType": "8",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 5150001,
+    "name": "Skeleton Soldier",
+    "mobType": "7",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 5200000,
+    "name": "Jr. Sentinel",
+    "mobType": "8",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 5200001,
+    "name": "Ice Sentinel",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 5200002,
+    "name": "Fire Sentinel",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 5220000,
+    "name": "King Clang",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 5220001,
+    "name": "King Clang",
+    "mobType": "3",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 5220002,
+    "name": "Faust",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 5220003,
+    "name": "Timer",
+    "mobType": "8",
+    "level": 59,
+    "isBoss": true
+  },
+  {
+    "id": 5220004,
+    "name": "Giant Centipede",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 5250000,
+    "name": "Mossy Mushroom",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 5250001,
+    "name": "Stone Bug",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 5250002,
+    "name": "Primitive Boar",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 5300000,
+    "name": "Leatty",
+    "mobType": "5",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 5300001,
+    "name": "Dark Leatty",
+    "mobType": "5",
+    "level": 33,
+    "isBoss": false
+  },
+  {
+    "id": 5300100,
+    "name": "Malady",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 5400000,
+    "name": "Jr. Pepe",
+    "mobType": "0",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 6090000,
+    "name": "Riche",
+    "mobType": "7",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 6090001,
+    "name": "Snow Witch",
+    "level": 64,
+    "isBoss": true
+  },
+  {
+    "id": 6090002,
+    "name": "Bamboo Warrior",
+    "level": 68,
+    "isBoss": true
+  },
+  {
+    "id": 6090003,
+    "name": "Scholar Ghost",
+    "mobType": "7",
+    "level": 62,
+    "isBoss": true
+  },
+  {
+    "id": 6090004,
+    "name": "Rurumo",
+    "mobType": "7",
+    "level": 63,
+    "isBoss": true
+  },
+  {
+    "id": 6110300,
+    "name": "Homun",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 6110301,
+    "name": "Saitie",
+    "mobType": "7",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 6130100,
+    "name": "Red Drake",
+    "mobType": "1",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 6130101,
+    "name": "Mushmom",
+    "mobType": "4",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 6130102,
+    "name": "Separated Pepe",
+    "mobType": "0",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 6130103,
+    "name": "Pepe",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 6130104,
+    "name": "Boogie",
+    "mobType": "5",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 6130200,
+    "name": "Buffy",
+    "mobType": "6",
+    "level": 61,
+    "isBoss": false
+  },
+  {
+    "id": 6130201,
+    "name": "Blin",
+    "mobType": "6",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 6130202,
+    "name": "Morphed Blin",
+    "mobType": "6",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 6130203,
+    "name": "Panda",
+    "mobType": "0",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 6130204,
+    "name": "Mr. Alli",
+    "mobType": "1",
+    "level": 64,
+    "isBoss": false
+  },
+  {
+    "id": 6130207,
+    "name": "Peach Monkey",
+    "mobType": "0",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 6130208,
+    "name": "Kru",
+    "mobType": "6",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 6130209,
+    "name": "Sage Cat",
+    "mobType": "0",
+    "level": 66,
+    "isBoss": false
+  },
+  {
+    "id": 6220000,
+    "name": "Dyle",
+    "mobType": "1",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 6220001,
+    "name": "Zeno",
+    "mobType": "1",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 6230100,
+    "name": "Wild Kargo",
+    "mobType": "1",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 6230101,
+    "name": "Puco",
+    "mobType": "6",
+    "level": 63,
+    "isBoss": false
+  },
+  {
+    "id": 6230200,
+    "name": "Dark Pepe",
+    "mobType": "0",
+    "level": 64,
+    "isBoss": false
+  },
+  {
+    "id": 6230201,
+    "name": "Separated Dark Pepe",
+    "mobType": "0",
+    "level": 64,
+    "isBoss": false
+  },
+  {
+    "id": 6230300,
+    "name": "Lazy Buffy",
+    "mobType": "6",
+    "level": 66,
+    "isBoss": false
+  },
+  {
+    "id": 6230400,
+    "name": "Soul Teddy",
+    "mobType": "6",
+    "level": 63,
+    "isBoss": false
+  },
+  {
+    "id": 6230401,
+    "name": "Jr. Lucida ",
+    "mobType": "0",
+    "level": 63,
+    "isBoss": false
+  },
+  {
+    "id": 6230500,
+    "name": "Master Soul Teddy",
+    "mobType": "6",
+    "level": 67,
+    "isBoss": false
+  },
+  {
+    "id": 6230600,
+    "name": "Ice Drake",
+    "mobType": "1",
+    "level": 64,
+    "isBoss": false
+  },
+  {
+    "id": 6230601,
+    "name": "Dark Drake",
+    "mobType": "1",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 6230602,
+    "name": "Officer Skeleton",
+    "mobType": "7",
+    "level": 63,
+    "isBoss": false
+  },
+  {
+    "id": 6300000,
+    "name": "Yeti",
+    "mobType": "0",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 6300001,
+    "name": "Transformed Yeti",
+    "mobType": "0",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 6300002,
+    "name": "Separated Yeti",
+    "mobType": "0",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 6300003,
+    "name": "Punco",
+    "mobType": "6",
+    "level": 67,
+    "isBoss": false
+  },
+  {
+    "id": 6300004,
+    "name": "Pachu",
+    "mobType": "6",
+    "level": 66,
+    "isBoss": true
+  },
+  {
+    "id": 6300005,
+    "name": "Zombie Mushmom",
+    "mobType": "7",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 6300100,
+    "name": "Buffoon",
+    "mobType": "6",
+    "level": 74,
+    "isBoss": false
+  },
+  {
+    "id": 6400000,
+    "name": "Dark Yeti",
+    "mobType": "0",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 6400001,
+    "name": "Transformed Dark Yeti",
+    "mobType": "0",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 6400002,
+    "name": "Separated Dark Yeti",
+    "mobType": "0",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 6400003,
+    "name": "Cuzco",
+    "mobType": "6",
+    "level": 69,
+    "isBoss": false
+  },
+  {
+    "id": 6400004,
+    "name": "Opachu",
+    "mobType": "6",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 6400005,
+    "name": "\uC8FC\uB2C8\uC5B4 \uBC1C\uB85D",
+    "mobType": "6",
+    "level": 44,
+    "isBoss": true
+  },
+  {
+    "id": 6400006,
+    "name": "Crimson Balrog",
+    "mobType": "6",
+    "level": 44,
+    "isBoss": true
+  },
+  {
+    "id": 6400007,
+    "name": "Baby Balrog",
+    "level": 48,
+    "isBoss": true
+  },
+  {
+    "id": 6400008,
+    "name": "Jr. Balrog",
+    "mobType": "6",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 6400009,
+    "name": "Crimson Balrog",
+    "mobType": "6",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 6400100,
+    "name": "Deep Buffoon",
+    "mobType": "6",
+    "level": 77,
+    "isBoss": false
+  },
+  {
+    "id": 7090000,
+    "name": "Security Camera",
+    "level": 75,
+    "isBoss": true
+  },
+  {
+    "id": 7110300,
+    "name": "D. Roy",
+    "mobType": "8",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 7110301,
+    "name": "Homunculus",
+    "mobType": "8",
+    "level": 73,
+    "isBoss": false
+  },
+  {
+    "id": 7120100,
+    "name": "Gatekeeper Nex",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 7120101,
+    "name": "Gatekeeper Nex",
+    "level": 73,
+    "isBoss": true
+  },
+  {
+    "id": 7120102,
+    "name": "Gatekeeper Nex",
+    "level": 77,
+    "isBoss": true
+  },
+  {
+    "id": 7120103,
+    "name": "Red Slime",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 7120104,
+    "name": "Silver Slime",
+    "level": 71,
+    "isBoss": false
+  },
+  {
+    "id": 7120105,
+    "name": "Gold Slime  ",
+    "level": 72,
+    "isBoss": false
+  },
+  {
+    "id": 7120106,
+    "name": "Overlord A",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 7120107,
+    "name": "Overlord B",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 7120108,
+    "name": "Robby",
+    "level": 77,
+    "isBoss": false
+  },
+  {
+    "id": 7120109,
+    "name": "Iruvata",
+    "level": 79,
+    "isBoss": false
+  },
+  {
+    "id": 7130000,
+    "name": "Lucida",
+    "mobType": "0",
+    "level": 73,
+    "isBoss": false
+  },
+  {
+    "id": 7130001,
+    "name": "Cerebes",
+    "mobType": "0",
+    "level": 72,
+    "isBoss": false
+  },
+  {
+    "id": 7130002,
+    "name": "Beetle",
+    "mobType": "0",
+    "level": 72,
+    "isBoss": false
+  },
+  {
+    "id": 7130003,
+    "name": "Dual Beetle",
+    "mobType": "0",
+    "level": 76,
+    "isBoss": false
+  },
+  {
+    "id": 7130004,
+    "name": "Hankie",
+    "mobType": "5",
+    "level": 78,
+    "isBoss": false
+  },
+  {
+    "id": 7130010,
+    "name": "Death Teddy",
+    "mobType": "6",
+    "level": 85,
+    "isBoss": false
+  },
+  {
+    "id": 7130020,
+    "name": "Goby",
+    "level": 85,
+    "isBoss": false
+  },
+  {
+    "id": 7130100,
+    "name": "Tauromacis",
+    "mobType": "0",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 7130101,
+    "name": "Taurospear",
+    "mobType": "0",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 7130102,
+    "name": "Yeti and Pepe",
+    "mobType": "0",
+    "level": 78,
+    "isBoss": false
+  },
+  {
+    "id": 7130103,
+    "name": "Commander Skeleton",
+    "mobType": "7",
+    "level": 73,
+    "isBoss": false
+  },
+  {
+    "id": 7130104,
+    "name": "Captain",
+    "mobType": "6",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 7130200,
+    "name": "Werewolf",
+    "mobType": "0",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 7130300,
+    "name": "Master Death Teddy",
+    "mobType": "6",
+    "level": 89,
+    "isBoss": false
+  },
+  {
+    "id": 7130400,
+    "name": "Yellow King Goblin",
+    "mobType": "6",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 7130401,
+    "name": "Blue King Goblin",
+    "mobType": "6",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 7130402,
+    "name": "Green King Goblin",
+    "mobType": "6",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 7130500,
+    "name": "Rash",
+    "mobType": "5",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 7130501,
+    "name": "Dark Rash",
+    "mobType": "5",
+    "level": 74,
+    "isBoss": false
+  },
+  {
+    "id": 7130600,
+    "name": "Hobi",
+    "mobType": "5",
+    "level": 72,
+    "isBoss": false
+  },
+  {
+    "id": 7130601,
+    "name": "Green Hobi",
+    "mobType": "5",
+    "level": 76,
+    "isBoss": false
+  },
+  {
+    "id": 7130602,
+    "name": "Thorny Vine",
+    "mobType": "4",
+    "level": 76,
+    "isBoss": true
+  },
+  {
+    "id": 7140000,
+    "name": "Ghost Pirate",
+    "mobType": "6",
+    "level": 83,
+    "isBoss": false
+  },
+  {
+    "id": 7160000,
+    "name": "Dual Ghost Pirate",
+    "mobType": "6",
+    "level": 87,
+    "isBoss": false
+  },
+  {
+    "id": 7220000,
+    "name": "Tae Roon",
+    "mobType": "0",
+    "level": 71,
+    "isBoss": true
+  },
+  {
+    "id": 7220001,
+    "name": "Nine-Tailed Fox",
+    "mobType": "0",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 7220002,
+    "name": "King Sage Cat",
+    "level": 77,
+    "isBoss": true
+  },
+  {
+    "id": 7220003,
+    "name": "Bergamot",
+    "level": 77,
+    "isBoss": true
+  },
+  {
+    "id": 7220004,
+    "name": "Bergamot",
+    "level": 77,
+    "isBoss": true
+  },
+  {
+    "id": 7220005,
+    "name": "Bergamot",
+    "level": 77,
+    "isBoss": true
+  },
+  {
+    "id": 8090000,
+    "name": "Deet and Roi",
+    "mobType": "8",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 8110300,
+    "name": "Homunscullo",
+    "mobType": "8",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 8120100,
+    "name": "Gatekeeper Nex",
+    "level": 81,
+    "isBoss": true
+  },
+  {
+    "id": 8120101,
+    "name": "Gatekeeper Nex",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 8120102,
+    "name": "Afterlord",
+    "mobType": "1",
+    "level": 82,
+    "isBoss": false
+  },
+  {
+    "id": 8120103,
+    "name": "Prototype Lord",
+    "level": 84,
+    "isBoss": false
+  },
+  {
+    "id": 8120104,
+    "name": "Maverick Type A",
+    "level": 86,
+    "isBoss": false
+  },
+  {
+    "id": 8120105,
+    "name": "Maverick Type S",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 8120106,
+    "name": "Maverick Type D",
+    "level": 89,
+    "isBoss": false
+  },
+  {
+    "id": 8120107,
+    "name": "Maverick Type D",
+    "level": 89,
+    "isBoss": false
+  },
+  {
+    "id": 8130100,
+    "name": "Jr. Balrog",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 8140000,
+    "name": "Lycanthrope",
+    "mobType": "0",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 8140001,
+    "name": "Harp",
+    "mobType": "2",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 8140002,
+    "name": "Blood Harp",
+    "mobType": "2",
+    "level": 83,
+    "isBoss": false
+  },
+  {
+    "id": 8140100,
+    "name": "Dark Yeti and Pepe",
+    "mobType": "0",
+    "level": 82,
+    "isBoss": false
+  },
+  {
+    "id": 8140101,
+    "name": "Black Kentaurus",
+    "mobType": "5",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 8140102,
+    "name": "Red Kentaurus",
+    "mobType": "5",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 8140103,
+    "name": "Blue Kentaurus",
+    "mobType": "5",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 8140110,
+    "name": "Birk",
+    "mobType": "0",
+    "level": 85,
+    "isBoss": false
+  },
+  {
+    "id": 8140111,
+    "name": "Dual Birk",
+    "mobType": "0",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 8140200,
+    "name": "Klock",
+    "mobType": "6",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 8140300,
+    "name": "Dark Klock",
+    "mobType": "6",
+    "level": 76,
+    "isBoss": false
+  },
+  {
+    "id": 8140500,
+    "name": "Bain",
+    "mobType": "0",
+    "level": 90,
+    "isBoss": false
+  },
+  {
+    "id": 8140510,
+    "name": "Gatekeeper Nex",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 8140511,
+    "name": "Imperial Guard",
+    "level": 91,
+    "isBoss": false
+  },
+  {
+    "id": 8140512,
+    "name": "Royal Guard",
+    "level": 93,
+    "isBoss": false
+  },
+  {
+    "id": 8140555,
+    "name": "Bombing Fish House ",
+    "mobType": "3",
+    "level": 90,
+    "isBoss": false
+  },
+  {
+    "id": 8140600,
+    "name": "Bone Fish",
+    "mobType": "7",
+    "level": 92,
+    "isBoss": false
+  },
+  {
+    "id": 8140700,
+    "name": "Blue Dragon Turtle",
+    "mobType": "1",
+    "level": 90,
+    "isBoss": false
+  },
+  {
+    "id": 8140701,
+    "name": "Red Dragon Turtle",
+    "mobType": "1",
+    "level": 93,
+    "isBoss": false
+  },
+  {
+    "id": 8140702,
+    "name": "Rexton",
+    "mobType": "1",
+    "level": 95,
+    "isBoss": false
+  },
+  {
+    "id": 8140703,
+    "name": "Brexton",
+    "mobType": "1",
+    "level": 97,
+    "isBoss": false
+  },
+  {
+    "id": 8141000,
+    "name": "Spirit Viking",
+    "mobType": "6",
+    "level": 93,
+    "isBoss": false
+  },
+  {
+    "id": 8141100,
+    "name": "Gigantic Spirit Viking",
+    "mobType": "6",
+    "level": 98,
+    "isBoss": false
+  },
+  {
+    "id": 8141300,
+    "name": "Squid",
+    "mobType": "3",
+    "level": 94,
+    "isBoss": false
+  },
+  {
+    "id": 8142000,
+    "name": "Phantom Watch",
+    "mobType": "6",
+    "level": 95,
+    "isBoss": false
+  },
+  {
+    "id": 8142100,
+    "name": "Risell Squid",
+    "mobType": "3",
+    "level": 97,
+    "isBoss": false
+  },
+  {
+    "id": 8143000,
+    "name": "Grim Phantom Watch",
+    "mobType": "6",
+    "level": 99,
+    "isBoss": false
+  },
+  {
+    "id": 8150000,
+    "name": "Crimson Balrog",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 8150100,
+    "name": "Shark",
+    "mobType": "3",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 8150101,
+    "name": "Cold Shark",
+    "mobType": "3",
+    "level": 102,
+    "isBoss": false
+  },
+  {
+    "id": 8150200,
+    "name": "Green Cornian",
+    "mobType": "1",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 8150201,
+    "name": "Dark Cornian",
+    "mobType": "1",
+    "level": 105,
+    "isBoss": false
+  },
+  {
+    "id": 8150300,
+    "name": "Red Wyvern",
+    "mobType": "1",
+    "level": 97,
+    "isBoss": false
+  },
+  {
+    "id": 8150301,
+    "name": "Blue Wyvern",
+    "mobType": "1",
+    "level": 101,
+    "isBoss": false
+  },
+  {
+    "id": 8150302,
+    "name": "Dark Wyvern",
+    "mobType": "1",
+    "level": 103,
+    "isBoss": false
+  },
+  {
+    "id": 8160000,
+    "name": "Gatekeeper",
+    "level": 108,
+    "isBoss": false
+  },
+  {
+    "id": 8170000,
+    "name": "Thanatos",
+    "mobType": "6",
+    "level": 108,
+    "isBoss": false
+  },
+  {
+    "id": 8180000,
+    "name": "Manon",
+    "level": 105,
+    "isBoss": true
+  },
+  {
+    "id": 8180001,
+    "name": "Griffey",
+    "level": 105,
+    "isBoss": true
+  },
+  {
+    "id": 8190000,
+    "name": "Jr. Newtie",
+    "mobType": "1",
+    "level": 105,
+    "isBoss": false
+  },
+  {
+    "id": 8190001,
+    "name": "Jr. Newtie",
+    "mobType": "1",
+    "level": 105,
+    "isBoss": false
+  },
+  {
+    "id": 8190002,
+    "name": "Nest Golem",
+    "mobType": "8",
+    "level": 110,
+    "isBoss": false
+  },
+  {
+    "id": 8190003,
+    "name": "Skelegon",
+    "mobType": "7",
+    "level": 110,
+    "isBoss": false
+  },
+  {
+    "id": 8190004,
+    "name": "Skelosaurus",
+    "mobType": "7",
+    "level": 113,
+    "isBoss": false
+  },
+  {
+    "id": 8190005,
+    "name": "Nest Golem",
+    "mobType": "8",
+    "level": 110,
+    "isBoss": false
+  },
+  {
+    "id": 8200000,
+    "name": "Eye of Time",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 8200001,
+    "name": "Memory Monk",
+    "level": 91,
+    "isBoss": false
+  },
+  {
+    "id": 8200002,
+    "name": "Memory Monk Trainee",
+    "level": 94,
+    "isBoss": false
+  },
+  {
+    "id": 8200003,
+    "name": "Memory Guardian",
+    "level": 98,
+    "isBoss": false
+  },
+  {
+    "id": 8200004,
+    "name": "Chief Memory Guardian",
+    "level": 101,
+    "isBoss": false
+  },
+  {
+    "id": 8200005,
+    "name": "Qualm Monk",
+    "level": 106,
+    "isBoss": false
+  },
+  {
+    "id": 8200006,
+    "name": "Qualm Monk Trainee",
+    "level": 109,
+    "isBoss": false
+  },
+  {
+    "id": 8200007,
+    "name": "Qualm Guardian",
+    "level": 113,
+    "isBoss": false
+  },
+  {
+    "id": 8200008,
+    "name": "Chief Qualm Guardian",
+    "level": 116,
+    "isBoss": false
+  },
+  {
+    "id": 8200009,
+    "name": "Oblivion Monk",
+    "level": 121,
+    "isBoss": false
+  },
+  {
+    "id": 8200010,
+    "name": "Oblivion Monk Trainee",
+    "level": 124,
+    "isBoss": false
+  },
+  {
+    "id": 8200011,
+    "name": "Oblivion Guardian",
+    "level": 128,
+    "isBoss": false
+  },
+  {
+    "id": 8200012,
+    "name": "Chief Oblivion Guardian",
+    "level": 131,
+    "isBoss": false
+  },
+  {
+    "id": 8220000,
+    "name": "Eliza",
+    "mobType": "0",
+    "level": 83,
+    "isBoss": true
+  },
+  {
+    "id": 8220001,
+    "name": "Snowman",
+    "mobType": "0",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 8220002,
+    "name": "Chimera",
+    "mobType": "8",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 8220003,
+    "name": "Leviathan",
+    "level": 120,
+    "isBoss": true
+  },
+  {
+    "id": 8220004,
+    "name": "Dodo",
+    "level": 121,
+    "isBoss": true
+  },
+  {
+    "id": 8220005,
+    "name": "Lilynouch",
+    "level": 131,
+    "isBoss": true
+  },
+  {
+    "id": 8220006,
+    "name": "Lyka",
+    "level": 141,
+    "isBoss": true
+  },
+  {
+    "id": 8220007,
+    "name": "Blue Mushmom",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 8220008,
+    "name": "Unknow Snack Bar",
+    "level": 85,
+    "isBoss": false
+  },
+  {
+    "id": 8220009,
+    "name": "Snack Bar",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 8220010,
+    "name": "Dunas",
+    "level": 81,
+    "isBoss": true
+  },
+  {
+    "id": 8220011,
+    "name": "Aufheben",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 8220012,
+    "name": "Oberon",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 8220013,
+    "name": "Nibelung",
+    "mobType": "0",
+    "level": 95,
+    "isBoss": true
+  },
+  {
+    "id": 8220014,
+    "name": "Nibelung",
+    "mobType": "0",
+    "level": 95,
+    "isBoss": true
+  },
+  {
+    "id": 8220015,
+    "name": "Nibelung",
+    "mobType": "0",
+    "level": 95,
+    "isBoss": true
+  },
+  {
+    "id": 8500000,
+    "name": "Time Sphere",
+    "mobType": "8",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 8500001,
+    "name": "Papulatus Clock",
+    "mobType": "8",
+    "level": 125,
+    "isBoss": true
+  },
+  {
+    "id": 8500002,
+    "name": "Papulatus",
+    "level": 125,
+    "isBoss": true
+  },
+  {
+    "id": 8500003,
+    "name": "High Darkstar",
+    "mobType": "8",
+    "level": 71,
+    "isBoss": true
+  },
+  {
+    "id": 8500004,
+    "name": "Low Darkstar",
+    "mobType": "8",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 8510000,
+    "name": "Pianus",
+    "level": 110,
+    "isBoss": true
+  },
+  {
+    "id": 8510100,
+    "name": "Bloody Boom",
+    "mobType": "8",
+    "level": 75,
+    "isBoss": true
+  },
+  {
+    "id": 8520000,
+    "name": "Pianus",
+    "mobType": "3",
+    "level": 110,
+    "isBoss": true
+  },
+  {
+    "id": 8800000,
+    "name": "Zakum1",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800001,
+    "name": "Zakum2",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800002,
+    "name": "Zakum3",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800003,
+    "name": "Zakum\u0027s Arm 1",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800004,
+    "name": "Zakum\u0027s Arm 2",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800005,
+    "name": "Zakum\u0027s Arm 3",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800006,
+    "name": "Zakum\u0027s Arm 4",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800007,
+    "name": "Zakum\u0027s Arm 5",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800008,
+    "name": "Zakum\u0027s Arm 6",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800009,
+    "name": "Zakum\u0027s Arm 7",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8800010,
+    "name": "Zakum\u0027s Arm 8",
+    "mobType": "6",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8810000,
+    "name": "Horntail\u0027s Left Head",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810001,
+    "name": "Horntail\u0027s Right Head",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810002,
+    "name": "Horntail\u0027s Head A",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810003,
+    "name": "Horntail\u0027s Head B",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810004,
+    "name": "Horntail\u0027s Head C",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810005,
+    "name": "Horntail\u0027s Left Hand",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810006,
+    "name": "Horntail\u0027s Right Hand",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810007,
+    "name": "Horntail\u0027s Wings",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810008,
+    "name": "Horntail\u0027s Legs",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810009,
+    "name": "Horntail\u0027s Tails",
+    "mobType": "1",
+    "level": 160,
+    "isBoss": true
+  },
+  {
+    "id": 8810010,
+    "name": "Dead Horntail\u0027s Head A",
+    "mobType": "1",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8810011,
+    "name": "Dead Horntail\u0027s Head B",
+    "mobType": "1",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8810012,
+    "name": "Dead Horntail\u0027s Head C",
+    "mobType": "1",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8810013,
+    "name": "Dead Horntail\u0027s Left Hand",
+    "mobType": "1",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8810014,
+    "name": "Dead Horntail\u0027s Right Hand",
+    "mobType": "1",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8810015,
+    "name": "Dead Horntail\u0027s Wings",
+    "mobType": "1",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8810016,
+    "name": "Dead Horntail\u0027s Legs",
+    "mobType": "1",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8810017,
+    "name": "Dead Horntail\u0027s Tails",
+    "mobType": "1",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 8810018,
+    "name": "Horntail",
+    "level": 160,
+    "isBoss": false
+  },
+  {
+    "id": 8810019,
+    "name": "Red Wyvern",
+    "mobType": "1",
+    "level": 97,
+    "isBoss": true
+  },
+  {
+    "id": 8810020,
+    "name": "Blue Wyvern",
+    "mobType": "1",
+    "level": 101,
+    "isBoss": true
+  },
+  {
+    "id": 8810021,
+    "name": "Dark Wyvern",
+    "mobType": "1",
+    "level": 103,
+    "isBoss": true
+  },
+  {
+    "id": 8810022,
+    "name": "Green Cornian",
+    "mobType": "1",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 8810023,
+    "name": "Dark Cornian",
+    "mobType": "1",
+    "level": 105,
+    "isBoss": true
+  },
+  {
+    "id": 8810024,
+    "name": "Summon Horntail\u0027s Left Head",
+    "mobType": "1",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8810025,
+    "name": "Summon Horntail\u0027s Right Head",
+    "mobType": "1",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8810026,
+    "name": "Summon Horntail",
+    "mobType": "1",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820000,
+    "name": "Pink Bean",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820001,
+    "name": "Pink Bean",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820002,
+    "name": "Ariel",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820003,
+    "name": "Solomon the Wise",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820004,
+    "name": "Rex the Wise",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820005,
+    "name": "Hugin",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820006,
+    "name": "Munin",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820007,
+    "name": "Mini Bean",
+    "level": 150,
+    "isBoss": true
+  },
+  {
+    "id": 8820008,
+    "name": "Transparent Mob for summoning baby boss",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820009,
+    "name": "set0 Transparent Mob",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820010,
+    "name": "Pink Bean",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820011,
+    "name": "Pink Bean",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820012,
+    "name": "Pink Bean",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820013,
+    "name": "Pink Bean",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820014,
+    "name": "Pink Bean",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820015,
+    "name": "Solomon the Wise",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820016,
+    "name": "Rex the Wise",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820017,
+    "name": "Hugin",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820018,
+    "name": "Munin",
+    "mobType": "1",
+    "level": 180,
+    "isBoss": true
+  },
+  {
+    "id": 8820019,
+    "name": "Ariel",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820020,
+    "name": "Solomon the Wise",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820021,
+    "name": "Rex the Wise",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820022,
+    "name": "Hugin",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820023,
+    "name": "Munin",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820024,
+    "name": "Solomon the Wise",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820025,
+    "name": "Rex the Wise",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820026,
+    "name": "Hugin",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8820027,
+    "name": "Munin",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8830000,
+    "name": "Balrog",
+    "mobType": "1",
+    "level": 105,
+    "isBoss": true
+  },
+  {
+    "id": 8830001,
+    "name": "Balrog",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 8830002,
+    "name": "Balrog",
+    "level": 56,
+    "isBoss": true
+  },
+  {
+    "id": 8830003,
+    "name": "Balrog",
+    "level": 105,
+    "isBoss": false
+  },
+  {
+    "id": 8830004,
+    "name": "Balrog",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8830005,
+    "name": "Balrog",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8830006,
+    "name": "Balrog",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 8830007,
+    "name": "Balrog",
+    "mobType": "1",
+    "level": 84,
+    "isBoss": true
+  },
+  {
+    "id": 8830008,
+    "name": "Balrog",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 8830009,
+    "name": "Balrog",
+    "level": 56,
+    "isBoss": true
+  },
+  {
+    "id": 8830010,
+    "name": "Balrog",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 8830011,
+    "name": "Balrog",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8830012,
+    "name": "Balrog",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 8830013,
+    "name": "Balrog",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9000001,
+    "name": "Curse Eye 2",
+    "mobType": "1",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9000002,
+    "name": "Horned Mushroom 2",
+    "mobType": "4",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9000100,
+    "name": "Fire Boar 2",
+    "mobType": "0",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9000101,
+    "name": "Lupin 2",
+    "mobType": "0",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9000200,
+    "name": "Evil Eye 2",
+    "mobType": "1",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9000201,
+    "name": "Zombie Mushroom 2",
+    "mobType": "7",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9000300,
+    "name": "Cold Eye 2",
+    "mobType": "1",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9000301,
+    "name": "Blue Mushroom 2",
+    "mobType": "4",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9001000,
+    "name": "Dances with Balrog\u0027s Clone",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9001001,
+    "name": "Grendel the Really Old\u0027s Clone",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9001002,
+    "name": "Athena Pierce\u0027s Clone",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9001003,
+    "name": "Dark Lord\u0027s Clone",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9001004,
+    "name": "Shadow Kyrin",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9001005,
+    "name": "OctoPirate",
+    "mobType": "4",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9001006,
+    "name": "OctoPirate",
+    "mobType": "4",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9001007,
+    "name": "Scarecrow for Training",
+    "mobType": "8",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9001008,
+    "name": "Shadow Kyrin\u0027s Clone",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9001009,
+    "name": "Master of Disguise",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9001010,
+    "name": "Black Witch",
+    "mobType": "0",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 9001011,
+    "name": "Tiguru of Exam",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9001012,
+    "name": "Scarred Bear",
+    "mobType": "0",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9001013,
+    "name": "Thief Crow",
+    "mobType": "1",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9001014,
+    "name": "Uncontrollable Maha",
+    "mobType": "0",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 9100000,
+    "name": "Super Slime",
+    "mobType": "5",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100001,
+    "name": "Super Jr. Necki",
+    "mobType": "1",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100002,
+    "name": "Super Stirge",
+    "mobType": "0",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100003,
+    "name": "Ultra Jr. Necki 1",
+    "mobType": "1",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100004,
+    "name": "Ultra Jr. Necki 2",
+    "mobType": "1",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100005,
+    "name": "Super Trickster",
+    "mobType": "8",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100006,
+    "name": "Super Green Trickster",
+    "mobType": "8",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100007,
+    "name": "Super Ribbon-Pig",
+    "mobType": "0",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100008,
+    "name": "Super Coke Snail 1",
+    "mobType": "0",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100009,
+    "name": "Super Coke Snail 2",
+    "mobType": "0",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100010,
+    "name": "Mr. Black Sheep",
+    "mobType": "0",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9100013,
+    "name": "Adin ",
+    "mobType": "6",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9101000,
+    "name": "Green Mushroom"
+  },
+  {
+    "id": 9101001,
+    "name": "Zombie Mushroom"
+  },
+  {
+    "id": 9101002,
+    "name": "Ghost Stump"
+  },
+  {
+    "id": 9101003,
+    "name": "\uB9C8\uC655\uBC1C\uB85D"
+  },
+  {
+    "id": 9200000,
+    "name": "Wild Boar (PC)",
+    "mobType": "0",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9200001,
+    "name": "Fire Boar (PC)",
+    "mobType": "0",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9200002,
+    "name": "Dark Stump (PC)",
+    "mobType": "4",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9200003,
+    "name": "Horned Mushroom (PC)",
+    "mobType": "4",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 9200004,
+    "name": "Green Mushroom (PC)",
+    "mobType": "4",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9200005,
+    "name": "Slime (PC)",
+    "mobType": "5",
+    "level": 6,
+    "isBoss": false
+  },
+  {
+    "id": 9200006,
+    "name": "Lupin (PC)",
+    "mobType": "0",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 9200007,
+    "name": "Zombie Lupin (PC)",
+    "mobType": "7",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9200008,
+    "name": "Blue Mushroom (PC)",
+    "mobType": "4",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9200009,
+    "name": "Stone Golem (PC)",
+    "mobType": "8",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 9200010,
+    "name": "Zombie Mushroom (PC)",
+    "mobType": "7",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9200011,
+    "name": "Evil Eye (PC)",
+    "mobType": "1",
+    "level": 27,
+    "isBoss": false
+  },
+  {
+    "id": 9200012,
+    "name": "Drake (PC)",
+    "mobType": "1",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9200013,
+    "name": "Cold Eye (PC)",
+    "mobType": "1",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9200014,
+    "name": "Wild Kargo (PC)",
+    "mobType": "1",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9200015,
+    "name": "Brown Tanny",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9200016,
+    "name": "Drumming Bunny",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9200017,
+    "name": "Pink Tanny",
+    "mobType": "8",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9200018,
+    "name": "Jr. Yetti",
+    "mobType": "0",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9200019,
+    "name": "White Fang",
+    "mobType": "0",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 9200020,
+    "name": "Yetti \u0026 Pepe",
+    "mobType": "0",
+    "level": 78,
+    "isBoss": false
+  },
+  {
+    "id": 9200021,
+    "name": "Separated Yetti",
+    "mobType": "0",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9200022,
+    "name": "Separated Pepe",
+    "mobType": "0",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9300000,
+    "name": "Jr. Necki (PC)",
+    "mobType": "1",
+    "level": 21,
+    "isBoss": false
+  },
+  {
+    "id": 9300001,
+    "name": "Ligator (PC)",
+    "mobType": "1",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9300002,
+    "name": "Curse Eye (PC)",
+    "mobType": "1",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9300003,
+    "name": "King Slime",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9300004,
+    "name": "Mimic",
+    "mobType": "8",
+    "level": 54,
+    "isBoss": false
+  },
+  {
+    "id": 9300005,
+    "name": "Ratz from Another Dimension",
+    "mobType": "8",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9300006,
+    "name": "Black Ratz from Another Dimension",
+    "mobType": "8",
+    "level": 34,
+    "isBoss": false
+  },
+  {
+    "id": 9300007,
+    "name": "Bloctopus from Another Dimension",
+    "mobType": "8",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9300008,
+    "name": "Shadow Eye from Another Dimension",
+    "mobType": "6",
+    "level": 43,
+    "isBoss": false
+  },
+  {
+    "id": 9300009,
+    "name": "Block Golem from Another Dimension",
+    "mobType": "8",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9300010,
+    "name": "Rombad from Another Dimension",
+    "mobType": "8",
+    "level": 47,
+    "isBoss": true
+  },
+  {
+    "id": 9300011,
+    "name": "Toy Trojan",
+    "mobType": "8",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9300012,
+    "name": "Alishar",
+    "level": 56,
+    "isBoss": true
+  },
+  {
+    "id": 9300013,
+    "name": "King Block Golem from Another Dimension",
+    "mobType": "8",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9300014,
+    "name": "Dark Eye from Another Dimension",
+    "mobType": "6",
+    "level": 43,
+    "isBoss": false
+  },
+  {
+    "id": 9300015,
+    "name": "Cronos",
+    "mobType": "5",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 9300016,
+    "name": "Platoon Cronos",
+    "mobType": "5",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 9300017,
+    "name": "Master Cronos",
+    "mobType": "5",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 9300018,
+    "name": "Tutorial Jr. Sentinel",
+    "mobType": "8",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9300019,
+    "name": "Master Muscle Stone",
+    "mobType": "8",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300020,
+    "name": "Muscle Stone",
+    "mobType": "8",
+    "level": 63,
+    "isBoss": false
+  },
+  {
+    "id": 9300021,
+    "name": "Dark Muscle Stone",
+    "mobType": "8",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9300022,
+    "name": "Black Knight",
+    "mobType": "6",
+    "level": 66,
+    "isBoss": false
+  },
+  {
+    "id": 9300023,
+    "name": "Myst Knight",
+    "mobType": "6",
+    "level": 66,
+    "isBoss": false
+  },
+  {
+    "id": 9300024,
+    "name": "Puppet Golem",
+    "mobType": "8",
+    "level": 67,
+    "isBoss": false
+  },
+  {
+    "id": 9300025,
+    "name": "Gargoyle",
+    "mobType": "8",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 9300026,
+    "name": "Jr. Gargoyle",
+    "mobType": "8",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300027,
+    "name": "Devil Slime",
+    "mobType": "6",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 9300028,
+    "name": "Ergoth",
+    "level": 115,
+    "isBoss": true
+  },
+  {
+    "id": 9300029,
+    "name": "Lion Statue A",
+    "mobType": "8",
+    "level": 99,
+    "isBoss": true
+  },
+  {
+    "id": 9300030,
+    "name": "Lion Statue B",
+    "mobType": "8",
+    "level": 99,
+    "isBoss": true
+  },
+  {
+    "id": 9300031,
+    "name": "Knight Statue A",
+    "mobType": "8",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300032,
+    "name": "Knight Statue B",
+    "mobType": "8",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300033,
+    "name": "Jr. Gargoyle",
+    "mobType": "8",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300034,
+    "name": "Mist Knight",
+    "mobType": "6",
+    "level": 66,
+    "isBoss": false
+  },
+  {
+    "id": 9300035,
+    "name": "Jr. Gargoyle",
+    "mobType": "8",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300036,
+    "name": "Black Knight",
+    "mobType": "6",
+    "level": 66,
+    "isBoss": false
+  },
+  {
+    "id": 9300037,
+    "name": "Mist Knight",
+    "mobType": "6",
+    "level": 66,
+    "isBoss": false
+  },
+  {
+    "id": 9300038,
+    "name": "Ghost Pixie",
+    "mobType": "7",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300039,
+    "name": "Papa Pixie",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9300040,
+    "name": "Cellion in Tower of Goddess",
+    "mobType": "0",
+    "level": 54,
+    "isBoss": false
+  },
+  {
+    "id": 9300041,
+    "name": "Cellion in Tower of Goddess",
+    "mobType": "0",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 9300042,
+    "name": "Grupin in Tower of Goddess",
+    "mobType": "0",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 9300043,
+    "name": "Lioner in Tower of Goddess",
+    "mobType": "0",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 9300044,
+    "name": "Lucida in Tower of Goddess",
+    "mobType": "0",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300045,
+    "name": "Lunar Pixie in Tower of Goddess",
+    "mobType": "5",
+    "level": 54,
+    "isBoss": false
+  },
+  {
+    "id": 9300046,
+    "name": "Star Pixie in Tower of Goddess",
+    "mobType": "5",
+    "level": 53,
+    "isBoss": false
+  },
+  {
+    "id": 9300047,
+    "name": "Luster Pixie in Tower of Goddess",
+    "mobType": "5",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 9300048,
+    "name": "Nependeath in Tower of Goddess",
+    "mobType": "4",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300049,
+    "name": "Royal Nependeath in Tower of Goddess",
+    "mobType": "4",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300050,
+    "name": "Flying Boogie",
+    "mobType": "5",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9300051,
+    "name": "Jr. Cellion in Tower of Goddess",
+    "mobType": "0",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 9300052,
+    "name": "Jr. Lioner in Tower of Goddess",
+    "mobType": "0",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 9300053,
+    "name": "Jr. Grupin in Tower of Goddess",
+    "mobType": "0",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 9300054,
+    "name": "Lunar Pixie in Tower of Goddess(Summon Boss)",
+    "mobType": "5",
+    "level": 54,
+    "isBoss": false
+  },
+  {
+    "id": 9300055,
+    "name": "Star Pixie in Tower of Goddess(Summon Boss)",
+    "mobType": "5",
+    "level": 53,
+    "isBoss": false
+  },
+  {
+    "id": 9300056,
+    "name": "Luster Pixie in Tower of Goddess(Summon Boss)",
+    "mobType": "5",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 9300057,
+    "name": "Cellion in Tower of Goddess",
+    "mobType": "0",
+    "level": 54,
+    "isBoss": false
+  },
+  {
+    "id": 9300058,
+    "name": "Pig",
+    "mobType": "0",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 9300059,
+    "name": "Ribbon Pig",
+    "mobType": "0",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300060,
+    "name": "Iron Hog",
+    "mobType": "0",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 9300061,
+    "name": "Moon Bunny",
+    "mobType": "0",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300062,
+    "name": "Flyeye",
+    "mobType": "0",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9300063,
+    "name": "Stirge",
+    "mobType": "0",
+    "level": 6,
+    "isBoss": false
+  },
+  {
+    "id": 9300064,
+    "name": "Goblin Fire",
+    "mobType": "6",
+    "level": 11,
+    "isBoss": false
+  },
+  {
+    "id": 9300065,
+    "name": "Green Cornian1 in Cave",
+    "mobType": "1",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9300066,
+    "name": "Green Cornian 2 in Cave",
+    "mobType": "1",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9300067,
+    "name": "Dark Cornian 1 in Cave",
+    "mobType": "1",
+    "level": 105,
+    "isBoss": false
+  },
+  {
+    "id": 9300068,
+    "name": "Dark Cornian 2 in Cave",
+    "mobType": "1",
+    "level": 105,
+    "isBoss": false
+  },
+  {
+    "id": 9300069,
+    "name": "Red Wyvern 1 in Cave",
+    "mobType": "1",
+    "level": 97,
+    "isBoss": false
+  },
+  {
+    "id": 9300070,
+    "name": "Red Wyvern 2 in Cave",
+    "mobType": "1",
+    "level": 97,
+    "isBoss": false
+  },
+  {
+    "id": 9300071,
+    "name": "Blue Wyvern 1 in Cave",
+    "mobType": "1",
+    "level": 101,
+    "isBoss": false
+  },
+  {
+    "id": 9300072,
+    "name": "Blue Wyvern 2 in Cave",
+    "mobType": "1",
+    "level": 101,
+    "isBoss": false
+  },
+  {
+    "id": 9300073,
+    "name": "Dark Wyvern 1 in Cave",
+    "mobType": "1",
+    "level": 103,
+    "isBoss": false
+  },
+  {
+    "id": 9300074,
+    "name": "Dark Wyvern 2 in Cave",
+    "mobType": "1",
+    "level": 103,
+    "isBoss": false
+  },
+  {
+    "id": 9300075,
+    "name": "Skelegon 1 in Cave",
+    "mobType": "7",
+    "level": 110,
+    "isBoss": false
+  },
+  {
+    "id": 9300076,
+    "name": "Skelegon 2 in Cave",
+    "mobType": "7",
+    "level": 110,
+    "isBoss": false
+  },
+  {
+    "id": 9300077,
+    "name": "T-Skelegon in Cave",
+    "mobType": "7",
+    "level": 113,
+    "isBoss": false
+  },
+  {
+    "id": 9300078,
+    "name": "Jr. Newtie in Cave",
+    "mobType": "1",
+    "level": 105,
+    "isBoss": false
+  },
+  {
+    "id": 9300079,
+    "name": "Nest Golem in Cave",
+    "mobType": "8",
+    "level": 110,
+    "isBoss": false
+  },
+  {
+    "id": 9300080,
+    "name": "Kru",
+    "mobType": "6",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 9300081,
+    "name": "Flyeye",
+    "mobType": "0",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9300082,
+    "name": "Stirge",
+    "mobType": "0",
+    "level": 6,
+    "isBoss": false
+  },
+  {
+    "id": 9300083,
+    "name": "Goblin Fire",
+    "mobType": "6",
+    "level": 11,
+    "isBoss": false
+  },
+  {
+    "id": 9300084,
+    "name": "Deathly Fear",
+    "mobType": "6",
+    "level": 43,
+    "isBoss": false
+  },
+  {
+    "id": 9300085,
+    "name": "Jr. Balrog in Another World",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9300086,
+    "name": "The Elemental Thanatos",
+    "mobType": "6",
+    "level": 108,
+    "isBoss": true
+  },
+  {
+    "id": 9300087,
+    "name": "The Charging Taurospear",
+    "mobType": "6",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 9300088,
+    "name": "Dark Lord\u0027s Disciple",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9300089,
+    "name": "Phoenix",
+    "mobType": "2",
+    "level": 120,
+    "isBoss": true
+  },
+  {
+    "id": 9300090,
+    "name": "Freezer",
+    "mobType": "2",
+    "level": 120,
+    "isBoss": true
+  },
+  {
+    "id": 9300091,
+    "name": "Buff Rocky in the Dark",
+    "mobType": "8",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9300092,
+    "name": "Jr. Balrog in Forgotten Shrine",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9300093,
+    "name": "Tylus",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300094,
+    "name": "Crimson Balrog the Kidnapper",
+    "mobType": "6",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300095,
+    "name": "Lycanthrope the Kidnapper",
+    "mobType": "0",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9300096,
+    "name": "Black Kentaurus",
+    "mobType": "5",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 9300097,
+    "name": "Goby in Warped Dimension",
+    "mobType": "3",
+    "level": 85,
+    "isBoss": false
+  },
+  {
+    "id": 9300098,
+    "name": "Bone Fish in Warped Dimension",
+    "mobType": "7",
+    "level": 92,
+    "isBoss": false
+  },
+  {
+    "id": 9300099,
+    "name": "Shark in Warped Dimension",
+    "mobType": "3",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9300100,
+    "name": "The Elemental Thanatos",
+    "mobType": "6",
+    "level": 108,
+    "isBoss": true
+  },
+  {
+    "id": 9300101,
+    "name": "Tamable Hog",
+    "mobType": "0",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9300102,
+    "name": "Watchhog",
+    "mobType": "0",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9300103,
+    "name": "Barnard Gray",
+    "mobType": "5",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9300104,
+    "name": "Zeta Gray",
+    "mobType": "5",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9300105,
+    "name": "Angry Lord Pirate",
+    "level": 63,
+    "isBoss": true
+  },
+  {
+    "id": 9300106,
+    "name": "Enraged Lord Pirate",
+    "level": 68,
+    "isBoss": true
+  },
+  {
+    "id": 9300107,
+    "name": "Peeking Lord Pirate",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9300108,
+    "name": "Lord Pirate\u0027s Jar",
+    "mobType": "8",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 9300109,
+    "name": "Lord Pirate\u0027s Ginseng Jar",
+    "mobType": "8",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 9300110,
+    "name": "Lord Pirate\u0027s Bellflower",
+    "mobType": "4",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 9300111,
+    "name": "Lord Pirate\u0027s Ancient Bellflower",
+    "mobType": "4",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300112,
+    "name": "Lord Pirate\u0027s 100yrOld Bellflower",
+    "mobType": "4",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300113,
+    "name": "Lord Pirate\u0027s 100yrOld Ancient Bellflower",
+    "mobType": "4",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9300114,
+    "name": "Lord Pirate\u0027s Enraged Mr. Alli",
+    "mobType": "1",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 9300115,
+    "name": "Lord Pirate\u0027s Enraged Kru",
+    "mobType": "6",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300116,
+    "name": "Lord Pirate\u0027s Enraged Captain",
+    "mobType": "6",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9300117,
+    "name": "Lord Pirate\u0027s Devoted Kru",
+    "mobType": "6",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300118,
+    "name": "Lord Pirate\u0027s Devoted Captain",
+    "mobType": "6",
+    "level": 64,
+    "isBoss": false
+  },
+  {
+    "id": 9300119,
+    "name": "Lord Pirate",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9300120,
+    "name": "Lord Pirate\u0027s Furious Mr. Alli",
+    "mobType": "1",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300121,
+    "name": "Lord Pirate\u0027s Furious Kru",
+    "mobType": "6",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9300122,
+    "name": "Lord Pirate\u0027s Furious Captain",
+    "mobType": "6",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300123,
+    "name": "Lord Pirate\u0027s Mr. Alli",
+    "mobType": "1",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300124,
+    "name": "Lord Pirate\u0027s Kru",
+    "mobType": "6",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9300125,
+    "name": "Lord Pirate\u0027s Captain",
+    "mobType": "6",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300126,
+    "name": "Lord Pirate\u0027s Enraged Ginseng Jar",
+    "mobType": "8",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300127,
+    "name": "Brown Teddy",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300128,
+    "name": "Bloctopus ",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300129,
+    "name": "Ratz",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300130,
+    "name": "Chronos ",
+    "mobType": "5",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300131,
+    "name": "Toy Trojan",
+    "mobType": "8",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9300132,
+    "name": "Tick-Tock",
+    "mobType": "5",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300133,
+    "name": "Robo",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300134,
+    "name": "King Bloctopus",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300135,
+    "name": "Master Chronos ",
+    "mobType": "5",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9300136,
+    "name": "Rombot",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": true
+  },
+  {
+    "id": 9300137,
+    "name": "Juliet",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9300138,
+    "name": "Romeo",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9300139,
+    "name": "Frankenroid",
+    "level": 81,
+    "isBoss": true
+  },
+  {
+    "id": 9300140,
+    "name": "Angry Frankenroid",
+    "mobType": "8",
+    "level": 84,
+    "isBoss": true
+  },
+  {
+    "id": 9300141,
+    "name": "Homun of Closed Laboratory",
+    "mobType": "8",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300142,
+    "name": "Homunculu of hidden laboratory",
+    "mobType": "8",
+    "level": 73,
+    "isBoss": false
+  },
+  {
+    "id": 9300143,
+    "name": "Reinforced Iron Mutae",
+    "mobType": "8",
+    "level": 73,
+    "isBoss": false
+  },
+  {
+    "id": 9300144,
+    "name": "Reinforced Mithril Mutae",
+    "mobType": "8",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 9300145,
+    "name": "Homun",
+    "mobType": "8",
+    "level": 74,
+    "isBoss": false
+  },
+  {
+    "id": 9300146,
+    "name": "Cyti",
+    "mobType": "7",
+    "level": 76,
+    "isBoss": false
+  },
+  {
+    "id": 9300147,
+    "name": "Homunculus",
+    "mobType": "8",
+    "level": 77,
+    "isBoss": false
+  },
+  {
+    "id": 9300148,
+    "name": "Neo Huroid",
+    "mobType": "8",
+    "level": 79,
+    "isBoss": false
+  },
+  {
+    "id": 9300149,
+    "name": "Roid",
+    "mobType": "8",
+    "level": 78,
+    "isBoss": false
+  },
+  {
+    "id": 9300150,
+    "name": "Neo Huroid",
+    "mobType": "8",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9300151,
+    "name": "Frankenroid",
+    "mobType": "8",
+    "level": 81,
+    "isBoss": true
+  },
+  {
+    "id": 9300152,
+    "name": "Angry Frankenroid",
+    "mobType": "8",
+    "level": 84,
+    "isBoss": true
+  },
+  {
+    "id": 9300153,
+    "name": "Obstacle Mutae",
+    "mobType": "8",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300154,
+    "name": "Experimental Neo Huroid",
+    "mobType": "8",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 9300155,
+    "name": "Pig",
+    "mobType": "0",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 9300156,
+    "name": "Black Magician\u0027s Disciple",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300157,
+    "name": "Scorpion",
+    "mobType": "0",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9300158,
+    "name": "Kyrin",
+    "level": 120,
+    "isBoss": true
+  },
+  {
+    "id": 9300159,
+    "name": "Inferno Kyrin",
+    "level": 120,
+    "isBoss": true
+  },
+  {
+    "id": 9300160,
+    "name": "Blue Flower Serpent",
+    "mobType": "1",
+    "level": 45,
+    "isBoss": true
+  },
+  {
+    "id": 9300161,
+    "name": "Red Flower Serpent",
+    "mobType": "1",
+    "level": 45,
+    "isBoss": true
+  },
+  {
+    "id": 9300162,
+    "name": "Willi",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 9300163,
+    "name": "Sage Cat",
+    "mobType": "0",
+    "level": 120,
+    "isBoss": false
+  },
+  {
+    "id": 9300164,
+    "name": "The Book Ghost",
+    "mobType": "5",
+    "level": 120,
+    "isBoss": false
+  },
+  {
+    "id": 9300165,
+    "name": "Peach Monkey",
+    "mobType": "0",
+    "level": 120,
+    "isBoss": false
+  },
+  {
+    "id": 9300166,
+    "name": "Bomb",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 9300167,
+    "name": "Degraded Rumo"
+  },
+  {
+    "id": 9300168,
+    "name": "Reinforced Roid"
+  },
+  {
+    "id": 9300169,
+    "name": "Ratz from Another Dimension",
+    "mobType": "8",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9300170,
+    "name": "Black Ratz from Another Dimension",
+    "mobType": "8",
+    "level": 34,
+    "isBoss": false
+  },
+  {
+    "id": 9300171,
+    "name": "Bloctopus from Another Dimension",
+    "mobType": "8",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9300172,
+    "name": "Poisoned Lord Tree",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300173,
+    "name": "Poisoned Stone Bug",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300174,
+    "name": "Poisoned Spright",
+    "mobType": "4",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300175,
+    "name": "Poison Flower",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300176,
+    "name": "Poison Golem",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300177,
+    "name": "Poison Golem Level 2",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300178,
+    "name": "Poison Golem Level 3",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300179,
+    "name": "Spright",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300180,
+    "name": "Poison Golem",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9300181,
+    "name": "Charged Poison Golem",
+    "level": 75,
+    "isBoss": true
+  },
+  {
+    "id": 9300182,
+    "name": "Super-Charged Poison Golem",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 9300183,
+    "name": "Deeply Poisoned Stone Bug",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300184,
+    "name": "Mano",
+    "mobType": "0",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9300185,
+    "name": "Stumpy",
+    "mobType": "4",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 9300186,
+    "name": "Deo",
+    "mobType": "4",
+    "level": 38,
+    "isBoss": true
+  },
+  {
+    "id": 9300187,
+    "name": "King Slime",
+    "level": 40,
+    "isBoss": true
+  },
+  {
+    "id": 9300188,
+    "name": "Giant Centipede",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9300189,
+    "name": "Faust",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9300190,
+    "name": "King Clang",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 9300191,
+    "name": "Mushmom",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9300192,
+    "name": "Alishar",
+    "level": 56,
+    "isBoss": true
+  },
+  {
+    "id": 9300193,
+    "name": "Timer",
+    "mobType": "8",
+    "level": 59,
+    "isBoss": true
+  },
+  {
+    "id": 9300194,
+    "name": "Dyle",
+    "mobType": "1",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9300195,
+    "name": "Papa Pixie",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9300196,
+    "name": "Zombie Mushmom",
+    "mobType": "7",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9300197,
+    "name": "Zeno",
+    "mobType": "1",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9300198,
+    "name": "Lord Pirate",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9300199,
+    "name": "Nine-Tailed Fox",
+    "mobType": "0",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9300200,
+    "name": "Tae Roon",
+    "mobType": "0",
+    "level": 71,
+    "isBoss": true
+  },
+  {
+    "id": 9300201,
+    "name": "Super-Charged Poison Golem",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 9300202,
+    "name": "King Sage Cat",
+    "level": 77,
+    "isBoss": true
+  },
+  {
+    "id": 9300203,
+    "name": "Jr. Balrog",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9300204,
+    "name": "Eliza",
+    "mobType": "0",
+    "level": 83,
+    "isBoss": true
+  },
+  {
+    "id": 9300205,
+    "name": "Frankenroid",
+    "level": 81,
+    "isBoss": true
+  },
+  {
+    "id": 9300206,
+    "name": "Chimera",
+    "mobType": "8",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 9300207,
+    "name": "Snack Bar",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 9300208,
+    "name": "Snowman",
+    "mobType": "0",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9300209,
+    "name": "Blue Mushmom",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9300210,
+    "name": "Crimson Balrog",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300211,
+    "name": "Manon",
+    "level": 105,
+    "isBoss": true
+  },
+  {
+    "id": 9300212,
+    "name": "Griffey",
+    "level": 105,
+    "isBoss": true
+  },
+  {
+    "id": 9300213,
+    "name": "Leviathan",
+    "level": 120,
+    "isBoss": true
+  },
+  {
+    "id": 9300214,
+    "name": "Papulatus",
+    "level": 125,
+    "isBoss": true
+  },
+  {
+    "id": 9300215,
+    "name": "Mu Gong Merits",
+    "level": 150,
+    "isBoss": true
+  },
+  {
+    "id": 9300216,
+    "name": "A transparent item for checking elimination",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300217,
+    "name": "Blue Snail",
+    "mobType": "0",
+    "level": 2,
+    "isBoss": false
+  },
+  {
+    "id": 9300218,
+    "name": "Red Snail",
+    "mobType": "0",
+    "level": 4,
+    "isBoss": false
+  },
+  {
+    "id": 9300219,
+    "name": "Stump",
+    "mobType": "4",
+    "level": 4,
+    "isBoss": false
+  },
+  {
+    "id": 9300220,
+    "name": "Axe Stump",
+    "mobType": "4",
+    "level": 17,
+    "isBoss": false
+  },
+  {
+    "id": 9300221,
+    "name": "Cactus",
+    "mobType": "4",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9300222,
+    "name": "Royal Cactus",
+    "mobType": "4",
+    "level": 28,
+    "isBoss": false
+  },
+  {
+    "id": 9300223,
+    "name": "Slime",
+    "mobType": "5",
+    "level": 6,
+    "isBoss": false
+  },
+  {
+    "id": 9300224,
+    "name": "Black Sheep",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 9300225,
+    "name": "Lupin",
+    "mobType": "0",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 9300226,
+    "name": "Zombie Lupin",
+    "mobType": "7",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9300227,
+    "name": "Lorang",
+    "mobType": "3",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 9300228,
+    "name": "Clang",
+    "mobType": "3",
+    "level": 48,
+    "isBoss": false
+  },
+  {
+    "id": 9300229,
+    "name": "Orange Mushroom",
+    "mobType": "4",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9300230,
+    "name": "Platoon Chronos",
+    "mobType": "5",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 9300231,
+    "name": "Master Chronos",
+    "mobType": "5",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 9300232,
+    "name": "Tick",
+    "mobType": "5",
+    "level": 34,
+    "isBoss": false
+  },
+  {
+    "id": 9300233,
+    "name": "Tick-Tock",
+    "mobType": "5",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9300234,
+    "name": "Ligator",
+    "mobType": "1",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9300235,
+    "name": "Croko",
+    "mobType": "1",
+    "level": 52,
+    "isBoss": false
+  },
+  {
+    "id": 9300236,
+    "name": "Luster Pixie",
+    "mobType": "5",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 9300237,
+    "name": "Ghost Pixie",
+    "mobType": "7",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9300238,
+    "name": "Zombie Mushroom",
+    "mobType": "7",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9300239,
+    "name": "Zeta",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 9300240,
+    "name": "Ultra Gray",
+    "mobType": "5",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9300241,
+    "name": "Kru",
+    "mobType": "6",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 9300242,
+    "name": "Captain",
+    "mobType": "6",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9300243,
+    "name": "Samiho",
+    "mobType": "0",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 9300244,
+    "name": "Grizzly",
+    "mobType": "0",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 9300245,
+    "name": "Panda",
+    "mobType": "0",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9300246,
+    "name": "Tree Road",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9300247,
+    "name": "Stone Bug",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300248,
+    "name": "Sage Cat",
+    "mobType": "0",
+    "level": 66,
+    "isBoss": false
+  },
+  {
+    "id": 9300249,
+    "name": "Tauromacis",
+    "mobType": "0",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9300250,
+    "name": "Taurospear",
+    "mobType": "0",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 9300251,
+    "name": "Lucida",
+    "mobType": "0",
+    "level": 73,
+    "isBoss": false
+  },
+  {
+    "id": 9300252,
+    "name": "Reinforced Iron Mutae",
+    "mobType": "8",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9300253,
+    "name": "Reinforced Mithril Mutae",
+    "mobType": "8",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9300254,
+    "name": "Reinforced Iron Mutae",
+    "mobType": "8",
+    "level": 73,
+    "isBoss": false
+  },
+  {
+    "id": 9300255,
+    "name": "Mithril Mutae",
+    "mobType": "8",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 9300256,
+    "name": "Transforming Doll Machine  (Before)",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9300257,
+    "name": "Transforming Doll Machine  (After)",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9300258,
+    "name": "Yeti",
+    "mobType": "0",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9300259,
+    "name": "Blue Mushroom",
+    "mobType": "4",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9300260,
+    "name": "Jr. Balrog",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9300261,
+    "name": "Black Kentaurus",
+    "mobType": "5",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 9300262,
+    "name": "Red Kentaurus",
+    "mobType": "5",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 9300263,
+    "name": "Blue Kentaurus",
+    "mobType": "5",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 9300264,
+    "name": "Dark Wyvern",
+    "mobType": "1",
+    "level": 103,
+    "isBoss": false
+  },
+  {
+    "id": 9300265,
+    "name": "Blue Wyvern",
+    "mobType": "1",
+    "level": 101,
+    "isBoss": false
+  },
+  {
+    "id": 9300266,
+    "name": "High Darkstar",
+    "mobType": "8",
+    "level": 71,
+    "isBoss": true
+  },
+  {
+    "id": 9300267,
+    "name": "Low Darkstar",
+    "mobType": "8",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9300268,
+    "name": "Tae Roon",
+    "mobType": "0",
+    "level": 71,
+    "isBoss": true
+  },
+  {
+    "id": 9300269,
+    "name": "So Gong",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9300270,
+    "name": "Mingu",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9300271,
+    "name": "Target Slime",
+    "mobType": "5",
+    "level": 6,
+    "isBoss": false
+  },
+  {
+    "id": 9300272,
+    "name": "Target Orange Mushroom",
+    "mobType": "4",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9300273,
+    "name": "Target Pig",
+    "mobType": "0",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 9300274,
+    "name": "Cynical Orange Mushroom",
+    "mobType": "0",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9300275,
+    "name": "Yellow Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300276,
+    "name": "Green Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300277,
+    "name": "Blue Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300278,
+    "name": "Red Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300279,
+    "name": "Purple Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300280,
+    "name": "Transforming Yellow Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300281,
+    "name": "Transforming Green Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300282,
+    "name": "Blue Transforming Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300283,
+    "name": "Transforming Yellow Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300284,
+    "name": "Transforming Yellow Snail of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300285,
+    "name": "Puppeteer",
+    "mobType": "0",
+    "level": 30,
+    "isBoss": true
+  },
+  {
+    "id": 9300286,
+    "name": "Dangerous Blue Mushroom",
+    "mobType": "4",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9300287,
+    "name": "Snowman of Competence",
+    "mobType": "0",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9300288,
+    "name": "Crimson Balrog of Competence ",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9300289,
+    "name": "Snipe of Competence ",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9300290,
+    "name": "Lilynouch of Competence",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9300291,
+    "name": "Advanced Manon",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300292,
+    "name": "Advanced Griffey",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300293,
+    "name": "Advanced Leviathan",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300294,
+    "name": "Advanced Pianus",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300295,
+    "name": "The Dangerous Tree of the Maze",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300296,
+    "name": "The Cool Shade of the Maze",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9300297,
+    "name": "Mutae of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300298,
+    "name": "Red Ribbon Pig of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300299,
+    "name": "Green Ribbon Pig of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300300,
+    "name": "Blue Ribbon Pig of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300301,
+    "name": "Purple Ribbon Pig of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300302,
+    "name": "Pig of the Maze",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9300303,
+    "name": "Sky Mushroom of the Maze I",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300304,
+    "name": "Sky Mushroom of the Maze II",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300305,
+    "name": "Sky Mushroom of the Maze III",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300306,
+    "name": "Sky Mushroom of the Maze IV",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300307,
+    "name": "Sky Mushroom of the Maze V",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300308,
+    "name": "Sky Mushroom of the Maze VI",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300309,
+    "name": "Rash of the Maze",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300310,
+    "name": "Sand Rabbit of the Maze",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300311,
+    "name": "Bam Bam Cat",
+    "level": 200,
+    "isBoss": true
+  },
+  {
+    "id": 9300312,
+    "name": "Pigmy that lays Golden Eggs",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300313,
+    "name": "Witch Cat",
+    "level": 200,
+    "isBoss": true
+  },
+  {
+    "id": 9300314,
+    "name": "Witch Cat",
+    "level": 200,
+    "isBoss": true
+  },
+  {
+    "id": 9300315,
+    "name": "Buffy",
+    "level": 51,
+    "isBoss": true
+  },
+  {
+    "id": 9300316,
+    "name": "Soul Teddy",
+    "level": 53,
+    "isBoss": true
+  },
+  {
+    "id": 9300317,
+    "name": "Lazy Buffy",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 9300318,
+    "name": "Master Soul Teddy",
+    "level": 57,
+    "isBoss": true
+  },
+  {
+    "id": 9300319,
+    "name": "Klock",
+    "mobType": "6",
+    "level": 59,
+    "isBoss": true
+  },
+  {
+    "id": 9300320,
+    "name": "Buffoon",
+    "level": 61,
+    "isBoss": true
+  },
+  {
+    "id": 9300321,
+    "name": "Deep Buffoon",
+    "level": 63,
+    "isBoss": true
+  },
+  {
+    "id": 9300322,
+    "name": "Ghost Pirate",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9300323,
+    "name": "Death Teddy ",
+    "level": 67,
+    "isBoss": true
+  },
+  {
+    "id": 9300324,
+    "name": "Viking",
+    "level": 69,
+    "isBoss": true
+  },
+  {
+    "id": 9300325,
+    "name": "Cat Sleeping Spot",
+    "level": 200,
+    "isBoss": true
+  },
+  {
+    "id": 9300326,
+    "name": "Unknown Jr. Balrog",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9300327,
+    "name": "Balrog Corpse",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9300328,
+    "name": "Tutorial Tino",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9300329,
+    "name": "Wolf\u0027s Bomb",
+    "level": 15,
+    "isBoss": true
+  },
+  {
+    "id": 9300330,
+    "name": "Rose Thorn",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300331,
+    "name": "Gaga",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300332,
+    "name": "Barnard Gray",
+    "mobType": "5",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9300333,
+    "name": "Ultra Gray"
+  },
+  {
+    "id": 9300334,
+    "name": "Chief Gray",
+    "mobType": "5",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 9300335,
+    "name": "Mateon",
+    "mobType": "5",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 9300336,
+    "name": "Mecateon",
+    "mobType": "5",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 9300337,
+    "name": "Mecateon",
+    "mobType": "5",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 9300338,
+    "name": "Rescued Gaga",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300339,
+    "name": "Space Mateon",
+    "mobType": "5",
+    "level": 15,
+    "isBoss": true
+  },
+  {
+    "id": 9300340,
+    "name": "Maple Bday Cake",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9300341,
+    "name": "Target Slime",
+    "mobType": "5",
+    "level": 6,
+    "isBoss": false
+  },
+  {
+    "id": 9300342,
+    "name": "Target Orange Mushroom",
+    "mobType": "4",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9300343,
+    "name": "Target Pig",
+    "mobType": "0",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 9300344,
+    "name": "Puppeteer",
+    "mobType": "0",
+    "level": 28,
+    "isBoss": true
+  },
+  {
+    "id": 9300345,
+    "name": "Puppeteer",
+    "mobType": "0",
+    "level": 31,
+    "isBoss": true
+  },
+  {
+    "id": 9300346,
+    "name": "Puppeteer",
+    "mobType": "0",
+    "level": 37,
+    "isBoss": true
+  },
+  {
+    "id": 9300347,
+    "name": "Giant Nependeath",
+    "mobType": "4",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9300348,
+    "name": "Giant",
+    "mobType": "8",
+    "level": 45,
+    "isBoss": true
+  },
+  {
+    "id": 9300349,
+    "name": "Gentleman",
+    "mobType": "8",
+    "level": 999,
+    "isBoss": false
+  },
+  {
+    "id": 9300350,
+    "name": "Mu Gong\u0027s Shadow",
+    "level": 54,
+    "isBoss": true
+  },
+  {
+    "id": 9300351,
+    "name": "Shadow Knight",
+    "mobType": "8",
+    "level": 54,
+    "isBoss": true
+  },
+  {
+    "id": 9300352,
+    "name": "Gentleman",
+    "mobType": "8",
+    "level": 999,
+    "isBoss": false
+  },
+  {
+    "id": 9300353,
+    "name": "Gentleman",
+    "mobType": "8",
+    "level": 999,
+    "isBoss": false
+  },
+  {
+    "id": 9300354,
+    "name": "Wolf Underling",
+    "mobType": "0",
+    "level": 150,
+    "isBoss": false
+  },
+  {
+    "id": 9300355,
+    "name": "Shapeshifter",
+    "level": 63,
+    "isBoss": true
+  },
+  {
+    "id": 9300356,
+    "name": "Sma Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300357,
+    "name": "Grii Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300358,
+    "name": "Grii Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300359,
+    "name": "Sma Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300360,
+    "name": "Grii Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300361,
+    "name": "Grii Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300362,
+    "name": "Grii Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300363,
+    "name": "Grii Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300364,
+    "name": "Sma Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300365,
+    "name": "Grii Gingerman",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300366,
+    "name": "Grii Gingerman ",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9300367,
+    "name": "Witch Bear",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9300368,
+    "name": "Witch Bear",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9300369,
+    "name": "Witch Bear",
+    "level": 30,
+    "isBoss": true
+  },
+  {
+    "id": 9300370,
+    "name": "Witch Bear",
+    "level": 40,
+    "isBoss": true
+  },
+  {
+    "id": 9300371,
+    "name": "Witch Bear",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9300372,
+    "name": "Witch Bear",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9300373,
+    "name": "Witch Bear",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9300374,
+    "name": "Witch Bear",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9300375,
+    "name": "Witch Bear",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9300376,
+    "name": "Witch Bear",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9300377,
+    "name": "Witch Bear",
+    "level": 110,
+    "isBoss": true
+  },
+  {
+    "id": 9300378,
+    "name": "Giant Nependeath",
+    "mobType": "4",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9300379,
+    "name": "Black Mage Wyvern",
+    "mobType": "1",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9300380,
+    "name": "Black Mage Cornian",
+    "mobType": "1",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9300381,
+    "name": "Black Mage Skelegon",
+    "mobType": "7",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9300382,
+    "name": "???",
+    "mobType": "8",
+    "level": 63,
+    "isBoss": false
+  },
+  {
+    "id": 9300383,
+    "name": "Tutorial Muru",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9300384,
+    "name": "Red Slime"
+  },
+  {
+    "id": 9300385,
+    "name": "Treacherous Fox"
+  },
+  {
+    "id": 9300386,
+    "name": "Trainee Spore"
+  },
+  {
+    "id": 9300387,
+    "name": "Enraged Golem"
+  },
+  {
+    "id": 9300388,
+    "name": "Free Spirit  "
+  },
+  {
+    "id": 9300389,
+    "name": "Safe Guard"
+  },
+  {
+    "id": 9300390,
+    "name": "Door Block"
+  },
+  {
+    "id": 9300391,
+    "name": "Ice Wall"
+  },
+  {
+    "id": 9300392,
+    "name": "Black Wing Henchman"
+  },
+  {
+    "id": 9300393,
+    "name": "Gentleman"
+  },
+  {
+    "id": 9301000,
+    "name": "Bain"
+  },
+  {
+    "id": 9301001,
+    "name": "Gigantic Viking"
+  },
+  {
+    "id": 9301002,
+    "name": "Viking"
+  },
+  {
+    "id": 9301003,
+    "name": "Dual Ghost Pirate"
+  },
+  {
+    "id": 9301004,
+    "name": "Ghost Pirate"
+  },
+  {
+    "id": 9302000,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302001,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302002,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302003,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302004,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302005,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302006,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302007,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302008,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302009,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302010,
+    "name": "Golden Pig",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9302011,
+    "name": "Lupin Pig",
+    "mobType": "8",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9303000,
+    "name": "Mano",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9303001,
+    "name": "Stumpy",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9303002,
+    "name": "King Slime",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9303003,
+    "name": "Deo",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9303004,
+    "name": "Mushmom",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9303005,
+    "name": "Tae Roon",
+    "level": 26,
+    "isBoss": false
+  },
+  {
+    "id": 9303006,
+    "name": "Rombot",
+    "level": 26,
+    "isBoss": false
+  },
+  {
+    "id": 9303007,
+    "name": "Zeno",
+    "level": 26,
+    "isBoss": false
+  },
+  {
+    "id": 9303008,
+    "name": "Nine-Tailed Fox",
+    "level": 26,
+    "isBoss": false
+  },
+  {
+    "id": 9303009,
+    "name": "King Sage Cat",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 9303010,
+    "name": "Jr. Balrog",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 9303011,
+    "name": "Lord Pirate",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 9303012,
+    "name": "Papa Pixie",
+    "level": 51,
+    "isBoss": false
+  },
+  {
+    "id": 9303013,
+    "name": "Crimson Balrog",
+    "level": 81,
+    "isBoss": false
+  },
+  {
+    "id": 9303014,
+    "name": "Seruf",
+    "level": 81,
+    "isBoss": false
+  },
+  {
+    "id": 9303015,
+    "name": "Eliza",
+    "level": 81,
+    "isBoss": false
+  },
+  {
+    "id": 9303016,
+    "name": "Leviathan",
+    "level": 81,
+    "isBoss": false
+  },
+  {
+    "id": 9400000,
+    "name": "Crow",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9400001,
+    "name": "Fire Raccoon",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400002,
+    "name": "Cloud Fox",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400003,
+    "name": "Nightghost",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9400004,
+    "name": "Big Cloud Fox",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9400005,
+    "name": "Red Boogie",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9400006,
+    "name": "Blue Boogie",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400007,
+    "name": "Green Boogie",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9400008,
+    "name": "Black Boogie",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9400009,
+    "name": "Crow",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9400010,
+    "name": "Flaming Raccoon",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9400011,
+    "name": "Paper Lantern Ghost",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400012,
+    "name": "Water Goblin",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9400013,
+    "name": "Dreamy Ghost",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9400014,
+    "name": "Black Crow",
+    "level": 115,
+    "isBoss": true
+  },
+  {
+    "id": 9400100,
+    "name": "Extra A",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9400101,
+    "name": "Extra B",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 9400102,
+    "name": "Extra C",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400103,
+    "name": "Extra D",
+    "level": 72,
+    "isBoss": false
+  },
+  {
+    "id": 9400110,
+    "name": "Leader A",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9400111,
+    "name": "Leader B",
+    "level": 64,
+    "isBoss": false
+  },
+  {
+    "id": 9400112,
+    "name": "Bodyguard A",
+    "level": 152,
+    "isBoss": true
+  },
+  {
+    "id": 9400113,
+    "name": "Bodyguard B",
+    "level": 155,
+    "isBoss": true
+  },
+  {
+    "id": 9400114,
+    "name": "Slot Machine",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400120,
+    "name": "Male Boss",
+    "level": 95,
+    "isBoss": true
+  },
+  {
+    "id": 9400121,
+    "name": "Female Boss",
+    "level": 130,
+    "isBoss": true
+  },
+  {
+    "id": 9400122,
+    "name": "Male Boss",
+    "level": 95,
+    "isBoss": true
+  },
+  {
+    "id": 9400200,
+    "name": "Malady",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 9400201,
+    "name": "Wild Cargo",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9400202,
+    "name": "Golden Slime",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400203,
+    "name": "Silver Slime",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400204,
+    "name": "Red Slime",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 9400205,
+    "name": "Blue Mushmom",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9400209,
+    "name": "Miner Zombie (JP)",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 9400210,
+    "name": "Coolie Zombie (JP)",
+    "level": 57,
+    "isBoss": false
+  },
+  {
+    "id": 9400211,
+    "name": "Dark Stone Golem (JP)",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 9400212,
+    "name": "Stone Golem (JP)",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 9400213,
+    "name": "Dark Jr. Yeti (JP)",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 9400214,
+    "name": "Master Chronos (JP)",
+    "level": 46,
+    "isBoss": false
+  },
+  {
+    "id": 9400215,
+    "name": "Ultra Gray (JP)",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9400216,
+    "name": "Zeta Gray (JP)",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 9400217,
+    "name": "Flyeye (JP)",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 9400218,
+    "name": "Tauromacis (JP)",
+    "level": 73,
+    "isBoss": false
+  },
+  {
+    "id": 9400238,
+    "name": "Drumming Bunny",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400239,
+    "name": "Sand Rat",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9400240,
+    "name": "Roid ",
+    "mobType": "8",
+    "level": 54,
+    "isBoss": false
+  },
+  {
+    "id": 9400241,
+    "name": "Pig",
+    "mobType": "0",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 9400242,
+    "name": "Ribbon Pig",
+    "mobType": "0",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400243,
+    "name": "Stone Golem",
+    "mobType": "8",
+    "level": 55,
+    "isBoss": false
+  },
+  {
+    "id": 9400244,
+    "name": "Mixed Golem",
+    "mobType": "8",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9400245,
+    "name": "Zombie Mushroom",
+    "mobType": "7",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9400246,
+    "name": "Horny Mushroom",
+    "mobType": "4",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 9400247,
+    "name": "Drumming Bunny",
+    "mobType": "8",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400248,
+    "name": "Sand Rat",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9400249,
+    "name": "Roid ",
+    "mobType": "8",
+    "level": 54,
+    "isBoss": false
+  },
+  {
+    "id": 9400300,
+    "name": "The Boss",
+    "level": 175,
+    "isBoss": true
+  },
+  {
+    "id": 9400310,
+    "name": "Tic (Easy)",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9400311,
+    "name": "Tac (Easy)",
+    "level": 9,
+    "isBoss": false
+  },
+  {
+    "id": 9400312,
+    "name": "Toe (Easy)",
+    "level": 11,
+    "isBoss": false
+  },
+  {
+    "id": 9400313,
+    "name": "Tic (Medium)",
+    "level": 27,
+    "isBoss": false
+  },
+  {
+    "id": 9400314,
+    "name": "Tac (Medium)",
+    "level": 28,
+    "isBoss": false
+  },
+  {
+    "id": 9400315,
+    "name": "Toe (Medium)",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9400316,
+    "name": "Tic (Hard)",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 9400317,
+    "name": "Tac (Hard)",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9400318,
+    "name": "Toe (Hard)",
+    "level": 62,
+    "isBoss": false
+  },
+  {
+    "id": 9400319,
+    "name": "Cross (Easy)",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9400320,
+    "name": "Cross (Medium)",
+    "level": 45,
+    "isBoss": true
+  },
+  {
+    "id": 9400321,
+    "name": "Cross (Hard)",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9400322,
+    "name": "Giant Snowman (Lvl 1) - Easy",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 9400323,
+    "name": "Giant Snowman (Lvl 2) - Easy",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 9400324,
+    "name": "Giant Snowman (Lvl 3) - Easy",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 9400325,
+    "name": "Giant Snowman (Lvl 4) - Easy",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 9400326,
+    "name": "Giant Snowman (Lvl 5) - Easy",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 9400327,
+    "name": "Giant Snowman (Lvl 1) - Medium",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400328,
+    "name": "Giant Snowman (Lvl 2) - Medium",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400329,
+    "name": "Giant Snowman (Lvl 3) - Medium",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400330,
+    "name": "Giant Snowman (Lvl 4) - Medium",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400331,
+    "name": "Giant Snowman (Lvl 5) - Medium",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400332,
+    "name": "Giant Snowman (Lvl 1) - Hard",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9400333,
+    "name": "Giant Snowman (Lvl 2) - Hard",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9400334,
+    "name": "Giant Snowman (Lvl 3) - Hard",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9400335,
+    "name": "Giant Snowman (Lvl 4) - Hard",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9400336,
+    "name": "Giant Snowman (Lvl 5) - Hard",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9400500,
+    "name": "Malady",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9400501,
+    "name": "Jr. Wraith",
+    "level": 5,
+    "isBoss": false
+  },
+  {
+    "id": 9400502,
+    "name": "Wraith",
+    "level": 5,
+    "isBoss": true
+  },
+  {
+    "id": 9400503,
+    "name": "Stirge",
+    "level": 5,
+    "isBoss": true
+  },
+  {
+    "id": 9400504,
+    "name": "Coolie Zombie",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400505,
+    "name": "Turkey",
+    "level": 6,
+    "isBoss": false
+  },
+  {
+    "id": 9400506,
+    "name": "Candle Monster",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400507,
+    "name": "Cake Monster",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400508,
+    "name": "Mad Turkey",
+    "level": 27,
+    "isBoss": false
+  },
+  {
+    "id": 9400509,
+    "name": "Sakura Cellion",
+    "level": 33,
+    "isBoss": false
+  },
+  {
+    "id": 9400510,
+    "name": "Green Eggy Popp",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9400511,
+    "name": "Yellow Eggy Popp",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9400512,
+    "name": "Cake Mob (2nd) ",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400513,
+    "name": "Candle Mob (2nd) ",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400514,
+    "name": "Geist Balrog Phase 3",
+    "level": 95,
+    "isBoss": true
+  },
+  {
+    "id": 9400515,
+    "name": "Indigo Eye",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9400516,
+    "name": "Crystal Boar",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400517,
+    "name": "Magik Fierry A",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400518,
+    "name": "Magik Fierry B",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400519,
+    "name": "G Slime",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9400520,
+    "name": "P Slime",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9400521,
+    "name": "O Slime",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9400522,
+    "name": "B Slime",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9400523,
+    "name": "Evil Eye GL",
+    "level": 27,
+    "isBoss": false
+  },
+  {
+    "id": 9400524,
+    "name": "Curse Eye GL",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9400525,
+    "name": "Cold Eye GL",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400526,
+    "name": "Fierry GL",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400527,
+    "name": "Fire Boar GL",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9400528,
+    "name": "Sentinel GL",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400529,
+    "name": "Ice Sentinel GL",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400530,
+    "name": "Zombie Lupin GL",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400531,
+    "name": "Toy Trojan GL",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9400532,
+    "name": "King Slime GL"
+  },
+  {
+    "id": 9400533,
+    "name": "Indigo Eye PQ",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9400534,
+    "name": "Crystal Boar PQ",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400535,
+    "name": "Magik Fiarry A PQ",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400536,
+    "name": "Geist Balrog Phase 1",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9400537,
+    "name": "Geist Balrog Phase 2",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9400538,
+    "name": "Street Slime",
+    "level": 19,
+    "isBoss": false
+  },
+  {
+    "id": 9400539,
+    "name": "Urban Fungus",
+    "level": 21,
+    "isBoss": false
+  },
+  {
+    "id": 9400540,
+    "name": "Killa Bee",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9400541,
+    "name": "Killa Bee",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9400542,
+    "name": "Fire Tusk",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 9400543,
+    "name": "Electrophant",
+    "level": 41,
+    "isBoss": false
+  },
+  {
+    "id": 9400544,
+    "name": "Gryphon",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400545,
+    "name": "Wolf Spider",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9400546,
+    "name": "I.AM.ROBOT",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 9400547,
+    "name": "Boomer",
+    "level": 27,
+    "isBoss": false
+  },
+  {
+    "id": 9400548,
+    "name": "Mighty Maple Eater",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400549,
+    "name": "Headless Horseman",
+    "level": 101,
+    "isBoss": true
+  },
+  {
+    "id": 9400550,
+    "name": "Boomer",
+    "level": 27,
+    "isBoss": false
+  },
+  {
+    "id": 9400551,
+    "name": "Bob",
+    "level": 2,
+    "isBoss": false
+  },
+  {
+    "id": 9400552,
+    "name": "Zoo Snail",
+    "level": 2,
+    "isBoss": false
+  },
+  {
+    "id": 9400553,
+    "name": "Purple Flying Book",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9400554,
+    "name": "Orange Flying Book",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9400555,
+    "name": "Blue Flying Book",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9400556,
+    "name": "Glutton Ghoul",
+    "level": 21,
+    "isBoss": false
+  },
+  {
+    "id": 9400557,
+    "name": "Psycho Jack Box",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400558,
+    "name": "Psycho Jack",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400559,
+    "name": "Sophilia Doll Ground",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400560,
+    "name": "Sophilia Doll",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400561,
+    "name": "Voodoo",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9400562,
+    "name": "Hoodoo",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9400563,
+    "name": "Nightmare",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400564,
+    "name": "Mirror Ghost",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9400565,
+    "name": "Glutton Ghoul",
+    "level": 21,
+    "isBoss": false
+  },
+  {
+    "id": 9400566,
+    "name": "Loki Box Ex",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9400567,
+    "name": "Loki Box Tr",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9400568,
+    "name": "Turkey Commando",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9400569,
+    "name": "Big Puff Daddy",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9400570,
+    "name": "Anniversary Cake",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9400571,
+    "name": "Headless Horseman",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9400572,
+    "name": "Geist Balrog",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9400573,
+    "name": "Baby typhon",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400574,
+    "name": "Typhon",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9400575,
+    "name": "Bigfoot",
+    "level": 110,
+    "isBoss": true
+  },
+  {
+    "id": 9400576,
+    "name": "Windraider",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9400577,
+    "name": "Firebrand",
+    "level": 90,
+    "isBoss": false
+  },
+  {
+    "id": 9400578,
+    "name": "Firebrand",
+    "level": 90,
+    "isBoss": false
+  },
+  {
+    "id": 9400579,
+    "name": "Nightshadow",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9400580,
+    "name": "Elderwraith",
+    "mobType": "6",
+    "level": 95,
+    "isBoss": false
+  },
+  {
+    "id": 9400581,
+    "name": "Stormbreaker",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9400582,
+    "name": "Crimson Guardian",
+    "level": 120,
+    "isBoss": false
+  },
+  {
+    "id": 9400583,
+    "name": "Leprechaun",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9400584,
+    "name": "Leprechaun",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9400585,
+    "name": "Crimson Tree",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 9400586,
+    "name": "Crimson Tree",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 9400587,
+    "name": "Phantom Tree",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400588,
+    "name": "Phantom Tree",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400589,
+    "name": "MV",
+    "level": 30,
+    "isBoss": true
+  },
+  {
+    "id": 9400590,
+    "name": "Margana",
+    "level": 130,
+    "isBoss": true
+  },
+  {
+    "id": 9400591,
+    "name": "Red Nirg",
+    "level": 130,
+    "isBoss": true
+  },
+  {
+    "id": 9400592,
+    "name": "Rellik",
+    "level": 130,
+    "isBoss": true
+  },
+  {
+    "id": 9400593,
+    "name": "Hsalf",
+    "level": 130,
+    "isBoss": true
+  },
+  {
+    "id": 9400594,
+    "name": "Master Guardian",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9400595,
+    "name": "Blood Stirge",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9400596,
+    "name": "Scarlet Phoenix",
+    "level": 120,
+    "isBoss": true
+  },
+  {
+    "id": 9400597,
+    "name": "Azure Ocelot",
+    "level": 120,
+    "isBoss": true
+  },
+  {
+    "id": 9400598,
+    "name": "Dark Menhir",
+    "level": 200,
+    "isBoss": true
+  },
+  {
+    "id": 9400599,
+    "name": "Black Bird",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9400600,
+    "name": "MasteriaPQ Mob Summoner",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400601,
+    "name": "Birthday Candle",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9400602,
+    "name": "Strawberry Cake",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9400603,
+    "name": "Angry Strawberry Cake",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9400604,
+    "name": "Deluxe Candle",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9400605,
+    "name": "Chocolate Cake",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9400606,
+    "name": "Giant Cake",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9400607,
+    "name": "Cake Monster",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9400608,
+    "name": "Big Puff Daddy",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9400609,
+    "name": "Andras",
+    "level": 25,
+    "isBoss": true
+  },
+  {
+    "id": 9400610,
+    "name": "Amdusias",
+    "level": 25,
+    "isBoss": true
+  },
+  {
+    "id": 9400611,
+    "name": "Crocell",
+    "level": 25,
+    "isBoss": true
+  },
+  {
+    "id": 9400612,
+    "name": "Marbas",
+    "level": 25,
+    "isBoss": true
+  },
+  {
+    "id": 9400613,
+    "name": "Valefor",
+    "level": 25,
+    "isBoss": true
+  },
+  {
+    "id": 9400614,
+    "name": "Strange Orange Mushroom",
+    "mobType": "4",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9400615,
+    "name": "Strange Ribbon Pig",
+    "mobType": "0",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400616,
+    "name": "Strange Green Mushroom",
+    "mobType": "4",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9400617,
+    "name": "Strange Pig",
+    "mobType": "0",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 9400618,
+    "name": "Strange Dark Axe Stump",
+    "mobType": "4",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 9400619,
+    "name": "Strange Zombie Mushroom",
+    "mobType": "7",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9400620,
+    "name": "Strange Dark Stump",
+    "mobType": "4",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400621,
+    "name": "Strange Horny Mushroom",
+    "mobType": "4",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 9400622,
+    "name": "Strange Blue Mushroom",
+    "mobType": "4",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9400623,
+    "name": "Amdusias",
+    "level": 25,
+    "isBoss": true
+  },
+  {
+    "id": 9400630,
+    "name": "Event Horntail\u0027s Left Head",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9400631,
+    "name": "Event Horntail\u0027s Right Head",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9400632,
+    "name": "Event Pink Bean",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9400633,
+    "name": "Astaroth",
+    "mobType": "1",
+    "level": 32,
+    "isBoss": true
+  },
+  {
+    "id": 9400634,
+    "name": "Frog",
+    "level": 5,
+    "isBoss": false
+  },
+  {
+    "id": 9400635,
+    "name": "Cursed Frog",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 9400636,
+    "name": "Black Cat",
+    "level": 5,
+    "isBoss": false
+  },
+  {
+    "id": 9400637,
+    "name": "Cursed Black Cat",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 9400638,
+    "name": "Rotting Skeleton",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9400639,
+    "name": "Dead Scarecrow",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400640,
+    "name": "Twisted Jester",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9400641,
+    "name": "Olivia",
+    "level": 30,
+    "isBoss": true
+  },
+  {
+    "id": 9400642,
+    "name": "Olivia",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9400643,
+    "name": "Olivia",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9400644,
+    "name": "Malady",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400645,
+    "name": "Totem1",
+    "mobType": "4",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9400646,
+    "name": "Totem2",
+    "mobType": "4",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9400647,
+    "name": "A Parasite",
+    "mobType": "1",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9400648,
+    "name": "Possessed Bear Doll",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400649,
+    "name": "Possessed Rabbit Doll",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400650,
+    "name": "Possessed Bear Doll",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400651,
+    "name": "Possessed Rabbit Doll",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9400652,
+    "name": "Possessed Bear Doll",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9400653,
+    "name": "Possessed Rabbit Doll",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9400654,
+    "name": "Event Pink Bean",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9400655,
+    "name": "Strange Orange Mushroom",
+    "mobType": "4",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9400656,
+    "name": "Strange Ribbon Pig",
+    "mobType": "0",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400657,
+    "name": "Strange Green Mushroom",
+    "mobType": "4",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9400704,
+    "name": "Beef Eater",
+    "level": 200,
+    "isBoss": false
+  },
+  {
+    "id": 9400706,
+    "name": "Jr. MV",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9400707,
+    "name": "Item Maker",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9400708,
+    "name": "Snowman1",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9400709,
+    "name": "Snowman2",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9400710,
+    "name": "Snowman3",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9400711,
+    "name": "Transparent Mob",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400712,
+    "name": "Little Snowman",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400713,
+    "name": "Item Killer",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400714,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400715,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400716,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400717,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400718,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400719,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400720,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400721,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400722,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400723,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400724,
+    "name": "Snow Blower",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9400739,
+    "name": "MV Minion",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9400740,
+    "name": "MV Minion",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9400741,
+    "name": "Skel Guard Dog",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400742,
+    "name": "Mummy Guard Dog",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400743,
+    "name": "Angry Guard Dog",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9400744,
+    "name": "Crimson Balrog Minion",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9400745,
+    "name": "Jr. Balrog Minion",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9400746,
+    "name": "Muscle Stone Minion",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9400747,
+    "name": "Bain Minion",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9400748,
+    "name": "MV",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9400749,
+    "name": "Red Eggy Popp",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9409000,
+    "name": "Tutorial Leatty",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9409001,
+    "name": "Tutorial Drumming Rabbit",
+    "level": 1,
+    "isBoss": false
+  },
+  {
+    "id": 9410000,
+    "name": "Stray Dog",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 9410001,
+    "name": "Stylish Stray Dog",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9410002,
+    "name": "Angry Stray Dog",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 9410003,
+    "name": "Clown Monkey",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9410004,
+    "name": "Biker Monkey",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 9410005,
+    "name": "Red Bubble Tea",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9410006,
+    "name": "Yellow Bubble Tea",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9410007,
+    "name": "Green Bubble Tea",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9410008,
+    "name": "Yeti UFO Catcher",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9410009,
+    "name": "Yeti Doll",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 9410010,
+    "name": "Jr. Pepe UFO Catcher",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9410011,
+    "name": "Jr. Pepe Doll",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 9410012,
+    "name": "UFO Catcher",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9410013,
+    "name": "Doll Vending Machine",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9410014,
+    "name": "Snack Bar",
+    "level": 85,
+    "isBoss": false
+  },
+  {
+    "id": 9410015,
+    "name": "Snack Bar",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 9410016,
+    "name": "Bubble Fish"
+  },
+  {
+    "id": 9410017,
+    "name": "Krappi"
+  },
+  {
+    "id": 9410018,
+    "name": "Poopa"
+  },
+  {
+    "id": 9410019,
+    "name": "Cico"
+  },
+  {
+    "id": 9410020,
+    "name": "Jr. Seal"
+  },
+  {
+    "id": 9420000,
+    "name": "Toad",
+    "level": 28,
+    "isBoss": false
+  },
+  {
+    "id": 9420001,
+    "name": "Frog",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9420002,
+    "name": "Python",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9420003,
+    "name": "Red Lizard",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9420004,
+    "name": "Yellow Lizard",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9420005,
+    "name": "White Rooster",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9420006,
+    "name": "Book Monster"
+  },
+  {
+    "id": 9420015,
+    "name": "NooNoo",
+    "level": 15,
+    "isBoss": true
+  },
+  {
+    "id": 9420500,
+    "name": "Stopnow",
+    "level": 28,
+    "isBoss": false
+  },
+  {
+    "id": 9420501,
+    "name": "Freezer",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9420502,
+    "name": "Biner",
+    "level": 18,
+    "isBoss": false
+  },
+  {
+    "id": 9420503,
+    "name": "Nospeed",
+    "level": 33,
+    "isBoss": false
+  },
+  {
+    "id": 9420504,
+    "name": "Tippo Red",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9420505,
+    "name": "Tippo Blue",
+    "level": 53,
+    "isBoss": false
+  },
+  {
+    "id": 9420506,
+    "name": "Batoo",
+    "level": 23,
+    "isBoss": false
+  },
+  {
+    "id": 9420507,
+    "name": "Trucker",
+    "level": 48,
+    "isBoss": false
+  },
+  {
+    "id": 9420508,
+    "name": "Octobunny",
+    "level": 43,
+    "isBoss": false
+  },
+  {
+    "id": 9420509,
+    "name": "Pac Pinky",
+    "level": 58,
+    "isBoss": false
+  },
+  {
+    "id": 9420510,
+    "name": "Slimy",
+    "level": 63,
+    "isBoss": false
+  },
+  {
+    "id": 9420511,
+    "name": "Selkie Jr.",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9420512,
+    "name": "Mr. Anchor",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 9420513,
+    "name": "Capt. Latanica",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9420527,
+    "name": "Chlorotrap",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9420528,
+    "name": "Emo Slime",
+    "mobType": "8",
+    "level": 47,
+    "isBoss": false
+  },
+  {
+    "id": 9420529,
+    "name": "Dark Fission",
+    "mobType": "5",
+    "level": 52,
+    "isBoss": false
+  },
+  {
+    "id": 9420530,
+    "name": "Oly Oly",
+    "mobType": "5",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 9420531,
+    "name": "Scaredy Scarlion",
+    "mobType": "1",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9420532,
+    "name": "Ratatula",
+    "mobType": "1",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9420533,
+    "name": "Rodeo",
+    "mobType": "0",
+    "level": 61,
+    "isBoss": false
+  },
+  {
+    "id": 9420534,
+    "name": "Charmer",
+    "mobType": "1",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9420535,
+    "name": "Jester Scarlion",
+    "mobType": "1",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 9420536,
+    "name": "Froscola",
+    "mobType": "0",
+    "level": 72,
+    "isBoss": false
+  },
+  {
+    "id": 9420537,
+    "name": "Yabber Doo",
+    "mobType": "5",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 9420538,
+    "name": "Booper Scarlion",
+    "mobType": "6",
+    "level": 82,
+    "isBoss": false
+  },
+  {
+    "id": 9420539,
+    "name": "Vikerola",
+    "mobType": "4",
+    "level": 87,
+    "isBoss": false
+  },
+  {
+    "id": 9420540,
+    "name": "Gallopera",
+    "mobType": "4",
+    "level": 94,
+    "isBoss": false
+  },
+  {
+    "id": 9420541,
+    "name": "Targa",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 9420542,
+    "name": "Targa",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9420543,
+    "name": "Angry Targa",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9420544,
+    "name": "Furious Targa",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 9420545,
+    "name": "Ratatula",
+    "mobType": "1",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9420546,
+    "name": "Scarlion Boss",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 9420547,
+    "name": "Scarlion Boss",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9420548,
+    "name": "Angry Scarlion Boss",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9420549,
+    "name": "Furious Scarlion Boss",
+    "level": 140,
+    "isBoss": true
+  },
+  {
+    "id": 9420550,
+    "name": "Scaredy Scarlion",
+    "mobType": "1",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9500000,
+    "name": "Making a wish to full moon",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9500001,
+    "name": "Making a wish to the full moon",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9500002,
+    "name": "Making a wish to the full moon",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9500003,
+    "name": "Making a wish to the full moon",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9500004,
+    "name": "Making a wish to the full moon",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9500005,
+    "name": "Making a wish to the full moon",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9500100,
+    "name": "Slime",
+    "level": 6,
+    "isBoss": false
+  },
+  {
+    "id": 9500101,
+    "name": "Pig",
+    "level": 7,
+    "isBoss": false
+  },
+  {
+    "id": 9500102,
+    "name": "Orange Mushroom",
+    "level": 8,
+    "isBoss": false
+  },
+  {
+    "id": 9500103,
+    "name": "Bubbling",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500104,
+    "name": "Octopus",
+    "level": 12,
+    "isBoss": false
+  },
+  {
+    "id": 9500105,
+    "name": "Green Mushroom",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500106,
+    "name": "Horny Mushroom",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 9500107,
+    "name": "Drumming Bunny",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9500108,
+    "name": "Ligator",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9500109,
+    "name": "Ratz",
+    "level": 32,
+    "isBoss": false
+  },
+  {
+    "id": 9500110,
+    "name": "Star Pixie",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9500111,
+    "name": "Jr. Wraith",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9500112,
+    "name": "Jr. Pepe",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9500113,
+    "name": "Panda Teddy",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 9500114,
+    "name": "King Blockpus",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9500115,
+    "name": "Lorang",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 9500116,
+    "name": "Zombie Lupin",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9500117,
+    "name": "Helly",
+    "level": 36,
+    "isBoss": false
+  },
+  {
+    "id": 9500118,
+    "name": "Tweeter",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9500119,
+    "name": "Toy Trojan",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9500120,
+    "name": "King Block Golem",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9500121,
+    "name": "Wraith",
+    "level": 48,
+    "isBoss": false
+  },
+  {
+    "id": 9500122,
+    "name": "Chief Gray",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 9500123,
+    "name": "Mixed Golem",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9500124,
+    "name": "Mushmom",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9500125,
+    "name": "Red Drake",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9500126,
+    "name": "Ice Drake",
+    "level": 64,
+    "isBoss": false
+  },
+  {
+    "id": 9500127,
+    "name": "Master Soul Teddy",
+    "level": 67,
+    "isBoss": false
+  },
+  {
+    "id": 9500128,
+    "name": "Dark Yeti",
+    "level": 68,
+    "isBoss": false
+  },
+  {
+    "id": 9500129,
+    "name": "Taurospear",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9500130,
+    "name": "Blue King Goblin",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500131,
+    "name": "Lucida",
+    "level": 73,
+    "isBoss": false
+  },
+  {
+    "id": 9500132,
+    "name": "Werewolf",
+    "level": 75,
+    "isBoss": false
+  },
+  {
+    "id": 9500133,
+    "name": "Yeti and Pepe",
+    "level": 78,
+    "isBoss": false
+  },
+  {
+    "id": 9500134,
+    "name": "Lycanthrope",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9500135,
+    "name": "Death Teddy",
+    "level": 85,
+    "isBoss": false
+  },
+  {
+    "id": 9500136,
+    "name": "Gigantic Viking",
+    "level": 98,
+    "isBoss": false
+  },
+  {
+    "id": 9500137,
+    "name": "G. Phantom Watch",
+    "level": 95,
+    "isBoss": false
+  },
+  {
+    "id": 9500138,
+    "name": "Bain",
+    "level": 90,
+    "isBoss": false
+  },
+  {
+    "id": 9500139,
+    "name": "Jr. Balrog",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9500140,
+    "name": "Crimson Balrog",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9500141,
+    "name": "Separated Yeti",
+    "level": 65,
+    "isBoss": false
+  },
+  {
+    "id": 9500142,
+    "name": "Separated Pepe",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9500143,
+    "name": "Coke Pig",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9500144,
+    "name": "Coke Snail",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9500145,
+    "name": "Coke Seal",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9500146,
+    "name": "Play Seal",
+    "level": 42,
+    "isBoss": false
+  },
+  {
+    "id": 9500147,
+    "name": "Yeti and Coketump",
+    "level": 70,
+    "isBoss": false
+  },
+  {
+    "id": 9500148,
+    "name": "Igloo Turtle",
+    "level": 45,
+    "isBoss": false
+  },
+  {
+    "id": 9500149,
+    "name": "Coke Golem",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9500150,
+    "name": "Ice Golem",
+    "level": 60,
+    "isBoss": false
+  },
+  {
+    "id": 9500151,
+    "name": "Coke Slime",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500152,
+    "name": "Coke Mushroom",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9500153,
+    "name": "Coketump",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9500154,
+    "name": "Coketump Lite",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9500155,
+    "name": "Three-Tailed Fox",
+    "level": 56,
+    "isBoss": false
+  },
+  {
+    "id": 9500156,
+    "name": "Wraith",
+    "level": 48,
+    "isBoss": false
+  },
+  {
+    "id": 9500157,
+    "name": "Jr. Wraith",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9500158,
+    "name": "Yellow King Goblin",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500159,
+    "name": "Blue King Goblin",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500160,
+    "name": "Green King Goblin",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500161,
+    "name": "Hankie",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9500162,
+    "name": "Harp",
+    "level": 80,
+    "isBoss": false
+  },
+  {
+    "id": 9500163,
+    "name": "Blood Harp",
+    "level": 83,
+    "isBoss": false
+  },
+  {
+    "id": 9500164,
+    "name": "Black Kentaurus",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 9500165,
+    "name": "Red Kentaurus",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 9500166,
+    "name": "Blue Kentaurus",
+    "level": 88,
+    "isBoss": false
+  },
+  {
+    "id": 9500167,
+    "name": "Golden Pig",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9500168,
+    "name": "King Slime",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9500169,
+    "name": "Jr. Balrog",
+    "level": 30,
+    "isBoss": true
+  },
+  {
+    "id": 9500170,
+    "name": "Papa Pixie",
+    "level": 45,
+    "isBoss": true
+  },
+  {
+    "id": 9500171,
+    "name": "Crimson Balrog",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9500172,
+    "name": "Alishar",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9500173,
+    "name": "Griffey",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9500174,
+    "name": "Manon",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9500175,
+    "name": "Angry Lord Pirate",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9500176,
+    "name": "Blue Mushmom",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9500177,
+    "name": "Giant Centipede",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9500178,
+    "name": "Snack Bar",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9500179,
+    "name": "Transformed Snack Bar",
+    "level": 40,
+    "isBoss": true
+  },
+  {
+    "id": 9500180,
+    "name": "Papulatus",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9500181,
+    "name": "Papulatus",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9500182,
+    "name": "Watermelon Guard Hogol ",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 9500183,
+    "name": "Watermelon Guard Hogol ",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 9500184,
+    "name": "Rideword P",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500185,
+    "name": "Rideword Y",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500186,
+    "name": "Rideword B",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500187,
+    "name": "Busted Doll",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9500188,
+    "name": "Destroyed Doll",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9500189,
+    "name": "Gift Box",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9500190,
+    "name": "Toy Clown",
+    "level": 1800,
+    "isBoss": false
+  },
+  {
+    "id": 9500191,
+    "name": "Green Phantom",
+    "level": 16,
+    "isBoss": false
+  },
+  {
+    "id": 9500192,
+    "name": "Pumpkin Knight",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9500193,
+    "name": "Fire Steed",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9500194,
+    "name": "Mirror Ghost",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9500195,
+    "name": "Jack-o-Lantern",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9500196,
+    "name": "Ghost",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500197,
+    "name": "Ghost",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9500198,
+    "name": "Gift Box",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9500199,
+    "name": "Toy Clown",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9500200,
+    "name": "Zoo Balrog",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9500201,
+    "name": "Zoo Yeti",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9500202,
+    "name": "Zoo White Fang",
+    "level": 58,
+    "isBoss": true
+  },
+  {
+    "id": 9500203,
+    "name": "Zoo Pig",
+    "level": 7,
+    "isBoss": true
+  },
+  {
+    "id": 9500204,
+    "name": "Zoo Ribbon Pig",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9500300,
+    "name": "Busted Doll",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9500301,
+    "name": "Destroyed Doll",
+    "level": 100,
+    "isBoss": false
+  },
+  {
+    "id": 9500302,
+    "name": "Jack-o-Lantern at Pumpkin Farm",
+    "level": 5,
+    "isBoss": false
+  },
+  {
+    "id": 9500303,
+    "name": "Mirror Ghost 2",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9500304,
+    "name": "Mirror Ghost 3",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9500305,
+    "name": "Jack-o-Lantern",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9500306,
+    "name": "Mano",
+    "mobType": "0",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9500307,
+    "name": "Stumpy",
+    "mobType": "4",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 9500308,
+    "name": "Faust",
+    "mobType": "7",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9500309,
+    "name": "King Clang",
+    "mobType": "3",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 9500310,
+    "name": "Timer",
+    "mobType": "8",
+    "level": 59,
+    "isBoss": true
+  },
+  {
+    "id": 9500311,
+    "name": "Dyle",
+    "mobType": "1",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9500312,
+    "name": "Nine-Tailed Fox",
+    "mobType": "0",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500313,
+    "name": "Tae Roon",
+    "mobType": "0",
+    "level": 71,
+    "isBoss": true
+  },
+  {
+    "id": 9500314,
+    "name": "King Sage Cat",
+    "mobType": "0",
+    "level": 77,
+    "isBoss": true
+  },
+  {
+    "id": 9500315,
+    "name": "Eliza",
+    "mobType": "0",
+    "level": 83,
+    "isBoss": true
+  },
+  {
+    "id": 9500316,
+    "name": "Snow Yeti",
+    "mobType": "0",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9500317,
+    "name": "Kid Snowman",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9500318,
+    "name": "Angry Snowman",
+    "level": 40,
+    "isBoss": true
+  },
+  {
+    "id": 9500319,
+    "name": "Giant Snowman",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500320,
+    "name": "Lost Rudolph",
+    "mobType": "0",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9500321,
+    "name": "Snowman",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9500322,
+    "name": "Kid Snowman",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9500323,
+    "name": "Kitty from Cheese Storage",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500324,
+    "name": "Kitty from Cheese Storage",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500325,
+    "name": "King Slime",
+    "level": 23,
+    "isBoss": true
+  },
+  {
+    "id": 9500326,
+    "name": "Mushmom",
+    "level": 45,
+    "isBoss": true
+  },
+  {
+    "id": 9500327,
+    "name": "Jr. Balrog",
+    "level": 30,
+    "isBoss": true
+  },
+  {
+    "id": 9500328,
+    "name": "Crimson Balrog",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 9500329,
+    "name": "Papa Pixie",
+    "level": 40,
+    "isBoss": true
+  },
+  {
+    "id": 9500330,
+    "name": "Alishar",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9500331,
+    "name": "Papulatus",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 9500332,
+    "name": "Pianus",
+    "level": 45,
+    "isBoss": true
+  },
+  {
+    "id": 9500333,
+    "name": "Leviathan",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9500334,
+    "name": "Lord Pirate",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 9500335,
+    "name": "Frankenroid",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9500336,
+    "name": "P Junior",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500337,
+    "name": "Mano",
+    "mobType": "0",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9500338,
+    "name": "Stumpy",
+    "mobType": "4",
+    "level": 35,
+    "isBoss": true
+  },
+  {
+    "id": 9500339,
+    "name": "Deo",
+    "mobType": "4",
+    "level": 38,
+    "isBoss": true
+  },
+  {
+    "id": 9500340,
+    "name": "King Slime",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9500341,
+    "name": "Faust",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9500342,
+    "name": "King Clang",
+    "level": 55,
+    "isBoss": true
+  },
+  {
+    "id": 9500343,
+    "name": "Alishar",
+    "level": 56,
+    "isBoss": true
+  },
+  {
+    "id": 9500344,
+    "name": "Timer",
+    "mobType": "8",
+    "level": 59,
+    "isBoss": true
+  },
+  {
+    "id": 9500345,
+    "name": "Mushmom",
+    "mobType": "4",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9500346,
+    "name": "Dyle",
+    "mobType": "1",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9500347,
+    "name": "Zeno",
+    "mobType": "1",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9500348,
+    "name": "Nine-Tailed Fox",
+    "mobType": "0",
+    "level": 70,
+    "isBoss": true
+  },
+  {
+    "id": 9500349,
+    "name": "Lord Pirate",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9500350,
+    "name": "Tae Roon",
+    "mobType": "0",
+    "level": 71,
+    "isBoss": true
+  },
+  {
+    "id": 9500351,
+    "name": "Papa Pixie",
+    "level": 65,
+    "isBoss": true
+  },
+  {
+    "id": 9500352,
+    "name": "King Sage Cat",
+    "level": 77,
+    "isBoss": true
+  },
+  {
+    "id": 9500353,
+    "name": "Jr. Balrog",
+    "mobType": "6",
+    "level": 80,
+    "isBoss": true
+  },
+  {
+    "id": 9500354,
+    "name": "Frankenroid",
+    "level": 81,
+    "isBoss": true
+  },
+  {
+    "id": 9500355,
+    "name": "Eliza",
+    "mobType": "0",
+    "level": 83,
+    "isBoss": true
+  },
+  {
+    "id": 9500356,
+    "name": "Chimera",
+    "mobType": "8",
+    "level": 85,
+    "isBoss": true
+  },
+  {
+    "id": 9500357,
+    "name": "Snow Yeti",
+    "mobType": "0",
+    "level": 90,
+    "isBoss": true
+  },
+  {
+    "id": 9500358,
+    "name": "Crimson Balrog",
+    "level": 100,
+    "isBoss": true
+  },
+  {
+    "id": 9500359,
+    "name": "Manon",
+    "level": 105,
+    "isBoss": true
+  },
+  {
+    "id": 9500360,
+    "name": "Griffey",
+    "level": 105,
+    "isBoss": true
+  },
+  {
+    "id": 9500361,
+    "name": "Leviathan",
+    "level": 120,
+    "isBoss": true
+  },
+  {
+    "id": 9500362,
+    "name": "Papulatus",
+    "mobType": "8",
+    "level": 125,
+    "isBoss": true
+  },
+  {
+    "id": 9500363,
+    "name": "Pianus",
+    "level": 110,
+    "isBoss": true
+  },
+  {
+    "id": 9500364,
+    "name": "Mini Dungeon Transparent Monster",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9500365,
+    "name": "Mini Dungeon Agent Box",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9500366,
+    "name": "Barnard Gray",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500367,
+    "name": "Zeta Gray",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500368,
+    "name": "Ultra Gray",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500369,
+    "name": "Chief Gray",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500370,
+    "name": "Mecateon",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500371,
+    "name": "Mateon",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500372,
+    "name": "Plateon",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9500373,
+    "name": "Machine MT-09",
+    "level": 20,
+    "isBoss": true
+  },
+  {
+    "id": 9500400,
+    "name": "Gourd",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9501000,
+    "name": "Sealed",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501001,
+    "name": "Darkness",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501002,
+    "name": "Weakness",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501003,
+    "name": "Knocked Out",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501004,
+    "name": "Cursed",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501005,
+    "name": "Poisoned",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501006,
+    "name": "Slow",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501007,
+    "name": "Disable Buff",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501008,
+    "name": "Seduce",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501009,
+    "name": "Immune to Weapon",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501010,
+    "name": "Immune to Magic",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501011,
+    "name": "Cancel Element",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501012,
+    "name": "Reduce Element",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501013,
+    "name": "Expand Element",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501014,
+    "name": "Undead",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501015,
+    "name": "Boss",
+    "level": 10,
+    "isBoss": true
+  },
+  {
+    "id": 9501016,
+    "name": "Monster Book Test",
+    "level": 0,
+    "isBoss": false
+  },
+  {
+    "id": 9501017,
+    "name": "Skull",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9501018,
+    "name": "Stat Change Test",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9600001,
+    "name": "Rooster",
+    "level": 20,
+    "isBoss": false
+  },
+  {
+    "id": 9600002,
+    "name": "Duck",
+    "level": 22,
+    "isBoss": false
+  },
+  {
+    "id": 9600003,
+    "name": "Sheep",
+    "level": 25,
+    "isBoss": false
+  },
+  {
+    "id": 9600004,
+    "name": "Goat",
+    "level": 30,
+    "isBoss": false
+  },
+  {
+    "id": 9600005,
+    "name": "Black Goat",
+    "level": 35,
+    "isBoss": false
+  },
+  {
+    "id": 9600006,
+    "name": "Cow",
+    "level": 33,
+    "isBoss": false
+  },
+  {
+    "id": 9600007,
+    "name": "Plow Ox",
+    "level": 38,
+    "isBoss": false
+  },
+  {
+    "id": 9600008,
+    "name": "Black Sheep",
+    "level": 37,
+    "isBoss": false
+  },
+  {
+    "id": 9600009,
+    "name": "Giant Centipede",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9600010,
+    "name": "Giant Centipede",
+    "level": 50,
+    "isBoss": true
+  },
+  {
+    "id": 9600065,
+    "name": "Holiday Super Sock",
+    "mobType": "0",
+    "level": 50,
+    "isBoss": false
+  },
+  {
+    "id": 9600066,
+    "name": "New Year\u0027s Party Pouch",
+    "level": 10,
+    "isBoss": false
+  },
+  {
+    "id": 9700000,
+    "name": "Subway Slime",
+    "mobType": "5",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9700001,
+    "name": "Subway Orange Mushroom",
+    "mobType": "4",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9700002,
+    "name": "Subway Ribbon Pig",
+    "mobType": "0",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9700003,
+    "name": "Subway Horny Mushroom",
+    "mobType": "4",
+    "level": 24,
+    "isBoss": false
+  },
+  {
+    "id": 9700004,
+    "name": "Pyramid Mummydog",
+    "mobType": "7",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9700005,
+    "name": "Pyramid Skeleton",
+    "mobType": "7",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9700006,
+    "name": "Mummy",
+    "mobType": "7",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9700007,
+    "name": "Pharaoh Snake",
+    "mobType": "1",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9700008,
+    "name": "Anubis",
+    "mobType": "7",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9700009,
+    "name": "Pyramid Mummydog",
+    "mobType": "7",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 9700010,
+    "name": "Pyramid Skeleton",
+    "mobType": "7",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 9700011,
+    "name": "Mummy",
+    "mobType": "7",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 9700012,
+    "name": "Pharaoh Snake",
+    "mobType": "1",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 9700013,
+    "name": "Anubis",
+    "mobType": "7",
+    "level": 44,
+    "isBoss": false
+  },
+  {
+    "id": 9700014,
+    "name": "Pyramid Mummydog",
+    "mobType": "7",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 9700015,
+    "name": "Pyramid Skeleton",
+    "mobType": "7",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 9700016,
+    "name": "Mummy",
+    "mobType": "7",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 9700017,
+    "name": "Pharaoh Snake",
+    "mobType": "1",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 9700018,
+    "name": "Anubis",
+    "mobType": "7",
+    "level": 49,
+    "isBoss": false
+  },
+  {
+    "id": 9700019,
+    "name": "Pharaoh Jr. Yeti",
+    "mobType": "7",
+    "level": 39,
+    "isBoss": false
+  },
+  {
+    "id": 9700020,
+    "name": "Metro Bubbling",
+    "mobType": "5",
+    "level": 15,
+    "isBoss": false
+  },
+  {
+    "id": 9700021,
+    "name": "Pharaoh Yeti",
+    "level": 39,
+    "isBoss": true
+  },
+  {
+    "id": 9700022,
+    "name": "Transparent Pharaoh Yeti",
+    "level": 40,
+    "isBoss": true
+  },
+  {
+    "id": 9700023,
+    "name": "Transparent Pharaoh Yeti",
+    "level": 40,
+    "isBoss": true
+  },
+  {
+    "id": 9700024,
+    "name": "Pyramid Mummydog",
+    "mobType": "7",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9700025,
+    "name": "Pyramid Skeleton",
+    "mobType": "7",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9700026,
+    "name": "Mummy",
+    "mobType": "7",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9700027,
+    "name": "Pharaoh Snake",
+    "mobType": "1",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9700028,
+    "name": "Anubis",
+    "mobType": "7",
+    "level": 59,
+    "isBoss": false
+  },
+  {
+    "id": 9700029,
+    "name": "Pharaoh Jr. Yeti",
+    "mobType": "7",
+    "level": 40,
+    "isBoss": false
+  },
+  {
+    "id": 9700030,
+    "name": "\uD574\uAD70 \uC774\uB4F1\uBCD1 \uC720\uB839",
+    "mobType": "7",
+    "level": 60,
+    "isBoss": true
+  },
+  {
+    "id": 9700031,
+    "name": "\uD574\uAD70 \uC77C\uB4F1\uBCD1 \uC720\uB839",
+    "mobType": "7",
+    "level": 61,
+    "isBoss": true
+  },
+  {
+    "id": 9700032,
+    "name": "\uD574\uAD70 \uC0C1\uBCD1 \uC720\uB839",
+    "mobType": "7",
+    "level": 61,
+    "isBoss": true
+  },
+  {
+    "id": 9700033,
+    "name": "\uD574\uAD70 \uBCD1\uC7A5 \uC720\uB839",
+    "mobType": "7",
+    "level": 61,
+    "isBoss": true
+  },
+  {
+    "id": 9700034,
+    "name": "\uD574\uAD70 \uD558\uC0AC \uC720\uB839",
+    "mobType": "7",
+    "level": 61,
+    "isBoss": true
+  },
+  {
+    "id": 9700035,
+    "name": "\uC77C\uB4F1 \uD56D\uD574\uC0AC",
+    "mobType": "7",
+    "level": 62,
+    "isBoss": true
+  },
+  {
+    "id": 9700036,
+    "name": "\uB098\uBB34 \uC0C1\uC790",
+    "mobType": "0",
+    "level": 1,
+    "isBoss": true
+  },
+  {
+    "id": 9700037,
+    "name": "\uC720\uB839\uC120 \uD568\uC7A5",
+    "mobType": "7",
+    "level": 62,
+    "isBoss": true
+  },
+  {
+    "id": 9700038,
+    "name": "\uC720\uB839\uC120 \uD568\uC7A5\uC758 \uC601\uD63C",
+    "level": 40,
+    "isBoss": true
+  },
+  {
+    "id": 9999998,
+    "name": "Star Monster"
+  },
+  {
+    "id": 9999999,
+    "name": "???",
+    "level": 0,
+    "isBoss": false
+  }
+]

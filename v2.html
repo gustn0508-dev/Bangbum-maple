@@ -2486,6 +2486,7 @@
 
   function slotKeyForItem(id) {
     const base = ITEM_DB[id] || {};
+    if (base.bossSlot) return base.bossSlot;   // 보스 장비는 자기 자리(투구·목걸이·망토·벨트)로
     if (base.kind === 'weapon') return 'weapon';
     if (base.kind === 'sub') return 'sub';
     if (id === 'alchemy' || id === 'star2' || id === 'moon3') {

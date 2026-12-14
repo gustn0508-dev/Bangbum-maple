@@ -1891,7 +1891,8 @@
     const id = eqItemId(slotKey);
     const base = ITEM_DB[id] || ITEM_DB[DEFAULT_EQUIP[slotKey]] || ITEM_DB.none;
     return { id, name: base.name, grade: base.grade, kind: base.kind, slots: base.slots,
-             img: base.img, allStat: base.allStat, def: base.def, hp: base.hp,
+             img: base.img, icon: base.icon || base.img, atk: base.atk,
+             allStat: base.allStat, def: base.def, hp: base.hp,
              main: base.main, sub: base.sub, slot: base.slot, reqLv: base.reqLv };
   }
   function itemUp(id) { return (state.itemUp || {})[id] || 0; }
@@ -2368,9 +2369,9 @@
 
   function itemIconHtml(it, size) {
     const px = size || 34;
-    if (it && it.icon) {
+    if (it && (it.icon || it.img)) {
       return '<div style="width:' + px + 'px;height:' + px + 'px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;">' +
-        '<img src="' + it.icon + '" alt="" style="max-width:' + px + 'px;max-height:' + px + 'px;image-rendering:pixelated;"></div>';
+        '<img src="' + (it.icon || it.img) + '" alt="" style="max-width:' + px + 'px;max-height:' + px + 'px;image-rendering:pixelated;"></div>';
     }
     return '<div style="width:' + px + 'px;text-align:center;font-size:22px;flex:0 0 auto;">' + (WEAPON_EMOJI[jobWeaponKey()] || '⚔️') + '</div>';
   }
@@ -2818,7 +2819,7 @@
     const col = GRADE_COLOR[st.grade];
     const hasMedal = (s.key === 'medal' && state.medalPeak);
     return '<div class="eq-cell eq-slot unlocked" style="border-color:' + col + '55;box-shadow:inset 0 0 12px ' + col + '33;" onclick="showEquipDetail(\'' + s.key + '\')">' +
-      '<div class="eq-ico">' + (hasMedal ? '🏅' : ((function(){const eqId=(state.equip||{})[s.key]; const it=eqId?ITEM_DB[eqId]:null; return (it&&it.icon)? '<img src="'+it.icon+'" alt="" style="max-width:30px;max-height:30px;image-rendering:pixelated;">' : s.icon;})())) + '</div>' +
+      '<div class="eq-ico">' + (hasMedal ? '🏅' : ((function(){const eqId=(state.equip||{})[s.key]; const it=eqId?ITEM_DB[eqId]:null; const ic=it?(it.icon||it.img):null; return ic? '<img src="'+ic+'" alt="" style="max-width:30px;max-height:30px;image-rendering:pixelated;">' : s.icon;})())) + '</div>' +
       '<div class="eq-name">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
       '<div class="eq-cond" style="color:' + col + ';">+' + st.up + ' · 업횟 ' + st.left + '</div>' +
     '</div>';

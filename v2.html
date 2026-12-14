@@ -4689,38 +4689,52 @@
         renderAccShop();
         return;
       } else if (m === 'rank') {
-        titleEl.textContent = '🏆 내 랭킹정보 (길드 실시간)';
-        bodyEl.innerHTML = '불러오는 중...';
-        if (!sb) {
-          bodyEl.innerHTML = '서버에 연결하지 못했어요. 새로고침 해주세요.';
-          document.getElementById('menuModal').classList.add('open');
-          return;
-        }
+        titleEl.textContent = '🏆 랭킹';
         document.getElementById('menuModal').classList.add('open');
-        // 내 스공 최대값을 랭킹에 올린다 (랭킹은 최대값 기준)
-        try {
-          const myNick = state.nick || '야동';
-          const mySg = calcStats().sgMax;
-          const jb2 = curJob();
-          await sb.from('maple_ranks').upsert(
-            { nick: myNick, weapon: jb2.name, atk: mySg, updated_at: new Date().toISOString() },
-            { onConflict: 'nick' }
-          );
-        } catch (e) { /* 저장 실패해도 목록은 보여준다 */ }
-        const { data, error } = await sb.from('maple_ranks').select('nick,weapon,atk,updated_at').order('atk', { ascending: false }).limit(8);
-        if (error) { bodyEl.innerHTML = '랭킹을 불러오지 못했어요.'; return; }
-        const mySgNow = calcStats();
-        bodyEl.innerHTML =
-          '<div style="padding:10px 12px;margin-bottom:8px;border-radius:12px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);font-size:12.5px;">' +
-            '내 스공 <b style="color:#fde68a;">' + mySgNow.sgMax.toLocaleString() + '</b> ~ ' + mySgNow.sgMin.toLocaleString() +
-            '<span style="color:#94a3b8;"> · 랭킹은 최대값 기준</span>' +
-          '</div>' +
-          ((data || []).map((r, i) =>
-            '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);">' +
-              '<span>' + (i + 1) + '. <b>' + esc(r.nick) + '</b> (' + esc(r.weapon || '-') + ')</span>' +
-              '<span style="color:#fde68a;font-weight:800;">스공 ' + esc(r.atk) + '</span>' +
-            '</div>'
-          ).join('') || '랭킹 데이터가 없습니다.');
+        window.renderRankTab = async function (tab) {
+          const body = document.getElementById('menuModalBody');
+          const bar =
+            '<div style="display:flex;gap:8px;margin-bottom:12px;">' +
+              '<button type="button" onclick="renderRankTab(\'sg\')" style="flex:1;padding:10px;border-radius:11px;border:1px solid ' + (tab === 'sg' ? '#fbbf24' : 'rgba(148,163,184,0.3)') + ';background:' + (tab === 'sg' ? 'rgba(251,191,36,0.15)' : 'transparent') + ';color:' + (tab === 'sg' ? '#fde68a' : '#94a3b8') + ';font-weight:900;font-size:12.5px;cursor:pointer;">⚔️ 스공 랭킹</button>' +
+              '<button type="button" onclick="renderRankTab(\'dojo\')" style="flex:1;padding:10px;border-radius:11px;border:1px solid ' + (tab === 'dojo' ? '#fbbf24' : 'rgba(148,163,184,0.3)') + ';background:' + (tab === 'dojo' ? 'rgba(251,191,36,0.15)' : 'transparent') + ';color:' + (tab === 'dojo' ? '#fde68a' : '#94a3b8') + ';font-weight:900;font-size:12.5px;cursor:pointer;">🥋 무릉 랭킹</button>' +
+            '</div>';
+          if (!sb) { body.innerHTML = bar + '서버에 연결하지 못했어요. 새로고침 해주세요.'; return; }
+
+          if (tab === 'dojo') {
+            const { data, error } = await sb.from('maple_dojo').select('nick,floor,job').order('floor', { ascending: false }).limit(20);
+            body.innerHTML = bar + (error
+              ? '<div style="font-size:12px;color:#f87171;">무릉 랭킹을 불러오지 못했어요 — SQL 실행이 필요해요.</div>'
+              : ((data || []).length
+                ? (data || []).map((r, i) =>
+                    '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px;">' +
+                      '<span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + esc(r.job || '') + '</span></span>' +
+                      '<span style="color:#fde68a;font-weight:900;">' + r.floor + '층</span></div>').join('')
+                : '<div style="font-size:12px;color:#94a3b8;">아직 기록이 없어요.</div>'));
+            return;
+          }
+
+          try {
+            const myNick = state.nick || '야동';
+            const mySg = calcStats().sgMax;
+            const jb2 = curJob();
+            await sb.from('maple_ranks').upsert(
+              { nick: myNick, weapon: jb2.name, atk: mySg, updated_at: new Date().toISOString() },
+              { onConflict: 'nick' }
+            );
+          } catch (e) { /* 저장 실패해도 목록은 보여준다 */ }
+          const { data, error } = await sb.from('maple_ranks').select('nick,weapon,atk,updated_at').order('atk', { ascending: false }).limit(10);
+          if (error) { body.innerHTML = bar + '랭킹을 불러오지 못했어요.'; return; }
+          const mySgNow = calcStats();
+          body.innerHTML = bar +
+            '<div style="padding:10px 12px;margin-bottom:8px;border-radius:12px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);font-size:12.5px;">' +
+              '내 스공 <b style="color:#fde68a;">' + mySgNow.sgMax.toLocaleString() + '</b> ~ ' + mySgNow.sgMin.toLocaleString() +
+              '<span style="color:#94a3b8;"> · 최대값 기준</span></div>' +
+            ((data || []).map((r, i) =>
+              '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px;">' +
+                '<span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + esc(r.weapon || '-') + '</span></span>' +
+                '<span style="color:#fde68a;font-weight:800;">' + esc(r.atk) + '</span></div>').join('') || '랭킹 데이터가 없습니다.');
+        };
+        renderRankTab('sg');
         return;
       } else {
         const map = {

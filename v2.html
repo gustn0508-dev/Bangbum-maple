@@ -1921,6 +1921,7 @@
     if (!inRange.length) { showToast('사거리 안에 몬스터가 없어요.'); return; }
 
     aoeReadyAt = now + spec.cd;
+    playSfx('skill');
     const heroEl = document.getElementById('heroField');
     heroEl.classList.add('aoe-cast');
     setTimeout(() => heroEl.classList.remove('aoe-cast'), 260);
@@ -2027,6 +2028,7 @@
   function killMob(mob) {
     mob.hp = 0;
     mob.el.classList.add('dead');
+    playSfx('kill');
     setTimeout(() => { if (mob.el.parentNode) mob.el.remove(); }, 260);
     if (targetId === mob.id) targetId = null;
 
@@ -2039,9 +2041,10 @@
     const EXP_SCALE = 2.25;   // 전 구간 경험치 배율 — 스테이지 10 도달 시 Lv.120 목표
     const expGain = Math.round((state.wave === 10 ? mobExp() * 30 : mobExp()) * expMul * EXP_SCALE);
     state.exp = (state.exp || 0) + expGain;
+    let leveled = false;
     while (state.exp >= expNeed(state.lv) && state.lv < LV_CAP) {
       state.exp -= expNeed(state.lv);
-      state.lv += 1;
+      state.lv += 1; leveled = true;
       state.ap = (state.ap || 0) + 5;
       showToast('🎉 Lv.' + state.lv + ' 달성! 포인트 +5');
     }
@@ -2610,8 +2613,67 @@
     return !!(state.unlockedItems && state.unlockedItems[id]);
   }
 
+  // 🔊 Web Audio 사운드 엔진 (강화 성공/실패/파괴 · 몬스터 처치 · 광역기 스킬 · 레벨업)
+  let _sfxCtx = null, _lastKillSfx = 0;
+  function playSfx(kind) {
+    try {
+      if (state && state.soundOn === false) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!_sfxCtx) _sfxCtx = new AC();
+      if (_sfxCtx.state === 'suspended') _sfxCtx.resume();
+      const ctx = _sfxCtx, t = ctx.currentTime;
+      const tone = (freq, dur, type, vol, delay, endFreq) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = type || 'triangle';
+        osc.frequency.setValueAtTime(freq, t + (delay || 0));
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + (delay || 0) + dur);
+        g.gain.setValueAtTime(0.0001, t + (delay || 0));
+        g.gain.linearRampToValueAtTime(vol || 0.14, t + (delay || 0) + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (delay || 0) + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t + (delay || 0));
+        osc.stop(t + (delay || 0) + dur + 0.02);
+      };
+      if (kind === 'success') {
+        tone(523.25, 0.12, 'triangle', 0.16, 0);
+        tone(659.25, 0.12, 'triangle', 0.16, 0.07);
+        tone(783.99, 0.14, 'triangle', 0.18, 0.14);
+        tone(1046.5, 0.28, 'sine', 0.20, 0.21);
+      } else if (kind === 'fail') {
+        tone(329.63, 0.16, 'triangle', 0.14, 0, 261.63);
+        tone(246.94, 0.26, 'sawtooth', 0.09, 0.13, 174.61);
+      } else if (kind === 'boom') {
+        // 백줌 장비 파괴: 유리/금속 파열 노이즈 + 저음 폭발
+        const bufLen = Math.floor(ctx.sampleRate * 0.45);
+        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.13));
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const ng = ctx.createGain(); ng.gain.setValueAtTime(0.24, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+        src.connect(ng); ng.connect(ctx.destination); src.start(t);
+        tone(120, 0.42, 'sawtooth', 0.22, 0, 38);
+      } else if (kind === 'kill') {
+        const nowMs = Date.now();
+        if (nowMs - _lastKillSfx < 110) return;
+        _lastKillSfx = nowMs;
+        tone(660, 0.06, 'sine', 0.07, 0, 990);
+        tone(1174, 0.07, 'triangle', 0.06, 0.045, 1480);
+      } else if (kind === 'skill') {
+        tone(220, 0.18, 'sawtooth', 0.12, 0, 680);
+        tone(520, 0.24, 'triangle', 0.14, 0.1, 130);
+      } else if (kind === 'levelup') {
+        tone(523.25, 0.11, 'triangle', 0.15, 0);
+        tone(659.25, 0.11, 'triangle', 0.15, 0.09);
+        tone(783.99, 0.12, 'triangle', 0.16, 0.18);
+        tone(1046.5, 0.32, 'sine', 0.19, 0.27);
+      }
+    } catch (_) {}
+  }
+
   // 강화 연출: 성공 / 실패 / 장비 파괴
   function playUpgradeFx(kind, label) {
+    playSfx(kind);
     const layer = document.createElement('div');
     layer.className = 'fx-layer';
     const word = document.createElement('div');
@@ -5491,8 +5553,14 @@
     };
   }
   const sOnBtn = document.getElementById('sOnBtn'), sOffBtn = document.getElementById('sOffBtn');
-  sOnBtn.onclick = () => { state.soundOn = true; sOnBtn.classList.add('active'); sOffBtn.classList.remove('active'); saveState(); };
-  sOffBtn.onclick = () => { state.soundOn = false; sOffBtn.classList.add('active'); sOnBtn.classList.remove('active'); saveState(); };
+  function applySoundBtns() {
+    const on = state.soundOn !== false;
+    sOnBtn.classList.toggle('active', on);
+    sOffBtn.classList.toggle('active', !on);
+  }
+  applySoundBtns();
+  sOnBtn.onclick = () => { state.soundOn = true; applySoundBtns(); playSfx('success'); saveState(); };
+  sOffBtn.onclick = () => { state.soundOn = false; applySoundBtns(); saveState(); };
 
   const vPcBtn = document.getElementById('vPcBtn'), vPhoneBtn = document.getElementById('vPhoneBtn');
   function applyViewBtns() {

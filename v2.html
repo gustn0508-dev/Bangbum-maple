@@ -1131,7 +1131,7 @@
       '<div class="eq-ico">' + (open ? s.icon : '🔒') + '</div>' +
       '<div class="eq-name">' + s.name + '</div>' +
       (open ? '<div class="eq-cond" style="color:#94a3b8;">비어 있음</div>'
-            : '<div class="eq-cond">Stage ' + s.unlock + ' 클리어</div>') +
+            : '<div class="eq-cond">' + (s.unlock >= 99 ? '해금되지 않음' : 'Stage ' + s.unlock + ' 클리어') + '</div>') +
     '</div>';
   }
 

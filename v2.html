@@ -3397,6 +3397,7 @@
     return { nick, pin };
   }
   const CLOUD_MSG = {
+    conflict: '다른 기기의 저장본이 더 최신이에요.',
     wrong_pin: 'PIN이 맞지 않아요.',
     locked: '여러 번 틀려서 잠겼어요. 10분 뒤에 다시 해주세요.',
     not_found: '저장된 데이터가 없어요.',
@@ -3462,6 +3463,11 @@
       const rev = Math.max(serverRev, state.cloudRev || 0) + 1;
       const snap = snapshot();
       const res = await rpc('v2_save', { p_nick: acc.nick, p_pin: acc.pin, p_data: Object.assign(JSON.parse(snap), { cloudRev: rev }) });
+      if (res.status === 'conflict') {          // 다른 기기가 먼저 저장함
+        setAuto(null);
+        showToast('⚠️ 다른 기기가 먼저 저장했어요. 자동저장을 껐어요 — "불러오기"로 최신 저장본을 받아 주세요.');
+        return false;
+      }
       if (res.status !== 'ok') { showToast(CLOUD_MSG[res.status] || '저장하지 못했어요.'); return false; }
       state.cloudRev = rev;
       saveState();

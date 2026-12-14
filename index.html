@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140930';
+  var APP_VER = '202612140940';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -5496,6 +5496,47 @@
     const curP = avatarPresets[activePresetIdx] || avatarPresets[0];
     const pName = (curP && curP.name) ? curP.name : ('프리셋 ' + (activePresetIdx + 1));
     const ultLv = getPresetUltLevel(activePresetIdx);
+    const curAvCmp = (curP && curP.avatar) ? curP.avatar : savedAvatar;
+    const cmpJobIdx = ((curAvCmp && curAvCmp.job) || 0) % 5;
+    const cmpWKey = (curP && curP.gear && curP.gear.weapon && curP.gear.weapon.eqKey) || '';
+    const cmpJobNames = ['⚔️ 전사', '🪄 마법사', '🏹 궁수', '🥷 도적', (cmpWKey.endsWith('_gun') ? '🏴‍☠️ 해적(총)' : '🏴‍☠️ 해적(너클)')];
+    let s1Txt = '', s2Txt = '';
+    if (cmpJobIdx === 0) {
+      s1Txt = '윈드부스터 5초<br>(공속 +500%)';
+      s2Txt = '윈드부스터 <span style="color:#4ade80;font-weight:900;">5초 → 10초</span><br><span style="color:#fde68a;font-weight:900;">+ 스탠스(상태이상 회피)</span><br><span style="color:#38bdf8;font-weight:900;">+ 3타당 200% 추가타</span>';
+    } else if (cmpJobIdx === 1) {
+      s1Txt = '매직부스터 5초<br>(데미지 ×2.5)';
+      s2Txt = '매직부스터 유지<br><span style="color:#38bdf8;font-weight:900;">+ ❄️ 블리자드 해금</span><br><span style="color:#fde68a;">(DPS 500% 일격 · 쿨 15초)</span>';
+    } else if (cmpJobIdx === 2) {
+      s1Txt = '하이퍼 샵 8초<br>(쿨 15초 · 크뎀+200%)';
+      s2Txt = '하이퍼 샵 <span style="color:#4ade80;font-weight:900;">쿨 12초 · 크뎀 +300%</span><br><span style="color:#c4b5fd;font-weight:900;">+ 🥷 쉐도우 파트너 추가</span>';
+    } else if (cmpJobIdx === 3) {
+      s1Txt = '쉐파(5초 뎀+50%·방무25%)<br>쿼드라 확률 30%';
+      s2Txt = '<span style="color:#e9d5ff;font-weight:900;">💎 크리스탈 일비</span> 해금<br><span style="color:#4ade80;font-weight:900;">상시 방무 +25% · 뎀 +20%</span><br><span style="color:#fde68a;font-weight:900;">쿼드라 30% → 50%</span>';
+    } else if (cmpWKey.endsWith('_gun')) {
+      s1Txt = '배틀쉽 강화 5초<br>(데미지 ×4.0)';
+      s2Txt = '배틀쉽 유지<br><span style="color:#fb923c;font-weight:900;">+ 💣 융단폭격 해금</span><br><span style="color:#fde68a;">(3초 20발×150% · 쿨 20초)</span>';
+    } else {
+      s1Txt = '쓸만한 분노 5초<br>(공/마 +50)';
+      s2Txt = '쓸만한 분노 <span style="color:#4ade80;font-weight:900;">5초 → 10초</span><br><span style="color:#38bdf8;font-weight:900;">+ 🐋 노틸러스 해금</span><br><span style="color:#fde68a;">(10타×200% · 쿨 20초)</span>';
+    }
+    const compareHtml =
+      '<div style="margin-top:10px;background:rgba(12,8,18,0.75);border:1px solid rgba(192,132,252,0.4);border-radius:10px;padding:10px;">' +
+        '<div style="font-size:12px;font-weight:900;color:#e9d5ff;margin-bottom:7px;">📊 내 직업 (' + cmpJobNames[cmpJobIdx] + ') 1차 vs 2차 궁모 비교</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:11.5px;line-height:1.5;">' +
+          '<div style="background:rgba(255,255,255,0.04);border:1px solid ' + (ultLv === 1 ? '#a855f7' : 'rgba(255,255,255,0.12)') + ';border-radius:9px;padding:8px;">' +
+            '<div style="font-weight:900;color:#c4b5fd;margin-bottom:4px;">🌟 1차 (🪙100)</div>' +
+            '<div style="color:#d6c7b4;">최종뎀 <b>+50%</b><br>크리 <b>+10%</b> · 올스탯 <b>+15</b></div>' +
+            '<div style="color:#93c5fd;margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.12);">' + s1Txt + '</div>' +
+          '</div>' +
+          '<div style="background:linear-gradient(180deg,rgba(251,191,36,0.10),rgba(15,10,7,0.6));border:1.5px solid ' + (ultLv >= 2 ? '#fbbf24' : 'rgba(251,191,36,0.42)') + ';border-radius:9px;padding:8px;">' +
+            '<div style="font-weight:900;color:#fde68a;margin-bottom:4px;">👑 2차 (🪙150)</div>' +
+            '<div style="color:#f5efe6;">최종뎀 <span style="color:#4ade80;font-weight:900;">+85% (▲35%)</span><br>크리 <span style="color:#4ade80;font-weight:900;">+18%</span> · 올스탯 <span style="color:#4ade80;font-weight:900;">+35</span></div>' +
+            '<div style="margin-top:5px;padding-top:5px;border-top:1px dashed rgba(251,191,36,0.3);">' + s2Txt + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
     if (ultLv >= 2) {
       const curAv = (curP && curP.avatar) ? curP.avatar : savedAvatar;
       const jIdx = ((curAv && curAv.job) || 0) % 5;
@@ -5521,7 +5562,7 @@
             (job2Desc ? '<div style="font-size:11.5px;color:#7dd3fc;margin-top:3px;font-weight:800;">' + job2Desc + '</div>' : '') +
           '</div>' +
           '<span class="nick-badge" style="cursor:default;color:#fcd34d;">👑 2차 MAX</span>' +
-        '</div>' + ilbiSlotHtml;
+        '</div>' + ilbiSlotHtml + compareHtml;
       return;
     }
     if (ultLv === 1) {
@@ -5537,7 +5578,7 @@
         '<div style="font-size:12px;color:#fde68a;margin-bottom:8px;line-height:1.5;">• <b>2차 궁모 전직 시</b>: 최종 데미지 <b>+85%</b> · 크리티컬 <b>+18%</b> · 올스탯 <b>+35</b>로 강화!</div>' +
         '<button type="button" id="ultimateAdv2Btn" class="' + (canBuy2 ? 'btn-primary' : 'btn-secondary') + '" ' + (canBuy2 ? '' : 'disabled ') + 'style="width:100%;padding:10px 14px;font-size:13px;font-weight:900;opacity:' + (canBuy2 ? '1' : '0.55') + ';">' +
           '👑 [' + escapeHtml(pName) + '] 2차 궁모 전직하기 (🪙 150코인)' +
-        '</button>';
+        '</button>' + compareHtml;
       const btn2 = document.getElementById('ultimateAdv2Btn');
       if (btn2) {
         btn2.addEventListener('click', () => {
@@ -5563,7 +5604,7 @@
       '</div>' +
       '<button type="button" id="ultimateAdvBtn" class="' + (canBuy ? 'btn-primary' : 'btn-secondary') + '" ' + (canBuy ? '' : 'disabled ') + 'style="width:100%;padding:10px 14px;font-size:13px;font-weight:900;opacity:' + (canBuy ? '1' : '0.55') + ';">' +
         '🌟 [' + escapeHtml(pName) + '] 1차 궁모 전직하기 (🪙 100코인)' +
-      '</button>';
+      '</button>' + compareHtml;
     const btn = document.getElementById('ultimateAdvBtn');
     if (btn) {
       btn.addEventListener('click', () => {
@@ -6224,6 +6265,18 @@
     if (!lines) lines = '<div style="color:var(--muted);">기본 옵션 없음</div>';
     const whiteTag = curItem.whiteUsed > 0 ? (' · 순백 ' + curItem.whiteUsed + '장') : '';
     lines += '<div class="slots-left">' + (curItem.destroyed ? ('💀 저주받은 주문서의 힘으로 파괴되었습니다.' + (curItem.whiteUsed > 0 ? ' (순백 ' + curItem.whiteUsed + '장)' : '')) : ('업그레이드 가능 횟수 : ' + curItem.slots + ' (성공 ' + curItem.success + '/' + curItem.used + ')' + whiteTag)) + '</div>';
+    if (!curItem.destroyed && typeof getItemPowerDiffVsEquipped === 'function') {
+      const cmp = getItemPowerDiffVsEquipped(curItem);
+      if (cmp) {
+        if (cmp.diff > 0) {
+          lines += '<div style="margin-top:6px;padding:4px 8px;border-radius:7px;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.45);color:#4ade80;font-weight:900;font-size:12px;">📈 장착 시 전투력 +' + cmp.diff.toLocaleString() + ' UP (+' + cmp.pct.toFixed(1) + '%)</div>';
+        } else if (cmp.diff < 0) {
+          lines += '<div style="margin-top:6px;padding:4px 8px;border-radius:7px;background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.45);color:#f87171;font-weight:900;font-size:12px;">📉 장착 시 전투력 ' + cmp.diff.toLocaleString() + ' DOWN (' + cmp.pct.toFixed(1) + '%)</div>';
+        } else {
+          lines += '<div style="margin-top:6px;padding:4px 8px;border-radius:7px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;font-weight:800;font-size:11.5px;">➖ 현재 장착 장비와 전투력 동일</div>';
+        }
+      }
+    }
     eqStatsEl.innerHTML = lines;
 
     scrollBtns.forEach(b => {
@@ -7593,10 +7646,10 @@
   let warriorHitCounterSolo = 0;
   let warriorHitCounterCoop = 0;
 
-  function getPresetHitDmg(pIdx) {
+  function getPresetHitDmgForGear(pIdx, customGearMap) {
     const p = avatarPresets[pIdx] || avatarPresets[0];
     const av = p && p.avatar ? p.avatar : savedAvatar;
-    const gMap = p && p.gear ? p.gear : {};
+    const gMap = customGearMap || (p && p.gear ? p.gear : {});
     const jobIdx = (av.job || 0) % AV_JOBS.length;
     const totals = Object.assign({}, getEquippedTotals(gMap));
     const ultLv = getPresetUltLevel(pIdx);
@@ -7623,6 +7676,31 @@
     const ilbiMult = (jobIdx === 3 && ultLv >= 2) ? 1.20 : 1.0; // 도적 2차 궁모 크리스탈 일비 뎀퍼 +20%
     const ultMult = (ultLv >= 2 ? 1.85 : (ultLv === 1 ? 1.50 : 1.0)) * subDmgMult * ilbiMult;
     return Math.max(120, Math.round((120 + score * 42) * wMult * bossMult * ultMult));
+  }
+
+  function getPresetHitDmg(pIdx) {
+    const p = avatarPresets[pIdx] || avatarPresets[0];
+    return getPresetHitDmgForGear(pIdx, p && p.gear ? p.gear : {});
+  }
+
+  function getItemPowerDiffVsEquipped(candItem) {
+    if (!candItem || !candItem.key || !EQUIPS[candItem.key]) return null;
+    const slot = getEquipSlotType(candItem.key);
+    if (!slot) return null;
+    const p = avatarPresets[activePresetIdx] || avatarPresets[0];
+    const curGear = (p && p.gear) ? p.gear : {};
+    const beforeDmg = getPresetHitDmgForGear(activePresetIdx, curGear);
+    const nextGear = Object.assign({}, curGear);
+    nextGear[slot] = {
+      eqKey: candItem.key,
+      name: EQUIPS[candItem.key].name,
+      success: candItem.success || 0,
+      bonus: Object.assign({}, candItem.bonus || {})
+    };
+    const afterDmg = getPresetHitDmgForGear(activePresetIdx, nextGear);
+    const diff = afterDmg - beforeDmg;
+    const pct = beforeDmg > 0 ? (diff / beforeDmg) * 100 : 0;
+    return { diff, pct };
   }
 
   function getPresetTotalIed(pIdx) {

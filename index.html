@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141015';
+  var APP_VER = '202612141020';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -5543,7 +5543,8 @@
       return;
     }
     if (ultLv === 1) {
-      const canBuy2 = bossCoins >= 150;
+      const curC2 = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
+      const canBuy2 = curC2 >= 150;
       box.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
           '<div>' +
@@ -5553,42 +5554,60 @@
           '<span class="nick-badge" style="cursor:default;color:#c4b5fd;">🌟 1차 궁모</span>' +
         '</div>' +
         '<div style="font-size:12px;color:#fde68a;margin-bottom:8px;line-height:1.5;">• <b>2차 궁모 전직 시</b>: 최종 데미지 <b>+85%</b> · 크리티컬 <b>+18%</b> · 올스탯 <b>+35</b>로 강화!</div>' +
-        '<button type="button" id="ultimateAdv2Btn" class="' + (canBuy2 ? 'btn-primary' : 'btn-secondary') + '" ' + (canBuy2 ? '' : 'disabled ') + 'style="width:100%;padding:10px 14px;font-size:13px;font-weight:900;opacity:' + (canBuy2 ? '1' : '0.55') + ';">' +
-          '👑 [' + escapeHtml(pName) + '] 2차 궁모 전직하기 (🪙 150코인)' +
+        '<button type="button" id="ultimateAdv2Btn" class="' + (canBuy2 ? 'btn-primary' : 'btn-secondary') + '" style="width:100%;padding:10px 14px;font-size:13px;font-weight:900;opacity:' + (canBuy2 ? '1' : '0.6') + ';">' +
+          '👑 [' + escapeHtml(pName) + '] 2차 궁모 전직하기 (🪙 150코인 · 보유 ' + curC2 + '개)' +
         '</button>' + compareHtml;
-      const btn2 = document.getElementById('ultimateAdv2Btn');
-      if (btn2) {
-        btn2.addEventListener('click', () => {
-          const curCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
-          if (getPresetUltLevel(activePresetIdx) !== 1 || curCoins < 150) return;
-          bossCoins = Math.max(0, curCoins - 150);
-          ultimateAdvMap[String(activePresetIdx)] = 2;
-          localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
-          localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
-          updateCoinBadge();
-          renderUltimateAdvBox();
-          renderHyperStats();
-          renderAvatarGearTab();
-          renderRaidUI();
-          alert('👑 [' + pName + '] 2차 궁모 전직 완료! (🪙 150코인 소모 · 남은 코인: ' + bossCoins + '개)');
-        });
-      }
       return;
     }
-    const canBuy = bossCoins >= 100;
+    const curC1 = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
+    const canBuy = curC1 >= 100;
     box.innerHTML =
       '<div style="font-size:13.5px;font-weight:900;color:#fff5e6;margin-bottom:4px;">[' + escapeHtml(pName) + '] 프리셋을 1차 궁모로 전직하세요!</div>' +
       '<div style="font-size:12px;color:#d8b4fe;margin-bottom:10px;line-height:1.5;">' +
         '• 선택 중인 프리셋(직업) 개별 적용: <b>최종 데미지 +50% · 크리티컬 확률 +10% · 올스탯 +15</b>' +
       '</div>' +
-      '<button type="button" id="ultimateAdvBtn" class="' + (canBuy ? 'btn-primary' : 'btn-secondary') + '" ' + (canBuy ? '' : 'disabled ') + 'style="width:100%;padding:10px 14px;font-size:13px;font-weight:900;opacity:' + (canBuy ? '1' : '0.55') + ';">' +
-        '🌟 [' + escapeHtml(pName) + '] 1차 궁모 전직하기 (🪙 100코인)' +
+      '<button type="button" id="ultimateAdvBtn" class="' + (canBuy ? 'btn-primary' : 'btn-secondary') + '" style="width:100%;padding:10px 14px;font-size:13px;font-weight:900;opacity:' + (canBuy ? '1' : '0.6') + ';">' +
+        '🌟 [' + escapeHtml(pName) + '] 1차 궁모 전직하기 (🪙 100코인 · 보유 ' + curC1 + '개)' +
       '</button>' + compareHtml;
-    const btn = document.getElementById('ultimateAdvBtn');
-    if (btn) {
-      btn.addEventListener('click', () => {
+  }
+
+  (function bindUltimateAdvDelegation() {
+    const box = document.getElementById('ultimateAdvBox');
+    if (!box || box.dataset.ultBound) return;
+    box.dataset.ultBound = '1';
+    box.addEventListener('click', (ev) => {
+      const btn2 = ev.target && ev.target.closest ? ev.target.closest('#ultimateAdv2Btn') : null;
+      if (btn2) {
         const curCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
-        if (isPresetUltAdv(activePresetIdx) || curCoins < 100) return;
+        if (getPresetUltLevel(activePresetIdx) !== 1) return;
+        if (curCoins < 150) {
+          alert('🪙 보스 코인이 부족해요! (2차 궁모 필요: 150개 / 현재 보유: ' + curCoins + '개)');
+          return;
+        }
+        const curP = avatarPresets[activePresetIdx] || avatarPresets[0];
+        const pName = (curP && curP.name) ? curP.name : ('프리셋 ' + (activePresetIdx + 1));
+        bossCoins = Math.max(0, curCoins - 150);
+        ultimateAdvMap[String(activePresetIdx)] = 2;
+        localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+        localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
+        updateCoinBadge();
+        renderUltimateAdvBox();
+        renderHyperStats();
+        renderAvatarGearTab();
+        renderRaidUI();
+        alert('👑 [' + pName + '] 2차 궁모 전직 완료! (🪙 150코인 소모 · 남은 코인: ' + bossCoins + '개)');
+        return;
+      }
+      const btn1 = ev.target && ev.target.closest ? ev.target.closest('#ultimateAdvBtn') : null;
+      if (btn1) {
+        const curCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
+        if (isPresetUltAdv(activePresetIdx)) return;
+        if (curCoins < 100) {
+          alert('🪙 보스 코인이 부족해요! (1차 궁모 필요: 100개 / 현재 보유: ' + curCoins + '개)');
+          return;
+        }
+        const curP = avatarPresets[activePresetIdx] || avatarPresets[0];
+        const pName = (curP && curP.name) ? curP.name : ('프리셋 ' + (activePresetIdx + 1));
         bossCoins = Math.max(0, curCoins - 100);
         ultimateAdvMap[String(activePresetIdx)] = 1;
         localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
@@ -5599,9 +5618,9 @@
         renderAvatarGearTab();
         renderRaidUI();
         alert('🌟 [' + pName + '] 1차 궁모 전직 완료! (🪙 100코인 소모 · 남은 코인: ' + bossCoins + '개)');
-      });
-    }
-  }
+      }
+    });
+  })();
 
   const SOLO_FIRST_TITLE_MAP = {
     zakum: '조각가',
@@ -8177,6 +8196,7 @@
   function finishRaid(cleared) {
     if (raidState === 'done') return;
     raidState = 'done';
+    window.__lastRaidDoneTs = Date.now();
     if (raidInterval) { clearInterval(raidInterval); raidInterval = null; }
     if (raidAutoInterval) { clearInterval(raidAutoInterval); raidAutoInterval = null; }
     const limitSec = getRaidTimeLimit(curRaidBossKey);
@@ -8359,7 +8379,7 @@
           (raidAutoRepeatOn ? (
             '<div id="raidDropCountdownWrap" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,216,117,0.2);">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">' +
-                '<span id="raidDropCdText" style="font-size:11.5px;font-weight:800;color:#ffd875;">⏱️ 10.0초 뒤 다음 전투 시작...</span>' +
+                '<span id="raidDropCdText" style="font-size:11.5px;font-weight:800;color:#ffd875;">⏱️ 2.5초 뒤 다음 전투 시작...</span>' +
                 '<button type="button" class="btn-secondary" id="skipDropWaitBtn" style="padding:3px 9px;font-size:11px;">⏭️ 바로 다음</button>' +
               '</div>' +
               '<div style="height:6px;background:rgba(0,0,0,0.45);border-radius:999px;overflow:hidden;">' +
@@ -8370,6 +8390,7 @@
       }
     } else if (raidDropBoxEl) {
       raidDropBoxEl.style.display = 'none';
+      lastBossDrop = null;
     }
     const p = avatarPresets[raidChosenPresetIdx] || avatarPresets[0];
     const av = p && p.avatar ? p.avatar : savedAvatar;
@@ -8393,7 +8414,7 @@
     if (raidAutoRepeatOn) {
       if (raidRepeatTimer) clearTimeout(raidRepeatTimer);
       if (window.__raidDropCdInterval) { clearInterval(window.__raidDropCdInterval); window.__raidDropCdInterval = null; }
-      const waitMs = lastBossDrop ? 10000 : 1200;
+      const waitMs = lastBossDrop ? 2500 : 1000;
       if (lastBossDrop) {
         const startedAt = Date.now();
         window.__raidDropCdInterval = setInterval(() => {
@@ -8718,6 +8739,7 @@
   let lastSoloSnipingTs = 0;
   let lastSoloCannonTs = 0;
   function hitSoloBoss(silentSound, isBonusChainHit) {
+    try {
     if (raidState !== 'running') return;
     const nowHitTs = Date.now();
     const curB = RAID_BOSSES[curRaidBossKey];
@@ -8808,6 +8830,7 @@
         setTimeout(() => hitSoloBoss(true, true), 110);
       }
     }
+    } catch (e) { console.error('hitSoloBoss:', e); }
   }
 
   function startRaidBattle() {
@@ -8832,6 +8855,7 @@
         triggerSoloTopGimmick(bStart);
       }
       renderRaidUI();
+      if (raidHpLeft <= 0) { finishRaid(true); return; }
       if (raidTimeLeft <= 0) finishRaid(false);
     }, 100);
     if (raidAutoInterval) clearInterval(raidAutoInterval);
@@ -8865,6 +8889,31 @@
 
   let raidAutoRepeatOn = localStorage.getItem('maple_raid_auto_repeat_v1') !== '0';
   let raidRepeatTimer = null;
+  setInterval(() => {
+    try {
+      if (!raidAutoRepeatOn) return;
+      const now = Date.now();
+      if (raidState === 'done') {
+        if (now - (window.__lastRaidDoneTs || now) >= 3200) {
+          resetRaid();
+          startRaidBattle();
+        }
+      } else if (raidState === 'running') {
+        const limitSec = getRaidTimeLimit(curRaidBossKey) + 3;
+        if (raidStartTs && (now - raidStartTs) / 1000 > limitSec) {
+          finishRaid(false);
+        }
+      }
+    } catch (_) {}
+  }, 1000);
+  document.addEventListener('visibilitychange', () => {
+    try {
+      if (!document.hidden && raidAutoRepeatOn && raidState === 'done') {
+        resetRaid();
+        startRaidBattle();
+      }
+    } catch (_) {}
+  });
   const raidAutoRepeatBtnEl = document.getElementById('raidAutoRepeatBtn');
   function syncRaidAutoRepeatBtn() {
     if (!raidAutoRepeatBtnEl) return;
@@ -11434,8 +11483,14 @@
           curCoopDiff = nextDiff;
           coopHp = getCoopMaxHp();
           coopKilled = false;
-          coopActive = false;
+          coopActive = true;
+          coopRaidEndAt = Date.now() + COOP_RAID_MS;
           coopBossArmorUntil = 0; coopBossArmorNextAt = 0;
+          if (localStorage.getItem('maple_coop_auto_pref_v1') !== '0' && coopAutoBtnEl) {
+            setTimeout(() => {
+              if (!coopAutoOn && !coopKilled && Date.now() >= coopCooldownUntil && coopAutoBtnEl) coopAutoBtnEl.click();
+            }, 350);
+          }
           coopCrackWarnUntil = 0; coopCrackNextAt = 0; coopPriestHp = 0; coopPriestSpawned = false;
           if (coopHintTextEl) coopHintTextEl.textContent = '🎉 ' + diffMeta.label + ' 클리어! (딜 ' + myRankNum + '위 +🪙' + vlCoinReward + '코인) ▶ [' + curDiffsMap[nextDiff].label + '] 바로 도전!';
         } else {
@@ -11647,7 +11702,7 @@
         coopCh.send({ type: 'broadcast', event: 'cooldown', payload: { until: coopCooldownUntil, boss: curCoopBoss } });
         if (coopHintTextEl) coopHintTextEl.textContent = '⏰ 3분 레이드 시간 종료! (' + (curCoopBoss === 'arkarium' ? '15분' : '5분') + ' 후 재도전 가능)';
       }
-      if (coopActive && !coopKilled && now >= coopCooldownUntil && localStorage.getItem('maple_coop_auto_pref_v1') !== '0' && !coopAutoTimer && coopAutoBtnEl) {
+      if ((coopActive || currentOnlineCount >= 3) && !coopKilled && now >= coopCooldownUntil && localStorage.getItem('maple_coop_auto_pref_v1') !== '0' && !coopAutoTimer && coopAutoBtnEl) {
         coopAutoOn = false;
         coopAutoBtnEl.click();
       }
@@ -11812,6 +11867,7 @@
     let lastCoopSnipingTs = 0;
     let lastCoopCannonTs = 0;
     function sendCoopAttack(silentSound, isBonusChainHit) {
+      try {
       if (Date.now() < coopCooldownUntil) return;
       if (Date.now() < coopStunUntil) return;
       if ((!coopActive && currentOnlineCount < 3) || coopKilled) return;
@@ -11905,6 +11961,7 @@
           setTimeout(() => sendCoopAttack(true, true), 110);
         }
       }
+      } catch (e) { console.error('sendCoopAttack:', e); }
     }
     if (coopAutoBtnEl) {
       const prefInit = localStorage.getItem('maple_coop_auto_pref_v1') !== '0';

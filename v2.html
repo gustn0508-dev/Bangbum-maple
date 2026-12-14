@@ -1175,7 +1175,7 @@
   // 스테이지별 기준 HP (0회차 · Lv12~120 실측 데미지에 일반몹 5방 맞춤)
   const STAGE_HP = [24000, 40000, 45000, 60000, 65000, 82000, 89000, 96000, 116000, 140000];
   // 보스 HP — 요구 스공 기준 (1스테이지 700 → 10스테이지 10,000), 270초에 잡히는 값
-  const BOSS_HP = [6400000, 9500000, 13200000, 17400000, 22800000, 29400000, 37000000, 45600000, 55200000, 65600000];
+  const BOSS_HP = [3825000, 5686000, 7899000, 10444000, 13708000, 17642000, 22207000, 45618000, 55184000, 65000000];
   function calcMobMaxHp() {
     const st = Math.max(1, Math.min(10, state.stage || 1));
     const base = STAGE_HP[st - 1] || STAGE_HP[9];
@@ -1247,9 +1247,10 @@
   };
 
   const WAVE_LIMIT = 90000;   // 일반 웨이브 90초
-  const BOSS_LIMIT = 300000;  // 보스 웨이브 5분
+  const BOSS_LIMIT_EARLY = 180000;   // 1~7스테이지 보스 3분
+  const BOSS_LIMIT = 300000;         // 8~10스테이지 보스 5분
   let waveStartedAt = Date.now();
-  function waveLimit() { return state.wave === 10 ? BOSS_LIMIT : WAVE_LIMIT; }
+  function waveLimit() { return state.wave === 10 ? (state.stage >= 8 ? BOSS_LIMIT : BOSS_LIMIT_EARLY) : WAVE_LIMIT; }
   function spawnFieldWave() {
     waveStartedAt = Date.now();
     state.potionLeft = potionCap();

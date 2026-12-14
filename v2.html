@@ -2493,7 +2493,7 @@
       else if (s.kind === 'acc') accAtk += st.atk;
       else {
         armorDef += st.def;
-        if (s.key === 'glove') { if (isMage) atk += (st.matk || 0); }
+        if (s.key === 'glove') { atk += isMage ? (st.matk || 0) : (st.atk || 0); }
         else if (st.atk) atk += st.atk;
       }
     });
@@ -3318,7 +3318,7 @@
         SCROLL_SHOP.map(sc => {
           const have = scrollBag()[sc.id] || 0;
           const blocked = !!base.noPoschaos && (sc.id === 'poschaos' || sc.id === 'poschaos100');
-          const onceUsed = sc.id === 'poschaos' && (state.poschaosUsed || {})[id];
+          const onceUsed = (sc.id === 'poschaos' || sc.id === 'poschaos100') && (state.poschaosUsed || {})[id];
           const can = left > 0 && have > 0 && !onceUsed && !blocked;
           return '<div style="padding:10px;border-radius:13px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);display:flex;flex-direction:column;gap:6px;">' +
             '<div style="display:flex;align-items:center;gap:7px;">' +
@@ -3382,7 +3382,10 @@
             '<div style="font-size:11px;color:#94a3b8;">비교는 작이 끝난 뒤 확정돼요</div>' +
           '</div>' : '');
       })() +
-      '<button type="button" onclick="renderAccShop()" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 상점으로</button>';
+      '<div style="display:flex;gap:8px;margin-top:6px;">' +
+        '<button type="button" onclick="renderGearUpgrade()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 강화 목록</button>' +
+        '<button type="button" onclick="renderAccShop()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 장신구 상점</button>' +
+      '</div>';
   }
 
   window.toggleCompare = function () {
@@ -3518,7 +3521,8 @@
     const d = 3 + Math.floor(Math.random() * 8);   // 3~10
     const rolls = ['atk', 'main', 'sub'];
     const pick = rolls[Math.floor(Math.random() * rolls.length)];
-    addItemBonus(itemId, pick, d);
+    const bonusKey = (pick === 'atk' && ((curJob() || {}).cls === 'mage') && base.slot === 'glove') ? 'matk' : pick;
+    addItemBonus(itemId, bonusKey, d);
     const label = pick === 'atk' ? (((curJob() || {}).cls === 'mage') ? '마력' : '공격력')
                  : (pick === 'main' ? charStats().mainKey : charStats().subKey);
     window.__lastScrollMsg = { id: itemId, html: '<span style="color:#6ee7b7;">✨ ' + sc.name + ' 성공!</span> ' + label + ' +' + d };

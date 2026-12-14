@@ -3080,7 +3080,7 @@
       const ico = src
         ? '<img src="' + src + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">'
         : '<span style="font-size:22px;opacity:.4;">' + s.icon + '</span>';
-      return '<div class="gear-card' + (st.left === 0 ? ' max' : '') + '" onclick="tryGearUp(\'' + s.key + '\')">' +
+      return '<div class="gear-card' + (st.left === 0 ? ' max' : '') + '" onclick="openWorkFor(\'' + s.key + '\')">' +
         '<div class="gear-ico">' + ico + '</div>' +
         '<div class="gear-name">' + st.name + '</div>' +
         '<div class="gear-lv">+' + st.up + '강</div>' +
@@ -3089,8 +3089,7 @@
     }).join('');
     bodyEl.innerHTML =
       '<div style="font-size:12.5px;color:#94a3b8;line-height:1.55;margin-bottom:12px;">' +
-        '장비를 누르면 강화를 시도해요. 성공 <b style="color:#6ee7b7;">' + Math.round(UPGRADE_RATE * 100) + '%</b>' +
-        '. 성공·실패 모두 그 장비의 업횟 1칸을 써요.<br>' +
+        '장비를 누르면 주문서 작 화면이 열려요. 주문서는 무제한, 놀긍혼만 코인.<br>' +
         '<span style="color:#fbbf24;">보유 코인 🪙 ' + (state.coins || 0).toLocaleString() + ' (슬롯 해금에 사용)</span>' +
       '</div>' +
       '<div class="gear-grid">' + cards + '</div>' +
@@ -3115,6 +3114,12 @@
           })();
       })();
   }
+
+  window.openWorkFor = function (key) {
+    const st = equipStats(key);
+    if (!st.itemId || st.itemId === 'none') { showToast('이 슬롯에 장비가 없어요. 상점에서 먼저 구매해 주세요.'); return; }
+    openItemWork(st.itemId);
+  };
 
   window.tryGearUp = function (key) {
     const slot = EQUIP_SLOTS.find(s => s.key === key);

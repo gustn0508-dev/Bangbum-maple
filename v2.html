@@ -1541,6 +1541,17 @@
 
     if (!fieldMobs.some(m => m.hp > 0)) return;
 
+    // 몬스터가 필드에서 천천히 배회
+    fieldMobs.forEach(m => {
+      if (m.hp <= 0 || m.boss) return;
+      if (m.vx == null) { m.vx = (Math.random() - 0.5) * 0.45; m.vy = (Math.random() - 0.5) * 0.25; }
+      if (Math.random() < 0.04) { m.vx = (Math.random() - 0.5) * 0.45; m.vy = (Math.random() - 0.5) * 0.25; }
+      m.x = Math.max(7, Math.min(93, m.x + m.vx));
+      m.y = Math.max(8, Math.min(48, m.y + m.vy));
+      m.el.style.left = m.x + '%';
+      m.el.style.bottom = m.y + '%';
+    });
+
     let tgt = fieldMobs.find(m => m.id === targetId && m.hp > 0) || null;
     if (!tgt) { tgt = pickTarget(); targetId = tgt ? tgt.id : null; }
     fieldMobs.forEach(m => m.el.classList.toggle('target', m === tgt));
@@ -3837,6 +3848,7 @@
     notifyStageEntry(state.stage, true);
     showToast('👑 ' + curJob().name + ' 선택 완료! 사냥을 시작합니다');
   }
+  window.pickJob = pickJob;
 
 
   async function coopRpc(fn, args) {
@@ -4916,6 +4928,7 @@
   }
 
   function startGame() {
+    if (!state.nick) state.nick = '모험가';
     document.getElementById('loginScreen').classList.add('hidden');
     try { if (applyTestSub()) showToast('🧪 테스트 보조무기 지급'); } catch (_) {}
     try { if (applyTestUnlock()) showToast('🔓 테스트 해금 적용'); } catch (_) {}
@@ -4923,11 +4936,15 @@
     spawnFieldWave();
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
     if (!window.__rankSyncTimer) window.__rankSyncTimer = setInterval(syncRanksToCloud, 180000);
-    notifyStageEntry(state.stage, true);
-    maybeShowJobTree();
     let doneJobSel = false;
     try { doneJobSel = !!localStorage.getItem(JOB_SELECT_KEY); } catch (_) {}
-    if (!doneJobSel && (state.jobId === 't1_mage' || !state.jobId) && (state.lv || 1) <= 1) setTimeout(showJobSelect, 700);
+    const needJobSel = !doneJobSel && (state.jobId === 't1_mage' || !state.jobId) && (state.lv || 1) <= 1;
+    if (needJobSel) {
+      setTimeout(showJobSelect, 150);
+    } else {
+      notifyStageEntry(state.stage, true);
+      maybeShowJobTree();
+    }
   }
   window.startGame = startGame;
 

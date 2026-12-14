@@ -3758,7 +3758,7 @@
           '<div style="font-size:10.5px;color:#94a3b8;">클리어 ' + c + '회</div>' +
           '<div id="coopCount_' + b.id + '" style="margin-left:auto;font-size:10.5px;color:#94a3b8;">대기 확인 중…</div></div>' +
         '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + (p.hp/10000).toFixed(0) + '만').join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 보상 ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
-        '<button type="button" onclick="coopCreate(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (3인)</button>' +
+        '<button type="button" onclick="coopPrompt(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (3인)</button>' +
       '</div>';
     }).join('') +
       '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">3명 이상 모이면 그 보스가 활성화돼요. 버튼을 누르면 대기방으로 들어가요.</div>' +
@@ -3790,6 +3790,122 @@
     saveState();
     renderCoopBoss();
     coopEnterRoom();
+  }
+
+
+  // ── 8초 참여 확인 ──
+  function coopPrompt(bossId) {
+    const b = COOP_BOSSES.find(v => v.id === bossId);
+    document.querySelectorAll('.coop-prompt').forEach(el => el.remove());
+    const wrap = document.createElement('div');
+    wrap.className = 'coop-prompt';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.72);';
+    wrap.innerHTML = '<div style="width:min(420px,90vw);padding:20px;border-radius:16px;border:1px solid ' + b.color + ';background:#0f172a;color:#e2e8f0;text-align:center;">' +
+      '<div style="font-size:26px;margin-bottom:6px;">' + b.emoji + '</div>' +
+      '<div style="font-weight:900;font-size:14.5px;color:' + b.color + ';line-height:1.5;">8초간 협동보스 ' + b.name + '이 활성화 되었습니다.<br>참여하시겠습니까?</div>' +
+      '<div id="coopPromptSec" style="font-size:12px;color:#94a3b8;margin:10px 0 14px;">8초</div>' +
+      '<div style="display:flex;gap:10px;">' +
+        '<button type="button" id="coopAccept" style="flex:1;padding:12px;border-radius:11px;border:none;background:' + b.color + ';color:#1e293b;font-weight:900;font-size:13px;cursor:pointer;">수락</button>' +
+        '<button type="button" id="coopDecline" style="flex:1;padding:12px;border-radius:11px;border:1px solid #475569;background:transparent;color:#94a3b8;font-weight:900;font-size:13px;cursor:pointer;">거절</button>' +
+      '</div></div>';
+    document.body.appendChild(wrap);
+    let left = 8;
+    const secEl = wrap.querySelector('#coopPromptSec');
+    const t = setInterval(() => {
+      left -= 1;
+      if (secEl) secEl.textContent = left + '초';
+      if (left <= 0) { clearInterval(t); wrap.remove(); }
+    }, 1000);
+    wrap.querySelector('#coopDecline').onclick = () => { clearInterval(t); wrap.remove(); };
+    wrap.querySelector('#coopAccept').onclick = () => { clearInterval(t); wrap.remove(); coopCreate(bossId); };
+  }
+
+  // ── 아레나 ──
+  let arenaTimer = null, arenaSync = null, arenaStart = 0, arenaOpen = false;
+
+  function closeArena() {
+    arenaOpen = false;
+    if (arenaTimer) { clearInterval(arenaTimer); arenaTimer = null; }
+    if (arenaSync) { clearInterval(arenaSync); arenaSync = null; }
+    const el = document.getElementById('coopArena');
+    if (el) el.remove();
+  }
+
+  function openArena() {
+    const room = state.coopRoom;
+    if (!room || arenaOpen) return;
+    const b = COOP_BOSSES.find(v => v.id === room.boss);
+    arenaOpen = true; arenaStart = Date.now();
+    const el = document.createElement('div');
+    el.id = 'coopArena';
+    el.style.cssText = 'position:fixed;inset:0;z-index:9998;background:radial-gradient(circle at 50% 30%,#1e1b3a,#020617 70%);overflow:hidden;';
+    el.innerHTML =
+      '<div style="position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(720px,92vw);text-align:center;">' +
+        '<div id="arenaBossName" style="font-weight:900;color:#fca5a5;font-size:13px;"></div>' +
+        '<div style="height:16px;border-radius:99px;background:#0f172a;border:1px solid #475569;overflow:hidden;margin-top:6px;">' +
+          '<div id="arenaHpBar" style="height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .4s;"></div></div>' +
+        '<div id="arenaHpText" style="font-size:11px;color:#cbd5e1;margin-top:5px;"></div>' +
+      '</div>' +
+      '<div id="arenaBoss" style="position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font-size:96px;filter:drop-shadow(0 0 22px rgba(248,113,113,.55));">' + b.emoji + '</div>' +
+      '<div id="arenaPlayers" style="position:absolute;left:0;right:0;bottom:42px;display:flex;justify-content:center;gap:26px;"></div>' +
+      '<button type="button" onclick="closeArena();coopLeave();" style="position:absolute;top:14px;right:14px;padding:9px 13px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,.85);color:#94a3b8;font-weight:900;font-size:11.5px;cursor:pointer;">나가기</button>';
+    document.body.appendChild(el);
+    arenaTimer = setInterval(arenaTick, 120);
+    arenaSync = setInterval(arenaSync_, 1000);
+    arenaSync_();
+  }
+
+  function arenaPlayersHtml(states, b) {
+    const nick = state.nick || '나';
+    const keys = Object.keys(states || {});
+    if (keys.indexOf(nick) < 0) keys.unshift(nick);
+    return keys.map(n => {
+      const st = (states || {})[n] || {};
+      const isMe = n === nick;
+      return '<div style="text-align:center;">' +
+        '<div class="arena-hero" data-nick="' + esc(n) + '" style="font-size:44px;transition:transform .1s;' + (st.atk ? 'transform:translateY(-10px) scale(1.08);' : '') + '">' + (isMe ? '🧑‍🚀' : '🧙') + '</div>' +
+        '<div style="font-size:10.5px;color:' + (isMe ? '#fde68a' : '#cbd5e1') + ';font-weight:900;">' + esc(n) + '</div></div>';
+    }).join('');
+  }
+
+  let arenaLocal = { atk: false, lastHp: null };
+
+  function arenaTick() {
+    const box = document.getElementById('arenaBoss');
+    if (!box) return;
+    arenaLocal.atk = Math.floor(Date.now() / 400) % 2 === 0;
+    box.style.transform = 'translate(-50%,-50%) scale(' + (arenaLocal.atk ? 1.04 : 1) + ')';
+    const me = document.querySelector('.arena-hero[data-nick="' + esc(state.nick || '나') + '"]');
+    if (me) me.style.transform = arenaLocal.atk ? 'translateY(-10px) scale(1.08)' : '';
+  }
+
+  async function arenaSync_() {
+    const room = state.coopRoom;
+    if (!room) { closeArena(); return; }
+    const b = COOP_BOSSES.find(v => v.id === room.boss);
+    const r = await callCloud('v2_coop_sync', {
+      p_code: room.code, p_nick: state.nick || '나',
+      p_state: { atk: arenaLocal.atk, t: Date.now() },
+      p_dmg: coopMyDps(),
+      p_phase_hp: b.phases.map(p => p.hp)
+    });
+    if (!r || !r.ok) return;
+    room.phase = r.phase; room.hp = r.hp;
+    const ph = Math.min(r.phase, b.phases.length - 1);
+    const nameEl = document.getElementById('arenaBossName');
+    const bar = document.getElementById('arenaHpBar');
+    const txt = document.getElementById('arenaHpText');
+    const pl = document.getElementById('arenaPlayers');
+    if (nameEl) nameEl.textContent = b.name + ' · ' + (ph + 1) + '페이즈 ' + b.phases[ph].name;
+    if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * r.hp / b.phases[ph].hp)) + '%';
+    if (txt) txt.textContent = '남은 HP ' + Math.max(0, r.hp).toLocaleString() + ' · 경과 ' + (r.elapsed || 0) + '초 / ' + b.limit + '초';
+    if (pl) pl.innerHTML = arenaPlayersHtml(r.states, b);
+    if (r.phase >= 2 && r.hp <= 0) {
+      closeArena();
+      state.coopRewarded = state.coopRewarded || {};
+      if (!state.coopRewarded[room.code]) { state.coopRewarded[room.code] = true; coopClear(b); }
+      showToast('🏆 ' + b.name + ' 클리어!');
+    }
   }
 
   function coopLeave() {
@@ -3837,6 +3953,7 @@
     }
     // 전투 중
     if (r.started) {
+      if (!arenaOpen) openArena();
       if (!coopFightTimer) coopFightTimer = setInterval(coopHit, 1000);
       coopRenderFight(r);
       if (r.phase >= 2 && r.hp <= 0) {

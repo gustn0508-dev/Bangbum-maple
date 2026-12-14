@@ -83,6 +83,24 @@
     30% { opacity: 1; }
     100% { opacity: 0; transform: translate(-50%,10%) rotate(12deg); }
   }
+  .fx-cannon { position: absolute; width: 28px; height: 28px; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle at 34% 28%, #9ca3af, #111827 72%);
+    box-shadow: 0 0 16px rgba(0,0,0,.85), 0 0 0 3px rgba(251,191,36,.35);
+    animation: cannonFall .52s cubic-bezier(.45,0,1,1) forwards; z-index: 6; }
+  @keyframes cannonFall {
+    0% { opacity: 0; transform: translate(-50%,-520px) scale(.65); }
+    18% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%,0) scale(1.06); }
+  }
+  .fx-boom { position: absolute; width: 150px; height: 88px; border-radius: 50%; border: 7px solid rgba(251,146,60,.95);
+    box-shadow: 0 0 52px rgba(249,115,22,.95), inset 0 0 30px rgba(253,224,71,.85); opacity: 0;
+    animation: boomPop .55s ease-out forwards; z-index: 7; }
+  @keyframes boomPop {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(.25); }
+    28% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(1.45); }
+  }
   .fx-flash { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
     animation: flashOut .38s ease-out forwards; }
   @keyframes flashOut { 0% { opacity: .55; } 100% { opacity: 0; } }
@@ -178,13 +196,14 @@ function shake() {
   setTimeout(() => arena.classList.remove('hitstop'), 55);
 }
 
-function burst(emoji, x, y, size, color) {
+function burst(emoji, x, y, size, color, extra) {
   const el = document.createElement('div');
   el.className = 'fx fx-burst';
   el.textContent = emoji;
   el.style.left = x + 'px'; el.style.top = y + 'px';
   el.style.fontSize = (size || 64) + 'px';
   el.style.color = color || '#fff';
+  if (extra) el.style.cssText += ';' + extra;
   arena.appendChild(el);
   setTimeout(() => el.remove(), window.__CAPTURE ? 600000 : 900);
 }
@@ -409,6 +428,33 @@ const FX = {
     }
     flash('rgba(253,230,138,0.32)');
   },
+  cannon(x, y, opt) {
+    const o = opt || {};
+    const W = o.size || 380;
+    const spots = [];
+    for (let i = 0; i < 7; i++) {
+      const ang = (i / 7) * Math.PI * 2;
+      spots.push({ dx: Math.cos(ang) * W * (0.18 + 0.18 * ((i % 3) / 2)), dy: Math.sin(ang) * W * 0.13 });
+    }
+    spots.forEach((p, i) => {
+      const tx = x + p.dx, ty = y + p.dy;
+      setTimeout(() => {
+        add('fx fx-cannon', tx, ty, {});
+        setTimeout(() => {
+          add('fx fx-boom', tx, ty, {});
+          flash('rgba(251,146,60,0.32)');
+          for (let k = 0; k < 5; k++) {
+            const a = (k / 5) * Math.PI * 2 + rnd();
+            add('fx-shard', tx, ty, {
+              '--dx': Math.cos(a) * 70 + 'px', '--dy': (Math.sin(a) * 40 - 26) + 'px',
+              background: k % 2 ? 'radial-gradient(circle,#ffd166,#f97316)' : 'radial-gradient(circle,#fff7cc,#b45309)',
+              width: (9 + (k % 3) * 4) + 'px', height: (9 + (k % 3) * 4) + 'px', borderRadius: '50%'
+            });
+          }
+        }, 460);
+      }, i * 75);
+    });
+  },
   shock(x, y, opt) {
     const o = opt || {};
     for (let k = 0; k < 2; k++) {
@@ -449,7 +495,8 @@ const SKILLS = [
   { name: '애로우 레인 (레인저)', fx: 'arrows', mark: '🏹', markSize: 100, markColor: '#fde68a', targets: 4, color: '#fde68a' },
   { name: '메소 익스플로전 (시프마스터)', fx: 'shock', mark: '💰', markSize: 104, markColor: '#fbbf24', targets: 4, color: '#a5f3fc' },
   { name: '닌자 스톰 (나이트로드)', fx: 'wind', mark: '🌀', markSize: 106, markColor: '#6ee7b7', targets: 6, color: '#a7f3d0' },
-  { name: '에어 스트라이크 (캡틴)', fx: 'arrows', mark: '🚢', markSize: 160, markColor: '#93c5fd', targets: 6, color: '#bfdbfe' }
+  { name: '에어 스트라이크 (캡틴)', fx: 'cannon', mark: '🚢', markSize: 120, markColor: '#93c5fd',
+    markDim: 'filter:brightness(.55) saturate(.75);opacity:.85;', targets: 6, color: '#bfdbfe' }
 ];
 
 const bar = document.getElementById('bar');
@@ -465,7 +512,7 @@ function cast(s) {
   const x = W * 0.5, y = H * 0.42;
   FX[s.fx](x, y, { size: s.size });
   if (s.markImg) burstImg(s.markImg, x, y - 30, s.markSize, 'rgba(139,92,246,0.95)');
-  else if (s.mark) burst(s.mark, x, y - 14, s.markSize, s.markColor);
+  else if (s.mark) burst(s.mark, x, y - 14, s.markSize, s.markColor, s.markDim);
   shake();
   hitMobs(s.targets, s.color);
 }

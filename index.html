@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140940';
+  var APP_VER = '202612140945';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -7684,24 +7684,31 @@
   }
 
   function getItemPowerDiffVsEquipped(candItem) {
-    if (!candItem || !candItem.key || !EQUIPS[candItem.key]) return null;
-    const slot = getEquipSlotType(candItem.key);
-    if (!slot) return null;
-    const p = avatarPresets[activePresetIdx] || avatarPresets[0];
-    const curGear = (p && p.gear) ? p.gear : {};
-    const beforeDmg = getPresetHitDmgForGear(activePresetIdx, curGear);
-    const nextGear = Object.assign({}, curGear);
-    nextGear[slot] = {
-      eqKey: candItem.key,
-      name: EQUIPS[candItem.key].name,
-      success: candItem.success || 0,
-      bonus: Object.assign({}, candItem.bonus || {})
-    };
-    const afterDmg = getPresetHitDmgForGear(activePresetIdx, nextGear);
-    const diff = afterDmg - beforeDmg;
-    const pct = beforeDmg > 0 ? (diff / beforeDmg) * 100 : 0;
-    return { diff, pct };
+    try {
+      if (!candItem || !candItem.key || !EQUIPS[candItem.key]) return null;
+      const _tdzCheck = hyperStats && soloShipActiveUntil !== undefined && coopUltActiveUntil !== undefined;
+      void _tdzCheck;
+      const slot = getEquipSlotType(candItem.key);
+      if (!slot) return null;
+      const p = avatarPresets[activePresetIdx] || avatarPresets[0];
+      const curGear = (p && p.gear) ? p.gear : {};
+      const beforeDmg = getPresetHitDmgForGear(activePresetIdx, curGear);
+      const nextGear = Object.assign({}, curGear);
+      nextGear[slot] = {
+        eqKey: candItem.key,
+        name: EQUIPS[candItem.key].name,
+        success: candItem.success || 0,
+        bonus: Object.assign({}, candItem.bonus || {})
+      };
+      const afterDmg = getPresetHitDmgForGear(activePresetIdx, nextGear);
+      const diff = afterDmg - beforeDmg;
+      const pct = beforeDmg > 0 ? (diff / beforeDmg) * 100 : 0;
+      return { diff, pct };
+    } catch (_) {
+      return null;
+    }
   }
+  try { renderItem(); } catch (_) {}
 
   function getPresetTotalIed(pIdx) {
     const p = avatarPresets[pIdx] || avatarPresets[0];

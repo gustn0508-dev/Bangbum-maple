@@ -260,7 +260,6 @@ const FX = {
       });
       if (i % 3 === 0) ghost(el);
     });
-    burst('🔥', x, y - 10, 116, '#ff7a00');
     flash('rgba(249,115,22,0.55)');
   },
   ice(x, y, opt) {
@@ -280,7 +279,6 @@ const FX = {
       });
       if (i % 3 === 0) ghost(el);
     });
-    burst('❄️', x, y - 10, 108, '#7dd3fc');
     flash('rgba(56,189,248,0.45)');
   },
   thunder(x, y, opt) {
@@ -369,7 +367,6 @@ const FX = {
       width: (o.size || 240) + 'px', height: (o.size || 240) * 0.6 + 'px', borderWidth: '5px',
       borderColor: 'rgba(253,224,71,0.95)', boxShadow: '0 0 34px rgba(253,224,71,0.85)'
     });
-    burst('✨', x, y - 10, 96, '#ffe066');
     flash('rgba(253,224,71,0.5)');
   },
   slash(x, y, opt) {
@@ -381,7 +378,6 @@ const FX = {
         boxShadow: '0 0 18px rgba(248,113,113,0.9)'
       });
     }
-    burst('⚔️', x, y - 10, 96, '#fca5a5');
     flash('rgba(248,113,113,0.35)');
   },
   dragon(x, y, opt) {
@@ -400,7 +396,6 @@ const FX = {
       });
       if (i % 3 === 0) ghost(el);
     });
-    burstImg('fx/drake_dark.png', x, y - 30, 340, 'rgba(139,92,246,0.95)');
     flash('rgba(139,92,246,0.5)');
   },
   arrows(x, y, opt) {
@@ -412,7 +407,6 @@ const FX = {
         boxShadow: '0 0 8px rgba(253,230,138,0.8)'
       }), i * 28);
     }
-    burst('🏹', x, y - 10, 92, '#fde68a');
     flash('rgba(253,230,138,0.32)');
   },
   shock(x, y, opt) {
@@ -438,24 +432,23 @@ const FX = {
         width: '28px', height: '6px', borderRadius: '3px'
       });
     });
-    burst('🌀', x, y - 10, 96, '#6ee7b7');
     flash('rgba(110,231,183,0.35)');
   }
 };
 
 const SKILLS = [
-  { name: '익스플로전 (불,독)', fx: 'fire', targets: 4, color: '#fdba74' },
-  { name: '메테오 (아크메이지 불,독)', fx: 'fire', targets: 6, color: '#fdba74', size: 340 },
-  { name: '블리자드 (아크메이지 썬,콜)', fx: 'ice', targets: 6, color: '#bae6fd', size: 340 },
-  { name: '아이스 스트라이크 (썬,콜)', fx: 'ice', targets: 4, color: '#bae6fd' },
-  { name: '썬더 스피어 (썬,콜)', fx: 'thunder', targets: 4, color: '#fde047' },
-  { name: '제네시스 (비숍)', fx: 'holy', targets: 6, color: '#fef08a', size: 340 },
-  { name: '샤이닝 레이 (프리스트)', fx: 'holy', targets: 4, color: '#fef08a' },
-  { name: '샤우트 (크루세이더)', fx: 'slash', targets: 4, color: '#fca5a5' },
-  { name: '드래곤 로어 (드래곤나이트)', fx: 'dragon', targets: 4, color: '#c4b5fd' },
-  { name: '애로우 레인 (레인저)', fx: 'arrows', targets: 4, color: '#fde68a' },
-  { name: '메소 익스플로전 (시프마스터)', fx: 'shock', targets: 4, color: '#a5f3fc' },
-  { name: '닌자 스톰 (나이트로드)', fx: 'wind', targets: 6, color: '#a7f3d0' }
+  { name: '익스플로전 (불,독)', fx: 'fire', mark: '🔥', markSize: 116, markColor: '#ff7a00', targets: 4, color: '#fdba74' },
+  { name: '메테오 (아크메이지 불,독)', fx: 'fire', mark: '☄️', markSize: 128, markColor: '#ff7a00', targets: 6, color: '#fdba74', size: 340 },
+  { name: '블리자드 (아크메이지 썬,콜)', fx: 'ice', mark: '❄️', markSize: 124, markColor: '#7dd3fc', targets: 6, color: '#bae6fd', size: 340 },
+  { name: '아이스 스트라이크 (썬,콜)', fx: 'ice', mark: '❄️', markSize: 108, markColor: '#7dd3fc', targets: 4, color: '#bae6fd' },
+  { name: '썬더 스피어 (썬,콜)', fx: 'thunder', mark: '⚡', markSize: 112, markColor: '#ffe000', targets: 4, color: '#fde047' },
+  { name: '제네시스 (비숍)', fx: 'holy', mark: '👼', markSize: 130, markColor: '#fff3a0', targets: 6, color: '#fef08a', size: 340 },
+  { name: '샤이닝 레이 (프리스트)', fx: 'holy', mark: '✨', markSize: 104, markColor: '#ffe066', targets: 4, color: '#fef08a' },
+  { name: '샤우트 (크루세이더)', fx: 'slash', mark: '⚔️', markSize: 104, markColor: '#fca5a5', targets: 4, color: '#fca5a5' },
+  { name: '드래곤 로어 (드래곤나이트)', fx: 'dragon', markImg: 'fx/drake_dark.png', markSize: 340, markColor: '#a78bfa', targets: 4, color: '#c4b5fd' },
+  { name: '애로우 레인 (레인저)', fx: 'arrows', mark: '🏹', markSize: 100, markColor: '#fde68a', targets: 4, color: '#fde68a' },
+  { name: '메소 익스플로전 (시프마스터)', fx: 'shock', mark: '💰', markSize: 104, markColor: '#fbbf24', targets: 4, color: '#a5f3fc' },
+  { name: '닌자 스톰 (나이트로드)', fx: 'wind', mark: '🌀', markSize: 106, markColor: '#6ee7b7', targets: 6, color: '#a7f3d0' }
 ];
 
 const bar = document.getElementById('bar');
@@ -470,6 +463,8 @@ function cast(s) {
   const W = arena.clientWidth, H = arena.clientHeight;
   const x = W * 0.5, y = H * 0.42;
   FX[s.fx](x, y, { size: s.size });
+  if (s.markImg) burstImg(s.markImg, x, y - 30, s.markSize, 'rgba(139,92,246,0.95)');
+  else if (s.mark) burst(s.mark, x, y - 14, s.markSize, s.markColor);
   shake();
   hitMobs(s.targets, s.color);
 }

@@ -37,6 +37,7 @@
 
 <script>
 // ── 직업 데이터 (mark, fx, color, tier, aoe 이름) ──
+const MAGE_2ND = new Set(['위자드 (불,독)', '클레릭', '위자드 (얼음,번개)']);
 const JOBS = [
   // 전사
   ['파이터', 2, '소드 댄스', '⚔️', '#fca5a5', 'slash'],
@@ -108,7 +109,12 @@ JOBS.forEach(([name, tier, aoe, mark, color, fx]) => {
     '<div class="tier">' + tier + '차</div>' +
     '<div class="stage"></div>';
   grid.appendChild(tile);
-  tiles.push({ el: tile.querySelector('.stage'), name, tier, mark, color, fx });
+  const noAoe = tier === 2 && !MAGE_2ND.has(name);
+  if (noAoe) {
+    tile.style.opacity = '0.5';
+    tile.querySelector('.aoe').textContent = '2차 광역기 없음 (3차부터)';
+  }
+  tiles.push({ el: tile.querySelector('.stage'), name, tier, mark, color, fx, noAoe });
 });
 
 function spawn(layer, x, y, o) {
@@ -233,6 +239,7 @@ function cast(t, P) {
 
 // 각 타일을 3초 주기로, 시작 시점은 흩뿌린다
 tiles.forEach((t, i) => {
+  if (t.noAoe) return;
   const P = t.tier === 4 ? 1.6 : t.tier === 3 ? 1.25 : 1;
   setTimeout(() => cast(t, P), (i % 12) * 240);
   setInterval(() => cast(t, P), 3000);

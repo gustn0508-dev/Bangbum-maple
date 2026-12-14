@@ -708,6 +708,8 @@
     <aside class="side-menu-rail">
       <button type="button" class="rail-btn" data-menu="gear"><span class="ico">🛡️</span><span class="lbl">내 장비</span></button>
       <button type="button" class="rail-btn" data-menu="upgrade"><span class="ico">📜</span><span class="lbl">장비 강화</span></button>
+      <button type="button" class="rail-btn" data-menu="equipshop"><span class="ico">🗡️</span><span class="lbl">장비 상점</span></button>
+      <button type="button" class="rail-btn" data-menu="accshop"><span class="ico">🛍️</span><span class="lbl">장신구 상점</span></button>
       <button type="button" class="rail-btn" data-menu="shop"><span class="ico">🪙</span><span class="lbl">코인 상점</span></button>
       <button type="button" class="rail-btn" data-menu="rank"><span class="ico">🏆</span><span class="lbl">내 랭킹정보</span></button>
       <button type="button" class="rail-btn" data-menu="event"><span class="ico">🎪</span><span class="lbl">길드 이벤트</span></button>
@@ -1782,7 +1784,7 @@
     else if (it.kind === 'sub') { atk = GRADE_SUB[it.grade] + up * 3; }
     else if (it.kind === 'acc') { atk = GRADE_ACC[it.grade] + up * 1; }
     else { def = GRADE_DEF[it.grade] + up * 2; hp = GRADE_HP[it.grade] + up * 4; }
-    const allStat = it.allStat || 0;
+    const allStat = (it.allStat || 0) + itemBonus(it.id);
     return { atk, def, hp, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id, allStat };
   }
 
@@ -1846,60 +1848,195 @@
              sgMax, sgMin, weaponAtk, wp, cs };
   }
 
-  const SHOP_ITEMS = [
-    { id: 'alchemy', name: '연금술사의 반지', price: 120, desc: '올스텟 +1 · 업횟 1', icon: '💍', kind: 'acc', slots: 1, max: 2 }
+  // ───────────────────────── 상점 3종 ─────────────────────────
+  const ACC_SHOP = [
+    { id: 'alchemy', name: '연금술사의 반지', price: 120, desc: '올스텟 +1 · 업횟 1', icon: '💍', max: 2, slotKeys: ['ring1', 'ring2'] }
   ];
+
+  const SCROLL_SHOP = [
+    { id: 'poschaos', name: '놀라운 긍정의 혼돈의 주문서 60%', price: 300, desc: '성공 시 올스텟 +1~+5 (하락 없음)', icon: '📜', mode: 'buy' },
+    { id: 'chaos',    name: '혼돈의 주문서 60%',              price: 80,  desc: '성공 시 올스텟 -5~+5 (무제한 제작)', icon: '🌀', mode: 'craft' }
+  ];
+
+  const GEO_PRICE = { '10제': 100, '30제': 320, '70제': 800, '드래곤': 1500, '리버스': 2400, '타임리스': 3600 };
+
+  function scrollBag() { state.scrolls = state.scrolls || {}; return state.scrolls; }
+  function itemBonus(id) { state.itemBonus = state.itemBonus || {}; return state.itemBonus[id] || 0; }
+  function addItemBonus(id, v) { state.itemBonus = state.itemBonus || {}; state.itemBonus[id] = itemBonus(id) + v; }
 
   function ownedCount(id) {
     const eq = state.equip || {};
     return ['ring1', 'ring2'].filter(k => eq[k] === id).length;
   }
-
-  function buyShopItem(id) {
-    const item = SHOP_ITEMS.find(v => v.id === id);
-    if (!item) return;
-    if (ownedCount(id) >= (item.max || 1)) { showToast('이미 최대 개수만큼 갖고 있어요.'); return; }
-    if ((state.coins || 0) < item.price) {
-      showToast('🪙 코인이 ' + (item.price - (state.coins || 0)).toLocaleString() + '개 부족해요.');
-      return;
-    }
-    const ringSlotOk = ['ring1', 'ring2'].filter(k => {
+  function unlockedSlotKeys(keys) {
+    return keys.filter(k => {
       const sl = EQUIP_SLOTS.find(v => v.key === k);
       return sl && isSlotUnlocked(sl);
     });
-    if (!ringSlotOk.length) { showToast('반지 슬롯을 먼저 해금해 주세요. (반지 1 = 200코인)'); return; }
+  }
+
+  function coinHeaderHtml() {
+    return '<div style="padding:12px;border-radius:12px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);margin-bottom:12px;font-size:13px;display:flex;justify-content:space-between;">' +
+      '<span>🪙 몬스터 코인 <b style="color:#fde68a;">' + (state.coins || 0).toLocaleString() + '</b></span>' +
+      '<span style="color:#94a3b8;">📜 혼돈 ' + (scrollBag().chaos || 0) + ' · ✨ 긍정혼돈 ' + (scrollBag().poschaos || 0) + '</span></div>';
+  }
+
+  // ── 장비 상점 (무기·방어구) ──
+  function equipShopList() {
+    const wk = jobWeaponKey();
+    const out = [];
+    ['10제', '30제', '70제', '드래곤', '리버스', '타임리스'].forEach(g => {
+      const id = 'w_' + wk + '_' + g;
+      if (ITEM_DB[id]) out.push({ id, grade: g, kind: 'weapon', name: ITEM_DB[id].name });
+    });
+    return out;
+  }
+
+  function renderEquipShop() {
+    const bodyEl = document.getElementById('menuModalBody');
+    const list = equipShopList();
+    const coins = state.coins || 0;
+    bodyEl.innerHTML = coinHeaderHtml() +
+      '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin:4px 0 8px;">⚔️ 무기 · 내 직업 (' + (curJob() || {}).name + ')</div>' +
+      (list.map(it => {
+        const price = GEO_PRICE[it.grade] || 100;
+        const equipped = (state.equip || {}).weapon === it.id;
+        const can = coins >= price && !equipped;
+        return '<div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:8px;">' +
+          '<div style="flex:1;"><div style="font-weight:800;font-size:13px;">' + it.name + ' <span style="color:#94a3b8;font-size:11px;">' + it.grade + '</span></div>' +
+          '<div style="font-size:11px;color:#94a3b8;">공격력 ' + (GRADE_ATK[it.grade] || 0) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7) + '</div></div>' +
+          '<button type="button" onclick="buyGear(\'' + it.id + '\',\'weapon\',' + price + ')" style="padding:7px 11px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
+          (equipped ? 'background:#1f2937;color:#6ee7b7;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
+          (equipped ? '장착 중' : '🪙 ' + price) + '</button></div>';
+      }).join('') || '<div style="color:#94a3b8;font-size:12px;">이 직업 무기는 준비 중이에요.</div>') +
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;margin-top:8px;">방어구는 이번에 넣는 직업별 방어구 표가 확정되면 같은 상점에 채워요.</div>';
+  }
+
+  function buyGear(id, kind, price) {
+    if ((state.coins || 0) < price) { showToast('🪙 코인이 부족해요.'); return; }
+    state.coins -= price;
+    state.equip = state.equip || {};
+    state.equip[kind] = id;
+    saveState();
+    showToast('🛒 ' + ITEM_DB[id].name + ' 구매 · 장착 완료!');
+    renderEquipShop();
+  }
+
+  // ── 장신구 상점 ──
+  function renderAccShop() {
+    const bodyEl = document.getElementById('menuModalBody');
+    const coins = state.coins || 0;
+    bodyEl.innerHTML = coinHeaderHtml() +
+      ACC_SHOP.map(it => {
+        const own = ownedCount(it.id);
+        const can = coins >= it.price && own < it.max;
+        return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
+          '<div style="font-size:26px;">' + it.icon + '</div>' +
+          '<div style="flex:1;"><div style="font-weight:900;font-size:14px;">' + it.name + ' <span style="color:#94a3b8;font-size:11px;">' + own + '/' + it.max + '</span></div>' +
+          '<div style="font-size:11.5px;color:#94a3b8;">' + it.desc + '</div></div>' +
+          '<button type="button" onclick="' + (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')") + '" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
+          (own ? 'background:#34d399;color:#062f1f;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
+          (own ? '📜 작 하기' : '🪙 ' + it.price) + '</button></div>';
+      }).join('') +
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">한 번 해금하면 계속 다시 작 할 수 있어요. 반지는 반지 1 · 반지 2 칸에 차례로 장착됩니다.</div>';
+  }
+
+  function buyAcc(id) {
+    const item = ACC_SHOP.find(v => v.id === id);
+    if (!item) return;
+    if (ownedCount(id) >= item.max) { showToast('이미 최대 개수만큼 갖고 있어요.'); return; }
+    if ((state.coins || 0) < item.price) { showToast('🪙 코인이 부족해요.'); return; }
+    const ok = unlockedSlotKeys(item.slotKeys);
+    if (!ok.length) { showToast('반지 슬롯을 먼저 해금해 주세요. (반지 1 = 200코인)'); return; }
     const eq = state.equip = state.equip || {};
-    const empty = ringSlotOk.find(k => !eq[k] || eq[k] === 'none');
-    if (!empty) { showToast('끼울 반지 칸이 없어요.'); return; }
+    const empty = ok.find(k => !eq[k] || eq[k] === 'none');
+    if (!empty) { showToast('끼울 칸이 없어요.'); return; }
     eq[empty] = id;
     state.coins -= item.price;
     saveState();
-    showToast('💍 ' + item.name + ' 구매 완료! ' + empty.replace('ring', '반지 ') + '에 장착했어요.');
-    renderShop();
+    showToast('💍 ' + item.name + ' 해금 · 장착 완료!');
+    renderAccShop();
   }
 
-  function renderShop() {
+  // ── 작(주문서) 화면 ──
+  function openItemWork(id) {
+    const bodyEl = document.getElementById('menuModalBody');
+    const base = ITEM_DB[id] || {};
+    const used = (state.itemUsed || {})[id] || 0;
+    const left = Math.max(0, (base.slots || 0) - used);
+    const bonus = itemBonus(id);
+    bodyEl.innerHTML = coinHeaderHtml() +
+      '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:12px;">' +
+        '<div style="font-weight:900;">💍 ' + (base.name || id) + '</div>' +
+        '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">올스텟 +1 (기본) ' + (bonus ? '<b style="color:#6ee7b7;">+' + bonus + '</b>' : '') + ' · 남은 업횟 <b>' + left + ' / ' + (base.slots || 0) + '</b></div>' +
+      '</div>' +
+      SCROLL_SHOP.map(sc => {
+        const have = scrollBag()[sc.id] || 0;
+        const can = left > 0 && have > 0;
+        return '<div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:8px;">' +
+          '<div style="font-size:20px;">' + sc.icon + '</div>' +
+          '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">' + sc.name + '</div>' +
+          '<div style="font-size:11px;color:#94a3b8;">' + sc.desc + ' · 보유 ' + have + '장</div></div>' +
+          '<button type="button" onclick="applyScroll(\'' + id + '\',\'' + sc.id + '\')" style="padding:7px 11px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
+          (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button></div>';
+      }).join('') +
+      '<button type="button" onclick="renderAccShop()" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 상점으로</button>';
+  }
+
+  function applyScroll(itemId, scId) {
+    const sc = SCROLL_SHOP.find(v => v.id === scId);
+    const base = ITEM_DB[itemId] || {};
+    const used = (state.itemUsed || {})[itemId] || 0;
+    const slots = base.slots || 0;
+    if (used >= slots) { showToast('업횟이 없어요.'); return; }
+    const bag = scrollBag();
+    if (!(bag[scId] > 0)) { showToast('주문서가 없어요. 코인 상점에서 구매하거나 제작하세요.'); return; }
+    bag[scId] -= 1;
+    state.itemUsed = state.itemUsed || {};
+    state.itemUsed[itemId] = used + 1;   // 성공·실패 모두 업횟 소모
+    const ok = Math.random() < 0.6;
+    if (ok) {
+      let d;
+      if (scId === 'poschaos') d = 1 + Math.floor(Math.random() * 5);          // +1~+5
+      else d = Math.floor(Math.random() * 11) - 5;                              // -5~+5
+      if (d !== 0) addItemBonus(itemId, d);
+      showToast('✨ ' + sc.name + ' 성공! 올스텟 ' + (d >= 0 ? '+' : '') + d);
+    } else {
+      showToast('💨 ' + sc.name + ' 실패… 업횟만 날아갔어요.');
+    }
+    saveState();
+    openItemWork(itemId);
+  }
+
+  // ── 몬스터 코인 상점 (주문서) ──
+  function renderCoinShop() {
     const bodyEl = document.getElementById('menuModalBody');
     const coins = state.coins || 0;
-    bodyEl.innerHTML =
-      '<div style="padding:12px;border-radius:12px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);margin-bottom:12px;font-size:13px;">' +
-        '🪙 몬스터 코인 <b style="color:#fde68a;">' + coins.toLocaleString() + '</b>' +
-      '</div>' +
-      SHOP_ITEMS.map(it => {
-        const own = ownedCount(it.id);
-        const can = coins >= it.price && own < (it.max || 1);
+    bodyEl.innerHTML = coinHeaderHtml() +
+      SCROLL_SHOP.map(sc => {
+        const have = scrollBag()[sc.id] || 0;
+        const can = coins >= sc.price;
+        const label = sc.mode === 'craft' ? '제작' : '구매';
         return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
-          '<div style="font-size:26px;">' + it.icon + '</div>' +
-          '<div style="flex:1;">' +
-            '<div style="font-weight:900;font-size:14px;">' + it.name + ' <span style="color:#94a3b8;font-size:11px;">' + own + '/' + (it.max || 1) + '</span></div>' +
-            '<div style="font-size:11.5px;color:#94a3b8;">' + it.desc + '</div>' +
-          '</div>' +
-          '<button type="button" onclick="buyShopItem(\'' + it.id + '\')" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
-            (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;cursor:not-allowed;') + '">' +
-            '🪙 ' + it.price + '</button>' +
-        '</div>';
+          '<div style="font-size:24px;">' + sc.icon + '</div>' +
+          '<div style="flex:1;"><div style="font-weight:900;font-size:13px;">' + sc.name + '</div>' +
+          '<div style="font-size:11.5px;color:#94a3b8;">' + sc.desc + ' · 보유 ' + have + '장</div></div>' +
+          '<button type="button" onclick="buyScroll(\'' + sc.id + '\')" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
+          (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">🪙 ' + sc.price + ' ' + label + '</button></div>';
       }).join('') +
-      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">반지는 반지 1 · 반지 2 칸에 차례로 장착돼요. 슬롯 해금(200 · 300코인)이 먼저 필요해요.</div>';
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">긍정의 혼돈은 산 개수만큼만 쓸 수 있고, 혼돈의 주문서는 코인만 있으면 계속 제작할 수 있어요.</div>';
+  }
+
+  function buyScroll(id) {
+    const sc = SCROLL_SHOP.find(v => v.id === id);
+    if (!sc) return;
+    if ((state.coins || 0) < sc.price) { showToast('🪙 코인이 부족해요.'); return; }
+    state.coins -= sc.price;
+    const bag = scrollBag();
+    bag[id] = (bag[id] || 0) + 1;
+    saveState();
+    showToast((sc.mode === 'craft' ? '🌀 제작 완료 — ' : '📜 구매 완료 — ') + sc.name + ' (' + bag[id] + '장)');
+    renderCoinShop();
   }
 
   function eqCellHtml(key) {
@@ -1983,7 +2120,7 @@
       '</div>' +
       '<div class="equip-actions">' +
         '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;upgrade&quot;]\').click()">📜 장비 강화</button>' +
-        '<button type="button" onclick="showToast(\'🪙 코인 상점은 다음 업데이트에서 열려요.\')">🪙 코인 상점</button>' +
+        '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;accshop&quot;]\').click()">🛍️ 장신구 상점</button>' +
       '</div>' +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
         '잠긴 슬롯은 몬스터 코인으로 해금돼요. 해금한 장비를 누르면 강화 수치가 보여요.' +
@@ -2318,7 +2455,17 @@
       } else if (m === 'shop') {
         titleEl.textContent = '🪙 몬스터 코인 상점';
         document.getElementById('menuModal').classList.add('open');
-        renderShop();
+        renderCoinShop();
+        return;
+      } else if (m === 'equipshop') {
+        titleEl.textContent = '🗡️ 장비 상점';
+        document.getElementById('menuModal').classList.add('open');
+        renderEquipShop();
+        return;
+      } else if (m === 'accshop') {
+        titleEl.textContent = '🛍️ 장신구 상점';
+        document.getElementById('menuModal').classList.add('open');
+        renderAccShop();
         return;
       } else if (m === 'rank') {
         titleEl.textContent = '🏆 내 랭킹정보 (길드 실시간)';

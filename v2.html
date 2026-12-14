@@ -3743,69 +3743,153 @@
           '<div style="font-weight:900;font-size:14px;color:' + b.color + ';">' + b.name + '</div>' +
           '<div style="font-size:10.5px;color:#94a3b8;">클리어 ' + c + '회</div></div>' +
         '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + (p.hp/10000).toFixed(0) + '만').join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 보상 ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
-        '<button type="button" onclick="startCoop(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">⚔️ 도전하기</button>' +
+        '<button type="button" onclick="coopCreate(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (3인)</button>' +
       '</div>';
-    }).join('') + '<div id="coopFight"></div>';
+    }).join('') +
+      '<div style="display:flex;gap:8px;margin-top:6px;">' +
+        '<input id="coopCode" maxlength="4" inputmode="numeric" placeholder="방 코드 4자리" style="flex:1;padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-weight:900;font-size:12.5px;">' +
+        '<button type="button" onclick="coopJoin()" style="padding:10px 14px;border-radius:10px;border:none;background:#818cf8;color:#111827;font-weight:900;font-size:12.5px;cursor:pointer;">참가</button>' +
+      '</div>' +
+      '<div id="coopFight"></div>';
   }
 
-  function startCoop(id) {
-    const b = COOP_BOSSES.find(v => v.id === id);
+  // ── 파티 방 ──
+  let coopPoll = null, coopFightTimer = null;
+
+  async function coopCreate(bossId) {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    const b = COOP_BOSSES.find(v => v.id === bossId);
+    state.coopRoom = { code: code, boss: bossId, hp: b.phases[0].hp, phase: 0 };
+    const r = await callCloud('v2_coop_create', { p_code: code, p_boss: bossId, p_nick: state.nick || '나', p_hp: b.phases[0].hp });
+    if (!r || !r.ok) { showToast('방 생성 실패: ' + ((r && r.error) || '확인 필요')); state.coopRoom = null; return; }
+    saveState();
+    renderCoopBoss();
+    coopEnterRoom();
+  }
+
+  async function coopJoin() {
+    const el = document.getElementById('coopCode');
+    const code = (el && el.value || '').trim();
+    if (code.length !== 4) { showToast('4자리 코드를 입력해 주세요.'); return; }
+    const r = await callCloud('v2_coop_join', { p_code: code, p_nick: state.nick || '나' });
+    if (!r || !r.ok) { showToast((r && r.error) || '참가 실패'); return; }
+    state.coopRoom = { code: code, boss: r.boss, hp: r.hp, phase: r.phase };
+    saveState();
+    renderCoopBoss();
+    coopEnterRoom();
+  }
+
+  function coopLeave() {
+    if (coopPoll) { clearInterval(coopPoll); coopPoll = null; }
+    if (coopFightTimer) { clearInterval(coopFightTimer); coopFightTimer = null; }
+    state.coopRoom = null; saveState();
+    renderCoopBoss();
+  }
+
+  async function coopEnterRoom() {
+    const room = state.coopRoom;
+    if (!room) return;
+    const b = COOP_BOSSES.find(v => v.id === room.boss);
     const box = document.getElementById('coopFight');
-    if (!b || !box) return;
-    const st = calcStats();
-    const pct = equipPct();
-    const critAvg = 1 + (5 + coinUpPct('crit') + pct.crit) / 100 * (0.5 + coinUpPct('critDmg')/100 + pct.critDmg/100);
-    const dps = calcAtk() * diffAtkBuff() * 2.9 * hitRate() * critAvg * (1 + (pct.atk + pct.matk)/100);
-    let phase = 0, t0 = Date.now(), hp = b.phases[0].hp;
-    box.innerHTML = '<div style="padding:13px;border-radius:14px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);">' +
-      '<div id="coopTitle" style="font-weight:900;font-size:13px;color:#fde68a;"></div>' +
-      '<div style="height:14px;border-radius:99px;background:#0f172a;border:1px solid #334155;overflow:hidden;margin:8px 0;">' +
-        '<div id="coopBar" style="height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f87171);"></div></div>' +
-      '<div id="coopInfo" style="font-size:11.5px;color:#cbd5e1;"></div></div>';
-    if (coopTimer) clearInterval(coopTimer);
-    coopTimer = setInterval(() => {
-      const el = document.getElementById('coopFight');
-      const title = document.getElementById('coopTitle');
-      const bar = document.getElementById('coopBar');
-      const info = document.getElementById('coopInfo');
-      if (!title || !bar || !info) { clearInterval(coopTimer); return; }
-      const elSec = (Date.now() - t0) / 1000;
-      hp -= dps * 0.2;
-      const left = Math.max(0, Math.min(1, hp / b.phases[phase].hp));
-      title.textContent = b.name + ' · ' + (phase + 1) + '페이즈 ' + b.phases[phase].name;
-      bar.style.width = (100 * left) + '%';
-      bar.style.background = left > 0.5 ? 'linear-gradient(90deg,#22c55e,#86efac)' : left > 0.2 ? 'linear-gradient(90deg,#f59e0b,#fde68a)' : 'linear-gradient(90deg,#dc2626,#f87171)';
-      info.textContent = '남은 HP ' + Math.max(0, Math.round(hp)).toLocaleString() + ' · 경과 ' + elSec.toFixed(1) + '초 / ' + b.limit + '초';
-      if (hp <= 0) {
-        phase++;
-        if (phase >= b.phases.length) { clearInterval(coopTimer); coopTimer = null; finishCoop(b); return; }
-        hp = b.phases[phase].hp; t0 = Date.now();
-      } else if (elSec > b.limit) {
-        clearInterval(coopTimer); coopTimer = null;
-        if (el) el.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(248,113,113,0.5);background:rgba(248,113,113,0.1);font-weight:900;color:#f87171;">⏰ 시간 초과 — ' + (phase + 1) + '페이즈 ' + b.phases[phase].name + '에서 실패</div>';
-      }
-    }, 200);
+    if (!box) return;
+    box.innerHTML = '<div style="padding:13px;border-radius:14px;border:1px solid #334155;background:rgba(15,23,42,0.85);">' +
+      '<div style="font-weight:900;color:#fde68a;">' + b.name + ' 파티 방 · 코드 <span style="font-family:monospace;">' + room.code + '</span></div>' +
+      '<div id="coopLobby" style="font-size:12px;color:#cbd5e1;margin-top:8px;">불러오는 중…</div>' +
+      '<div id="coopFightBox"></div>' +
+      '<button type="button" onclick="coopLeave()" style="width:100%;margin-top:9px;padding:9px;border-radius:10px;border:1px solid #475569;background:transparent;color:#94a3b8;font-weight:900;font-size:11.5px;cursor:pointer;">나가기</button></div>';
+    if (coopPoll) clearInterval(coopPoll);
+    coopPoll = setInterval(coopTick, 1200);
+    coopTick();
   }
 
-  function finishCoop(b) {
-    state.coopCleared = state.coopCleared || {};
-    state.coopCleared[b.id] = (state.coopCleared[b.id] || 0) + 1;
-    const got = b.rewards.filter(id => ITEM_DB[id]);
+  async function coopTick() {
+    const room = state.coopRoom;
+    if (!room) { if (coopPoll) clearInterval(coopPoll); coopPoll = null; return; }
+    const b = COOP_BOSSES.find(v => v.id === room.boss);
+    const r = await callCloud('v2_coop_state', { p_code: room.code });
+    if (!r || !r.ok) {
+      const lob = document.getElementById('coopLobby');
+      if (lob) lob.innerHTML = '<span style="color:#f87171;">' + ((r && r.error) || '방을 찾을 수 없어요') + '</span>';
+      return;
+    }
+    room.phase = r.phase; room.hp = r.hp;
+    const lob = document.getElementById('coopLobby');
+    if (!r.started && lob) {
+      lob.innerHTML = '👥 참가자 ' + r.count + '명 / 3명 — ' + (r.players || []).join(', ') +
+        (r.count >= 3
+          ? '<br><button type="button" onclick="coopStart()" style="margin-top:8px;padding:9px 13px;border-radius:10px;border:none;background:#22c55e;color:#052e16;font-weight:900;font-size:12px;cursor:pointer;">🚀 보스 입장 (3명 준비됨)</button>'
+          : '<br><span style="color:#94a3b8;">3명이 모이면 시작할 수 있어요</span>');
+      return;
+    }
+    // 전투 중
+    if (r.started) {
+      if (!coopFightTimer) coopFightTimer = setInterval(coopHit, 1000);
+      coopRenderFight(r);
+      if (r.phase >= 2 && r.hp <= 0) {
+        if (coopFightTimer) { clearInterval(coopFightTimer); coopFightTimer = null; }
+        if (!state.coopRewarded) { state.coopRewarded = {}; }
+        if (!state.coopRewarded[room.code]) {
+          state.coopRewarded[room.code] = true;
+          coopClear(b);
+        }
+      }
+    }
+  }
+
+  async function coopStart() {
+    const room = state.coopRoom;
+    const b = COOP_BOSSES.find(v => v.id === room.boss);
+    const r = await callCloud('v2_coop_start', { p_code: room.code, p_hp: b.phases[0].hp });
+    if (!r || !r.ok) { showToast((r && r.error) || '시작 실패'); return; }
+    coopTick();
+  }
+
+  function coopMyDps() {
+    const pct = equipPct();
+    const critAvg = 1 + (5 + coinUpPct('crit') + pct.crit) / 100 * (0.5 + coinUpPct('critDmg') / 100 + pct.critDmg / 100);
+    return Math.round(calcAtk() * diffAtkBuff() * 2.9 * hitRate() * critAvg * (1 + (pct.atk + pct.matk) / 100));
+  }
+
+  async function coopHit() {
+    const room = state.coopRoom;
+    if (!room) return;
+    const b = COOP_BOSSES.find(v => v.id === room.boss);
+    await callCloud('v2_coop_hit', { p_code: room.code, p_dmg: coopMyDps(), p_phase_hp: b.phases.map(p => p.hp) });
+  }
+
+  function coopRenderFight(r) {
+    const b = COOP_BOSSES.find(v => v.id === state.coopRoom.boss);
+    const box = document.getElementById('coopFightBox');
+    if (!box) return;
+    const ph = Math.min(r.phase, b.phases.length - 1);
+    const left = Math.max(0, Math.min(1, r.hp / b.phases[ph].hp));
+    box.innerHTML = '<div style="margin-top:10px;">' +
+      '<div style="font-weight:900;font-size:13px;color:#fde68a;">' + b.name + ' · ' + (ph + 1) + '페이즈 ' + b.phases[ph].name + '</div>' +
+      '<div style="height:14px;border-radius:99px;background:#0f172a;border:1px solid #334155;overflow:hidden;margin:8px 0;">' +
+        '<div style="height:100%;width:' + (left * 100) + '%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .4s;"></div></div>' +
+      '<div style="font-size:11.5px;color:#cbd5e1;">남은 HP ' + Math.max(0, r.hp).toLocaleString() + ' · 경과 ' + (r.elapsed || 0) + '초 / ' + b.limit + '초 · 내 딜 ' + coopMyDps().toLocaleString() + '/초</div></div>';
+  }
+
+  function coopClear(b) {
     const prefix = b.id === 'czakum' ? 'card_cz_' : 'card_zk_';
-    const drops = b.rewards.filter(() => Math.random() < 0.35);   // 각자 35% 독립
+    const drops = b.rewards.filter(() => Math.random() < 0.35);
     drops.forEach(id => {
       const key = prefix + id.replace(b.id === 'czakum' ? 'cz_' : 'zk_', '');
       if (CARD_DB[key]) grantCard(key, 1);
     });
     const coinReward = b.id === 'czakum' ? 700 : 100;
     state.coins = (state.coins || 0) + coinReward;
+    state.coopCleared = state.coopCleared || {};
+    state.coopCleared[b.id] = (state.coopCleared[b.id] || 0) + 1;
     saveState();
-    const el = document.getElementById('coopFight');
-    if (el) el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
+    const box = document.getElementById('coopFightBox');
+    if (box) box.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
       '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🏆 ' + b.name + ' 클리어!</div>' +
-      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상: ' + (drops.length ? drops.map(id => '🎴 ' + ITEM_DB[id].name).join(' · ') : '카드 없음 (35% 확률)') + ' · 🪙 ' + coinReward.toLocaleString() + '<br><span style="color:#94a3b8;">카드는 인벤토리 → 해금카드 탭에서 사용</span></div></div>';
-    renderCoopBoss();
+      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상: ' + (drops.length ? drops.map(id => '🎴 ' + ITEM_DB[id].name).join(' · ') : '카드 없음 (35%)') + ' · 🪙 ' + coinReward + '</div></div>';
+    if (coopFightTimer) { clearInterval(coopFightTimer); coopFightTimer = null; }
   }
+
+
 
   function notifyStageEntry(stageId, force) {
     if (!stageId) return;

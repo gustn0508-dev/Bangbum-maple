@@ -190,6 +190,38 @@
     gap: 12px; padding: 12px 16px;
   }
 
+  /* 430px 폰 모드: 요소가 짜부라져 겹치지 않게 */
+  body.mode-phone .top-hud { padding: 9px 10px; gap: 6px; }
+  body.mode-phone .map-btn { padding: 6px 12px 6px 8px; gap: 7px; }
+  body.mode-phone .map-circle { width: 32px; height: 32px; font-size: 15px; }
+  body.mode-phone .map-name { font-size: 11.5px; }
+  body.mode-phone .map-stage { font-size: 10.5px; }
+  body.mode-phone .patch-btn { font-size: 11px; padding: 3px 10px; }
+  body.mode-phone .wave-box { font-size: 12.5px; padding: 3px 10px; }
+  body.mode-phone .icon-pill-btn { width: 38px; height: 38px; font-size: 17px; }
+  body.mode-phone .main-stage-row { grid-template-columns: 1fr 88px; gap: 7px; padding: 8px; }
+  body.mode-phone .rail-btn { min-height: 44px; }
+  body.mode-phone .rail-btn .lbl { font-size: 10px; }
+  body.mode-phone .hero-sprite { width: 64px; height: 64px; }
+  body.mode-phone .field-mob img { width: 46px; height: 46px; }
+  body.mode-phone .field-mob .emoji-mob { width: 46px; height: 46px; font-size: 29px; }
+  body.mode-phone .mob-hp-mini { width: 42px; }
+  body.mode-phone #hudJob, body.mode-phone .auto-chip { display: none; }
+  body.mode-phone .arena-topbar { padding: 9px 11px; gap: 6px; }
+  body.mode-phone .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
+  body.mode-phone .arena-quick-bar { padding: 8px 9px; gap: 6px; }
+  body.mode-phone .q-btn { padding: 7px 3px; }
+  body.mode-phone .q-btn .q-main { font-size: 10.5px; }
+  body.mode-phone .q-btn .q-sub { font-size: 9.5px; }
+
+  .top-hud > *, .arena-topbar > *, .top-center, .top-right-btns,
+  .char-pill, .currency-pills, .map-meta, .q-btn { min-width: 0; }
+  .top-center, .top-right-btns { flex-shrink: 0; }
+  .map-meta { overflow: hidden; }
+  .map-name, .map-stage { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .patch-btn, .wave-box { white-space: nowrap; }
+  #hudNick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px; }
+
   /* 전투 아레나 */
   .battle-arena {
     position: relative; border-radius: 20px;
@@ -394,18 +426,24 @@
     .warning-box { font-size: 12.5px; padding: 11px 13px; }
     .btn-confirm { height: 56px; font-size: 20px; margin-top: 16px; }
     .top-hud { padding: 9px 10px; gap: 6px; }
+    .map-btn { padding: 6px 12px 6px 8px; gap: 7px; }
     .map-circle { width: 32px; height: 32px; font-size: 15px; }
     .map-name { font-size: 11.5px; }
+    .map-stage { font-size: 10.5px; }
+    .patch-btn { font-size: 11px; padding: 3px 10px; }
     .wave-box { font-size: 12.5px; padding: 3px 10px; }
+    .icon-pill-btn { width: 38px; height: 38px; font-size: 17px; }
     .main-stage-row { grid-template-columns: 1fr 88px; gap: 7px; padding: 8px; }
     .rail-btn { min-height: 44px; }
     .rail-btn .lbl { font-size: 10px; }
     .hero-sprite { width: 64px; height: 64px; }
     .field-mob img { width: 46px; height: 46px; }
+    .field-mob .emoji-mob { width: 46px; height: 46px; font-size: 29px; }
     .field-mob.boss-mob img { width: 92px; height: 92px; }
     .mob-hp-mini { width: 42px; }
     #hudJob, .auto-chip { display: none; }
     .arena-topbar { padding: 9px 11px; gap: 6px; }
+    .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
     .arena-quick-bar { padding: 8px 9px; gap: 6px; }
     .q-btn { padding: 7px 3px; }
     .q-btn .q-main { font-size: 11px; }
@@ -851,7 +889,7 @@
       document.getElementById('hudKillBar').style.width = (100 - pct) + '%';
     } else {
       const aliveCount = aliveMobs().length;
-      document.getElementById('hudKillText').textContent = '처치: ' + state.kills + ' / 20 · 필드 ' + aliveCount + '마리';
+      document.getElementById('hudKillText').textContent = '처치: ' + state.kills + ' / 20 · 남은 ' + aliveCount;
       document.getElementById('hudKillBar').style.width = Math.min(100, (state.kills / goal) * 100) + '%';
     }
 

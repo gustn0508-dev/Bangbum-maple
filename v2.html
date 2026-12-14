@@ -3149,14 +3149,16 @@
   }
   const HYPER_RESET_COST = 50;
   function resetHyper() {
-    if ((state.coins || 0) < HYPER_RESET_COST) { showToast('🪙 코인이 부족해요 (50 필요)'); return; }
+    if ((state.coins || 0) < HYPER_RESET_COST) { showToast('🪙 코인이 부족해요 (초기화 50 필요)'); return; }
     state.coins -= HYPER_RESET_COST;
-    const back = Object.values(state.hyper || {}).reduce((a, b) => a + b, 0);
+    const back = Object.values(state.hyper || {}).reduce((a, b) => a + b, 0)
+               + Object.values(state.apAlloc || {}).reduce((a, b) => a + b, 0);
     const apBack = state.ap || 0;
     state.hyper = {};
+    state.apAlloc = {};
     state.ap = apBack + back;
     saveState(); renderStats(); updateHud();
-    showToast('🔄 초기화 완료 — 포인트 ' + back + 'p 돌려받았어요 (코인 50 소모)');
+    showToast('🔄 전체 초기화 — 포인트 ' + back + 'p 돌려받았어요 (코인 50 소모)');
   }
   function coinUpCost(key) {
     const lv = coinUpLv(key);

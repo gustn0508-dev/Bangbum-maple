@@ -422,8 +422,8 @@
   .eq-slot.unlocked { border-color: rgba(245,185,53,0.5); }
   .eq-slot.locked { opacity: 0.72; border-style: dashed; }
   .eq-ico { font-size: 16px; line-height: 1.05; }
-  .eq-name { font-size: 8.5px; font-weight: 800; color: #e2e8f0; line-height: 1.15; letter-spacing: -0.2px; }
-  .eq-cond { font-size: 7.5px; color: #fbbf24; line-height: 1.1; }
+  .eq-name { font-size: 8.5px; font-weight: 800; color: #e2e8f0; line-height: 1.2; letter-spacing: -0.2px; word-break: keep-all; }
+  .eq-cond { font-size: 7px; color: #fbbf24; line-height: 1.15; word-break: keep-all; }
   .equip-info { text-align: center; margin-top: 8px; line-height: 1.35; position: relative; }
   .equip-nick { font-family: 'Jua', sans-serif; font-size: 15px; color: #fde68a; }
   .equip-sub { font-size: 10.5px; color: #94a3b8; }
@@ -1119,6 +1119,7 @@
   const EQUIP_SLOTS = [
     { key: 'helmet', name: '투구', icon: '⛑️', unlock: 0 },
     { key: 'medal', name: '훈장', icon: '🏅', unlock: 99 },
+    { key: 'acc', name: '장신구', icon: '👑', unlock: 99 },
     { key: 'ring1', name: '반지 1', icon: '💍', unlock: 5 },
     { key: 'ring2', name: '반지 2', icon: '💍', unlock: 0 },
     { key: 'face', name: '얼굴장식', icon: '😷', unlock: 0 },
@@ -1139,7 +1140,7 @@
     'helmet', 'medal', null, 'ring1', 'ring2',
     null, 'face', null, 'eye', 'ear',
     'cape', null, 'overall', null, 'weapon',
-    'neck1', 'shoulder', null, 'glove', null,
+    'neck1', 'shoulder', null, 'glove', 'acc',
     'neck2', 'dye', null, 'shoes', null
   ];
 
@@ -1155,7 +1156,7 @@
     return '<div class="eq-cell eq-slot ' + (open ? 'unlocked' : 'locked') + '">' +
       '<div class="eq-ico">' + (open ? s.icon : '🔒') + '</div>' +
       '<div class="eq-name">' + s.name + '</div>' +
-      (open ? '' : '<div class="eq-cond">' + (s.unlock >= 99 ? '해금 안 됨' : 'S' + s.unlock) + '</div>') +
+      (open ? '' : '<div class="eq-cond">' + (s.unlock >= 99 ? '해금 안 됨' : 'Stage ' + s.unlock + ' 클리어') + '</div>') +
     '</div>';
   }
 
@@ -1172,7 +1173,7 @@
         '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + ' · Stage ' + state.stage + ' 진행 중</div>' +
       '</div>' +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
-        '슬롯은 스테이지 클리어로 하나씩 해금돼요. Stage 10은 「훈장 / 장신」이라 해금되지 않습니다.' +
+        '슬롯은 스테이지 클리어로 하나씩 해금돼요. 훈장과 장신구는 Stage 10에서도 해금되지 않습니다.' +
       '</div>';
   }
 

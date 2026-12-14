@@ -4757,6 +4757,15 @@
   }
 
   // 초기화 및 이벤트 바인딩
+  const RESET_MODE = (() => {
+    try { return new URLSearchParams(location.search).get('reset') === '1'; } catch (_) { return false; }
+  })();
+  if (RESET_MODE) {
+    try {
+      ['maple_v2_state', 'maple_v2_jobsel', 'maple_v2_auto_cloud', 'maple_v2_jt_hide', 'maple_v2_auto_on_mig']
+        .forEach(k => localStorage.removeItem(k));
+    } catch (_) {}
+  }
   loadState();
   // ☁️ 이미 이 기기에 저장본과 계정이 있으면 로그인 화면을 건너뛴다
   try {
@@ -4823,6 +4832,15 @@
         const { data: res, error } = await sb.rpc('v2_load', { p_nick: v, p_pin: pin });
         if (error) throw error;
         if (res && res.status === 'ok' && res.data) {
+          if (RESET_MODE && TEST_NICKS.includes(v)) {
+            state.nick = v;
+            saveState();
+            setAuto({ nick: v, pin: pin, gameNick: v });
+            if (typeof pushCloud === 'function') await pushCloud(pin, true);
+            btn.textContent = '🔄 초기화 시작...';
+            startGame();
+            return;
+          }
           localStorage.setItem('maple_v2_state', JSON.stringify(res.data));
           setAuto({ nick: v, pin: pin, gameNick: res.data.nick || v });
           btn.textContent = '✅ 불러오는 중...';

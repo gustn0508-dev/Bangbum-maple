@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>공책 메이플 — 전 직업 광역기 쇼케이스</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b1020; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  header { padding: 16px 18px 8px; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  header p { margin: 0; font-size: 12px; color: #94a3b8; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; padding: 14px 18px 40px; }
+  .tile { position: relative; height: 150px; border-radius: 14px; overflow: hidden;
+    background: radial-gradient(circle at 50% 65%, rgba(56,189,248,0.10), rgba(15,23,42,0.92) 70%);
+    border: 1px solid rgba(148,163,184,0.22); }
+  .tile .name { position: absolute; left: 9px; top: 8px; font-size: 11px; font-weight: 900; color: #cbd5e1; z-index: 9; }
+  .tile .aoe { position: absolute; left: 9px; top: 24px; font-size: 10px; color: #94a3b8; z-index: 9; }
+  .tile .tier { position: absolute; right: 9px; top: 8px; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+    background: rgba(148,163,184,0.18); color: #cbd5e1; z-index: 9; }
+  .stage { position: absolute; inset: 0; }
+  .hero { position: absolute; left: 50%; bottom: 34%; transform: translate(-50%, 50%); font-size: 22px; z-index: 5; }
+  .mob { position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4ade80, #166534); box-shadow: 0 0 8px rgba(74,222,128,.4); }
+  .fx { position: absolute; pointer-events: none; line-height: 1; }
+  .ring { position: absolute; border-radius: 50%; border: 3px solid #94a3b8; pointer-events: none; }
+  .legend { padding: 0 18px 6px; font-size: 11px; color: #64748b; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📢 전 직업 광역기 이펙트 쇼케이스</h1>
+  <p>36직업이 각자 자기 연출을 3초마다 반복 재생해요. 4차는 시그니처 연출(낙하·기둥·투사체)까지 나옵니다.</p>
+</header>
+<div class="legend">직업 계수(2차 기준)에 따라 크기·파티클 수가 달라져요</div>
+<div class="grid" id="grid"></div>
+
+<script>
+// ── 직업 데이터 (mark, fx, color, tier, aoe 이름) ──
+const JOBS = [
+  // 전사
+  ['파이터', 2, '소드 댄스', '⚔️', '#fca5a5', 'slash'],
+  ['페이지', 2, '스윙', '🛡️', '#cbd5e1', 'slash'],
+  ['스피어맨', 2, '파이널 런지', '🔱', '#93c5fd', 'slash'],
+  ['크루세이더', 3, '아머 브레이크', '🗡️', '#fca5a5', 'slash'],
+  ['나이트', 3, '파일 버스터', '🛡️', '#fde68a', 'slash'],
+  ['드래곤나이트', 3, '드래곤 스러스트', '🐉', '#c4b5fd', 'dragon'],
+  ['히어로', 4, '레이징 블로우', '🔥', '#ff8a00', 'fire'],
+  ['팔라딘', 4, '헤븐즈 해머', '🔨', '#fef08a', 'holy'],
+  ['다크나이트', 4, '베히모스', '🐉', '#a78bfa', 'dragon'],
+  // 마법사
+  ['위자드 (불,독)', 2, '파이어 애로우', '🔥', '#ff8a00', 'fire'],
+  ['클레릭', 2, '힐링 버스트', '✨', '#ffe066', 'holy'],
+  ['위자드 (얼음,번개)', 2, '썬더 볼트', '⚡', '#ffe000', 'thunder'],
+  ['파이어·포이즌', 3, '파이슨 미스트', '☠️', '#a3e635', 'poison'],
+  ['프리스트', 3, '샤이닝 레이', '✨', '#ffe066', 'holy'],
+  ['아이스·라이트닝', 3, '아이스 스트라이크', '❄️', '#7dd3fc', 'ice'],
+  ['아크메이지 (불,독)', 4, '메테오', '☄️', '#ff6a00', 'fire'],
+  ['비숍', 4, '제네시스', '👼', '#fff3a0', 'holy'],
+  ['아크메이지 (썬,콜)', 4, '블리자드', '❄️', '#7dd3fc', 'ice'],
+  // 궁수
+  ['헌터', 2, '애로우 봄', '🏹', '#fde68a', 'arrow'],
+  ['사수', 2, '피어싱 샷', '🎯', '#fdba74', 'arrow'],
+  ['레인저', 3, '스트레이프', '🏹', '#fde68a', 'arrow'],
+  ['저격수', 3, '블리자드', '❄️', '#bae6fd', 'ice'],
+  ['보우마스터', 4, '애로우 레인', '🏹', '#fde68a', 'arrow'],
+  ['신궁', 4, '피어싱 애로우', '🎯', '#fdba74', 'arrow'],
+  // 도적
+  ['어쌔신', 2, '다크 세이버', '🌑', '#a78bfa', 'dark'],
+  ['시프', 2, '스틸 스매시', '🔪', '#e2e8f0', 'slash'],
+  ['허밋', 3, '트리플 스로우', '🗡️', '#a78bfa', 'dark'],
+  ['셰도어', 3, '어썰터', '💰', '#fbbf24', 'money'],
+  ['나이트로드', 4, '트리플 스로우', '🌑', '#a78bfa', 'dark'],
+  ['섀도어', 4, '메소 익스플로전', '💰', '#fbbf24', 'money'],
+  // 해적
+  ['인파이터', 2, '스크류 펀치', '👊', '#fca5a5', 'fist'],
+  ['건슬링거', 2, '버스터 샷', '🔫', '#fde68a', 'arrow'],
+  ['버커니어', 3, '에너지 블래스트', '👊', '#fca5a5', 'fist'],
+  ['발키리', 3, '아이언 웨이브', '💥', '#fdba74', 'fist'],
+  ['바이퍼', 4, '드래곤 스트라이크', '👊', '#fca5a5', 'fist'],
+  ['캡틴', 4, '에어 스트라이크', '🚢', '#93c5fd', 'cannon']
+];
+
+// 4차 시그니처
+const SIG = {
+  '아크메이지 (불,독)': { t: 'rain', e: '☄️', per: 2, size: 26, dur: 0.9 },
+  '아크메이지 (썬,콜)': { t: 'rain', e: '❄️', per: 3, size: 16, dur: 1.0 },
+  '보우마스터': { t: 'rain', arrow: true, per: 4, dur: 0.7 },
+  '신궁': { t: 'rain', arrow: true, per: 3, dur: 0.6 },
+  '팔라딘': { t: 'rain', e: '🔨', per: 1, size: 28, dur: 0.8 },
+  '비숍': { t: 'pillar', w: 26, rings: true },
+  '히어로': { t: 'pillar', w: 24 },
+  '나이트로드': { t: 'fly', e: '✴️', size: 16 },
+  '섀도어': { t: 'fly', e: '🪙', size: 13 },
+  '다크나이트': { t: 'fly', e: '🐉', size: 30 },
+  '캡틴': { t: 'cannon' }
+};
+
+const grid = document.getElementById('grid');
+const tiles = [];
+
+JOBS.forEach(([name, tier, aoe, mark, color, fx]) => {
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  tile.innerHTML =
+    '<div class="name" style="color:' + color + '">' + name + '</div>' +
+    '<div class="aoe">' + aoe + '</div>' +
+    '<div class="tier">' + tier + '차</div>' +
+    '<div class="stage"></div>';
+  grid.appendChild(tile);
+  tiles.push({ el: tile.querySelector('.stage'), name, tier, mark, color, fx });
+});
+
+function spawn(layer, x, y, o) {
+  const e = document.createElement('div');
+  e.className = 'fx';
+  e.style.cssText += 'left:' + x + '%;bottom:' + y + '%;' + (o.css || '');
+  if (o.text) e.textContent = o.text;
+  layer.appendChild(e);
+  const a = e.animate(o.kf, { duration: o.dur, delay: o.delay || 0, easing: o.ease || 'ease-out', fill: 'both' });
+  a.onfinish = () => e.remove();
+  return e;
+}
+
+function sparks(layer, x, y, c, n, dist) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, d = dist * (0.4 + Math.random() * 0.6);
+    const sz = 2 + Math.random() * 4;
+    spawn(layer, x, y, {
+      css: 'width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + c + ';box-shadow:0 0 8px ' + c + ';',
+      kf: [{ opacity: 1, transform: 'translate(-50%,50%)' },
+           { opacity: 0, transform: 'translate(calc(-50% + ' + (Math.cos(a) * d) + 'px), calc(50% - ' + (Math.sin(a) * d * 0.7) + 'px))' }],
+      dur: 450 + Math.random() * 250
+    });
+  }
+}
+
+function cast(t, P) {
+  const layer = t.el, c = t.color;
+  const heroX = 50, heroY = 34;
+  if (!layer.querySelector('.hero')) {
+    const hero = document.createElement('div');
+    hero.className = 'hero';
+    hero.textContent = '🧍';
+    layer.appendChild(hero);
+    for (let i = 0; i < 4; i++) {
+      const m = document.createElement('div');
+      m.className = 'mob';
+      m.style.left = (24 + i * 17) + '%';
+      m.style.bottom = (30 + (i % 2) * 18) + '%';
+      layer.appendChild(m);
+    }
+  }
+  // 링
+  spawn(layer, heroX, heroY, {
+    css: 'width:70px;height:70px;margin-left:-35px;margin-bottom:-35px;border-radius:50%;border:2px solid ' + c + ';box-shadow:0 0 20px ' + c + ';',
+    kf: [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], dur: 520
+  });
+  // 마크
+  const mark = spawn(layer, heroX, heroY + 4, {
+    text: t.mark,
+    css: 'font-size:' + (26 * P) + 'px;color:' + c + ';filter:drop-shadow(0 0 10px ' + c + ');',
+    kf: [{ opacity: 0, transform: 'translate(-50%,50%) scale(.5) rotate(-8deg)' },
+         { opacity: 1, transform: 'translate(-50%,50%) scale(1.1) rotate(3deg)', offset: .18 },
+         { opacity: .9, transform: 'translate(-50%,50%) scale(1)', offset: .32 },
+         { opacity: 0, transform: 'translate(-50%,50%) scale(1.2)' }],
+    dur: 1500
+  });
+  if (t.name === '캡틴') mark.style.filter = 'drop-shadow(0 0 10px ' + c + ') brightness(.55)';
+  sparks(layer, heroX, heroY, c, Math.round(8 * P), 45);
+
+  const sig = SIG[t.name];
+  const mobs = [['30', '32'], ['47', '48'], ['64', '30'], ['72', '50']];
+  if (sig) {
+    mobs.forEach(([mx, my], i) => {
+      const delay = i * 90;
+      if (sig.t === 'rain') {
+        for (let k = 0; k < sig.per; k++) {
+          const look = sig.arrow
+            ? { css: 'width:2px;height:26px;background:linear-gradient(transparent,' + c + ',#fff);' }
+            : { text: sig.e, css: 'font-size:' + sig.size + 'px;color:' + c + ';filter:drop-shadow(0 0 8px ' + c + ');' };
+          const o = Object.assign({}, look, {
+            kf: [{ opacity: 0, transform: 'translate(-50%, calc(50% - 120px)) rotate(0deg)' },
+                 { opacity: 1, offset: .2 },
+                 { opacity: 0, transform: 'translate(-50%, 50%) rotate(20deg)' }],
+            dur: sig.dur * 1000, delay: delay + k * 60, ease: 'cubic-bezier(.5,0,1,1)'
+          });
+          spawn(layer, Number(mx), Number(my), o);
+        }
+      } else if (sig.t === 'pillar') {
+        spawn(layer, Number(mx), Number(my), {
+          css: 'width:' + sig.w + 'px;height:120px;margin-left:' + (-sig.w / 2) + 'px;mix-blend-mode:screen;' +
+               'background:linear-gradient(to top,' + c + ',rgba(255,255,255,0));',
+          kf: [{ opacity: 0, transform: 'translateX(-50%) scaleX(.1)' },
+               { opacity: 1, transform: 'translateX(-50%) scaleX(1)', offset: .3 },
+               { opacity: 0, transform: 'translateX(-50%) scaleX(.3)' }],
+          dur: 800, delay
+        });
+      } else if (sig.t === 'fly') {
+        spawn(layer, heroX, heroY, {
+          text: sig.e,
+          css: 'font-size:' + sig.size + 'px;color:' + c + ';filter:drop-shadow(0 0 8px ' + c + ');',
+          kf: [{ opacity: 0, transform: 'translate(-50%,50%)' },
+               { opacity: 1, offset: .1 },
+               { opacity: 1, transform: 'translate(calc(-50% + ' + ((Number(mx) - heroX) * 1.9) + 'px), calc(50% - ' + ((Number(my) - heroY) * 1.9) + 'px))', offset: .9 },
+               { opacity: 0 }],
+          dur: 380, delay, ease: 'ease-in'
+        });
+      } else if (sig.t === 'cannon') {
+        spawn(layer, Number(mx), Number(my), {
+          css: 'width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#9ca3af,#111827 72%);box-shadow:0 0 8px rgba(0,0,0,.8);',
+          kf: [{ opacity: 0, transform: 'translateY(-90px) scale(.6)' }, { opacity: 1, offset: .2 }, { opacity: 0, transform: 'translateY(0)' }],
+          dur: 520, delay: delay + 150, ease: 'cubic-bezier(.45,0,1,1)'
+        });
+        setTimeout(() => spawn(layer, Number(mx), Number(my), {
+          css: 'width:40px;height:24px;margin-left:-20px;margin-bottom:-10px;border-radius:50%;border:3px solid rgba(251,146,60,.95);box-shadow:0 0 18px rgba(249,115,22,.9);',
+          kf: [{ opacity: 0, transform: 'scale(.25)' }, { opacity: 1, offset: .28 }, { opacity: 0, transform: 'scale(1.4)' }],
+          dur: 550
+        }), delay + 640);
+      }
+    });
+  }
+
+  // 착탄 충격
+  mobs.forEach(([mx, my], i) => setTimeout(() => {
+    spawn(layer, Number(mx), Number(my), {
+      css: 'width:34px;height:20px;margin-left:-17px;margin-bottom:-10px;border-radius:50%;border:2px solid ' + c + ';box-shadow:0 0 14px ' + c + ';',
+      kf: [{ opacity: 1, transform: 'scale(.2)' }, { opacity: 0, transform: 'scale(1.3)' }], dur: 420
+    });
+    sparks(layer, Number(mx), Number(my), c, 4, 26);
+  }, i * 90 + 220));
+}
+
+// 각 타일을 3초 주기로, 시작 시점은 흩뿌린다
+tiles.forEach((t, i) => {
+  const P = t.tier === 4 ? 1.6 : t.tier === 3 ? 1.25 : 1;
+  setTimeout(() => cast(t, P), (i % 12) * 240);
+  setInterval(() => cast(t, P), 3000);
+});
+</script>
+</body>
+</html>

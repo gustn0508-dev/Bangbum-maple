@@ -2423,24 +2423,25 @@
   }
 
   // 상승률 색: 파랑 < 보라 < 노랑 < 쨍한 연두 < 쨍한 빨강
-  function gainColor(pct) {
-    if (pct == null) return '#94a3b8';
-    if (pct < 0) return '#ef4444';
-    if (pct < 1) return '#60a5fa';
-    if (pct < 3) return '#a78bfa';
-    if (pct < 7) return '#fde047';
-    if (pct < 15) return '#a3e635';
+  // 상승 폭(스공 +)으로 색을 정한다 — 파랑 < 보라 < 노랑 < 쨍한 연두 < 쨍한 빨강
+  function gainColor(delta) {
+    if (delta == null) return '#94a3b8';
+    if (delta < 0) return '#b91c1c';
+    if (delta === 0) return '#94a3b8';
+    if (delta < 10) return '#60a5fa';
+    if (delta < 30) return '#a78bfa';
+    if (delta < 80) return '#fde047';
+    if (delta < 200) return '#a3e635';
     return '#ef4444';
   }
-  function gainPctOf(id) {
+  function gainDeltaOf(id) {
     try {
       const slot = slotKeyForItem(id);
       if (!slot) return null;
       if (((state.equip || {})[slot]) === id) return null;
       const now = calcStats().sgMax;
       const after = sgWithItem(slot, id);
-      if (!now) return after > 0 ? 100 : null;
-      return (after - now) / now * 100;
+      return after - now;
     } catch (e) { return null; }
   }
 
@@ -2457,7 +2458,7 @@
         lvBadge(o.reqLv, o.lvOk) +
       '</div>' +
       '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;margin-bottom:9px;">' + (o.stat || '') +
-        (o.pct != null ? ' <b style="color:' + gainColor(o.pct) + ';">(' + (o.pct >= 0 ? '+' : '') + o.pct.toFixed(1) + '%)</b>' : '') + '</div>' +
+        (o.pct != null ? ' <b style="color:' + gainColor(o.pct) + ';">(' + (o.pct >= 0 ? '+' : '') + o.pct + ')</b>' : '') + '</div>' +
       '<button type="button" onclick="' + o.btnOnclick + '" style="width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
         (o.can ? 'background:' + accent + ';color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">' + o.btnLabel + '</button>' +
     '</div>';
@@ -2498,7 +2499,7 @@
             icon: itemIconHtml(ITEM_DB[it.id]),
             name: it.name, sub: it.grade,
             stat: (((curJob() || {}).cls === 'mage') ? '마력 ' : '공격력 ') + (ITEM_DB[it.id].atk != null ? ITEM_DB[it.id].atk : (GRADE_ATK[it.grade] || 0)) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7),
-            reqLv: reqLv, lvOk: lvOk, pct: gainPctOf(it.id),
+            reqLv: reqLv, lvOk: lvOk, pct: gainDeltaOf(it.id),
             btnLabel: (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '다시 받기' : '🪙 ' + price + ' 해금'),
             btnOnclick: "buyGear('" + it.id + "','weapon'," + price + ")",
             can: can
@@ -2524,7 +2525,7 @@
             icon: '<img src="' + (it.img || '') + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">',
             name: it.name, sub: it.grade + ' · ' + (ARMOR_PART_NAME[it.slot] || it.slot),
             stat: '방어 ' + it.def + ' · HP ' + it.hp + ' · ' + (charStats().mainKey) + ' +' + it.main + ' · 업횟 ' + it.tuc,
-            reqLv: it.reqLv, lvOk: lvOk, pct: gainPctOf(it.id),
+            reqLv: it.reqLv, lvOk: lvOk, pct: gainDeltaOf(it.id),
             btnLabel: (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '다시 받기' : '🪙 ' + price + ' 해금'),
             btnOnclick: "buyGear('" + it.id + "','armor'," + price + ")",
             can: can
@@ -2584,7 +2585,7 @@
             name: it.name,
             sub: cardLocked ? '해금카드 필요' : (unlocked ? (own ? '해금 · 미착용' : '해금됨') : '미해금'),
             stat: it.desc,
-            reqLv: reqLv, lvOk: lvOk, pct: gainPctOf(it.id),
+            reqLv: reqLv, lvOk: lvOk, pct: gainDeltaOf(it.id),
             btnLabel: cardLocked ? '🎴 자쿰 카드 필요' : (unlocked ? (own ? '📜 작 하기' : '다시 받기') : '🪙 ' + it.price + ' 해금'),
             btnOnclick: cardLocked ? 'noop()' : (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')"),
             can: can
@@ -2716,10 +2717,10 @@
             '<div>남은 업횟 ' + (curSt.left || 0) + ' / ' + (curSt.slots || 0) + '</div>' +
             '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.25);">' +
               (function () {
-                const pct = sgNow ? (sgAfter - sgNow) / sgNow * 100 : (sgAfter > 0 ? 100 : 0);
-                const col = gainColor(pct);
+                const d = sgAfter - sgNow;
+                const col = gainColor(d);
                 return '내 스공 <b>' + sgNow.toLocaleString() + '</b> → 이 장비 끼면 <b style="color:' + col + ';">' + sgAfter.toLocaleString() + '</b> ('
-                  + (sgAfter - sgNow >= 0 ? '▲ ' + (sgAfter - sgNow) : '▼ ' + Math.abs(sgAfter - sgNow)) + ' · ' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%)';
+                  + (d >= 0 ? '▲ +' + d : '▼ ' + Math.abs(d)) + ')';
               })() + '</div>' +
             '<div style="font-size:11px;color:#94a3b8;">비교는 작이 끝난 뒤 확정돼요</div>' +
           '</div>' : '');

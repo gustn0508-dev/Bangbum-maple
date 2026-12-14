@@ -4236,20 +4236,22 @@
     const room = state.coopRoom;
     if (!room || arenaOpen) return;
     const b = COOP_BOSSES.find(v => v.id === room.boss);
+    const mm = document.getElementById('menuModal');
+    if (mm) mm.classList.remove('open');
     arenaOpen = true; arenaStart = Date.now();
     const el = document.createElement('div');
     el.id = 'coopArena';
-    el.style.cssText = 'position:fixed;inset:0;z-index:9998;background:radial-gradient(circle at 50% 30%,#1e1b3a,#020617 70%);overflow:hidden;';
+    el.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:9998;background:radial-gradient(circle at 50% 26%,#1e1b3a,#020617 72%);overflow:hidden;box-sizing:border-box;';
     el.innerHTML =
-      '<div style="position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(720px,92vw);text-align:center;">' +
+      '<div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(720px,90vw);text-align:center;z-index:5;">' +
         '<div id="arenaBossName" style="font-weight:900;color:#fca5a5;font-size:13px;"></div>' +
         '<div style="height:16px;border-radius:99px;background:#0f172a;border:1px solid #475569;overflow:hidden;margin-top:6px;">' +
           '<div id="arenaHpBar" style="height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .4s;"></div></div>' +
         '<div id="arenaHpText" style="font-size:11px;color:#cbd5e1;margin-top:5px;"></div>' +
       '</div>' +
-      '<div id="arenaBoss" style="position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 22px rgba(248,113,113,.55));"><img src="' + b.img + '" alt="' + b.name + '" style="width:128px;height:128px;object-fit:contain;image-rendering:pixelated;display:block;"></div>' +
-      '<div id="arenaPlayers" style="position:absolute;left:0;right:0;bottom:42px;display:flex;justify-content:center;gap:26px;"></div>' +
-      '<button type="button" onclick="closeArena();coopLeave();" style="position:absolute;top:14px;right:14px;padding:9px 13px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,.85);color:#94a3b8;font-weight:900;font-size:11.5px;cursor:pointer;">나가기</button>';
+      '<div id="arenaBoss" style="position:absolute;left:50%;top:29%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 22px rgba(248,113,113,.55));pointer-events:none;"><img src="' + b.img + '" alt="' + b.name + '" style="width:min(140px,30vw);height:min(140px,30vw);object-fit:contain;image-rendering:pixelated;display:block;"></div>' +
+      '<div id="arenaPlayers" style="position:absolute;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:min(820px,96vw);max-height:44dvh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:10px 6px;padding:6px 8px;justify-items:center;align-items:end;box-sizing:border-box;"></div>' +
+      '<button type="button" onclick="closeArena();coopLeave();" style="position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:6;padding:8px 12px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,.88);color:#94a3b8;font-weight:900;font-size:11.5px;cursor:pointer;">나가기</button>';
     document.body.appendChild(el);
     arenaTimer = setInterval(arenaTick, 120);
     arenaSync = setInterval(arenaSync_, 1000);
@@ -4260,16 +4262,22 @@
     const nick = state.nick || '나';
     const keys = Object.keys(states || {});
     if (keys.indexOf(nick) < 0) keys.unshift(nick);
+    const compact = keys.length > 5;
+    const sz = compact ? 40 : 48;
     return keys.map(n => {
       const st = (states || {})[n] || {};
       const isMe = n === nick;
       const lv = st.lv || (isMe ? (state.lv || 1) : 1);
       const job = st.job || (isMe ? ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가') : '모험가');
-      return '<div style="text-align:center;min-width:96px;">' +
-        '<div class="arena-hero" data-nick="' + esc(n) + '" style="font-size:44px;transition:transform .1s;' + (st.atk ? 'transform:translateY(-10px) scale(1.08);' : '') + '">' + (isMe ? '🧑‍🚀' : '🧙') + '</div>' +
-        '<div style="font-size:11px;color:#e2e8f0;font-weight:900;margin-top:2px;">' + esc(n) + '</div>' +
-        '<div style="font-size:10.5px;color:#f87171;font-weight:900;">Lv.' + lv + '</div>' +
-        '<div style="font-size:10.5px;color:#86efac;font-weight:800;">' + esc(job) + '</div></div>';
+      const avImg = st.avatarImg || (isMe ? jobImg(curJob()) : '');
+      const heroVisual = avImg
+        ? '<img src="' + esc(avImg) + '" alt="' + esc(n) + '" style="width:' + sz + 'px;height:' + sz + 'px;border-radius:10px;object-fit:cover;display:block;margin:0 auto;border:1.5px solid ' + (isMe ? '#fbbf24' : 'rgba(148,163,184,0.4)') + ';">'
+        : '<div style="font-size:' + (compact ? 32 : 40) + 'px;line-height:1;">' + (isMe ? '🧑‍🚀' : '🧙') + '</div>';
+      return '<div style="text-align:center;width:100%;max-width:96px;overflow:hidden;">' +
+        '<div class="arena-hero" data-nick="' + esc(n) + '" style="transition:transform .1s;' + (st.atk ? 'transform:translateY(-8px) scale(1.06);' : '') + '">' + heroVisual + '</div>' +
+        '<div style="font-size:10.5px;color:#e2e8f0;font-weight:900;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(n) + '</div>' +
+        '<div style="font-size:10px;color:#f87171;font-weight:900;">Lv.' + lv + '</div>' +
+        '<div style="font-size:9.5px;color:#86efac;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(job) + '</div></div>';
     }).join('');
   }
 
@@ -4335,7 +4343,8 @@
     const r = await coopRpc('v2_coop_sync', {
       p_code: room.code, p_nick: state.nick || '나',
       p_state: { atk: arenaLocal.atk, t: Date.now(), fx: arenaLocal.fxSeq, mark: arenaMark(),
-                 lv: state.lv || 1, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가') },
+                 lv: state.lv || 1, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가'),
+                 avatarImg: jobImg(curJob()) },
       p_dmg: coopMyDps(),
       p_phase_hp: b.phases.map(p => p.hp)
     });

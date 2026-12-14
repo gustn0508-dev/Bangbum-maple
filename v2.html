@@ -2399,7 +2399,7 @@
       const st = equipStats(s.key);
       if (s.kind === 'weapon' || s.kind === 'sub') atk += st.atk;
       else if (s.kind === 'acc') accAtk += st.atk;
-      else armorDef += st.def;
+      else { armorDef += st.def; if (st.atk) atk += st.atk; }
     });
     atk += accAtk + Math.floor(armorDef / 4);
     const cs = charStats();
@@ -2418,7 +2418,7 @@
     // 스공 = (주스탯×4 + 부스탯) × 무기공격력 ÷ 100  (옛날 메이플 스탯창 공식)
     let weaponAtk = 0;
     EQUIP_SLOTS.forEach(sl => {
-      if (sl.kind !== 'weapon' && sl.kind !== 'sub') return;
+      if (sl.kind !== 'weapon' && sl.kind !== 'sub' && sl.key !== 'glove') return;
       if (!isSlotUnlocked(sl)) return;
       weaponAtk += equipStats(sl.key).atk;
     });
@@ -2816,7 +2816,11 @@
     { id: 'w10', name: '무기 주문서 10%',   icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 5, main: 5, sub: 2, desc: '공격력(마력) +5 · 주스텟 +5 · 부스텟 +2', forKind: 'weapon' },
     { id: 'c60', name: '혼돈의 주문서 60%', icon: 'scrolls/chaos.png',    rate: 0.60, chaos: true, desc: '공격력·주스텟이 오르내려요 (-5~+5)', forKind: 'any' },
     { id: 'a60', name: '방어구 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 0, main: 2, sub: 1, desc: '주스텟 +2 · 부스텟 +1', forKind: 'armor' },
-    { id: 'a10', name: '방어구 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 0, main: 5, sub: 2, desc: '주스텟 +5 · 부스텟 +2', forKind: 'armor' }
+    { id: 'a10', name: '방어구 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 0, main: 5, sub: 2, desc: '주스텟 +5 · 부스텟 +2', forKind: 'armor' },
+    { id: 'g_atk60', name: '장갑 공격력 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 2, main: 0, sub: 0, desc: '공격력 +2', forKind: 'glove' },
+    { id: 'g_atk10', name: '장갑 공격력 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 3, main: 1, sub: 0, desc: '공격력 +3 · 주스텟 +1', forKind: 'glove' },
+    { id: 'g_matk60', name: '장갑 마력 주문서 60%', icon: 'scrolls/scroll_60.png', rate: 0.60, atk: 2, main: 0, sub: 0, desc: '마력 +2', forKind: 'glove' },
+    { id: 'g_matk10', name: '장갑 마력 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, atk: 3, main: 1, sub: 0, desc: '마력 +3 · INT +1', forKind: 'glove' }
   ];
 
   const GRADE_REQ_LV = { '10제': 10, '30제': 30, '70제': 70, '드래곤': 100, '리버스': 110, '타임리스': 120 };
@@ -3168,7 +3172,7 @@
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
         FREE_SCROLLS.filter(fs => {
           const k = (base.kind === 'weapon' || base.kind === 'sub') ? 'weapon' : (base.kind === 'armor' ? 'armor' : 'acc');
-          return fs.forKind === k || fs.forKind === 'any';
+          return fs.forKind === k || fs.forKind === 'any' || (fs.forKind === 'glove' && base.slot === 'glove');
         }).map(fs => {
           const can = left > 0;
           return '<div style="padding:10px;border-radius:13px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.75);display:flex;flex-direction:column;gap:6px;">' +

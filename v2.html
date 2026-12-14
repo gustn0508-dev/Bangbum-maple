@@ -1858,7 +1858,8 @@
       state.kills = 0;
       // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
       const waveCoin = Math.min(20, 2 + 2 * (state.stage - 1));   // 점점 증가, 한 웨이브 최대 20
-      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * (1 + coinUpPct('coinDrop') / 100));
+      const diffMul = roundInfo().mul;   // 난이도 배율 (이지 1 · 노말 3.2 · 하드 10 · 카오스 30)
+      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * diffMul * (1 + coinUpPct('coinDrop') / 100));
       state.coins = (state.coins || 0) + coinGain;
 
       const stc = calcStats();

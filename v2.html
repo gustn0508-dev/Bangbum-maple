@@ -1301,8 +1301,9 @@
   let waveStartedAt = Date.now();
   function waveLimit() {
     if (state.wave !== 10) return WAVE_LIMIT;
-    if (state.stage < 8) return BOSS_LIMIT_EARLY;               // 1~7스테이지 3분
-    return (state.round || 0) >= 2 ? BOSS_LIMIT_LATE : BOSS_LIMIT;   // 하드·카오스 8분
+    if (state.stage <= 3) return 180;                            // 1~3스테이지 3분
+    if (state.stage <= 7) return 240;                            // 4~7스테이지 4분
+    return 420;                                                  // 8~10스테이지 7분
   }
   function spawnFieldWave() {
     waveStartedAt = Date.now();

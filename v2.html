@@ -2094,7 +2094,7 @@
     cz_belt:    { name: '카오스 자쿰의 벨트', grade: '150제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 16, def: 16, img: 'boss_items/czakum_belt.png', chaos: true },
     alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1, img: 'rings/alchemy.png' },
     star2:      { name: '빛나는 별의 반지 2캐럿', grade: '70제', kind: 'acc', slots: 1, allStat: 3, img: 'rings/star2.png' },
-    moon3:      { name: '달의 돌 반지 3캐럿', grade: '타임리스', kind: 'acc', slots: 1, allStat: 6, img: 'rings/moon3.png' },
+    moon3:      { name: '달의 돌 반지 3캐럿', grade: '100제', kind: 'acc', slots: 2, allStat: 8, img: 'rings/moon3.png' },
     belt_white:  { name: '화이트 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 1, img: 'belts/white.png' },
     belt_yellow: { name: '옐로우 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 2, img: 'belts/yellow.png' },
     belt_blue:   { name: '블루 벨트',    grade: '70제', kind: 'acc', slots: 3, allStat: 3, img: 'belts/blue.png' },
@@ -2490,7 +2490,7 @@
     if (base.bossSlot) return base.bossSlot;   // 보스 장비는 자기 자리(투구·목걸이·망토·벨트)로
     if (base.kind === 'weapon') return 'weapon';
     if (base.kind === 'sub') return 'sub';
-    if (id === 'alchemy' || id === 'star2' || id === 'moon3') {
+    if (id === 'alchemy' || id === 'ifia_ring' || id === 'star2' || id === 'moon3') {
       const eq = state.equip || {};
       if (!eq.ring1 || eq.ring1 === 'none') return 'ring1';
       if (!eq.ring2 || eq.ring2 === 'none') return 'ring2';

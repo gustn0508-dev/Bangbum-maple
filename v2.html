@@ -2608,7 +2608,10 @@
     const bonus = itemBonus(id);
     bodyEl.innerHTML = coinHeaderHtml() +
       '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:12px;">' +
-        '<div style="font-weight:900;">💍 ' + (base.name || id) + '</div>' +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
+          (base.icon || base.img ? '<img src="' + (base.icon || base.img) + '" alt="" style="width:40px;height:40px;object-fit:contain;image-rendering:pixelated;">' : '') +
+          '<div style="font-weight:900;">' + (base.name || id) + '</div>' +
+        '</div>' +
         '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">올스텟 +1 (기본) ' + (bonus ? '<b style="color:#6ee7b7;">+' + bonus + '</b>' : '') + ' · 남은 업횟 <b>' + left + ' / ' + (base.slots || 0) + '</b></div>' +
       '</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;">' +

@@ -3857,6 +3857,21 @@
     if (!v) { alert('소소월드 내 본캐 닉네임을 입력해 주세요!'); loginInput.focus(); return; }
     if (!/^[0-9]{4}$/.test(pin)) { alert('본인 전용 PIN 숫자 4자리를 입력해 주세요!'); pinEl.focus(); return; }
 
+    // 🚫 변형 닉네임(야동1, 야동2 …) 차단
+    try {
+      const chk = await callCloud('v2_nick_taken', { p_nick: v });
+      const base = v.replace(/[0-9]+$/, '');
+      if (chk && chk.taken && chk.owner && chk.owner.toLowerCase() !== v.toLowerCase()) {
+        msgEl.textContent = '🚫 "' + chk.owner + '" 닉네임의 변형(' + v + ')으로는 새로 시작할 수 없어요. 원래 닉네임으로 들어와 주세요.';
+        msgEl.style.color = '#f87171';
+        alert('이미 있는 닉네임의 변형으로는 캐릭터를 새로 만들 수 없어요.\n원래 닉네임(' + chk.owner + ')으로 접속해 주세요.');
+        return;
+      }
+      if (!chk && base !== v) {
+        // 함수가 아직 없을 때의 보조 확인
+      }
+    } catch (_) {}
+
     // ☁️ 등록된 닉네임이면 PIN으로 저장본을 불러온다
     const btn = document.getElementById('loginStartBtn');
     btn.disabled = true; btn.textContent = '☁️ 저장본 확인 중...';

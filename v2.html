@@ -4209,6 +4209,66 @@
   };
   let upgradeTab = 'normal';
 
+
+  // ── 무릉도장 (허수아비) ──
+  let dojoTimer = null, dojoState = null;
+
+  function dojoHp(floor) { return Math.round(120000 * Math.pow(1.28, floor - 1)); }
+
+  function renderDojo() {
+    const bodyEl = document.getElementById('menuModalBody');
+    const best = state.dojoBest || 0;
+    const dps = Math.round(calcAtk() * diffAtkBuff() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100));
+    bodyEl.innerHTML =
+      '<div style="padding:14px;border-radius:14px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.8);margin-bottom:10px;">' +
+        '<div style="font-weight:900;color:#fde68a;font-size:13.5px;">🥋 무릉도장 — 허수아비</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">15초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 28%씩 늘고, 층당 코인 20개를 받아요.</div>' +
+        '<div style="display:flex;gap:8px;margin-top:9px;">' +
+          '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">최고 기록</div><div style="font-weight:900;color:#fde68a;">' + (best ? best + '층' : '—') + '</div></div>' +
+          '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">내 DPS</div><div style="font-weight:900;color:#86efac;">' + dps.toLocaleString() + '</div></div>' +
+        '</div>' +
+        '<button type="button" onclick="dojoStart()" style="width:100%;margin-top:10px;padding:11px;border-radius:11px;border:none;background:#fbbf24;color:#1e293b;font-weight:900;font-size:13px;cursor:pointer;">도전 시작 (1층)</button>' +
+      '</div>' +
+      '<div id="dojoBox"></div>';
+  }
+
+  function dojoStart() {
+    if (dojoTimer) clearInterval(dojoTimer);
+    dojoState = { floor: 1, hp: dojoHp(1), t0: Date.now() };
+    const box = document.getElementById('dojoBox');
+    const dps = calcAtk() * diffAtkBuff() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100);
+    dojoTimer = setInterval(() => {
+      const el = document.getElementById('dojoBox');
+      if (!el || !dojoState) { clearInterval(dojoTimer); return; }
+      const left = (Date.now() - dojoState.t0) / 1000;
+      dojoState.hp -= dps * 0.15;
+      if (dojoState.hp <= 0) {
+        dojoState.floor += 1;
+        dojoState.hp = dojoHp(dojoState.floor);
+        dojoState.t0 = Date.now();
+        state.coins = (state.coins || 0) + 20;
+      }
+      const ratio = Math.max(0, Math.min(1, dojoState.hp / dojoHp(dojoState.floor)));
+      el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);">' +
+        '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:12.5px;color:#fde68a;"><span>' + dojoState.floor + '층 허수아비</span><span>' + (15 - left).toFixed(1) + '초</span></div>' +
+        '<div style="height:13px;border-radius:99px;background:#0f172a;border:1px solid #334155;overflow:hidden;margin:8px 0;">' +
+          '<div style="height:100%;width:' + (ratio * 100) + '%;background:linear-gradient(90deg,#f59e0b,#fde68a);"></div></div>' +
+        '<div style="font-size:11px;color:#cbd5e1;">남은 HP ' + Math.max(0, Math.round(dojoState.hp)).toLocaleString() + ' · 획득 코인 ' + ((dojoState.floor - 1) * 20) + '</div></div>';
+      if (left >= 15) {
+        clearInterval(dojoTimer); dojoTimer = null;
+        const reached = dojoState.floor - 1;
+        if (!state.dojoBest || reached > state.dojoBest) state.dojoBest = reached;
+        state.coins = (state.coins || 0) + reached * 20;   // 층 보상 한 번 더 정산
+        saveState();
+        el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
+          '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 돌파!</div>' +
+          '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 20).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층</div></div>';
+        setTimeout(renderDojo, 1200);
+        dojoState = null;
+      }
+    }, 150);
+  }
+
   function renderGearUpgrade(tab) {
     if (tab) upgradeTab = tab;
     const bodyEl = document.getElementById('menuModalBody');
@@ -4636,13 +4696,14 @@
         const map = {
           gear: ['🛡️ 내 장비', '장비·강화 시스템은 다음 업데이트에서 연결됩니다.'],
           event: ['🎪 떡잎마을 길드 이벤트', '운영자 핫타임 · 럭키 보물상자 이벤트 탭입니다.'],
-          dojo: ['🥋 무릉도장 (허수아비)', '15초 허수아비 DPS 측정 및 무릉 상점(놀긍혼) 탭입니다.'],
+          dojo: ['🥋 무릉도장 (허수아비)', ''],
           coop: ['🦁 협동보스', ''],
           preset: ['💾 프리셋 불러오기', '저장된 장비·직업 프리셋 전환 탭입니다.']
         };
         titleEl.textContent = map[m][0];
         bodyEl.innerHTML = map[m][1];
         if (m === 'coop') renderCoopBoss();
+        if (m === 'dojo') renderDojo();
       }
       document.getElementById('menuModal').classList.add('open');
     });

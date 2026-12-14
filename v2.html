@@ -668,13 +668,13 @@
             <span id="hudJob" style="font-size:12px;color:#94a3b8;">(마법사)</span>
             <span class="auto-chip">🤖 자동 사냥</span>
           </div>
-          <div id="expWrap" style="margin-top:4px;width:170px;">
-            <div style="height:5px;border-radius:99px;background:#1e293b;overflow:hidden;border:1px solid #334155;">
-              <div id="expFill" style="height:100%;background:#a78bfa;transition:width .2s;"></div>
-            </div>
-            <div id="expText" style="font-size:9.5px;color:#c4b5fd;margin-top:1px;">EXP 0 / 90</div>
-          </div>
           <div class="currency-pills" style="display:none;"></div>
+        </div>
+        <div id="expWrap" style="display:flex;align-items:center;gap:7px;margin:6px 0 2px;">
+          <span style="font-size:10.5px;color:#c4b5fd;min-width:74px;" id="expText">EXP 0 / 90</span>
+          <div style="flex:1;max-width:260px;height:6px;border-radius:99px;background:#1e293b;overflow:hidden;border:1px solid #334155;">
+            <div id="expFill" style="height:100%;width:0;background:linear-gradient(90deg,#a78bfa,#8b5cf6);transition:width .25s;"></div>
+          </div>
         </div>
         <div class="wave-progress-strip">
           <span id="hudKillText" style="color:#6ee7b7;">처치: 0 / 20</span>

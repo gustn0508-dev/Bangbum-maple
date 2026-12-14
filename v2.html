@@ -1184,7 +1184,8 @@
     const r = state.round || 0;
     const i = Math.min(r, DIFFS.length - 1);
     const extra = r >= DIFFS.length ? Math.pow(3.2, r - (DIFFS.length - 1)) : 1;
-    return { name: DIFFS[i].name, color: DIFFS[i].color, mul: DIFFS[i].mul * extra, round: r };
+    const nm = r >= DIFFS.length ? ('카오스' + '+'.repeat(r - DIFFS.length + 1)) : DIFFS[i].name;
+    return { name: nm, color: DIFFS[i].color, mul: DIFFS[i].mul * extra, round: r };
   }
   // 스테이지별 기준 HP (0회차 · Lv12~120 실측 데미지에 일반몹 5방 맞춤)
   const STAGE_HP = [24000, 40000, 45000, 60000, 65000, 82000, 89000, 96000, 116000, 140000];

@@ -956,7 +956,8 @@
   ];
   const JOB_BY_ID = {};
   JOB_LIST.forEach(j => { JOB_BY_ID[j.id] = j; });
-  const JOB_GATE = { 1: 0, 2: 3, 3: 6, 4: 10 };   // 전직 조건: 해당 스테이지 클리어
+  // 전직 조건: 스테이지 클리어 + 레벨
+  const JOB_GATE = { 1: { stage: 0, lv: 0 }, 2: { stage: 3, lv: 30 }, 3: { stage: 6, lv: 70 }, 4: { stage: 10, lv: 120 } };
 
   if (new URLSearchParams(location.search).has('slowfx')) document.body.classList.add('slowfx');
   function curJob() { return JOB_BY_ID[state.jobId] || JOB_BY_ID['t1_mage']; }
@@ -1084,7 +1085,9 @@
   ];
   const POTION_STEP = 0.03;   // 강화 1회당 회복 +3%p
   const POTION_MAX_LV = 11;   // 4단계 × 3회 = 12칸(0~11)
-  function expNeed(lv) { return Math.round(90 * Math.pow(lv, 1.15)); }
+  function expNeed(lv) { return 40 + 12 * lv; }
+  function stageExpPerRun(stage) { return 192 * Math.pow(1.28, stage - 1); }
+  function mobExp() { return Math.max(1, Math.round(stageExpPerRun(state.stage) / 210)); }
   function potionLv() { return Math.max(0, Math.min(POTION_MAX_LV, state.potionLv || 0)); }
   function potionTier() {
     const lv = potionLv();
@@ -1500,7 +1503,7 @@
     state.kills += 1;
 
     // 경험치: 일반 몹 8, 보스 300
-    state.exp = (state.exp || 0) + (state.wave === 10 ? 300 : 8);
+    state.exp = (state.exp || 0) + (state.wave === 10 ? mobExp() * 30 : mobExp());
     while (state.exp >= expNeed(state.lv)) {
       state.exp -= expNeed(state.lv);
       state.lv += 1;
@@ -1940,8 +1943,10 @@
     const tierName = { 1: '1차', 2: '2차', 3: '3차', 4: '4차' };
     const nextTier = cur.tier + 1;
     const nextJobs = JOB_LIST.filter(j => j.parent === cur.id && j.tier === nextTier);
-    const gate = JOB_GATE[nextTier] || 0;
-    const gateOk = gate === 0 || cleared.includes(gate);
+    const gate = JOB_GATE[nextTier] || { stage: 0, lv: 0 };
+    const stageOk = gate.stage === 0 || cleared.includes(gate.stage);
+    const lvOk = (state.lv || 1) >= gate.lv;
+    const gateOk = stageOk && lvOk;
 
     let html =
       '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1.5px solid rgba(52,211,153,0.5);background:rgba(16,185,129,0.12);margin-bottom:12px;">' +
@@ -1967,7 +1972,10 @@
     if (nextJobs.length) {
       html += '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin-bottom:8px;">' + tierName[nextTier] + ' 전직 선택</div>';
       if (!gateOk) {
-        html += '<div style="font-size:11.5px;color:#fbbf24;margin-bottom:8px;">🔒 Stage ' + gate + ' 클리어하면 ' + tierName[nextTier] + ' 전직이 열려요.</div>';
+        html += '<div style="font-size:11.5px;color:#fbbf24;margin-bottom:8px;line-height:1.7;">' +
+          '🔒 ' + tierName[nextTier] + ' 전직 조건<br>' +
+          (stageOk ? '✅' : '⬜') + ' Stage ' + gate.stage + ' 클리어 &nbsp; ' +
+          (lvOk ? '✅' : '⬜') + ' Lv.' + gate.lv + ' (현재 Lv.' + state.lv + ')</div>';
       }
       html += '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);">' +
         '📢 <b>안내</b> — 2차 전직의 광역기는 <b>마법사 계열에만</b> 있어요. 다른 직업은 3차 전직부터 광역기가 열립니다.</div>';

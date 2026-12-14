@@ -2524,16 +2524,16 @@
   function destroyItem(key) {
     const slot = EQUIP_SLOTS.find(v => v.key === key);
     state.equip = state.equip || {};
+    const destroyedId = eqItem(key).id;          // 파괴되는 장비의 id를 먼저 잡는다
     if (slot && (slot.kind === 'acc')) {
       state.equip[key] = 'none';
-      return;
+    } else {
+      const basic = DEFAULT_EQUIP[key];
+      if (basic) state.equip[key] = basic;
     }
-    const basic = DEFAULT_EQUIP[key];
-    if (basic) state.equip[key] = basic;
-    const it = eqItem(key);
-    if (state.itemUp) delete state.itemUp[it.id];
-    if (state.itemUsed) delete state.itemUsed[it.id];
-    if (state.itemBonus) delete state.itemBonus[it.id];
+    if (state.itemUp) delete state.itemUp[destroyedId];
+    if (state.itemUsed) delete state.itemUsed[destroyedId];
+    if (state.itemBonus) delete state.itemBonus[destroyedId];
   }
 
   function renderWorldMap() {

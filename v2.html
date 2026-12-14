@@ -751,6 +751,7 @@
     </section>
 
     <aside class="side-menu-rail">
+      <button type="button" class="rail-btn" data-menu="stats"><span class="ico">📈</span><span class="lbl">스탯</span></button>
       <button type="button" class="rail-btn" data-menu="gear"><span class="ico">🛡️</span><span class="lbl">내 장비</span></button>
       <button type="button" class="rail-btn" data-menu="upgrade"><span class="ico">📜</span><span class="lbl">장비 강화</span></button>
       <button type="button" class="rail-btn" data-menu="equipshop"><span class="ico">🗡️</span><span class="lbl">장비 상점</span></button>
@@ -1064,6 +1065,8 @@
     gearUp: {},
     gearSlots: {},
     coins: 0,
+    ap: 0,
+    apAlloc: {},
     slotUnlocks: {},
     equip: {},
     itemUp: {},
@@ -1835,7 +1838,8 @@
     while (state.exp >= expNeed(state.lv) && state.lv < LV_CAP) {
       state.exp -= expNeed(state.lv);
       state.lv += 1;
-      showToast('🎉 Lv.' + state.lv + ' 달성!');
+      state.ap = (state.ap || 0) + 5;
+      showToast('🎉 Lv.' + state.lv + ' 달성! AP +5');
     }
     if (state.lv >= LV_CAP) state.exp = 0;
 
@@ -2208,9 +2212,13 @@
       if (itm && itm.main) bMain += itm.main;
       if (itm && itm.sub) bSub += itm.sub;
     });
-    const main = 10 + lv * 3 + bonus + bMain;
-    const sub = 10 + lv * 1 + bonus + bSub;
-    return { mainKey, subKey, main, sub };
+    const alloc = state.apAlloc || {};
+    const apMain = alloc[mainKey] || 0, apSub = alloc[subKey] || 0;
+    const other = ['STR','DEX','INT','LUK'].filter(k => k !== mainKey && k !== subKey)
+      .reduce((a, k) => a + (alloc[k] || 0), 0);
+    const main = 10 + lv * 3 + bonus + bMain + apMain + Math.floor(other / 2);
+    const sub = 10 + lv * 1 + bonus + bSub + apSub + Math.floor(other / 4);
+    return { mainKey, subKey, main, sub, ap: state.ap || 0 };
   }
   function calcStats() {
     let atk = BASE_ATK, def = 0, accAtk = 0, armorDef = 0;
@@ -3204,6 +3212,51 @@
     return html;
   }
 
+
+  // ── AP 분배 ──
+  function allocStat(key, n) {
+    state.ap = state.ap || 0;
+    state.apAlloc = state.apAlloc || {};
+    const give = Math.min(n, state.ap);
+    if (give <= 0) { showToast('남은 AP가 없어요.'); return; }
+    state.apAlloc[key] = (state.apAlloc[key] || 0) + give;
+    state.ap -= give;
+    saveState();
+    renderStats();
+    updateHud();
+  }
+
+  function renderStats() {
+    const cs = charStats();
+    const keys = ['STR', 'DEX', 'INT', 'LUK'];
+    const alloc = state.apAlloc || {};
+    const ap = state.ap || 0;
+    let html = '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.10);margin-bottom:12px;">' +
+      '<div style="font-weight:900;font-size:13px;">남은 AP</div>' +
+      '<div style="font-weight:900;font-size:16px;color:#fde68a;">' + ap + '</div></div>';
+    html += keys.map(k => {
+      const isMain = k === cs.mainKey, isSub = k === cs.subKey;
+      const total = 10 + (state.lv * (isMain ? 3 : isSub ? 1 : 0)) + (alloc[k] || 0);
+      const col = isMain ? '#fde68a' : isSub ? '#93c5fd' : '#94a3b8';
+      return '<div style="padding:11px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.72);margin-bottom:8px;">' +
+        '<div style="display:flex;align-items:center;gap:9px;">' +
+          '<div style="font-weight:900;font-size:13px;color:' + col + ';min-width:44px;">' + k +
+            (isMain ? ' <span style="font-size:9px;color:#fde68a;">주</span>' : isSub ? ' <span style="font-size:9px;color:#93c5fd;">부</span>' : '') + '</div>' +
+          '<div style="flex:1;font-size:12px;color:#cbd5e1;">' + total + ' <span style="color:#64748b;font-size:11px;">(찍은 ' + (alloc[k] || 0) + ')</span></div>' +
+          '<button type="button" onclick="allocStat(\'' + k + '\',1)" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
+            (ap > 0 ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>' +
+          '<button type="button" onclick="allocStat(\'' + k + '\',5)" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;margin-left:6px;' +
+            (ap >= 5 ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+5</button>' +
+        '</div></div>';
+    }).join('');
+    html += '<div style="font-size:11px;color:#94a3b8;line-height:1.6;">레벨업마다 AP 5씩 들어와요. 주스텟에 몰아주면 스공이 크게 오르고, 부스텟·다른 스탯은 조금씩만 반영돼요.</div>';
+    document.getElementById('menuModalBody').innerHTML = html;
+  }
+
+  function openStats() {
+    openMenu('📈 스탯', renderStats);
+  }
+
   function renderCoinShop() {
     const bodyEl = document.getElementById('menuModalBody');
     const coins = state.coins || 0;
@@ -3700,7 +3753,11 @@
       const m = btn.dataset.menu;
       const titleEl = document.getElementById('menuModalTitle');
       const bodyEl = document.getElementById('menuModalBody');
-      if (m === 'gear') {
+      if (m === 'stats') {
+        titleEl.textContent = '📈 스탯 (AP 분배)';
+        document.getElementById('menuModal').classList.add('open');
+        renderStats();
+      } else if (m === 'gear') {
         titleEl.textContent = '🛡️ 내 장비';
         renderEquipWindow();
       } else if (m === 'upgrade') {

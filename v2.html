@@ -2819,7 +2819,7 @@
     const col = GRADE_COLOR[st.grade];
     const hasMedal = (s.key === 'medal' && state.medalPeak);
     return '<div class="eq-cell eq-slot unlocked" style="border-color:' + col + '55;box-shadow:inset 0 0 12px ' + col + '33;" onclick="showEquipDetail(\'' + s.key + '\')">' +
-      '<div class="eq-ico">' + (hasMedal ? '🏅' : ((function(){const eqId=(state.equip||{})[s.key]; const it=eqId?ITEM_DB[eqId]:null; const ic=it?(it.icon||it.img):null; return ic? '<img src="'+ic+'" alt="" style="max-width:30px;max-height:30px;image-rendering:pixelated;">' : s.icon;})())) + '</div>' +
+      '<div class="eq-ico">' + (hasMedal ? '🏅' : ((function(){const e=eqItem(s.key); const ic=(e.id!=='none')?(e.icon||e.img):null; return ic? '<img src="'+ic+'" alt="" style="max-width:30px;max-height:30px;image-rendering:pixelated;">' : s.icon;})())) + '</div>' +
       '<div class="eq-name">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
       '<div class="eq-cond" style="color:' + col + ';">+' + st.up + ' · 업횟 ' + st.left + '</div>' +
     '</div>';

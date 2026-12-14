@@ -1549,6 +1549,7 @@
           state.clearedStages.push(state.stage);
           if (state.stage === 10 && !state.medalPeak) {
             state.medalPeak = true;
+            setTimeout(() => showToast('🏅 [정점] 훈장 슬롯이 바로 열렸어요!'), 1200);
             showToast('🏅 [정점] 훈장을 획득했습니다!');
           }
         }
@@ -1841,10 +1842,11 @@
     if (!s) return '<div class="eq-cell blank"></div>';
     const open = isSlotUnlocked(s);
     if (!open) {
+      const condTxt = s.key === 'medal' ? 'Stage 10 클리어' : ('🪙 ' + s.cost.toLocaleString());
       return '<div class="eq-cell eq-slot locked" onclick="tryUnlockSlot(\'' + s.key + '\')">' +
         '<div class="eq-ico">🔒</div>' +
         '<div class="eq-name">' + s.name + '</div>' +
-        '<div class="eq-cond" style="color:#fbbf24;">🪙 ' + s.cost.toLocaleString() + '</div>' +
+        '<div class="eq-cond" style="color:#fbbf24;">' + condTxt + '</div>' +
       '</div>';
     }
     const st = equipStats(s.key);
@@ -1864,6 +1866,7 @@
       showToast('🪙 몬스터 코인이 ' + (s.cost - (state.coins || 0)).toLocaleString() + '개 부족해요.');
       return;
     }
+    if (s.key === 'medal') { return; }   // 훈장은 Stage 10 클리어로만 열린다
     state.coins -= s.cost;
     state.slotUnlocks = state.slotUnlocks || {};
     state.slotUnlocks[key] = true;

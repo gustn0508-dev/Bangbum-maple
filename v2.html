@@ -2251,7 +2251,8 @@
       weaponAtk += equipStats(sl.key).atk;
     });
     const wc = (wp && wp.wconst) ? wp.wconst : 4;
-    const sgMax = Math.round((cs.main * wc + cs.sub) * weaponAtk / 100);
+    const lvK = 1 + (state.lv || 1) / 300;   // 레벨 성장 계수 (Lv200 = 1.67배)
+    const sgMax = Math.round((cs.main * wc + cs.sub) * weaponAtk / 100 * lvK);
     const sgMin = Math.round(sgMax * 0.9);
     return { atk: Math.round(atk), def, hpMax, power: Math.round((atk + def * 0.5) * wp.mult),
              sgMax, sgMin, weaponAtk, wp, cs };

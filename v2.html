@@ -2430,11 +2430,12 @@
       '</div>' +
       SCROLL_SHOP.map(sc => {
         const have = scrollBag()[sc.id] || 0;
-        const can = left > 0 && have > 0;
+        const onceUsed = sc.id === 'poschaos' && (state.poschaosUsed || {})[id];
+        const can = left > 0 && have > 0 && !onceUsed;
         return '<div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:8px;">' +
           '<div style="font-size:20px;">' + sc.icon + '</div>' +
           '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">' + sc.name + '</div>' +
-          '<div style="font-size:11px;color:#94a3b8;">' + sc.desc + ' · 보유 ' + have + '장</div></div>' +
+          '<div style="font-size:11px;color:#94a3b8;">' + sc.desc + ' · 보유 ' + have + '장' + (onceUsed ? ' · <b style="color:#fbbf24;">이 장비엔 이미 사용</b>' : '') + '</div></div>' +
           '<button type="button" onclick="applyScroll(\'' + id + '\',\'' + sc.id + '\')" style="padding:7px 11px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
           (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button></div>';
       }).join('') +
@@ -2503,12 +2504,17 @@
     const used = (state.itemUsed || {})[itemId] || 0;
     const slots = base.slots || 0;
     if (used >= slots) { showToast('업횟이 없어요.'); return; }
+    if (scId === 'poschaos') {
+      state.poschaosUsed = state.poschaosUsed || {};
+      if (state.poschaosUsed[itemId]) { showToast('놀라운 긍정의 혼돈은 이 장비에 이미 한 번 발랐어요.'); return; }
+    }
     const bag = scrollBag();
     if (!(bag[scId] > 0)) { showToast('주문서가 없어요. 몬스터 코인 상점에서 구매하세요.'); return; }
     bag[scId] -= 1;
     const whiteOn = !!state.useWhite && (bag.white || 0) > 0;
     if (whiteOn) bag.white -= 1;   // 백줌은 성공·실패 어느 쪽이든 1장 소모
 
+    if (scId === 'poschaos') { state.poschaosUsed = state.poschaosUsed || {}; state.poschaosUsed[itemId] = true; }
     const ok = Math.random() < 0.6;
     if (!ok) {
       if (whiteOn) {

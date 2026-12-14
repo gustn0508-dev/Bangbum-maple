@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141020';
+  var APP_VER = '202612141025';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -3289,7 +3289,7 @@
         <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.65);border-radius:10px;padding:11px 13px;">
           <div style="font-weight:900;color:#6ee7b7;font-size:13.5px;margin-bottom:5px;">⏳ 패치노트 v1.21 (반레온 실시간 알림 · 전투력 비례 방치 보상 · 클리어 보스 표시)</div>
           • <b>🦁 반레온 진행 중 전체 알림</b>: 반레온 레이드가 진행 중이면 다른 탭을 보거나 새로 접속한 유저에게도 상단 실시간 참여 배너 표시!<br>
-          • <b>⏳ 전투력 비례 방치 보상 (최대 12시간)</b>: 1분 이상 자리를 비웠다 돌아오면 내 전투력·방치 시간에 비례해 <b>🪙 보스 코인</b> 지급!<br>
+          • <b>⏳ 전투력 비례 방치 보상 (15분 이상 · 최대 12시간)</b>: 15분 이상 자리를 비웠다 돌아오면 내 전투력·방치 시간에 비례해 <b>🪙 보스 코인 (최대 25개)</b> 지급!<br>
           • <b>✓ 클리어 보스 가시화</b>: 이미 처치한 보스 버튼은 <b>빛바램(회색) + ✓ 표시</b>로 한눈에 구분!
         </div>
         <div style="background:#1c1510;border:1.5px solid rgba(52,211,153,0.6);border-radius:10px;padding:11px 13px;">
@@ -12029,16 +12029,20 @@
 
     (function initIdleReward() {
       const KEY_IDLE_TS = 'maple_idle_last_ts_v1';
+      const KEY_IDLE_CLAIM_TS = 'maple_idle_last_claim_ts_v1';
       const now = Date.now();
       const prevTs = Number(localStorage.getItem(KEY_IDLE_TS) || 0);
+      const lastClaimTs = Number(localStorage.getItem(KEY_IDLE_CLAIM_TS) || 0);
       localStorage.setItem(KEY_IDLE_TS, String(now));
       setInterval(() => { localStorage.setItem(KEY_IDLE_TS, String(Date.now())); }, 5000);
-      if (!prevTs || now - prevTs < 60000) return;
+      const MIN_IDLE_MS = 15 * 60000; // 최소 15분 이상 방치 시에만 지급 (1분 새로고침 무한 수급 차단)
+      if (!prevTs || now - prevTs < MIN_IDLE_MS) return;
+      if (lastClaimTs && now - lastClaimTs < MIN_IDLE_MS) return;
       const awayMs = Math.min(12 * 3600 * 1000, now - prevTs);
       const awayMin = Math.floor(awayMs / 60000);
       const myPower = getPresetHitDmg(activePresetIdx);
-      const ratePer15m = Math.min(5, Math.max(1, 1 + Math.floor(Math.log10(Math.max(500, myPower) / 500) * 1.8)));
-      const rewardCoins = Math.max(1, Math.min(80, Math.round((awayMin / 15) * ratePer15m) || 1));
+      const ratePer30m = Math.min(3, Math.max(1, 1 + Math.floor(Math.log10(Math.max(500, myPower) / 500) * 1.1)));
+      const rewardCoins = Math.max(1, Math.min(25, Math.round((awayMin / 30) * ratePer30m) || 1));
       const banner = document.getElementById('idleRewardBanner');
       const msgEl = document.getElementById('idleRewardMsg');
       const claimBtn = document.getElementById('idleClaimBtn');
@@ -12048,9 +12052,17 @@
         const timeTxt = hrs > 0 ? (hrs + '시간 ' + mins + '분') : (mins + '분');
         msgEl.innerHTML = '⏳ <b>' + timeTxt + ' 방치 보상</b> (전투력 ' + myPower.toLocaleString() + ' 비례) → <b>🪙 보스 코인 +' + rewardCoins + '개</b>';
         banner.style.display = 'flex';
+        let claimedOnce = false;
         claimBtn.addEventListener('click', () => {
+          if (claimedOnce) return;
+          claimedOnce = true;
+          claimBtn.disabled = true;
           banner.style.display = 'none';
-          bossCoins += rewardCoins;
+          const claimNow = Date.now();
+          localStorage.setItem(KEY_IDLE_CLAIM_TS, String(claimNow));
+          localStorage.setItem(KEY_IDLE_TS, String(claimNow));
+          const curCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
+          bossCoins = curCoins + rewardCoins;
           localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
           updateCoinBadge();
           try { spawnCoins(); } catch (_) {}

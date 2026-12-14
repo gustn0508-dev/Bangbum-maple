@@ -2104,6 +2104,11 @@
     submid_quiver: { name: '중급 화살통', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_quiver.png' },
     submid_dagger: { name: '중급 단검', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_dagger.png' },
     submid_gun:    { name: '중급 총', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_gun.png' },
+    subhigh_shield: { name: '상급 방패', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_shield.png' },
+    subhigh_book:   { name: '상급 마법서', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_book.png' },
+    subhigh_quiver: { name: '상급 화살통', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_quiver.png' },
+    subhigh_dagger: { name: '상급 단검', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_dagger.png' },
+    subhigh_gun:    { name: '상급 총', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_gun.png' },
     moon3:      { name: '달의 돌 반지 3캐럿', grade: '100제', kind: 'acc', slots: 1, allStat: 8, img: 'rings/moon3.png' },
     belt_white:  { name: '화이트 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 1, img: 'belts/white.png' },
     belt_yellow: { name: '옐로우 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 2, img: 'belts/yellow.png' },
@@ -2419,6 +2424,7 @@
   };
 
   const CARD_DB = {
+    card_sub_high:  { name: '상급 보조무기 해금카드', clsPickHigh: true, desc: '무릉 최종층(50층) 돌파 보상 · 내 직업의 상급 보조무기를 연다' },
     card_sub_mid:   { name: '중급 보조무기 해금카드', clsPick: true, desc: '무릉 30층 돌파 보상 · 내 직업의 중급 보조무기를 연다' },
     card_cz_shoulder:{ name: '카오스 자쿰의 견장 해금카드', target: 'cz_shoulder', desc: '카오스 자쿰 처치 시 35% 확률 · 카오스 자쿰의 견장을 연다' },
     card_zk_helmet: { name: '자쿰의 투구 해금카드', target: 'zk_helmet', desc: '협동보스 자쿰 처치 시 35% 확률 · 자쿰의 투구를 연다' },
@@ -2655,7 +2661,13 @@
     const bag = cardBag();
     if (!(bag[k] > 0)) { showToast('카드가 없어요.'); return; }
     const c = CARD_DB[k];
-    if (c.clsPick) {
+    if (c.clsPickHigh) {
+      const clsMapH = { warrior: 'subhigh_shield', mage: 'subhigh_book', archer: 'subhigh_quiver', thief: 'subhigh_dagger', pirate: 'subhigh_gun' };
+      const jbH = JOB_LIST.find(v => v.id === state.jobId) || {};
+      const targetH = clsMapH[jbH.cls] || 'subhigh_shield';
+      setPermaUnlock(targetH);
+      bagMap()[targetH] = true;
+    } else if (c.clsPick) {
       const clsMap = { warrior: 'submid_shield', mage: 'submid_book', archer: 'submid_quiver', thief: 'submid_dagger', pirate: 'submid_gun' };
       const jb = JOB_LIST.find(v => v.id === state.jobId) || {};
       const target = clsMap[jb.cls] || 'submid_shield';
@@ -4321,6 +4333,7 @@
   // ── 무릉도장 (허수아비) ──
   let dojoTimer = null, dojoState = null;
 
+  const DOJO_MAX = 50;
   function dojoHp(floor) { return Math.round(120000 * Math.pow(1.28, floor - 1)); }
 
   function renderDojo() {
@@ -4369,6 +4382,26 @@
       : '<div style="font-size:11.5px;color:#94a3b8;">아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요.</div>';
   }
 
+  function finishDojo(reached) {
+    if (!state.dojoBest || reached > state.dojoBest) state.dojoBest = reached;
+    if (reached >= 30 && !state.subMidGiven) {
+      state.subMidGiven = true;
+      grantCard('card_sub_mid', 1);
+    }
+    if (reached >= DOJO_MAX && !state.subHighGiven) {
+      state.subHighGiven = true;
+      grantCard('card_sub_high', 1);
+    }
+    state.coins = (state.coins || 0) + reached * 20;
+    saveState();
+    dojoSubmit(state.dojoBest || 0);
+    const el = document.getElementById('dojoBox');
+    if (el) el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
+      '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 ' + (reached >= DOJO_MAX ? '최종층 돌파!' : '돌파') + '</div>' +
+      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 20).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층</div></div>';
+    setTimeout(renderDojo, 1500);
+  }
+
   function dojoStart() {
     if (dojoTimer) clearInterval(dojoTimer);
     dojoState = { floor: 1, hp: dojoHp(1), t0: Date.now() };
@@ -4380,6 +4413,12 @@
       const left = (Date.now() - dojoState.t0) / 1000;
       dojoState.hp -= dps * 0.15;
       if (dojoState.hp <= 0) {
+        if (dojoState.floor >= DOJO_MAX) {
+          clearInterval(dojoTimer); dojoTimer = null;
+          finishDojo(DOJO_MAX);
+          dojoState = null;
+          return;
+        }
         dojoState.floor += 1;
         dojoState.hp = dojoHp(dojoState.floor);
         dojoState.t0 = Date.now();

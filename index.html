@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141010';
+  var APP_VER = '202612141015';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2705,7 +2705,7 @@
     <section class="card" id="coopRaidCard">
       <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <span id="coopCardTitle">🦁 협동 레이드 · 반레온 (동접자 합동!)</span>
-        <div style="display:flex;gap:6px;align-items:center;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
           <span id="coopTimerBadge" style="font-size:11.5px;font-weight:800;color:#ffd875;background:rgba(245,185,53,0.14);border:1px solid rgba(245,185,53,0.4);padding:4px 8px;border-radius:8px;">대기중</span>
           <button type="button" class="ult-skill-btn" id="coopShipBtn" style="display:none;"><span class="ult-skill-slot"><img id="coopSkillImg" src="" alt=""><span class="ult-cd-sweep" id="coopSkillSweep"></span></span><span id="coopSkillTxt">궁모 스킬</span></button>
           <button type="button" class="ult-skill-btn" id="coopShipBtn2" style="display:none;"><span class="ult-skill-slot"><img id="coopSkill2Img" src="" alt=""><span class="ult-cd-sweep" id="coopSkill2Sweep"></span></span><span id="coopSkill2Txt">2차 스킬</span></button>
@@ -5527,12 +5527,16 @@
             '<div style="font-size:11.5px;color:#e9d5ff;line-height:1.4;"><b>💎 도적 2차 궁모 전용 슬롯 [크리스탈 일비]</b><br>장착 중 · 데미지 +20% · 상시 방무 +25% · 쿼드라 스로우 50%</div>' +
           '</div>'
         : '';
+      const s1SpecCmp = getUltActiveSkillSpec(activePresetIdx);
+      const s2SpecCmp = getUltActiveSkill2Spec(activePresetIdx);
+      const s1IconHtml = s1SpecCmp && s1SpecCmp.icon ? '<img src="' + s1SpecCmp.icon + '" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px;border-radius:4px;image-rendering:pixelated;">' : '';
+      const s2IconHtml = s2SpecCmp && s2SpecCmp.icon ? '<img src="' + s2SpecCmp.icon + '" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px;border-radius:4px;image-rendering:pixelated;">' : '';
       box.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
           '<div>' +
             '<div style="font-size:15px;font-weight:900;color:#fde68a;margin-bottom:4px;">👑 [' + escapeHtml(pName) + '] 2차 궁모 전직 완료!</div>' +
             '<div style="font-size:12px;color:#6ee7b7;font-weight:700;">여제 각성 적용 중: 최종 데미지 +85% · 크리티컬 +18% · 올스탯 +35</div>' +
-            (job2Desc ? '<div style="font-size:11.5px;color:#7dd3fc;margin-top:3px;font-weight:800;">' + job2Desc + '</div>' : '') +
+            (job2Desc ? '<div style="font-size:11.5px;color:#7dd3fc;margin-top:4px;font-weight:800;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">' + s1IconHtml + s2IconHtml + '<span>' + job2Desc + '</span></div>' : '') +
           '</div>' +
           '<span class="nick-badge" style="cursor:default;color:#fcd34d;">👑 2차 MAX</span>' +
         '</div>' + ilbiSlotHtml + compareHtml;

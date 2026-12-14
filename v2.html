@@ -1924,6 +1924,7 @@
             showToast('🏅 [정점] 훈장을 획득했습니다!');
           }
         }
+        clearNotice(state.stage);
         if (state.stage < 10) {
           state.stage += 1;
           state.wave = 1;
@@ -3444,6 +3445,28 @@
 
   // 스테이지 진입 시 해금 조건 안내
   let noticedStage = null;
+
+  // 스테이지 클리어 공지 (배너 + 우편함)
+  function clearNotice(stageId) {
+    const nick = state.nick || '모험가';
+    const diff = roundInfo().name;
+    const text = '📣 ' + nick + '님이 ' + diff + ' Stage ' + stageId + '를 클리어하셨습니다!';
+    state.mails = state.mails || [];
+    state.mails.push({ title: text, desc: '다음 사냥터가 열렸어요. ' + diff + ' 난이도 진행 상황은 상단 진행 바에서 볼 수 있어요.', read: false, at: Date.now() });
+    if (state.mails.length > 30) state.mails = state.mails.slice(-30);
+    saveState();
+    try { updateHud(); } catch (e) {}
+
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;' +
+      'max-width:86vw;padding:11px 16px;border-radius:12px;font-weight:900;font-size:13px;' +
+      'background:linear-gradient(90deg,rgba(251,191,36,0.95),rgba(245,158,11,0.95));color:#1e293b;' +
+      'box-shadow:0 8px 26px rgba(0,0,0,0.45);text-align:center;';
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
   function notifyStageEntry(stageId, force) {
     if (!stageId) return;
     if (!force && noticedStage === stageId) return;

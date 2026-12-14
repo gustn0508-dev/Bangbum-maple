@@ -1068,7 +1068,12 @@
     targetId = null;
   }
 
+  const WAVE_LIMIT = 90000;   // 일반 웨이브 90초
+  const BOSS_LIMIT = 60000;   // 보스 웨이브 60초
+  let waveStartedAt = Date.now();
+  function waveLimit() { return state.wave === 10 ? BOSS_LIMIT : WAVE_LIMIT; }
   function spawnFieldWave() {
+    waveStartedAt = Date.now();
     clearField();
     const st = STAGES[state.stage - 1];
     const pool = getWaveMobs(st, state.wave);
@@ -1218,6 +1223,16 @@
 
   function fieldTick() {
     if (!state.nick) return;
+
+    // 제한시간 초과 → 같은 웨이브를 처음부터
+    if (fieldMobs.some(m => m.hp > 0) && Date.now() - waveStartedAt > waveLimit()) {
+      state.kills = 0;
+      spawnFieldWave();
+      updateHud();
+      showToast(state.wave === 10 ? '⏱️ 보스 제한시간 초과! 웨이브를 다시 시작해요.' : '⏱️ 제한시간 초과! 이 웨이브를 다시 시작해요.');
+      return;
+    }
+
     if (!fieldMobs.some(m => m.hp > 0)) return;
 
     let tgt = fieldMobs.find(m => m.id === targetId && m.hp > 0) || null;

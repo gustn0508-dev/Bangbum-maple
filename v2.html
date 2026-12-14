@@ -1172,12 +1172,16 @@
     const extra = r >= DIFFS.length ? Math.pow(3.2, r - (DIFFS.length - 1)) : 1;
     return { name: DIFFS[i].name, color: DIFFS[i].color, mul: DIFFS[i].mul * extra, round: r };
   }
+  // 스테이지별 기준 HP (0회차 · Lv12~120 실측 데미지에 일반몹 5방 맞춤)
+  const STAGE_HP = [24000, 40000, 45000, 60000, 65000, 82000, 89000, 96000, 116000, 140000];
   function calcMobMaxHp() {
-    const base = 900 * Math.pow(1.75, state.stage - 1);
+    const st = Math.max(1, Math.min(10, state.stage || 1));
+    const base = STAGE_HP[st - 1] || STAGE_HP[9];
+    const byWave = base * (1 + (state.wave - 1) * 0.02);
     const roundMul = roundInfo().mul;
-    const byWave = base * (1 + (state.wave - 1) * 0.02) * roundMul;
-    return Math.round(state.wave === 10 ? byWave * 120 : byWave);
+    return Math.round((state.wave === 10 ? byWave * 120 : byWave) * roundMul);
   }
+
 
   function clearField() {
     fieldMobs.forEach(m => { if (m.el && m.el.parentNode) m.el.remove(); });

@@ -708,6 +708,7 @@
     <aside class="side-menu-rail">
       <button type="button" class="rail-btn" data-menu="gear"><span class="ico">🛡️</span><span class="lbl">내 장비</span></button>
       <button type="button" class="rail-btn" data-menu="upgrade"><span class="ico">📜</span><span class="lbl">장비 강화</span></button>
+      <button type="button" class="rail-btn" data-menu="shop"><span class="ico">🪙</span><span class="lbl">코인 상점</span></button>
       <button type="button" class="rail-btn" data-menu="rank"><span class="ico">🏆</span><span class="lbl">내 랭킹정보</span></button>
       <button type="button" class="rail-btn" data-menu="event"><span class="ico">🎪</span><span class="lbl">길드 이벤트</span></button>
       <button type="button" class="rail-btn" data-menu="dojo"><span class="ico">🥋</span><span class="lbl">무릉도장</span></button>
@@ -1641,7 +1642,8 @@
     s_basic:    { name: '초보자 신발',      grade: '10제', kind: 'armor',  slots: 7 },
     c_basic:    { name: '초보자 망토',      grade: '10제', kind: 'armor',  slots: 7 },
     sub_basic:  { name: '초보자 보조무기',  grade: '10제', kind: 'sub',    slots: 7 },
-    alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1 },
+    alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1 },
+    none:       { name: '비어 있음',        grade: '10제', kind: 'acc',    slots: 0 },
     acc_basic:  { name: '초보자 장신구',    grade: '10제', kind: 'acc',    slots: 7 },
     ear_basic:  { name: '초보자 귀걸이',    grade: '10제', kind: 'acc',    slots: 7 },
     face_basic: { name: '초보자 얼굴장식',  grade: '10제', kind: 'acc',    slots: 7 },
@@ -1713,8 +1715,8 @@
   // 슬롯별 기본 장착 장비
   const DEFAULT_EQUIP = {
     weapon: 'w_basic', helmet: 'h_basic', overall: 'o_basic', glove: 'g_basic',
-    shoes: 's_basic', cape: 'c_basic', sub: 'sub_basic', ring1: 'alchemy',
-    ring2: 'alchemy', acc: 'acc_basic', ear: 'ear_basic', face: 'face_basic',
+    shoes: 's_basic', cape: 'c_basic', sub: 'sub_basic', ring1: 'none',
+    ring2: 'none', acc: 'acc_basic', ear: 'ear_basic', face: 'face_basic',
     eye: 'eye_basic', neck1: 'neck_basic', neck2: 'neck_basic', shoulder: 'sh_basic'
   };
 
@@ -1762,7 +1764,7 @@
   }
   function eqItem(slotKey) {
     const id = eqItemId(slotKey);
-    const base = ITEM_DB[id] || ITEM_DB[DEFAULT_EQUIP[slotKey]];
+    const base = ITEM_DB[id] || ITEM_DB[DEFAULT_EQUIP[slotKey]] || ITEM_DB.none;
     return { id, name: base.name, grade: base.grade, kind: base.kind, slots: base.slots };
   }
   function itemUp(id) { return (state.itemUp || {})[id] || 0; }
@@ -1773,13 +1775,15 @@
     const slot = EQUIP_SLOTS.find(v => v.key === key);
     if (!slot) return { atk: 0, def: 0, up: 0, grade: '10제' };
     const it = eqItem(key);
+    if (it.id === 'none') return { atk: 0, def: 0, hp: 0, up: 0, grade: it.grade, kind: it.kind, name: '비어 있음', slots: 0, left: 0, itemId: 'none', allStat: 0 };
     const up = itemUp(it.id);
     let atk = 0, def = 0, hp = 0;
     if (it.kind === 'weapon') { atk = GRADE_ATK[it.grade] + up * 3; }
     else if (it.kind === 'sub') { atk = GRADE_SUB[it.grade] + up * 3; }
     else if (it.kind === 'acc') { atk = GRADE_ACC[it.grade] + up * 1; }
     else { def = GRADE_DEF[it.grade] + up * 2; hp = GRADE_HP[it.grade] + up * 4; }
-    return { atk, def, hp, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id };
+    const allStat = it.allStat || 0;
+    return { atk, def, hp, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id, allStat };
   }
 
   function jobWeaponKey() {
@@ -1796,8 +1800,14 @@
     const cls = (curJob() || {}).cls || 'mage';
     const base = CLASS_STATS[cls] || CLASS_STATS.mage;
     const lv = Math.max(1, state.lv || 1);
-    const main = 10 + lv * 3;
-    const sub = 10 + lv * 1;
+    let bonus = 0;   // 장비 올스텟
+    EQUIP_SLOTS.forEach(sl => {
+      if (!isSlotUnlocked(sl)) return;
+      const st = equipStats(sl.key);
+      if (st.allStat) bonus += st.allStat;
+    });
+    const main = 10 + lv * 3 + bonus;
+    const sub = 10 + lv * 1 + bonus;
     return { mainKey: base.main, subKey: base.sub, main, sub };
   }
   function calcStats() {
@@ -1834,6 +1844,57 @@
     const sgMin = Math.round(sgMax * 0.9);
     return { atk: Math.round(atk), def, hpMax, power: Math.round((atk + def * 0.5) * wp.mult),
              sgMax, sgMin, weaponAtk, wp, cs };
+  }
+
+  const SHOP_ITEMS = [
+    { id: 'alchemy', name: '연금술사의 반지', price: 120, desc: '올스텟 +1 · 업횟 1', icon: '💍', kind: 'acc', slots: 1, max: 2 }
+  ];
+
+  function ownedCount(id) {
+    const eq = state.equip || {};
+    return ['ring1', 'ring2'].filter(k => eq[k] === id).length;
+  }
+
+  function buyShopItem(id) {
+    const item = SHOP_ITEMS.find(v => v.id === id);
+    if (!item) return;
+    if (ownedCount(id) >= (item.max || 1)) { showToast('이미 최대 개수만큼 갖고 있어요.'); return; }
+    if ((state.coins || 0) < item.price) {
+      showToast('🪙 코인이 ' + (item.price - (state.coins || 0)).toLocaleString() + '개 부족해요.');
+      return;
+    }
+    const eq = state.equip = state.equip || {};
+    const empty = ['ring1', 'ring2'].find(k => !eq[k] || eq[k] === 'none');
+    if (!empty) { showToast('끼울 반지 칸이 없어요.'); return; }
+    eq[empty] = id;
+    state.coins -= item.price;
+    saveState();
+    showToast('💍 ' + item.name + ' 구매 완료! ' + empty.replace('ring', '반지 ') + '에 장착했어요.');
+    renderShop();
+  }
+
+  function renderShop() {
+    const bodyEl = document.getElementById('menuModalBody');
+    const coins = state.coins || 0;
+    bodyEl.innerHTML =
+      '<div style="padding:12px;border-radius:12px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);margin-bottom:12px;font-size:13px;">' +
+        '🪙 몬스터 코인 <b style="color:#fde68a;">' + coins.toLocaleString() + '</b>' +
+      '</div>' +
+      SHOP_ITEMS.map(it => {
+        const own = ownedCount(it.id);
+        const can = coins >= it.price && own < (it.max || 1);
+        return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
+          '<div style="font-size:26px;">' + it.icon + '</div>' +
+          '<div style="flex:1;">' +
+            '<div style="font-weight:900;font-size:14px;">' + it.name + ' <span style="color:#94a3b8;font-size:11px;">' + own + '/' + (it.max || 1) + '</span></div>' +
+            '<div style="font-size:11.5px;color:#94a3b8;">' + it.desc + '</div>' +
+          '</div>' +
+          '<button type="button" onclick="buyShopItem(\'' + it.id + '\')" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
+            (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;cursor:not-allowed;') + '">' +
+            '🪙 ' + it.price + '</button>' +
+        '</div>';
+      }).join('') +
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">반지는 반지 1 · 반지 2 칸에 차례로 장착돼요. 슬롯 해금(200 · 300코인)이 먼저 필요해요.</div>';
   }
 
   function eqCellHtml(key) {
@@ -2249,6 +2310,11 @@
       } else if (m === 'job') {
         titleEl.textContent = '👑 전직하기';
         bodyEl.innerHTML = jobTabHtml();
+      } else if (m === 'shop') {
+        titleEl.textContent = '🪙 몬스터 코인 상점';
+        document.getElementById('menuModal').classList.add('open');
+        renderShop();
+        return;
       } else if (m === 'rank') {
         titleEl.textContent = '🏆 내 랭킹정보 (길드 실시간)';
         bodyEl.innerHTML = '불러오는 중...';

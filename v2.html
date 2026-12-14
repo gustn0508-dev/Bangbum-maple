@@ -668,6 +668,12 @@
             <span id="hudJob" style="font-size:12px;color:#94a3b8;">(마법사)</span>
             <span class="auto-chip">🤖 자동 사냥</span>
           </div>
+          <div id="expWrap" style="margin-top:4px;width:170px;">
+            <div style="height:5px;border-radius:99px;background:#1e293b;overflow:hidden;border:1px solid #334155;">
+              <div id="expFill" style="height:100%;background:#a78bfa;transition:width .2s;"></div>
+            </div>
+            <div id="expText" style="font-size:9.5px;color:#c4b5fd;margin-top:1px;">EXP 0 / 90</div>
+          </div>
           <div class="currency-pills" style="display:none;"></div>
         </div>
         <div class="wave-progress-strip">
@@ -1078,6 +1084,7 @@
   ];
   const POTION_STEP = 0.03;   // 강화 1회당 회복 +3%p
   const POTION_MAX_LV = 11;   // 4단계 × 3회 = 12칸(0~11)
+  function expNeed(lv) { return Math.round(90 * Math.pow(lv, 1.15)); }
   function potionLv() { return Math.max(0, Math.min(POTION_MAX_LV, state.potionLv || 0)); }
   function potionTier() {
     const lv = potionLv();
@@ -1199,6 +1206,13 @@
     document.getElementById('hudMapName').textContent = st.id + '단계 · ' + st.name;
     document.getElementById('hudWaveText').textContent = st.id + '단계 · WAVE ' + state.wave + ' / 10';
     document.getElementById('hudLv').textContent = 'Lv.' + state.lv;
+    const needExp = expNeed(state.lv);
+    const expNow = state.exp || 0;
+    const expFill = document.getElementById('expFill');
+    if (expFill) {
+      expFill.style.width = Math.min(100, (expNow / needExp) * 100) + '%';
+      document.getElementById('expText').textContent = 'EXP ' + expNow + ' / ' + needExp;
+    }
     document.getElementById('hudNick').textContent = state.nick || '모험가';
     document.getElementById('heroTag').textContent = (state.nick || '모험가') + ' ⚔️';
     const jb = curJob();
@@ -1485,6 +1499,14 @@
 
     state.kills += 1;
 
+    // 경험치: 일반 몹 8, 보스 300
+    state.exp = (state.exp || 0) + (state.wave === 10 ? 300 : 8);
+    while (state.exp >= expNeed(state.lv)) {
+      state.exp -= expNeed(state.lv);
+      state.lv += 1;
+      showToast('🎉 Lv.' + state.lv + ' 달성!');
+    }
+
     const goal = state.wave === 10 ? 1 : 20;
     if (state.kills >= goal) {
       state.kills = 0;
@@ -1521,7 +1543,6 @@
       } else {
         if (!state.clearedStages.includes(state.stage)) {
           state.clearedStages.push(state.stage);
-          state.lv += 1;
           if (state.stage === 10 && !state.medalPeak) {
             state.medalPeak = true;
             showToast('🏅 [정점] 훈장을 획득했습니다!');

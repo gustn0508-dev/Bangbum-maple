@@ -1069,6 +1069,26 @@
     targetId = null;
   }
 
+  // 물약: 엘릭서까지 4단계, 코인으로 3회 강화
+  const POTION_TIERS = [
+    { name: '빨간 포션', pct: 0.15, cost: 0 },
+    { name: '주황 포션', pct: 0.30, cost: 60 },
+    { name: '하얀 포션', pct: 0.45, cost: 180 },
+    { name: '엘릭서',   pct: 0.50, cost: 450 }
+  ];
+  function potionLv() { return Math.max(0, Math.min(3, state.potionLv || 0)); }
+  function potionTier() { return POTION_TIERS[potionLv()]; }
+  window.tryPotionUp = function () {
+    const lv = potionLv();
+    if (lv >= 3) { showToast('🧪 이미 엘릭서예요.'); return; }
+    const next = POTION_TIERS[lv + 1];
+    if ((state.coins || 0) < next.cost) { showToast('🪙 코인이 부족해요 (' + next.cost.toLocaleString() + ' 필요)'); return; }
+    state.coins -= next.cost;
+    state.potionLv = lv + 1;
+    saveState(); renderGearUpgrade(); updateHud();
+    showToast('🧪 ' + next.name + '으로 강화! 회복 ' + Math.round(next.pct * 100) + '%');
+  };
+
   const WAVE_LIMIT = 90000;   // 일반 웨이브 90초
   const BOSS_LIMIT = 60000;   // 보스 웨이브 60초
   let waveStartedAt = Date.now();
@@ -1284,7 +1304,7 @@
         }
         if (state.hp < st2.hpMax * 0.3 && (state.potions || 0) > 0) {
           state.potions -= 1;
-          state.hp = Math.min(st2.hpMax, state.hp + st2.hpMax * 0.45);
+          state.hp = Math.min(st2.hpMax, state.hp + st2.hpMax * potionTier().pct);
           showToast('🧪 물약 사용! (남은 ' + state.potions + '개)');
         }
       } else if (state.hp < st2.hpMax) {
@@ -1959,7 +1979,15 @@
         '. 성공·실패 모두 그 장비의 업횟 1칸을 써요.<br>' +
         '<span style="color:#fbbf24;">보유 코인 🪙 ' + (state.coins || 0).toLocaleString() + ' (슬롯 해금에 사용)</span>' +
       '</div>' +
-      '<div class="gear-grid">' + cards + '</div>';
+      '<div class="gear-grid">' + cards + '</div>' +
+      (function () {
+        const lv = potionLv(), t = POTION_TIERS[lv], nx = POTION_TIERS[lv + 1];
+        return '<div style="margin-top:14px;padding:11px 13px;border:1px solid #334155;border-radius:12px;background:#0f172a;">' +
+          '<div style="font-size:13px;color:#e2e8f0;margin-bottom:4px;">🧪 ' + t.name + ' <span style="color:#94a3b8;">회복 ' + Math.round(t.pct * 100) + '%</span>' +
+          (lv < 3 ? ' <span style="color:#fbbf24;">→ ' + nx.name + ' ' + nx.cost.toLocaleString() + '🪙</span>' : ' <span style="color:#6ee7b7;">최종</span>') + '</div>' +
+          (lv < 3 ? '<button onclick="tryPotionUp()" style="margin-top:6px;padding:7px 12px;border-radius:9px;border:none;background:#0ea5e9;color:#fff;font-size:12.5px;cursor:pointer;">코인으로 강화</button>' : '') +
+          '</div>';
+      })();
   }
 
   window.tryGearUp = function (key) {

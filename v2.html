@@ -3713,6 +3713,18 @@
   }
 
 
+  async function coopRpc(fn, args) {
+    if (!sb) { showToast('서버에 연결하지 못했어요.'); return null; }
+    try {
+      const { data, error } = await sb.rpc(fn, args);
+      if (error) throw error;
+      return data;
+    } catch (e) {
+      showToast('서버 오류: ' + ((e && e.message) || '확인 필요'));
+      return null;
+    }
+  }
+
   // ── 협동보스 (자쿰 · 카오스 자쿰) ──
   const COOP_BOSSES = [
     { id: 'zakum', name: '자쿰', emoji: '🦁', reqRound: 2, color: '#fbbf24',
@@ -3729,7 +3741,7 @@
   async function coopRefreshCounts() {
     for (const b of COOP_BOSSES) {
       const code = b.id === 'czakum' ? 'CZAKUM' : 'ZAKUM';
-      const r = await callCloud('v2_coop_state', { p_code: code });
+      const r = await coopRpc('v2_coop_state', { p_code: code });
       const el = document.getElementById('coopCount_' + b.id);
       if (!el) continue;
       if (!r || !r.ok) { el.textContent = '대기 0/3'; el.style.color = '#94a3b8'; continue; }
@@ -3774,7 +3786,7 @@
     const code = bossId === 'czakum' ? 'CZAKUM' : 'ZAKUM';   // 보스별 하나의 대기방
     const b = COOP_BOSSES.find(v => v.id === bossId);
     state.coopRoom = { code: code, boss: bossId, hp: b.phases[0].hp, phase: 0 };
-    const r = await callCloud('v2_coop_create', { p_code: code, p_boss: bossId, p_nick: state.nick || '나', p_hp: b.phases[0].hp });
+    const r = await coopRpc('v2_coop_create', { p_code: code, p_boss: bossId, p_nick: state.nick || '나', p_hp: b.phases[0].hp });
     if (!r || !r.ok) { showToast('방 생성 실패: ' + ((r && r.error) || '확인 필요')); state.coopRoom = null; return; }
     saveState();
     renderCoopBoss();
@@ -3785,7 +3797,7 @@
     const el = document.getElementById('coopCode');
     const code = (el && el.value || '').trim();
     if (code.length !== 4) { showToast('4자리 코드를 입력해 주세요.'); return; }
-    const r = await callCloud('v2_coop_join', { p_code: code, p_nick: state.nick || '나' });
+    const r = await coopRpc('v2_coop_join', { p_code: code, p_nick: state.nick || '나' });
     if (!r || !r.ok) { showToast((r && r.error) || '참가 실패'); return; }
     state.coopRoom = { code: code, boss: r.boss, hp: r.hp, phase: r.phase };
     saveState();
@@ -3932,7 +3944,7 @@
     const room = state.coopRoom;
     if (!room) { closeArena(); return; }
     const b = COOP_BOSSES.find(v => v.id === room.boss);
-    const r = await callCloud('v2_coop_sync', {
+    const r = await coopRpc('v2_coop_sync', {
       p_code: room.code, p_nick: state.nick || '나',
       p_state: { atk: arenaLocal.atk, t: Date.now(), fx: arenaLocal.fxSeq, mark: arenaMark(),
                  lv: state.lv || 1, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가') },
@@ -3996,7 +4008,7 @@
     const room = state.coopRoom;
     if (!room) { if (coopPoll) clearInterval(coopPoll); coopPoll = null; return; }
     const b = COOP_BOSSES.find(v => v.id === room.boss);
-    const r = await callCloud('v2_coop_state', { p_code: room.code });
+    const r = await coopRpc('v2_coop_state', { p_code: room.code });
     if (!r || !r.ok) {
       const lob = document.getElementById('coopLobby');
       if (lob) lob.innerHTML = '<span style="color:#f87171;">' + ((r && r.error) || '방을 찾을 수 없어요') + '</span>';
@@ -4031,7 +4043,7 @@
   async function coopStart() {
     const room = state.coopRoom;
     const b = COOP_BOSSES.find(v => v.id === room.boss);
-    const r = await callCloud('v2_coop_start', { p_code: room.code, p_hp: b.phases[0].hp });
+    const r = await coopRpc('v2_coop_start', { p_code: room.code, p_hp: b.phases[0].hp });
     if (!r || !r.ok) { showToast((r && r.error) || '시작 실패'); return; }
     coopTick();
   }
@@ -4046,7 +4058,7 @@
     const room = state.coopRoom;
     if (!room) return;
     const b = COOP_BOSSES.find(v => v.id === room.boss);
-    await callCloud('v2_coop_hit', { p_code: room.code, p_dmg: coopMyDps(), p_phase_hp: b.phases.map(p => p.hp) });
+    await coopRpc('v2_coop_hit', { p_code: room.code, p_dmg: coopMyDps(), p_phase_hp: b.phases.map(p => p.hp) });
   }
 
   function coopRenderFight(r) {

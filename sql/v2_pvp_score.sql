@@ -9,7 +9,7 @@ alter table public.maple_ranks add column if not exists pvp_title  text not null
 create or replace function public.v2_pvp_result(p_winner text, p_loser text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
-  w_atk bigint; l_atk bigint; r numeric; gain int; loss int;
+  w_atk bigint; l_atk bigint; r numeric; gain int; loss int; top_now text;
 begin
   select coalesce(atk, 0) into w_atk from public.maple_ranks where nick = p_winner;
   select coalesce(atk, 0) into l_atk from public.maple_ranks where nick = p_loser;
@@ -35,7 +35,18 @@ begin
          pvp_period = case when now() - pvp_period >= interval '2 days' then now() else pvp_period end
    where nick = p_winner;
 
-  return jsonb_build_object('ok', true, 'gain', gain, 'loss', loss);
+  -- 실시간 칭호: 지금 1위가 투신 (뺏기면 넘어간다)
+  select nick into top_now
+    from public.maple_ranks
+   where coalesce(pvp_score, 0) > 0
+   order by pvp_score desc
+   limit 1;
+  if top_now is not null then
+    update public.maple_ranks set pvp_title = '' where pvp_title = '투신' and nick <> top_now;
+    update public.maple_ranks set pvp_title = '투신' where nick = top_now and pvp_title <> '투신';
+  end if;
+
+  return jsonb_build_object('ok', true, 'gain', gain, 'loss', loss, 'champion', top_now);
 end $$;
 
 create or replace function public.v2_pvp_rollover()

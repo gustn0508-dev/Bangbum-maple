@@ -753,7 +753,7 @@
       for (let i = 0; i < count; i++) {
         const col = i % cols, row = Math.floor(i / cols);
         const x = Math.max(8, Math.min(92, 9 + col * 20.5 + (Math.random() - 0.5) * 7));
-        const y = 10 + row * 8.5 + (Math.random() - 0.5) * 3;
+        const y = 10 + row * 11 + (Math.random() - 0.5) * 3;
         const scale = (1.05 - row * 0.06).toFixed(2);
         const name = pool[Math.floor(Math.random() * pool.length)];
         const img = MOB_IMG[name];
@@ -870,7 +870,7 @@
       heroPos.x += (dx / (dist || 1)) * step;
       heroPos.y += (dy / (dist || 1)) * step * 0.85;
       heroPos.x = Math.max(5, Math.min(95, heroPos.x));
-      heroPos.y = Math.max(8, Math.min(46, heroPos.y));
+      heroPos.y = Math.max(8, Math.min(50, heroPos.y));
       applyHeroPos();
     } else if (Date.now() - lastAtkAt >= ATTACK_INTERVAL) {
       lastAtkAt = Date.now();

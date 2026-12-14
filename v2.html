@@ -1928,6 +1928,11 @@
 
   // ───────────────────────── 인벤토리 · 해금카드 ─────────────────────────
   // 지금은 해금카드만 담는다. 경험치 쿠폰은 이벤트로 지급할 때 이 목록에 추가한다.
+  const USE_ITEM_DB = {
+    exp_coupon:    { name: '경험치 쿠폰',        icon: '🎟️', desc: '사용하면 경험치를 얻어요 (이벤트 지급)' },
+    coin_booster:  { name: '몬스터 코인 부스터', icon: '🪙', desc: '일정 시간 몬스터 코인 획득이 늘어나요 (이벤트 지급)' }
+  };
+
   const CARD_DB = {
     card_coop_ring:  { name: '협동보스 반지 해금카드',  target: '', desc: '협동보스 전용 반지 1종을 연다' },
     card_coop_neck:  { name: '협동보스 목걸이 해금카드', target: '', desc: '협동보스 전용 목걸이 1종을 연다' },
@@ -2092,32 +2097,52 @@
 
   function renderInventory() {
     const bodyEl = document.getElementById('menuModalBody');
+    const tab = state.invTab || 'use';
     const bag = cardBag();
-    const owned = Object.keys(CARD_DB).filter(k => (bag[k] || 0) > 0);
-    let html =
-      '<div style="padding:12px;border-radius:12px;background:rgba(99,102,241,0.12);border:1px solid rgba(129,140,248,0.35);margin-bottom:12px;font-size:12.5px;">' +
-        '🎒 해금카드 <b>' + owned.reduce((n, k) => n + bag[k], 0) + '장</b>' +
-        '<span style="color:#94a3b8;"> · 경험치 쿠폰 자리도 여기 마련돼 있어요</span></div>';
 
-    html += owned.length
-      ? owned.map(k => {
-          const c = CARD_DB[k];
-          return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
-            '<div style="font-size:24px;">🎴</div>' +
-            '<div style="flex:1;"><div style="font-weight:900;font-size:13px;">' + c.name + ' <span style="color:#94a3b8;font-size:11px;">×' + bag[k] + '</span></div>' +
-            '<div style="font-size:11.5px;color:#94a3b8;">' + c.desc + '</div></div>' +
-            '<button type="button" onclick="useCard(\'' + k + '\')" style="padding:8px 12px;border-radius:10px;border:none;background:#818cf8;color:#111827;font-weight:900;font-size:12px;cursor:pointer;">사용</button></div>';
-        }).join('')
-      : '<div style="padding:26px 12px;text-align:center;color:#94a3b8;font-size:12.5px;line-height:1.8;">아직 카드가 없어요.<br>협동보스를 잡으면 그 전용 장비의 해금카드가 떨어져요.</div>';
+    const head =
+      '<div style="display:flex;gap:8px;margin-bottom:12px;">' +
+        ['use', 'card'].map(t =>
+          '<button type="button" onclick="setInvTab(\'' + t + '\')" style="flex:1;padding:10px;border-radius:11px;border:none;font-weight:900;font-size:12.5px;cursor:pointer;' +
+          (tab === t ? 'background:#818cf8;color:#111827;' : 'background:#334155;color:#94a3b8;') + '">' +
+          (t === 'use' ? '🎟️ 소모품' : '🎴 해금카드') + '</button>').join('') +
+      '</div>';
 
-    const ids = bagIds();
-    html += '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin:6px 0 8px;">🛡️ 미착용 장비 (' + ids.length + ')</div>';
-    html += ids.length
-      ? ids.map(bagRowHtml).join('')
-      : '<div style="padding:18px 12px;text-align:center;color:#94a3b8;font-size:12.5px;">상점에서 장비를 사면 여기로 들어와요.<br>장착하거나 폐기할 수 있어요.</div>';
+    let html = head;
+
+    if (tab === 'use') {
+      const owned = Object.keys(USE_ITEM_DB).filter(k => (state.useItems || {})[k] > 0);
+      html += owned.length
+        ? owned.map(k => {
+            const it = USE_ITEM_DB[k];
+            return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
+              '<div style="font-size:24px;">' + it.icon + '</div>' +
+              '<div style="flex:1;"><div style="font-weight:900;font-size:13px;">' + it.name + ' <span style="color:#94a3b8;font-size:11px;">×' + (state.useItems || {})[k] + '</span></div>' +
+              '<div style="font-size:11.5px;color:#94a3b8;">' + it.desc + '</div></div></div>';
+          }).join('')
+        : '<div style="padding:26px 12px;text-align:center;color:#94a3b8;font-size:12.5px;line-height:1.8;">아직 없어요.<br>경험치 쿠폰과 몬스터 코인 부스터는 이벤트로 지급돼요.</div>';
+    } else {
+      const ownedCards = Object.keys(CARD_DB).filter(k => (bag[k] || 0) > 0);
+      html += ownedCards.length
+        ? ownedCards.map(k => {
+            const c = CARD_DB[k];
+            return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
+              '<div style="font-size:24px;">🎴</div>' +
+              '<div style="flex:1;"><div style="font-weight:900;font-size:13px;">' + c.name + ' <span style="color:#94a3b8;font-size:11px;">×' + bag[k] + '</span></div>' +
+              '<div style="font-size:11.5px;color:#94a3b8;">' + c.desc + '</div></div>' +
+              '<button type="button" onclick="useCard(\'' + k + '\')" style="padding:8px 12px;border-radius:10px;border:none;background:#818cf8;color:#111827;font-weight:900;font-size:12px;cursor:pointer;">사용</button></div>';
+          }).join('')
+        : '<div style="padding:26px 12px;text-align:center;color:#94a3b8;font-size:12.5px;line-height:1.8;">아직 카드가 없어요.<br>협동보스를 잡으면 그 전용 장비의 해금카드가 떨어져요.</div>';
+    }
 
     bodyEl.innerHTML = html;
   }
+
+  window.setInvTab = function (t) {
+    state.invTab = t;
+    saveState();
+    renderInventory();
+  };
 
   function useCard(k) {
     const bag = cardBag();
@@ -2553,7 +2578,10 @@
       '</div>' +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
         '잠긴 슬롯은 몬스터 코인으로 해금돼요. 해금한 장비를 누르면 강화 수치가 보여요.' +
-      '</div>';
+      '</div>' +
+      (bagIds().length
+        ? '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin:14px 0 8px;">🛡️ 미착용 장비 (' + bagIds().length + ')</div>' + bagIds().map(bagRowHtml).join('')
+        : '');
   }
 
   // 스테이지 진입 시 해금 조건 안내

@@ -1719,7 +1719,7 @@
   // 장비 슬롯 (cost: 0 = 기본 해금, N = 몬스터 코인 N개로 해금)
   const EQUIP_SLOTS = [
     { key: 'helmet',  name: '투구',      icon: '⛑️', cost: 0,    grade: '10제', kind: 'armor' },
-    { key: 'medal',   name: '훈장',      icon: '🏅', cost: 6800, grade: '타임리스', kind: 'acc', slots: 7 },
+    { key: 'medal',   name: '훈장',      icon: '🏅', cost: 0, grade: '타임리스', kind: 'acc', slots: 7, hidden: true },
     { key: 'acc',     name: '장신구',    icon: '👑', cost: 450,  grade: '30제', kind: 'acc', slots: 7 },
     { key: 'ring1',   name: '반지 1',    icon: '💍', cost: 200,  grade: '10제', kind: 'acc', slots: 1 },
     { key: 'ring2',   name: '반지 2',    icon: '💍', cost: 300,  grade: '10제', kind: 'acc', slots: 1 },
@@ -1746,6 +1746,8 @@
   ];
 
   function isSlotUnlocked(s) {
+    // 훈장은 Stage 10 클리어([정점] 훈장)로만 열린다 — 코인으로 못 산다
+    if (s.key === 'medal') return !!state.medalPeak;
     return s.cost === 0 || !!(state.slotUnlocks && state.slotUnlocks[s.key]);
   }
 

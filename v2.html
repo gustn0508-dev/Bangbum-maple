@@ -886,6 +886,29 @@
 </div>
 
 <!-- 🏅 Stage 진입 · 해금 안내 -->
+
+<!-- ☁️ 클라우드 저장/불러오기 — 로그인과 같은 닉네임+PIN -->
+<div class="modal-backdrop" id="cloudAuthModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head">
+      <div class="modal-title" id="cloudAuthTitle">☁️ 클라우드 저장</div>
+      <button type="button" class="modal-close" id="cloudAuthClose">✕</button>
+    </div>
+    <div style="padding:16px 18px 20px;">
+      <div style="font-size:12.5px;color:#94a3b8;margin-bottom:12px;" id="cloudAuthDesc">닉네임과 PIN을 입력하면 서버에 저장돼요.</div>
+      <label style="display:block;font-size:11.5px;color:#94a3b8;margin-bottom:5px;">본캐 닉네임</label>
+      <input type="text" id="cloudAuthNick" placeholder="닉네임" style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#e2e8f0;font-size:14px;margin-bottom:12px;">
+      <label style="display:block;font-size:11.5px;color:#94a3b8;margin-bottom:5px;">PIN (숫자 4~8자리)</label>
+      <input type="password" id="cloudAuthPin" inputmode="numeric" maxlength="8" placeholder="PIN" style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#e2e8f0;font-size:14px;">
+      <div id="cloudAuthMsg" style="font-size:12px;height:17px;margin-top:8px;color:#f87171;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <button type="button" id="cloudAuthSave" style="padding:11px;border-radius:10px;border:1px solid rgba(16,185,129,0.5);background:rgba(16,185,129,0.2);color:#6ee7b7;font-weight:900;cursor:pointer;">☁️ 저장</button>
+        <button type="button" id="cloudAuthLoad" style="padding:11px;border-radius:10px;border:1px solid rgba(56,189,248,0.5);background:rgba(56,189,248,0.2);color:#bae6fd;font-weight:900;cursor:pointer;">📥 불러오기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="stageNoticeModal">
   <div class="notice-card">
     <div id="stageNoticeBody"></div>
@@ -5106,27 +5129,60 @@
   offBtn.onclick = () => { setAuto(null); showToast('이 기기의 자동저장을 껐어요.'); };
   offBtn.style.display = getAuto() ? '' : 'none';
 
-  document.getElementById('saveCloudBtn').onclick = async () => {
-    const acc = askAccount();
-    if (!acc) return;
-    if (!confirm('지금 진행 상황(Lv.' + state.lv + ' · Stage ' + state.stage + ')을 서버에 저장할까요?\n이 닉네임의 기존 저장본은 덮어써져요. 데이터가 날아갔다면 취소하고 불러오기를 눌러주세요.')) return;
-    state.nick = state.nick || acc.nick;
-    if (await pushCloud(acc, true)) {
-      setAuto({ nick: acc.nick, pin: acc.pin, gameNick: state.nick });
-      showToast('☁️ 저장 완료! 이제 1분마다 자동 저장돼요.');
-    }
-  };
-  document.getElementById('loadCloudBtn').onclick = async () => {
-    const acc = askAccount();
-    if (!acc) return;
-    const res = await callCloud('v2_load', { p_nick: acc.nick, p_pin: acc.pin });
-    if (!res || !confirm('이 기기의 진행 상황을 서버 저장본으로 바꿀까요?')) return;
+
+  // ☁️ 클라우드 저장/불러오기 — 로그인과 같은 닉네임+PIN 화면
+  function openCloudAuth(mode) {
+    const m = document.getElementById('cloudAuthModal');
+    document.getElementById('cloudAuthTitle').textContent = mode === 'load' ? '📥 클라우드 불러오기' : '☁️ 클라우드 저장';
+    document.getElementById('cloudAuthDesc').textContent = mode === 'load'
+      ? '서버 저장본으로 지금 진행 상황을 바꿔요. 닉네임과 PIN을 입력하세요.'
+      : '지금 진행 상황을 서버에 저장해요. 닉네임과 PIN을 입력하세요.';
+    document.getElementById('cloudAuthNick').value = state.nick || '';
+    document.getElementById('cloudAuthPin').value = '';
+    document.getElementById('cloudAuthMsg').textContent = '';
+    m.classList.add('open');
+    setTimeout(() => document.getElementById('cloudAuthPin').focus(), 60);
+    window.__cloudMode = mode;
+  }
+  function cloudAuthValues() {
+    const nick = (document.getElementById('cloudAuthNick').value || '').trim();
+    const pin = (document.getElementById('cloudAuthPin').value || '').trim();
+    const msg = document.getElementById('cloudAuthMsg');
+    if (!nick) { msg.textContent = '닉네임을 입력해 주세요.'; return null; }
+    if (!/^[0-9]{4,8}$/.test(pin)) { msg.textContent = 'PIN은 숫자 4~8자리예요.'; return null; }
+    msg.textContent = '';
+    return { nick, pin };
+  }
+  document.getElementById('cloudAuthClose').onclick = () => document.getElementById('cloudAuthModal').classList.remove('open');
+  document.getElementById('cloudAuthSave').onclick = async () => {
+    const acc = cloudAuthValues(); if (!acc) return;
+    const btn = document.getElementById('cloudAuthSave'); btn.disabled = true; btn.textContent = '저장 중...';
     try {
+      state.nick = state.nick || acc.nick;
+      if (await pushCloud(acc, true)) {
+        setAuto({ nick: acc.nick, pin: acc.pin, gameNick: state.nick });
+        document.getElementById('cloudAuthModal').classList.remove('open');
+        showToast('☁️ 저장 완료! 이제 1분마다 자동 저장돼요.');
+      }
+    } finally { btn.disabled = false; btn.textContent = '☁️ 저장'; }
+  };
+  document.getElementById('cloudAuthLoad').onclick = async () => {
+    const acc = cloudAuthValues(); if (!acc) return;
+    const btn = document.getElementById('cloudAuthLoad'); btn.disabled = true; btn.textContent = '불러오는 중...';
+    try {
+      const res = await callCloud('v2_load', { p_nick: acc.nick, p_pin: acc.pin });
+      if (!res || !res.data) { document.getElementById('cloudAuthMsg').textContent = '저장본을 찾지 못했어요. 닉네임·PIN을 확인해 주세요.'; return; }
+      if (!confirm('이 기기의 진행 상황을 서버 저장본으로 바꿀까요?')) return;
       localStorage.setItem('maple_v2_state', JSON.stringify(res.data));
       setAuto({ nick: acc.nick, pin: acc.pin, gameNick: res.data.nick || acc.nick });
       location.reload();
-    } catch (_) { showToast('이 브라우저에 저장할 수 없어요.'); }
+    } catch (e) {
+      document.getElementById('cloudAuthMsg').textContent = '불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    } finally { btn.disabled = false; btn.textContent = '📥 불러오기'; }
   };
+
+  document.getElementById('saveCloudBtn').onclick = () => openCloudAuth('save');
+  document.getElementById('loadCloudBtn').onclick = () => openCloudAuth('load');
 
   document.getElementById('stageNoticeOk').addEventListener('click', () => {
     document.getElementById('stageNoticeModal').classList.remove('open');

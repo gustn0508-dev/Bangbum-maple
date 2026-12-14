@@ -2094,6 +2094,11 @@
     cz_belt:    { name: '카오스 자쿰의 벨트', grade: '150제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 16, def: 16, img: 'boss_items/czakum_belt.png', chaos: true },
     alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1, img: 'rings/alchemy.png' },
     star2:      { name: '빛나는 별의 반지 2캐럿', grade: '70제', kind: 'acc', slots: 2, allStat: 5, img: 'rings/star2.png' },
+    sub_shield:  { name: '4차 방패', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_shield.png' },
+    sub_book:    { name: '4차 마법서', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_book.png' },
+    sub_quiver:  { name: '4차 화살통', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_quiver.png' },
+    sub_dagger:  { name: '4차 단검', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_dagger.png' },
+    sub_gun:     { name: '4차 총', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_gun.png' },
     moon3:      { name: '달의 돌 반지 3캐럿', grade: '100제', kind: 'acc', slots: 1, allStat: 8, img: 'rings/moon3.png' },
     belt_white:  { name: '화이트 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 1, img: 'belts/white.png' },
     belt_yellow: { name: '옐로우 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 2, img: 'belts/yellow.png' },
@@ -4199,7 +4204,22 @@
     updateAoeBtn();
     document.getElementById('menuModal').classList.remove('open');
     showToast('👑 ' + j.name + ' 전직 완료!');
+    if (j.tier === 4) grantSubWeapon(j.cls);
   });
+
+
+  const SUB_BY_CLS = { warrior: 'sub_shield', mage: 'sub_book', archer: 'sub_quiver', thief: 'sub_dagger', pirate: 'sub_gun' };
+
+  function grantSubWeapon(cls) {
+    const id = SUB_BY_CLS[cls] || 'sub_shield';
+    const bag = bagMap();
+    if (bag[id] || state.equip.sub === id) return;
+    bag[id] = true;
+    setPermaUnlock(id);
+    if (!state.equip.sub || state.equip.sub === 'none') state.equip.sub = id;
+    saveState();
+    showToast('🛡️ 4차 전직 보상 — ' + (ITEM_DB[id] || {}).name + ' 지급!');
+  }
 
   const UPGRADE_RATE = 0.7;                     // 강화 성공률
 

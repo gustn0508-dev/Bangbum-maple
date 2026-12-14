@@ -1067,6 +1067,8 @@
     coins: 0,
     ap: 0,
     apAlloc: {},
+    hyper: {},
+    hyperPts: 0,   // 레벨업마다 1p
     slotUnlocks: {},
     equip: {},
     itemUp: {},
@@ -1516,7 +1518,7 @@
     const wp = weaponProfile();
     const total = Math.round(calcAtk() * wp.mult * (0.9 + Math.random() * 0.2));
     const hits = Math.max(1, wp.hits || 1);
-    const roll = rollDamage(total);
+    const roll = rollDamage(total, false, state.wave === 10);
     const per = Math.max(1, Math.round(roll.dmg / hits));
     for (let i = 0; i < hits; i++) hitMob(mob, per, i === hits - 1);
   }
@@ -1809,7 +1811,7 @@
     const sigNow = AOE_SIG[j.id];
     const hitAt = sigNow ? sigNow.dur * 1000 : 150;
     inRange.forEach((o, i) =>
-      setTimeout(() => { if (o.m && o.m.hp > 0) hitMob(o.m, rollDamage(calcAtk() * focus).dmg); }, FX_T(i * 90 + hitAt)));
+      setTimeout(() => { if (o.m && o.m.hp > 0) hitMob(o.m, rollDamage(calcAtk() * focus, false, state.wave === 10).dmg); }, FX_T(i * 90 + hitAt)));
     updateAoeBtn();
     updateHud();
   }
@@ -1847,7 +1849,8 @@
       state.exp -= expNeed(state.lv);
       state.lv += 1;
       state.ap = (state.ap || 0) + 5;
-      showToast('🎉 Lv.' + state.lv + ' 달성! AP +5');
+      state.hyperPts = (state.hyperPts || 0) + 1;
+      showToast('🎉 Lv.' + state.lv + ' 달성! AP +5 · 하이퍼 +1');
     }
     if (state.lv >= LV_CAP) state.exp = 0;
 
@@ -3127,15 +3130,28 @@
 
   // ── 몬스터 코인 강화 7종 (각 50레벨) ──
   const COIN_UP = [
-    { key: 'crit',    icon: '🎯', name: '크리티컬 확률',     per: 0.3, unit: '%',  cap: 15,  desc: '공격이 크리티컬로 터질 확률' },
-    { key: 'critDmg', icon: '💥', name: '크리티컬 데미지',   per: 1.2, unit: '%',  cap: 60,  desc: '크리티컬 시 추가 피해' },
-    { key: 'dmg',     icon: '⚔️', name: '일반 데미지 증가',   per: 0.6, unit: '%',  cap: 30,  desc: '모든 공격 피해량' },
-    { key: 'exp',     icon: '📘', name: '경험치 획득량',     per: 0.8, unit: '%',  cap: 40,  desc: '몬스터 처치 경험치' },
-    { key: 'ignoreDef', icon: '🛡️', name: '방어력 무시',      per: 0.4, unit: '%',  cap: 20,  desc: '몬스터 방어력 관통' },
-    { key: 'coinDrop', icon: '🪙', name: '코인 드랍률',      per: 1.0, unit: '%',  cap: 50,  desc: '웨이브 종료 코인 획득량' },
-    { key: 'final',   icon: '👑', name: '최종 데미지',       per: 0.4, unit: '%',  cap: 20,  desc: '마지막에 곱해지는 피해량' }
+    { key: 'ignoreDef', icon: '🛡️', name: '방어력 무시',   per: 0.4, unit: '%', desc: '몬스터 방어력 관통' },
+    { key: 'crit',      icon: '🎯', name: '크리티컬 확률', per: 0.3, unit: '%', desc: '크리티컬이 터질 확률' },
+    { key: 'critDmg',   icon: '💥', name: '크리티컬 데미지', per: 1.0, unit: '%', desc: '크리티컬 시 추가 피해' },
+    { key: 'bossDmg',   icon: '👑', name: '보스 공격력',   per: 1.0, unit: '%', desc: '보스에게 주는 피해' },
+    { key: 'mobDmg',    icon: '⚔️', name: '일반몹 데미지',  per: 0.6, unit: '%', desc: '일반 몬스터에게 주는 피해' }
   ];
-  function coinUpLv(key) { state.coinUp = state.coinUp || {}; return state.coinUp[key] || 0; }
+
+  const HYPER_MAX = 50;
+  function coinUpLv(key) { state.hyper = state.hyper || {}; return state.hyper[key] || 0; }
+  function hyperPts() { return state.hyperPts || 0; }
+  function allocHyper(key) {
+    const lv = coinUpLv(key);
+    if (lv >= HYPER_MAX) { showToast('이미 50레벨이에요.'); return; }
+    if (hyperPts() <= 0) { showToast('하이퍼 포인트가 없어요. 레벨업하면 1씩 들어와요.'); return; }
+    state.hyper[key] = lv + 1;
+    state.hyperPts = hyperPts() - 1;
+    saveState(); renderStats(); updateHud();
+  }
+  function resetHyper() {
+    state.hyper = {}; state.hyperPts = (state.lv || 1) - 1;
+    saveState(); renderStats(); showToast('하이퍼 스탯을 초기화했어요.');
+  }
   function coinUpCost(key) {
     const lv = coinUpLv(key);
     return Math.max(1, Math.round(5 * Math.pow(1.15, lv)));
@@ -3162,9 +3178,10 @@
   function effMobDefPct() { return Math.max(0, mobDefPct() - coinUpPct('ignoreDef')); }
 
   // 최종 피해 계산: 일반뎀 · 최종뎀 · 방어 관통 · 크리
-  function rollDamage(raw, forceNoCrit) {
+  function rollDamage(raw, forceNoCrit, isBoss) {
     const def = effMobDefPct();
-    let d = raw * (1 + coinUpPct('dmg') / 100) * (1 + coinUpPct('final') / 100) * (1 - def / 100);
+    const vs = isBoss ? coinUpPct('bossDmg') : coinUpPct('mobDmg');
+    let d = raw * (1 + vs / 100) * (1 - def / 100);
     const critChance = 5 + coinUpPct('crit');
     const isCrit = !forceNoCrit && Math.random() * 100 < critChance;
     if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100);
@@ -3217,32 +3234,45 @@
 
   function renderStats() {
     const cs = charStats();
-    const keys = ['STR', 'DEX', 'INT', 'LUK'];
     const alloc = state.apAlloc || {};
     const ap = state.ap || 0;
+    const mainKey = cs.mainKey;
+    const allocated = alloc[mainKey] || 0;
+    const base = 10 + state.lv * 3;
     let html = '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.10);margin-bottom:12px;">' +
       '<div style="font-weight:900;font-size:13px;">남은 AP</div>' +
       '<div style="font-weight:900;font-size:16px;color:#fde68a;">' + ap + '</div></div>';
+
     const lvK = 1 + (state.lv || 1) / 300;
     html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-radius:12px;border:1px solid rgba(96,165,250,0.45);background:rgba(96,165,250,0.10);margin-bottom:10px;">' +
       '<div style="font-weight:900;font-size:12.5px;">🔮 레벨 보정 (Lv.' + state.lv + ')</div>' +
       '<div style="font-weight:900;font-size:13px;color:#93c5fd;">스공 ×' + lvK.toFixed(2) + ' <span style="color:#64748b;font-size:11px;">(+' + Math.round((lvK - 1) * 100) + '%)</span></div></div>';
-    html += keys.map(k => {
-      const isMain = k === cs.mainKey, isSub = k === cs.subKey;
-      const total = 10 + (state.lv * (isMain ? 3 : isSub ? 1 : 0)) + (alloc[k] || 0);
-      const col = isMain ? '#fde68a' : isSub ? '#93c5fd' : '#94a3b8';
-      return '<div style="padding:11px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.72);margin-bottom:8px;">' +
+
+    html += '<div style="padding:12px;border-radius:12px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.75);margin-bottom:8px;">' +
+      '<div style="display:flex;align-items:center;gap:9px;">' +
+        '<div style="font-weight:900;font-size:13px;color:#fde68a;min-width:52px;">' + mainKey + '</div>' +
+        '<div style="flex:1;font-size:12px;color:#cbd5e1;">기본 ' + base + ' + AP ' + allocated + ' = <b style="color:#fde68a;">' + (base + allocated) + '</b></div>' +
+        '<button type="button" onclick="allocStat(\'' + mainKey + '\',1)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
+          (ap > 0 ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>' +
+        '<button type="button" onclick="allocStat(\'' + mainKey + '\',5)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;margin-left:6px;' +
+          (ap >= 5 ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+5</button>' +
+      '</div></div>';
+    html += '<div style="font-size:12px;font-weight:900;color:#fde68a;margin:14px 0 8px;">⚡ 하이퍼 스탯 <span style="color:#94a3b8;font-weight:700;">(남은 ' + hyperPts() + 'p)</span></div>';
+    html += COIN_UP.map(u => {
+      const lv = coinUpLv(u.key), maxed = lv >= HYPER_MAX, can = !maxed && hyperPts() > 0;
+      return '<div style="padding:10px;border-radius:11px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.72);margin-bottom:7px;">' +
         '<div style="display:flex;align-items:center;gap:9px;">' +
-          '<div style="font-weight:900;font-size:13px;color:' + col + ';min-width:44px;">' + k +
-            (isMain ? ' <span style="font-size:9px;color:#fde68a;">주</span>' : isSub ? ' <span style="font-size:9px;color:#93c5fd;">부</span>' : '') + '</div>' +
-          '<div style="flex:1;font-size:12px;color:#cbd5e1;">' + total + ' <span style="color:#64748b;font-size:11px;">(찍은 ' + (alloc[k] || 0) + ')</span></div>' +
-          '<button type="button" onclick="allocStat(\'' + k + '\',1)" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
-            (ap > 0 ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>' +
-          '<button type="button" onclick="allocStat(\'' + k + '\',5)" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;margin-left:6px;' +
-            (ap >= 5 ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+5</button>' +
+          '<div style="font-size:17px;">' + u.icon + '</div>' +
+          '<div style="flex:1;"><div style="font-weight:900;font-size:12px;">' + u.name +
+            ' <span style="color:#fde68a;">Lv.' + lv + '</span><span style="color:#64748b;font-size:10.5px;"> /50</span></div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;">' + (lv * u.per).toFixed(1) + u.unit + '</div></div>' +
+          (maxed ? '<div style="padding:7px 10px;border-radius:9px;background:#334155;color:#94a3b8;font-weight:900;font-size:11px;">MAX</div>'
+                 : '<button type="button" onclick="allocHyper(\'' + u.key + '\')" style="padding:7px 11px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
+                   (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>') +
         '</div></div>';
     }).join('');
-    html += '<div style="font-size:11px;color:#94a3b8;line-height:1.6;">레벨업마다 AP 5씩 들어와요. 주스텟에 몰아주면 스공이 크게 오르고, 부스텟·다른 스탯은 조금씩만 반영돼요.</div>';
+    html += '<button type="button" onclick="resetHyper()" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(248,113,113,0.5);background:transparent;color:#f87171;font-weight:900;font-size:11.5px;cursor:pointer;margin-bottom:10px;">하이퍼 초기화</button>';
+    html += '<div style="font-size:11px;color:#94a3b8;line-height:1.6;">레벨업마다 AP 5. 주스텟에만 찍을 수 있고, Lv200까지 995개가 들어와요. 1AP = 주스텟 1 = 스공 약 +' + Math.round(cs.main * 0 + 1 * ((calcStats().wp || {}).wconst || 4) * (calcStats().weaponAtk || 1) / 100 * (1 + (state.lv || 1) / 300) * 10) / 10 + '.</div>';
     document.getElementById('menuModalBody').innerHTML = html;
   }
 
@@ -3265,8 +3295,7 @@
           '<button type="button" onclick="buyScroll(\'' + sc.id + '\')" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
           (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">🪙 ' + sc.price + ' ' + label + '</button></div>';
       }).join('') +
-      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">긍정의 혼돈은 산 개수만큼만 쓸 수 있고, 혼돈의 주문서는 코인만 있으면 계속 제작할 수 있어요.</div>' +
-      renderCoinUpSection();
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">긍정의 혼돈은 산 개수만큼만 쓸 수 있고, 혼돈의 주문서는 코인만 있으면 계속 제작할 수 있어요.</div>';
   }
 
   function buyScroll(id) {

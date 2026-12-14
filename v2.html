@@ -1274,8 +1274,13 @@
   const WAVE_LIMIT = 90000;   // 일반 웨이브 90초
   const BOSS_LIMIT_EARLY = 180000;   // 1~7스테이지 보스 3분
   const BOSS_LIMIT = 300000;         // 8~10스테이지 보스 5분
+  const BOSS_LIMIT_LATE = 480000;    // 하드·카오스 보스 8분
   let waveStartedAt = Date.now();
-  function waveLimit() { return state.wave === 10 ? (state.stage >= 8 ? BOSS_LIMIT : BOSS_LIMIT_EARLY) : WAVE_LIMIT; }
+  function waveLimit() {
+    if (state.wave !== 10) return WAVE_LIMIT;
+    if (state.stage < 8) return BOSS_LIMIT_EARLY;               // 1~7스테이지 3분
+    return (state.round || 0) >= 2 ? BOSS_LIMIT_LATE : BOSS_LIMIT;   // 하드·카오스 8분
+  }
   function spawnFieldWave() {
     waveStartedAt = Date.now();
     state.potionLeft = potionCap();

@@ -1179,7 +1179,7 @@
     const base = STAGE_HP[st - 1] || STAGE_HP[9];
     const byWave = base * (1 + (state.wave - 1) * 0.02);
     const roundMul = roundInfo().mul;
-    return Math.round((state.wave === 10 ? byWave * 120 : byWave) * roundMul);
+    return Math.round((state.wave === 10 ? byWave * 260 : byWave) * roundMul);   // 보스는 도달 레벨로 못 잡게 (성장 유도)
   }
 
 

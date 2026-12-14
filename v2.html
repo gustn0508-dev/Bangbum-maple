@@ -666,6 +666,16 @@
       <span class="nick-input-icon">✏️</span>
     </div>
 
+    <div class="input-label" style="margin-top:14px;">
+      <span>본인 전용 PIN (숫자 4자리)</span>
+      <span style="color:#93c5fd;font-size:12.5px;">☁️ 이 PIN으로 저장본을 불러와요</span>
+    </div>
+    <div class="nick-input-box">
+      <input type="password" id="loginPinInput" placeholder="PIN 4자리" maxlength="4" inputmode="numeric" autocomplete="off">
+      <span class="nick-input-icon">🔒</span>
+    </div>
+    <div id="loginPinMsg" style="font-size:12px;color:#94a3b8;margin-top:6px;"></div>
+
     <div class="warning-box">
       <span>⚠️</span>
       <div><strong>주의 사항:</strong> 확인 후 소소월드 본캐 닉네임과 다를 경우 <strong style="white-space:nowrap;">모든 저장 데이터가 삭제</strong>될 수 있습니다.</div>
@@ -3772,10 +3782,41 @@
   const loginInput = document.getElementById('loginNickInput');
   if (state.nick) loginInput.value = state.nick;
 
-  document.getElementById('loginStartBtn').addEventListener('click', () => {
+  document.getElementById('loginStartBtn').addEventListener('click', async () => {
     const v = (loginInput.value || '').trim();
+    const pinEl = document.getElementById('loginPinInput');
+    const pin = (pinEl.value || '').trim();
+    const msgEl = document.getElementById('loginPinMsg');
     if (!v) { alert('소소월드 내 본캐 닉네임을 입력해 주세요!'); loginInput.focus(); return; }
+    if (!/^[0-9]{4}$/.test(pin)) { alert('본인 전용 PIN 숫자 4자리를 입력해 주세요!'); pinEl.focus(); return; }
+
+    // ☁️ 등록된 닉네임이면 PIN으로 저장본을 불러온다
+    const btn = document.getElementById('loginStartBtn');
+    btn.disabled = true; btn.textContent = '☁️ 저장본 확인 중...';
+    let loaded = false;
+    try {
+      const res = await callCloud('v2_load', { p_nick: v, p_pin: pin });
+      if (res && res.data) {
+        localStorage.setItem('maple_v2_state', JSON.stringify(res.data));
+        setAuto({ nick: v, pin: pin, gameNick: res.data.nick || v });
+        loaded = true;
+        btn.textContent = '✅ 불러오는 중...';
+        location.reload();
+        return;
+      }
+      if (res && (res.error === 'pin' || res.code === 'pin')) { throw new Error('pin'); }
+    } catch (e) {
+      if (String(e.message).indexOf('pin') >= 0) {
+        msgEl.textContent = '🔒 PIN이 맞지 않아요. 본인 PIN 4자리를 다시 확인해 주세요.';
+        msgEl.style.color = '#f87171';
+        btn.disabled = false; btn.textContent = '모험 시작 (확인) 🗡️';
+        pinEl.focus();
+        return;
+      }
+    }
+    btn.disabled = false; btn.textContent = '모험 시작 (확인) 🗡️';
     state.nick = v;
+    setAuto({ nick: v, pin: pin, gameNick: v });
     saveState();
     if (applyTestJob()) { setTimeout(() => showToast('🧪 테스트 직업 적용 — ' + curJob().name), 650); }
     if (applyTestUnlock()) {
@@ -3787,6 +3828,16 @@
     notifyStageEntry(state.stage, true);
     maybeShowJobTree();
   });
+
+  // 저장된 PIN이 있으면 로그인 화면에 미리 채워 둔다
+  try {
+    const autoRaw = localStorage.getItem(AUTO_KEY);
+    if (autoRaw) {
+      const a = JSON.parse(autoRaw);
+      if (a && a.nick) loginInput.value = a.nick;
+      if (a && a.pin) { const pe = document.getElementById('loginPinInput'); if (pe) pe.value = a.pin; }
+    }
+  } catch (_) {}
 
   document.getElementById('loginSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('open'));
   document.getElementById('openSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('open'));

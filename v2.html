@@ -1983,6 +1983,19 @@
   }
 
   // 테스트용 전체 해금: 주소에 ?unlock=1 을 붙이면 이 브라우저 저장에만 적용된다
+  // 테스트용 직업 지정: 주소에 ?job=captain&lv=120&stage=10 을 붙이면 그 직업으로 열린다
+  function applyTestJob() {
+    const m = /[?&]job=([a-zA-Z0-9_]+)/.exec(location.search);
+    if (!m || !JOB_BY_ID[m[1]]) return false;
+    state.jobId = m[1];
+    const lvm = /[?&]lv=(\d+)/.exec(location.search);
+    if (lvm) state.lv = Math.max(1, Math.min(200, parseInt(lvm[1], 10)));
+    const sm = /[?&]stage=(\d+)/.exec(location.search);
+    if (sm) { state.stage = Math.max(1, Math.min(10, parseInt(sm[1], 10))); state.maxStage = Math.max(state.maxStage || 1, state.stage); }
+    saveState();
+    return true;
+  }
+
   function applyTestUnlock() {
     if (!/[?&]unlock=1/.test(location.search)) return false;
     state.slotUnlocks = state.slotUnlocks || {};
@@ -3125,6 +3138,7 @@
     if (!v) { alert('소소월드 내 본캐 닉네임을 입력해 주세요!'); loginInput.focus(); return; }
     state.nick = v;
     saveState();
+    if (applyTestJob()) { setTimeout(() => showToast('🧪 테스트 직업 적용 — ' + curJob().name), 650); }
     if (applyTestUnlock()) {
       setTimeout(() => showToast('🔓 테스트 해금 적용 — 슬롯 전체 · 코인 99,999 · 놀긍혼 30장'), 600);
     }

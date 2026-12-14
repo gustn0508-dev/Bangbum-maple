@@ -985,6 +985,9 @@
     gearSlots: {},
     coins: 0,
     slotUnlocks: {},
+    equip: {},
+    itemUp: {},
+    itemUsed: {},
     viewMode: 'pc',
     mails: [
       { id: 'm1', title: '👑 운영자 · 새단장 오픈 안내', desc: '떡잎마을 공책메이플 새단장 오픈! 자동 사냥과 자동 등반으로 Stage 1~10을 올라가 보세요.', read: false },
@@ -1431,6 +1434,35 @@
   const GRADE_ACC  = { '10제': 2,  '30제': 4,  '70제': 6,  '드래곤': 8,  '리버스': 10, '타임리스': 12 };
   const GRADE_SUB  = { '10제': 3,  '30제': 6,  '70제': 10, '드래곤': 14, '리버스': 18, '타임리스': 22 };
 
+
+  // ── 장비 아이템 DB: 업횟은 '슬롯'이 아니라 '장비'에 붙는다 ──
+  const ITEM_DB = {
+    w_basic:    { name: '초보자용 검',      grade: '10제', kind: 'weapon', slots: 7 },
+    w_10:       { name: '나무 검',          grade: '10제', kind: 'weapon', slots: 7 },
+    h_basic:    { name: '초보자 모자',      grade: '10제', kind: 'armor',  slots: 7 },
+    o_basic:    { name: '초보자 전신',      grade: '10제', kind: 'armor',  slots: 10 },
+    o_10:       { name: '가죽 전신',        grade: '10제', kind: 'armor',  slots: 10 },
+    g_basic:    { name: '초보자 장갑',      grade: '10제', kind: 'armor',  slots: 7 },
+    s_basic:    { name: '초보자 신발',      grade: '10제', kind: 'armor',  slots: 7 },
+    c_basic:    { name: '초보자 망토',      grade: '10제', kind: 'armor',  slots: 7 },
+    sub_basic:  { name: '초보자 보조무기',  grade: '10제', kind: 'sub',    slots: 7 },
+    alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1 },
+    acc_basic:  { name: '초보자 장신구',    grade: '10제', kind: 'acc',    slots: 7 },
+    ear_basic:  { name: '초보자 귀걸이',    grade: '10제', kind: 'acc',    slots: 7 },
+    face_basic: { name: '초보자 얼굴장식',  grade: '10제', kind: 'acc',    slots: 7 },
+    eye_basic:  { name: '초보자 눈장식',    grade: '10제', kind: 'acc',    slots: 7 },
+    neck_basic: { name: '초보자 목걸이',    grade: '10제', kind: 'acc',    slots: 7 },
+    sh_basic:   { name: '초보자 견장',      grade: '10제', kind: 'acc',    slots: 7 },
+    medal_peak: { name: '[정점] 훈장',      grade: '타임리스', kind: 'acc', slots: 7 }
+  };
+  // 슬롯별 기본 장착 장비
+  const DEFAULT_EQUIP = {
+    weapon: 'w_basic', helmet: 'h_basic', overall: 'o_basic', glove: 'g_basic',
+    shoes: 's_basic', cape: 'c_basic', sub: 'sub_basic', ring1: 'alchemy',
+    ring2: 'alchemy', acc: 'acc_basic', ear: 'ear_basic', face: 'face_basic',
+    eye: 'eye_basic', neck1: 'neck_basic', neck2: 'neck_basic', shoulder: 'sh_basic'
+  };
+
   // 장비 슬롯 (cost: 0 = 기본 해금, N = 몬스터 코인 N개로 해금)
   const EQUIP_SLOTS = [
     { key: 'helmet',  name: '투구',      icon: '⛑️', cost: 0,    grade: '10제', kind: 'armor' },
@@ -1464,16 +1496,29 @@
     return s.cost === 0 || !!(state.slotUnlocks && state.slotUnlocks[s.key]);
   }
 
+  function eqItemId(slotKey) {
+    return ((state.equip || {})[slotKey]) || DEFAULT_EQUIP[slotKey];
+  }
+  function eqItem(slotKey) {
+    const id = eqItemId(slotKey);
+    const base = ITEM_DB[id] || ITEM_DB[DEFAULT_EQUIP[slotKey]];
+    return { id, name: base.name, grade: base.grade, kind: base.kind, slots: base.slots };
+  }
+  function itemUp(id) { return (state.itemUp || {})[id] || 0; }
+  function itemUsed(id) { return (state.itemUsed || {})[id] || 0; }
+  function itemLeft(item) { return Math.max(0, item.slots - itemUsed(item.id)); }
+
   function equipStats(key) {
-    const s = EQUIP_SLOTS.find(v => v.key === key);
-    if (!s) return { atk: 0, def: 0, up: 0, grade: '10제' };
-    const up = (state.gearUp || {})[key] || 0;
+    const slot = EQUIP_SLOTS.find(v => v.key === key);
+    if (!slot) return { atk: 0, def: 0, up: 0, grade: '10제' };
+    const it = eqItem(key);
+    const up = itemUp(it.id);
     let atk = 0, def = 0;
-    if (s.kind === 'weapon') { atk = GRADE_ATK[s.grade] + up * 3; }
-    else if (s.kind === 'sub') { atk = GRADE_SUB[s.grade] + up * 3; }
-    else if (s.kind === 'acc') { atk = GRADE_ACC[s.grade] + up * 1; }
-    else { def = GRADE_DEF[s.grade] + up * 2; }
-    return { atk, def, up, grade: s.grade, name: s.name, icon: s.icon, kind: s.kind };
+    if (it.kind === 'weapon') { atk = GRADE_ATK[it.grade] + up * 3; }
+    else if (it.kind === 'sub') { atk = GRADE_SUB[it.grade] + up * 3; }
+    else if (it.kind === 'acc') { atk = GRADE_ACC[it.grade] + up * 1; }
+    else { def = GRADE_DEF[it.grade] + up * 2; }
+    return { atk, def, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id };
   }
 
   function calcStats() {
@@ -1508,7 +1553,7 @@
     return '<div class="eq-cell eq-slot unlocked" style="border-color:' + col + '55;box-shadow:inset 0 0 12px ' + col + '33;" onclick="showEquipDetail(\'' + s.key + '\')">' +
       '<div class="eq-ico">' + (hasMedal ? '🏅' : s.icon) + '</div>' +
       '<div class="eq-name">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
-      '<div class="eq-cond" style="color:' + col + ';">' + st.grade + ' +' + st.up + '</div>' +
+      '<div class="eq-cond" style="color:' + col + ';">+' + st.up + ' · 업횟 ' + st.left + '</div>' +
     '</div>';
   }
 
@@ -1536,13 +1581,13 @@
     if (!box) return;
     box.innerHTML =
       '<div class="ed-head"><span class="ed-ico">' + s.icon + '</span>' +
-        '<span class="ed-name">' + s.name + '</span>' +
+        '<span class="ed-name">' + st.name + '</span>' +
         '<span class="ed-grade" style="color:' + col + ';border-color:' + col + '66;">' + st.grade + '</span></div>' +
       '<div class="ed-rows">' +
         '<div><span>공격력</span><b>' + (st.atk ? '+' + st.atk : '—') + '</b></div>' +
         '<div><span>방어력</span><b>' + (st.def ? '+' + st.def : '—') + '</b></div>' +
         '<div><span>강화</span><b>+' + st.up + '</b></div>' +
-        '<div><span>남은 업횟</span><b>' + slotsLeft(key) + ' / ' + slotMax(key) + '</b></div>' +
+        '<div><span>남은 업횟</span><b>' + st.left + ' / ' + st.slots + '</b></div>' +
       '</div>';
     box.classList.add('open');
   }
@@ -1681,34 +1726,23 @@
   });
 
   const UPGRADE_RATE = 0.7;                     // 강화 성공률
-  function slotMax(key) {
-    const s = EQUIP_SLOTS.find(v => v.key === key);
-    return (s && s.slots) || 7;
-  }
-  function slotsLeft(key) {
-    const max = slotMax(key);
-    const used = (state.gearSlots || {})[key] || 0;
-    return Math.max(0, max - used);
-  }
 
   function renderGearUpgrade() {
     const bodyEl = document.getElementById('menuModalBody');
-    state.gearUp = state.gearUp || {};
     const list = EQUIP_SLOTS.filter(s => isSlotUnlocked(s));
     const cards = list.map(s => {
-      const lv = state.gearUp[s.key] || 0;
-      const left = slotsLeft(s.key);
-      return '<div class="gear-card' + (left === 0 ? ' max' : '') + '" onclick="tryGearUp(\'' + s.key + '\')">' +
+      const st = equipStats(s.key);
+      return '<div class="gear-card' + (st.left === 0 ? ' max' : '') + '" onclick="tryGearUp(\'' + s.key + '\')">' +
         '<div class="gear-ico">' + s.icon + '</div>' +
-        '<div class="gear-name">' + s.name + '</div>' +
-        '<div class="gear-lv">+' + lv + '강</div>' +
-        '<div class="gear-slots">업횟 ' + left + ' / ' + slotMax(s.key) + '</div>' +
+        '<div class="gear-name">' + st.name + '</div>' +
+        '<div class="gear-lv">+' + st.up + '강</div>' +
+        '<div class="gear-slots">업횟 ' + st.left + ' / ' + st.slots + '</div>' +
       '</div>';
     }).join('');
     bodyEl.innerHTML =
       '<div style="font-size:12.5px;color:#94a3b8;line-height:1.55;margin-bottom:12px;">' +
-        '슬롯을 누르면 강화를 시도해요. 성공 <b style="color:#6ee7b7;">' + Math.round(UPGRADE_RATE * 100) + '%</b>' +
-        ' · 성공하든 실패하든 업횟 1칸이 줄어요. 무기는 7칸, 전신은 10칸, 연금술사의 반지는 1칸.<br>' +
+        '장비를 누르면 강화를 시도해요. 성공 <b style="color:#6ee7b7;">' + Math.round(UPGRADE_RATE * 100) + '%</b>' +
+        '. 성공·실패 모두 그 장비의 업횟 1칸을 써요.<br>' +
         '<span style="color:#fbbf24;">보유 코인 🪙 ' + (state.coins || 0).toLocaleString() + ' (슬롯 해금에 사용)</span>' +
       '</div>' +
       '<div class="gear-grid">' + cards + '</div>';
@@ -1717,18 +1751,18 @@
   window.tryGearUp = function (key) {
     const slot = EQUIP_SLOTS.find(s => s.key === key);
     if (!slot || !isSlotUnlocked(slot)) { showToast('먼저 슬롯을 해금해 주세요.'); return; }
-    state.gearUp = state.gearUp || {};
-    state.gearSlots = state.gearSlots || {};
-    const lv = state.gearUp[key] || 0;
-    if (slotsLeft(key) <= 0) { showToast('업횟을 다 썼어요 (0 / ' + slotMax(key) + ')'); return; }
-    state.gearSlots[key] = (state.gearSlots[key] || 0) + 1;
+    const st = equipStats(key);
+    if (st.left <= 0) { showToast('😢 ' + st.name + '은(는) 업횟을 다 썼어요 (' + st.slots + '/' + st.slots + ')'); return; }
+    state.itemUsed = state.itemUsed || {};
+    state.itemUp = state.itemUp || {};
+    state.itemUsed[st.itemId] = itemUsed(st.itemId) + 1;
     const ok = Math.random() < UPGRADE_RATE;
-    if (ok) state.gearUp[key] = lv + 1;
+    if (ok) state.itemUp[st.itemId] = st.up + 1;
     saveState();
     renderGearUpgrade();
     showToast(ok
-      ? '✨ ' + slot.name + ' +' + (lv + 1) + '강 성공! (남은 업횟 ' + slotsLeft(key) + ')'
-      : '💨 ' + slot.name + ' 강화 실패 (남은 업횟 ' + slotsLeft(key) + ')');
+      ? '✨ ' + st.name + ' +' + (st.up + 1) + '강 성공! (남은 업횟 ' + itemLeft(eqItem(key)) + ')'
+      : '💨 ' + st.name + ' 강화 실패 (남은 업횟 ' + itemLeft(eqItem(key)) + ')');
   };
 
   function renderWorldMap() {

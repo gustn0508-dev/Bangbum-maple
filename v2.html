@@ -397,41 +397,40 @@
   }
   .wave-chip.boss-chip { border-color: rgba(245,158,11,0.5); color: #fde68a; }
 
-  /* 장비 창 — 희미한 마네킹 위에 슬롯이 얹히는 구조 */
+  /* 장비 창 — 격자 인벤토리 + 희미한 캐릭터 마네킹 */
   .equip-stage {
-    position: relative; width: 100%; height: 430px; margin-bottom: 10px;
-    background: radial-gradient(circle at 50% 42%, rgba(56,189,248,0.13), rgba(15,23,42,0.75) 72%);
+    position: relative; width: 100%; margin-bottom: 10px; padding: 8px;
+    background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.12), rgba(15,23,42,0.78) 72%);
     border: 1.5px solid rgba(148,163,184,0.28); border-radius: 16px; overflow: hidden;
   }
   .equip-mannequin {
-    position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%);
-    height: 350px; width: auto; max-width: 88%;
-    opacity: 0.20; filter: grayscale(0.45) brightness(1.35) contrast(1.05) drop-shadow(0 0 14px rgba(56,189,248,0.35));
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    height: 96%; width: auto; max-width: 92%;
+    opacity: 0.18; filter: grayscale(0.5) brightness(1.4) contrast(1.05) drop-shadow(0 0 12px rgba(56,189,248,0.35));
     image-rendering: pixelated; pointer-events: none; user-select: none;
   }
-  .equip-info {
-    position: absolute; left: 50%; transform: translateX(-50%); bottom: 74px;
-    text-align: center; line-height: 1.35; pointer-events: none;
+  .equip-grid {
+    position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
   }
+  .eq-cell { aspect-ratio: 1 / 1; border-radius: 8px; }
+  .eq-cell.blank { background: transparent; }
+  .eq-slot {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(15,23,42,0.52); border: 1.5px solid rgba(148,163,184,0.34);
+    border-radius: 8px; text-align: center; padding: 2px; backdrop-filter: blur(2px);
+  }
+  .eq-slot.unlocked { border-color: rgba(245,185,53,0.5); }
+  .eq-slot.locked { opacity: 0.72; border-style: dashed; }
+  .eq-ico { font-size: 16px; line-height: 1.05; }
+  .eq-name { font-size: 8.5px; font-weight: 800; color: #e2e8f0; line-height: 1.15; letter-spacing: -0.2px; }
+  .eq-cond { font-size: 7.5px; color: #fbbf24; line-height: 1.1; }
+  .equip-info { text-align: center; margin-top: 8px; line-height: 1.35; position: relative; }
   .equip-nick { font-family: 'Jua', sans-serif; font-size: 15px; color: #fde68a; }
   .equip-sub { font-size: 10.5px; color: #94a3b8; }
-  .eq-slot {
-    position: absolute; width: 66px; transform: translateX(-50%);
-    background: rgba(15,23,42,0.60); border: 1.5px solid rgba(148,163,184,0.34);
-    border-radius: 10px; padding: 6px 2px 5px; text-align: center;
-    backdrop-filter: blur(2px); box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-  }
-  .eq-slot.unlocked { border-color: rgba(245,185,53,0.55); }
-  .eq-slot.locked { opacity: 0.72; border-style: dashed; }
-  .eq-ico { font-size: 17px; line-height: 1.1; }
-  .eq-name { font-size: 10px; font-weight: 800; color: #e2e8f0; margin-top: 1px; line-height: 1.2; }
-  .eq-cond { font-size: 9px; color: #fbbf24; margin-top: 1px; line-height: 1.2; }
   @media (max-width: 560px) {
-    .equip-stage { height: 392px; }
-    .equip-mannequin { height: 300px; }
-    .eq-slot { width: 60px; }
-    .eq-name { font-size: 9.5px; }
-    .eq-cond { font-size: 8.5px; }
+    .eq-ico { font-size: 14px; }
+    .eq-name { font-size: 7.5px; }
+    .eq-cond { font-size: 7px; }
   }
 
   /* 스테이지 해금 안내 팝업 */
@@ -1108,8 +1107,7 @@
   const GEAR_SLOTS = [
     { key: 'weapon', icon: '🗡️', name: '무기', slots: 7, max: 30 },
     { key: 'hat', icon: '🎩', name: '모자', slots: 7, max: 30 },
-    { key: 'top', icon: '👕', name: '상의', slots: 7, max: 30 },
-    { key: 'bottom', icon: '👖', name: '하의', slots: 7, max: 30 },
+    { key: 'overall', icon: '🧥', name: '전신', slots: 7, max: 30 },
     { key: 'glove', icon: '🧤', name: '장갑', slots: 7, max: 30 },
     { key: 'shoe', icon: '👟', name: '신발', slots: 7, max: 30 },
     { key: 'cape', icon: '🧣', name: '망토', slots: 7, max: 30 },
@@ -1119,30 +1117,45 @@
 
   // 장비 창 슬롯 (unlock: 0 = 기본, N = Stage N 클리어 시 해금)
   const EQUIP_SLOTS = [
-    { key: 'helmet', name: '투구', icon: '⛑️', unlock: 0, x: 50, y: 22 },
-    { key: 'neck1', name: '목걸이 1', icon: '📿', unlock: 8, x: 13, y: 96 },
-    { key: 'neck2', name: '목걸이 2', icon: '📿', unlock: 9, x: 13, y: 168 },
-    { key: 'shoulder', name: '견장', icon: '🎖️', unlock: 7, x: 13, y: 240 },
-    { key: 'weapon', name: '무기', icon: '🗡️', unlock: 0, x: 87, y: 96 },
-    { key: 'glove', name: '장갑', icon: '🧤', unlock: 0, x: 87, y: 168 },
-    { key: 'earring', name: '귀걸이', icon: '💎', unlock: 0, x: 87, y: 240 },
-    { key: 'ring', name: '반지', icon: '💍', unlock: 5, x: 13, y: 312 },
-    { key: 'dye', name: '염색장식', icon: '🎨', unlock: 6, x: 37, y: 336 },
-    { key: 'shoes', name: '신발', icon: '👟', unlock: 0, x: 63, y: 336 },
-    { key: 'badge', name: '훈장 / 장신', icon: '🏅', unlock: 99, x: 87, y: 312 }
+    { key: 'helmet', name: '투구', icon: '⛑️', unlock: 0 },
+    { key: 'medal', name: '훈장', icon: '🏅', unlock: 99 },
+    { key: 'ring1', name: '반지 1', icon: '💍', unlock: 5 },
+    { key: 'ring2', name: '반지 2', icon: '💍', unlock: 0 },
+    { key: 'face', name: '얼굴장식', icon: '😷', unlock: 0 },
+    { key: 'eye', name: '눈장식', icon: '👁️', unlock: 0 },
+    { key: 'ear', name: '귀걸이', icon: '💎', unlock: 0 },
+    { key: 'cape', name: '망토', icon: '🧣', unlock: 0 },
+    { key: 'overall', name: '전신', icon: '🧥', unlock: 0 },
+    { key: 'weapon', name: '무기', icon: '🗡️', unlock: 0 },
+    { key: 'neck1', name: '목걸이 1', icon: '📿', unlock: 8 },
+    { key: 'neck2', name: '목걸이 2', icon: '📿', unlock: 9 },
+    { key: 'shoulder', name: '견장', icon: '🎖️', unlock: 7 },
+    { key: 'glove', name: '장갑', icon: '🧤', unlock: 0 },
+    { key: 'shoes', name: '신발', icon: '👟', unlock: 0 },
+    { key: 'dye', name: '염색장식', icon: '🎨', unlock: 6 }
+  ];
+  // 5열 격자 배치 (null = 마네킹이 보이는 빈칸)
+  const EQUIP_GRID = [
+    'helmet', 'medal', null, 'ring1', 'ring2',
+    null, 'face', null, 'eye', 'ear',
+    'cape', null, 'overall', null, 'weapon',
+    'neck1', 'shoulder', null, 'glove', null,
+    'neck2', 'dye', null, 'shoes', null
   ];
 
   function isSlotUnlocked(s) {
     return s.unlock === 0 || state.clearedStages.includes(s.unlock);
   }
 
-  function equipSlotHtml(s) {
+  function equipSlotHtml(key) {
+    if (!key) return '<div class="eq-cell blank"></div>';
+    const s = EQUIP_SLOTS.find(v => v.key === key);
+    if (!s) return '<div class="eq-cell blank"></div>';
     const open = isSlotUnlocked(s);
-    return '<div class="eq-slot ' + (open ? 'unlocked' : 'locked') + '" style="left:' + s.x + '%;top:' + s.y + 'px;">' +
+    return '<div class="eq-cell eq-slot ' + (open ? 'unlocked' : 'locked') + '">' +
       '<div class="eq-ico">' + (open ? s.icon : '🔒') + '</div>' +
       '<div class="eq-name">' + s.name + '</div>' +
-      (open ? '<div class="eq-cond" style="color:#94a3b8;">비어 있음</div>'
-            : '<div class="eq-cond">' + (s.unlock >= 99 ? '해금 안 됨' : 'Stage ' + s.unlock) + '</div>') +
+      (open ? '' : '<div class="eq-cond">' + (s.unlock >= 99 ? '해금 안 됨' : 'S' + s.unlock) + '</div>') +
     '</div>';
   }
 
@@ -1152,14 +1165,13 @@
     bodyEl.innerHTML =
       '<div class="equip-stage">' +
         '<img src="' + jb.img + '" alt="내 캐릭터" class="equip-mannequin">' +
-        EQUIP_SLOTS.map(equipSlotHtml).join('') +
-        '<div class="equip-info">' +
-          '<div class="equip-nick">' + (state.nick || '모험가') + '</div>' +
-          '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + '</div>' +
-          '<div class="equip-sub" style="color:#6ee7b7;">Stage ' + state.stage + ' 진행 중</div>' +
-        '</div>' +
+        '<div class="equip-grid">' + EQUIP_GRID.map(equipSlotHtml).join('') + '</div>' +
       '</div>' +
-      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">' +
+      '<div class="equip-info">' +
+        '<div class="equip-nick">' + (state.nick || '모험가') + '</div>' +
+        '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + ' · Stage ' + state.stage + ' 진행 중</div>' +
+      '</div>' +
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
         '슬롯은 스테이지 클리어로 하나씩 해금돼요. Stage 10은 「훈장 / 장신」이라 해금되지 않습니다.' +
       '</div>';
   }

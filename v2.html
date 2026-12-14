@@ -69,21 +69,26 @@
   .title-main {
     font-family: 'Jua', sans-serif; font-size: 42px; color: #fff;
     text-shadow: 0 3px 0 #b45309, 0 6px 18px rgba(245,158,11,0.58);
-    margin-bottom: 8px;
+    margin-bottom: 8px; line-height: 1.2; word-break: keep-all;
   }
-  .title-sub { font-size: 15.5px; color: #cbd5e1; margin-bottom: 28px; }
+  .title-sub {
+    font-size: 15px; color: #cbd5e1; margin-bottom: 26px;
+    line-height: 1.55; word-break: keep-all; text-wrap: balance;
+  }
   .input-label {
     font-size: 14.5px; font-weight: 700; color: #e2e8f0;
     display: flex; justify-content: space-between; margin-bottom: 10px;
   }
   .nick-input-box { position: relative; margin-bottom: 16px; }
   .nick-input-box input {
-    width: 100%; height: 58px; padding: 0 50px 0 18px; border-radius: 14px;
+    width: 100%; height: 56px; padding: 0 44px 0 16px; border-radius: 14px;
     border: 2px solid rgba(255,255,255,0.18); background: rgba(15,23,42,0.9);
-    color: #fff; font-size: 17px; font-weight: 700; outline: none;
+    color: #fff; font-size: 16px; font-weight: 700; outline: none;
+    text-overflow: ellipsis;
   }
+  .nick-input-box input::placeholder { font-size: 15px; font-weight: 600; color: #94a3b8; }
   .nick-input-box input:focus { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,0.22); }
-  .nick-input-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 20px; opacity: 0.7; }
+  .nick-input-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 17px; opacity: 0.7; pointer-events: none; }
   .warning-box {
     background: rgba(239,68,68,0.14); border: 1.5px solid rgba(239,68,68,0.4);
     border-radius: 12px; padding: 13px 15px; font-size: 13.5px; color: #fca5a5;
@@ -97,13 +102,15 @@
     margin-top: 18px; transition: transform 0.1s;
   }
   .btn-confirm:active { transform: translateY(3px); }
-  .login-gear-anchor { position: fixed; bottom: 26px; left: 26px; z-index: 20; }
+  .login-gear-anchor { position: fixed; top: 16px; right: 16px; z-index: 30; }
   .btn-gear {
-    display: flex; align-items: center; gap: 9px;
-    background: rgba(15,23,42,0.88); border: 2px solid rgba(255,255,255,0.24);
-    color: #f1f5f9; padding: 13px 20px; border-radius: 999px;
-    font-size: 15px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(15,23,42,0.86); border: 1.5px solid rgba(255,255,255,0.22);
+    color: #e2e8f0; padding: 8px 13px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    backdrop-filter: blur(8px);
   }
+  .btn-gear:hover { border-color: #f59e0b; color: #fde68a; }
   .btn-gear:hover { border-color: #f59e0b; color: #fde68a; }
 
   /* ───── ② 메인 게임 화면 ───── */
@@ -123,8 +130,9 @@
     border-right: 1.5px solid rgba(255,255,255,0.14);
     box-shadow: 0 0 60px rgba(0,0,0,0.85);
   }
-  body.mode-phone #loginScreen .login-card { max-width: 390px; padding: 30px 22px; }
-  body.mode-phone #loginScreen .title-main { font-size: 32px; }
+  body.mode-phone #loginScreen .login-card { max-width: 390px; padding: 26px 20px 24px; }
+  body.mode-phone #loginScreen .title-main { font-size: 30px; }
+  body.mode-phone #loginScreen .title-sub { font-size: 13.5px; margin-bottom: 20px; }
 
   .top-hud {
     flex-shrink: 0;
@@ -211,9 +219,7 @@
   .kill-bar-inner { height: 100%; background: linear-gradient(90deg, #34d399, #10b981); width: 0%; transition: width 0.2s; }
 
   .arena-field {
-    position: relative; flex: 1;
-    display: flex; align-items: flex-end; justify-content: space-around;
-    padding: 0 7% 62px;
+    position: relative; flex: 1; min-height: 0; overflow: hidden;
   }
   .grass-ground {
     position: absolute; left: 0; right: 0; bottom: 0; height: 58px;
@@ -221,30 +227,45 @@
     border-top: 3px solid #4ade80; z-index: 1;
   }
 
-  .fighter-box { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; }
+  /* 필드 위 내 캐릭터 (자유 이동) */
+  .field-hero {
+    position: absolute; z-index: 6; transform: translateX(-50%);
+    transition: left 0.1s linear, bottom 0.1s linear;
+    display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  }
   .hero-sprite {
-    width: 98px; height: 98px; image-rendering: pixelated; border-radius: 14px;
-    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.65)); transition: transform 0.12s;
+    width: 82px; height: 82px; image-rendering: pixelated; border-radius: 14px;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.7)); transition: transform 0.12s;
   }
-  .hero-sprite.lunge { transform: translateX(22px) scale(1.06); }
+  .field-hero.attack .hero-sprite { transform: scale(1.12) translateY(-5px); }
+  .hero-tag {
+    font-size: 11px; font-weight: 800; color: #bae6fd;
+    background: rgba(0,0,0,0.68); padding: 2px 9px; border-radius: 999px; margin-top: 3px;
+  }
 
-  .mob-visual {
-    width: 96px; height: 96px; display: flex; align-items: center; justify-content: center;
-    font-size: 62px; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.65)); transition: transform 0.12s, filter 0.12s;
+  /* 필드 위 몬스터 (한 웨이브 20마리 동시) */
+  .field-mob {
+    position: absolute; z-index: 4;
+    transform: translateX(-50%) scale(var(--mscale, 1));
+    transform-origin: bottom center;
+    display: flex; flex-direction: column; align-items: center;
+    transition: opacity 0.22s, transform 0.22s;
   }
-  .mob-visual img { width: 92px; height: 92px; object-fit: contain; image-rendering: pixelated; }
-  .mob-visual.hit { transform: translateX(8px) scale(0.92); filter: brightness(1.8) drop-shadow(0 0 14px #f87171); }
-
-  .hp-bar-wrap {
-    width: 146px; background: rgba(15,23,42,0.92); border: 1.5px solid rgba(255,255,255,0.24);
-    border-radius: 999px; height: 13px; overflow: hidden; margin-bottom: 6px;
+  .field-mob img {
+    width: 58px; height: 58px; object-fit: contain; image-rendering: pixelated;
+    filter: drop-shadow(0 6px 9px rgba(0,0,0,0.7)); transition: filter 0.1s, transform 0.1s;
   }
-  .hp-bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f97316); width: 100%; transition: width 0.15s; }
-  .mob-name-tag {
-    font-size: 12.5px; font-weight: 800; color: #fef08a;
-    background: rgba(0,0,0,0.7); padding: 3px 11px; border-radius: 999px; margin-bottom: 5px;
+  .field-mob .emoji-mob { font-size: 46px; line-height: 1; filter: drop-shadow(0 6px 9px rgba(0,0,0,0.7)); }
+  .field-mob.target img, .field-mob.target .emoji-mob { filter: drop-shadow(0 0 10px #fbbf24) brightness(1.15); }
+  .field-mob.hit img, .field-mob.hit .emoji-mob { filter: brightness(2.1) drop-shadow(0 0 12px #f87171); transform: translateX(3px) scale(0.94); }
+  .field-mob.dead { opacity: 0; transform: translateX(-50%) scale(0.6); }
+  .field-mob.boss-mob img { width: 118px; height: 118px; }
+  .mob-hp-mini {
+    width: 52px; height: 6px; background: rgba(0,0,0,0.62); border-radius: 999px;
+    overflow: hidden; border: 1px solid rgba(255,255,255,0.35); margin-bottom: 3px;
   }
-  .mob-name-tag.boss { background: linear-gradient(90deg, #991b1b, #b45309); color: #fff; border: 1px solid #fbbf24; }
+  .mob-hp-mini > i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f97316); transition: width 0.12s; }
+  .field-mob.boss-mob .mob-hp-mini { width: 130px; height: 9px; }
 
   /* 스킬 이펙트 & 데미지 플로팅 */
   .skill-fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
@@ -348,8 +369,14 @@
   }
 
   @media (max-width: 560px) {
-    .login-card { padding: 30px 22px; }
-    .title-main { font-size: 32px; }
+    .login-card { padding: 26px 20px 24px; }
+    .title-main { font-size: 30px; }
+    .title-sub { font-size: 13.5px; margin-bottom: 22px; }
+    .badge-sub { font-size: 12.5px; padding: 5px 13px; }
+    .input-label { font-size: 13.5px; }
+    .nick-input-box input { height: 52px; font-size: 15px; }
+    .warning-box { font-size: 12.5px; padding: 11px 13px; }
+    .btn-confirm { height: 56px; font-size: 20px; margin-top: 16px; }
     .top-hud { padding: 9px 10px; gap: 6px; }
     .map-circle { width: 32px; height: 32px; font-size: 15px; }
     .map-name { font-size: 11.5px; }
@@ -357,7 +384,10 @@
     .main-stage-row { grid-template-columns: 1fr 88px; gap: 7px; padding: 8px; }
     .rail-btn { min-height: 44px; }
     .rail-btn .lbl { font-size: 10px; }
-    .hero-sprite, .mob-visual img { width: 72px; height: 72px; }
+    .hero-sprite { width: 64px; height: 64px; }
+    .field-mob img { width: 46px; height: 46px; }
+    .field-mob.boss-mob img { width: 92px; height: 92px; }
+    .mob-hp-mini { width: 42px; }
   }
 </style>
 </head>
@@ -371,20 +401,20 @@
   <div class="login-card">
     <div class="badge-sub">🍁 소소월드 · 떡잎방범대</div>
     <h1 class="title-main">떡잎마을 공책메이플</h1>
-    <p class="title-sub">Stage 1~10 모험과 사냥이 함께하는 방범대 성장 RPG</p>
+    <p class="title-sub">Stage 1~10 모험과 사냥이 함께하는<br>떡잎방범대 성장 RPG</p>
 
     <div class="input-label">
       <span>본캐 닉네임 입력</span>
       <span style="color:#fbbf24;font-size:12.5px;">※ 소소월드 캐릭터명</span>
     </div>
     <div class="nick-input-box">
-      <input type="text" id="loginNickInput" placeholder="소소월드 내 본캐 닉네임을 입력하세요!" maxlength="12">
+      <input type="text" id="loginNickInput" placeholder="본캐 닉네임을 입력하세요" maxlength="12" autocomplete="off">
       <span class="nick-input-icon">✏️</span>
     </div>
 
     <div class="warning-box">
       <span>⚠️</span>
-      <div><strong>주의 사항:</strong> 확인 후 소소월드 본캐 닉네임과 다를 경우 <strong>모든 저장 데이터가 삭제</strong>될 수 있습니다.</div>
+      <div><strong>주의 사항:</strong> 확인 후 소소월드 본캐 닉네임과 다를 경우 <strong style="white-space:nowrap;">모든 저장 데이터가 삭제</strong>될 수 있습니다.</div>
     </div>
 
     <button type="button" class="btn-confirm" id="loginStartBtn">모험 시작 (확인) 🗡️</button>
@@ -440,21 +470,14 @@
         </div>
       </div>
 
-      <div class="arena-field">
+      <div class="arena-field" id="arenaField">
+        <div class="grass-ground"></div>
         <div class="skill-fx-layer" id="skillFxLayer"></div>
 
-        <div class="fighter-box">
+        <div class="field-hero" id="heroField" style="left:50%;bottom:12%;">
           <img src="avatars/mage_m.png" alt="내 캐릭터" class="hero-sprite" id="heroSprite">
-          <div id="heroTag" style="font-size:12px;font-weight:800;color:#bae6fd;background:rgba(0,0,0,0.65);padding:2px 10px;border-radius:999px;margin-top:4px;">모험가 ⚔️</div>
+          <div class="hero-tag" id="heroTag">모험가 ⚔️</div>
         </div>
-
-        <div class="fighter-box">
-          <div class="mob-name-tag" id="mobNameTag">달팽이</div>
-          <div class="hp-bar-wrap"><div class="hp-bar-fill" id="mobHpBar"></div></div>
-          <div class="mob-visual" id="mobVisual">🐌</div>
-        </div>
-
-        <div class="grass-ground"></div>
       </div>
 
       <div class="arena-quick-bar">
@@ -623,8 +646,18 @@
     ]
   };
 
-  let mobHp = 100, mobMaxHp = 100;
+  let mobMaxHp = 100;
   let battleLoop = null;
+
+  // ── 필드 전투 상태 (한 웨이브 20마리 동시) ──
+  let fieldMobs = [];
+  let heroPos = { x: 50, y: 12 };
+  let targetId = null;
+  let lastAtkAt = 0;
+  const FIELD_TICK = 90;        // 전투 틱(ms)
+  const HERO_SPEED = 2.2;       // 틱당 이동(%)
+  const ATTACK_RANGE = 11;      // 공격 사거리(%)
+  const ATTACK_INTERVAL = 360;  // 공격 간격(ms)
 
   function loadState() {
     try {
@@ -657,25 +690,76 @@
     return Math.round(state.wave === 10 ? base * 6 : base);
   }
 
-  function spawnWaveMob() {
+  function clearField() {
+    fieldMobs.forEach(m => { if (m.el && m.el.parentNode) m.el.remove(); });
+    fieldMobs = [];
+    targetId = null;
+  }
+
+  function spawnFieldWave() {
+    clearField();
     const st = STAGES[state.stage - 1];
     const pool = getWaveMobs(st, state.wave);
-    const mobName = pool[Math.floor(Math.random() * pool.length)];
+    const isBoss = state.wave === 10;
+    const count = isBoss ? 1 : 20;
     mobMaxHp = calcMobMaxHp();
-    mobHp = mobMaxHp;
+    const host = document.getElementById('arenaField');
 
-    const tag = document.getElementById('mobNameTag');
-    tag.textContent = (state.wave === 10 ? '👑 BOSS · ' : '') + mobName;
-    tag.className = 'mob-name-tag' + (state.wave === 10 ? ' boss' : '');
+    heroPos = { x: 50, y: 12 };
+    applyHeroPos();
 
-    const vis = document.getElementById('mobVisual');
-    const imgSrc = state.wave === 10 ? st.bossImg : MOB_IMG[mobName];
-    if (imgSrc) {
-      vis.innerHTML = '<img src="' + imgSrc + '" alt="' + mobName + '">';
+    if (isBoss) {
+      const el = document.createElement('div');
+      el.className = 'field-mob boss-mob';
+      el.style.left = '70%';
+      el.style.bottom = '14%';
+      el.innerHTML =
+        '<div style="font-size:12px;font-weight:900;color:#fff;background:linear-gradient(90deg,#991b1b,#b45309);padding:3px 12px;border-radius:999px;margin-bottom:4px;border:1px solid #fbbf24;">👑 ' + st.boss + '</div>' +
+        '<div class="mob-hp-mini"><i></i></div>' +
+        (st.bossImg ? '<img src="' + st.bossImg + '" alt="' + st.boss + '">' : '<div class="emoji-mob" style="font-size:92px;">👹</div>');
+      host.appendChild(el);
+      fieldMobs.push({ id: 0, el, x: 70, y: 14, hp: mobMaxHp, maxHp: mobMaxHp, name: st.boss, boss: true });
     } else {
-      vis.textContent = state.wave === 10 ? '👹' : '👾';
+      const cols = 5;
+      for (let i = 0; i < count; i++) {
+        const col = i % cols, row = Math.floor(i / cols);
+        const x = Math.max(8, Math.min(92, 9 + col * 20.5 + (Math.random() - 0.5) * 7));
+        const y = 10 + row * 8.5 + (Math.random() - 0.5) * 3;
+        const scale = (1.05 - row * 0.06).toFixed(2);
+        const name = pool[Math.floor(Math.random() * pool.length)];
+        const img = MOB_IMG[name];
+        const el = document.createElement('div');
+        el.className = 'field-mob';
+        el.style.left = x.toFixed(1) + '%';
+        el.style.bottom = y.toFixed(1) + '%';
+        el.style.setProperty('--mscale', scale);
+        el.style.zIndex = String(4 + row);
+        el.innerHTML = '<div class="mob-hp-mini"><i></i></div>' +
+          (img ? '<img src="' + img + '" alt="' + name + '">' : '<div class="emoji-mob">👾</div>');
+        host.appendChild(el);
+        fieldMobs.push({ id: i, el, x, y, hp: mobMaxHp, maxHp: mobMaxHp, name });
+      }
     }
     updateHud();
+  }
+
+  function applyHeroPos() {
+    const h = document.getElementById('heroField');
+    h.style.left = heroPos.x.toFixed(1) + '%';
+    h.style.bottom = heroPos.y.toFixed(1) + '%';
+  }
+
+  function aliveMobs() { return fieldMobs.filter(m => m.hp > 0); }
+
+  function pickTarget() {
+    const alive = aliveMobs();
+    if (!alive.length) return null;
+    let best = null, bd = Infinity;
+    alive.forEach(m => {
+      const d = Math.hypot(m.x - heroPos.x, (m.y - heroPos.y) * 1.7);
+      if (d < bd) { bd = d; best = m; }
+    });
+    return best;
   }
 
   function updateHud() {
@@ -694,9 +778,16 @@
     document.getElementById('hudAtkText').textContent = '전투력 ' + calcAtk().toLocaleString() + ' (치명 ' + calcCrit() + '%)';
 
     const goal = state.wave === 10 ? 1 : 20;
-    document.getElementById('hudKillText').textContent = state.wave === 10 ? '보스전 진행 중!' : ('처치: ' + state.kills + ' / 20');
-    document.getElementById('hudKillBar').style.width = Math.min(100, (state.kills / goal) * 100) + '%';
-    document.getElementById('mobHpBar').style.width = Math.max(0, Math.min(100, (mobHp / mobMaxHp) * 100)) + '%';
+    if (state.wave === 10) {
+      const b = fieldMobs[0];
+      const pct = b ? Math.max(0, Math.round((b.hp / b.maxHp) * 100)) : 0;
+      document.getElementById('hudKillText').textContent = '👑 ' + STAGES[state.stage - 1].boss + ' HP ' + pct + '%';
+      document.getElementById('hudKillBar').style.width = (100 - pct) + '%';
+    } else {
+      const aliveCount = aliveMobs().length;
+      document.getElementById('hudKillText').textContent = '처치: ' + state.kills + ' / 20 · 필드 ' + aliveCount + '마리';
+      document.getElementById('hudKillBar').style.width = Math.min(100, (state.kills / goal) * 100) + '%';
+    }
 
     document.getElementById('atkCostTxt').textContent = (state.atkLv * 120).toLocaleString();
     document.getElementById('critCostTxt').textContent = (state.critLv * 160).toLocaleString();
@@ -709,73 +800,111 @@
     badge.style.display = unread > 0 ? 'inline-block' : 'none';
   }
 
-  function spawnFx(dmg, isCrit) {
+  function spawnFxAt(x, y, dmg, isCrit) {
     const layer = document.getElementById('skillFxLayer');
     const jb = JOBS[state.job] || JOBS.mage;
 
     const fx = document.createElement('div');
     fx.className = 'fx-slash';
     fx.textContent = jb.fx;
-    fx.style.right = (14 + Math.random() * 14) + '%';
-    fx.style.bottom = (82 + Math.random() * 28) + 'px';
+    fx.style.left = x + '%';
+    fx.style.bottom = y + '%';
+    fx.style.marginLeft = '-18px';
     layer.appendChild(fx);
     setTimeout(() => fx.remove(), 460);
 
     const pop = document.createElement('div');
     pop.className = 'dmg-pop' + (isCrit ? ' crit' : '');
     pop.textContent = (isCrit ? '💥 ' : '') + '-' + dmg.toLocaleString();
-    pop.style.right = (14 + Math.random() * 12) + '%';
-    pop.style.bottom = (130 + Math.random() * 24) + 'px';
+    pop.style.left = x + '%';
+    pop.style.bottom = 'calc(' + y + '% + 52px)';
+    pop.style.marginLeft = '-16px';
     layer.appendChild(pop);
     setTimeout(() => pop.remove(), 700);
   }
 
-  function tickBattle() {
+  function fieldTick() {
     if (!state.nick) return;
-    const heroEl = document.getElementById('heroSprite');
-    const mobEl = document.getElementById('mobVisual');
-    heroEl.classList.add('lunge');
-    mobEl.classList.add('hit');
-    setTimeout(() => { heroEl.classList.remove('lunge'); mobEl.classList.remove('hit'); }, 150);
+    if (!fieldMobs.some(m => m.hp > 0)) return;
+
+    let tgt = fieldMobs.find(m => m.id === targetId && m.hp > 0) || null;
+    if (!tgt) { tgt = pickTarget(); targetId = tgt ? tgt.id : null; }
+    fieldMobs.forEach(m => m.el.classList.toggle('target', m === tgt));
+    if (!tgt) return;
+
+    const dx = tgt.x - heroPos.x;
+    const dy = tgt.y - heroPos.y;
+    const dist = Math.hypot(dx, dy * 1.7);
+
+    if (dist > ATTACK_RANGE) {
+      const step = Math.min(HERO_SPEED, dist);
+      heroPos.x += (dx / (dist || 1)) * step;
+      heroPos.y += (dy / (dist || 1)) * step * 0.85;
+      heroPos.x = Math.max(5, Math.min(95, heroPos.x));
+      heroPos.y = Math.max(8, Math.min(46, heroPos.y));
+      applyHeroPos();
+    } else if (Date.now() - lastAtkAt >= ATTACK_INTERVAL) {
+      lastAtkAt = Date.now();
+      attackMob(tgt);
+    }
+  }
+
+  function attackMob(mob) {
+    const heroEl = document.getElementById('heroField');
+    heroEl.classList.add('attack');
+    setTimeout(() => heroEl.classList.remove('attack'), 140);
+    mob.el.classList.add('hit');
+    setTimeout(() => mob.el.classList.remove('hit'), 140);
 
     const isCrit = Math.random() * 100 < calcCrit();
     const dmg = Math.round(calcAtk() * (isCrit ? 1.8 : 1.0) * (0.9 + Math.random() * 0.2));
-    mobHp -= dmg;
-    spawnFx(dmg, isCrit);
+    mob.hp -= dmg;
+    spawnFxAt(mob.x, mob.y, dmg, isCrit);
 
-    if (mobHp <= 0) {
-      const rewardMeso = Math.round(35 * Math.pow(1.45, state.stage - 1) * (state.wave === 10 ? 12 : 1));
-      state.meso += rewardMeso;
-      state.kills += 1;
+    const bar = mob.el.querySelector('.mob-hp-mini > i');
+    if (bar) bar.style.width = Math.max(0, (mob.hp / mob.maxHp) * 100) + '%';
 
-      const goal = state.wave === 10 ? 1 : 20;
-      if (state.kills >= goal) {
-        state.kills = 0;
-        if (state.wave < 10) {
-          state.wave += 1;
-          showToast('🌊 WAVE ' + state.wave + ' 진입!');
+    if (mob.hp <= 0) killMob(mob);
+    else updateHud();
+  }
+
+  function killMob(mob) {
+    mob.hp = 0;
+    mob.el.classList.add('dead');
+    setTimeout(() => { if (mob.el.parentNode) mob.el.remove(); }, 260);
+    if (targetId === mob.id) targetId = null;
+
+    const rewardMeso = Math.round(35 * Math.pow(1.45, state.stage - 1) * (state.wave === 10 ? 12 : 1));
+    state.meso += rewardMeso;
+    state.kills += 1;
+
+    const goal = state.wave === 10 ? 1 : 20;
+    if (state.kills >= goal) {
+      state.kills = 0;
+      if (state.wave < 10) {
+        state.wave += 1;
+        showToast('🌊 WAVE ' + state.wave + ' 진입!');
+      } else {
+        if (!state.clearedStages.includes(state.stage)) {
+          state.clearedStages.push(state.stage);
+          state.coins += 5 * state.stage;
+          state.lv += 1;
+          showToast('🎉 Stage ' + state.stage + ' 보스 격파! (+' + (5 * state.stage) + '코인)');
+        }
+        if (state.stage < 10) {
+          state.stage += 1;
+          state.wave = 1;
+          state.maxStage = Math.max(state.maxStage, state.stage);
         } else {
-          // 스테이지 클리어!
-          if (!state.clearedStages.includes(state.stage)) {
-            state.clearedStages.push(state.stage);
-            state.coins += 5 * state.stage;
-            state.lv += 1;
-            showToast('🎉 Stage ' + state.stage + ' 보스 격파! (+' + (5 * state.stage) + '코인)');
-          }
-          if (state.stage < 10) {
-            state.stage += 1;
-            state.wave = 1;
-            state.maxStage = Math.max(state.maxStage, state.stage);
-          } else {
-            state.wave = 1;
-          }
+          state.wave = 1;
         }
       }
       saveState();
-      spawnWaveMob();
+      setTimeout(() => spawnFieldWave(), 280);
     } else {
-      updateHud();
+      saveState();
     }
+    updateHud();
   }
 
   function renderWorldMap() {
@@ -818,7 +947,7 @@
     state.wave = w;
     state.kills = 0;
     saveState();
-    spawnWaveMob();
+    spawnFieldWave();
     document.getElementById('mapModal').classList.remove('open');
     showToast('🗺️ ' + stId + '단계 Wave ' + w + ' 이동 완료!');
   };
@@ -850,8 +979,8 @@
     state.nick = v;
     saveState();
     document.getElementById('loginScreen').classList.add('hidden');
-    spawnWaveMob();
-    if (!battleLoop) battleLoop = setInterval(tickBattle, 950);
+    spawnFieldWave();
+    if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
   });
 
   document.getElementById('loginSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('open'));

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141035';
+  var APP_VER = '202612141045';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -5454,11 +5454,53 @@
     localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
   }
   function getPresetUltLevel(pIdx) {
-    const v = ultimateAdvMap[String(pIdx != null ? pIdx : activePresetIdx)];
+    const idxStr = String(pIdx != null ? pIdx : activePresetIdx);
+    const v = ultimateAdvMap[idxStr];
     if (v === true) return 1;
     const n = Number(v || 0);
-    return n >= 2 ? 2 : (n >= 1 ? 1 : 0);
+    if (n >= 2) return 2;
+    if (idxStr === String(activePresetIdx) && localStorage.getItem(KEY_ULTIMATE_ADV) === '2') return 2;
+    return n >= 1 ? 1 : 0;
   }
+  async function syncUltAdvToCloud() {
+    try {
+      const nick = (savedNick || '').trim();
+      if (!nick || nick === '익명' || typeof sb === 'undefined') return;
+      const { data } = await sb.from('maple_guild_event').select('state').eq('id', 92).maybeSingle();
+      const st = (data && data.state && typeof data.state === 'object') ? Object.assign({}, data.state) : {};
+      if (!st.ultByNick || typeof st.ultByNick !== 'object') st.ultByNick = {};
+      st.ultByNick[nick] = Object.assign({}, ultimateAdvMap);
+      await sb.from('maple_guild_event').upsert({ id: 92, state: st, updated_at: new Date().toISOString() });
+    } catch (_) {}
+  }
+  async function restoreUltAdvFromCloud() {
+    try {
+      const nick = (savedNick || '').trim();
+      if (!nick || nick === '익명' || typeof sb === 'undefined') return;
+      const { data } = await sb.from('maple_guild_event').select('state').eq('id', 92).maybeSingle();
+      const map = data && data.state && data.state.ultByNick && data.state.ultByNick[nick];
+      if (!map || typeof map !== 'object') return;
+      let changed = false;
+      Object.keys(map).forEach(k => {
+        const srvLv = map[k] === true ? 1 : (Number(map[k] || 0) >= 2 ? 2 : (Number(map[k] || 0) >= 1 ? 1 : 0));
+        const curLv = ultimateAdvMap[k] === true ? 1 : (Number(ultimateAdvMap[k] || 0) >= 2 ? 2 : (Number(ultimateAdvMap[k] || 0) >= 1 ? 1 : 0));
+        if (srvLv > curLv) {
+          ultimateAdvMap[k] = srvLv;
+          changed = true;
+        }
+      });
+      if (changed) {
+        localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
+        if (getPresetUltLevel(activePresetIdx) >= 2) localStorage.setItem(KEY_ULTIMATE_ADV, '2');
+        renderUltimateAdvBox();
+        renderHyperStats();
+        renderAvatarGearTab();
+        renderRaidUI();
+        if (typeof updateCoopShipBtn === 'function') updateCoopShipBtn();
+      }
+    } catch (_) {}
+  }
+  setTimeout(restoreUltAdvFromCloud, 800);
   function isPresetUltAdv(pIdx) {
     return getPresetUltLevel(pIdx) >= 1;
   }
@@ -5592,7 +5634,9 @@
         bossCoins = Math.max(0, curCoins - 150);
         ultimateAdvMap[String(activePresetIdx)] = 2;
         localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+        localStorage.setItem(KEY_ULTIMATE_ADV, '2');
         localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
+        syncUltAdvToCloud();
         updateCoinBadge();
         renderUltimateAdvBox();
         renderHyperStats();
@@ -5614,7 +5658,9 @@
         bossCoins = Math.max(0, curCoins - 100);
         ultimateAdvMap[String(activePresetIdx)] = 1;
         localStorage.setItem(KEY_BOSS_COINS, String(bossCoins));
+        localStorage.setItem(KEY_ULTIMATE_ADV, '1');
         localStorage.setItem(KEY_ULTIMATE_ADV_MAP, JSON.stringify(ultimateAdvMap));
+        syncUltAdvToCloud();
         updateCoinBadge();
         renderUltimateAdvBox();
         renderHyperStats();

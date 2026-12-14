@@ -1294,17 +1294,20 @@
     const dy = tgt.y - heroPos.y;
     const dist = Math.hypot(dx, dy * 1.7);
 
-    // 몹의 반격 (1.2초마다 사거리 안의 몹들이 때린다)
-    if (Date.now() - lastMobAtkAt > 1200) {
+    // 몹의 반격 (2초마다, 사거리 안 최대 3마리)
+    if (Date.now() - lastMobAtkAt > 2000) {
       lastMobAtkAt = Date.now();
       const st2 = calcStats();
-      const alive2 = fieldMobs.filter(m => m.hp > 0);
-      const hitting = alive2.filter(m => Math.hypot(m.x - heroPos.x, (m.y - heroPos.y) * 1.7) <= 20);
       if (state.hp == null || state.hp > st2.hpMax) state.hp = st2.hpMax;
+      const hitting = fieldMobs
+        .filter(m => m.hp > 0 && Math.hypot(m.x - heroPos.x, (m.y - heroPos.y) * 1.7) <= 20)
+        .slice(0, 3);
       if (hitting.length) {
-        const raw = (4 + state.stage * 2) * (state.wave === 10 ? 3 : 1);
-        const dmg = Math.max(1, Math.round(raw - st2.def * 0.5));
-        state.hp -= dmg * Math.min(3, hitting.length);
+        const cut = Math.min(0.2, st2.def * 0.005);          // 방어력이 최대 20%까지 깎아줌
+        const base = (4 + state.stage) * 1.2;                 // 중간값
+        const bossMul = state.wave === 10 ? 2.5 : 1;
+        const dmg = Math.max(1, Math.round(base * bossMul * (1 - cut)));
+        state.hp -= dmg * hitting.length;
         if (state.hp <= 0) {
           state.hp = st2.hpMax;
           state.kills = 0;
@@ -1316,7 +1319,7 @@
         if (state.hp < st2.hpMax * 0.3 && (state.potions || 0) > 0) {
           state.potions -= 1;
           state.hp = Math.min(st2.hpMax, state.hp + st2.hpMax * potionTier().pct);
-          showToast('🧪 물약 사용! (남은 ' + state.potions + '개)');
+          showToast('🧪 ' + potionTier().name + ' 사용! (남은 ' + state.potions + '개)');
         }
       } else if (state.hp < st2.hpMax) {
         state.hp = Math.min(st2.hpMax, state.hp + Math.round(st2.hpMax * 0.02));

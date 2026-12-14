@@ -374,6 +374,23 @@
     padding: 26px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.85); color: #fff;
     max-height: 86dvh; overflow-y: auto;
   }
+  /* 🌳 전직 트리 팝업 */
+  .jt-class { margin-bottom: 12px; padding: 12px 13px; border-radius: 14px;
+    background: rgba(15,23,42,0.72); border: 1px solid rgba(255,255,255,0.08); }
+  .jt-class-title { font-weight: 900; font-size: 14px; margin-bottom: 7px; }
+  .jt-t1 { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 900;
+    background: rgba(148,163,184,0.16); border: 1px solid rgba(148,163,184,0.35); margin-bottom: 8px; }
+  .jt-branch { display: flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 0; flex-wrap: wrap; }
+  .jt-chip { padding: 2.5px 9px; border-radius: 8px; background: rgba(30,41,59,0.95);
+    border: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
+  .jt-chip.t4 { color: #fde68a; border-color: rgba(253,230,138,0.42); background: rgba(253,230,138,0.11); font-weight: 900; }
+  .jt-arrow { color: #64748b; font-size: 11px; }
+  .jt-foot { display: flex; gap: 8px; margin-top: 14px; }
+  .jt-btn { flex: 1; padding: 12px 10px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.16);
+    background: rgba(30,41,59,0.92); color: #cbd5e1; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+  .jt-btn.primary { border-color: rgba(52,211,153,0.6); background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .jt-note { font-size: 11.5px; color: #94a3b8; line-height: 1.75; margin-top: 4px; }
+
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   .modal-title { font-size: 20px; font-weight: 900; color: #fde68a; }
   .modal-close { background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; }
@@ -726,6 +743,21 @@
 </div>
 
 <div class="toast-msg" id="toastMsg"></div>
+
+<!-- 🌳 전직 트리 팝업 -->
+<div class="modal-backdrop" id="jobTreeModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">🌳 전직 트리 · 41직업</div>
+      <button type="button" class="modal-close" data-close="jobTreeModal">✕</button>
+    </div>
+    <div id="jobTreeBody"></div>
+    <div class="jt-foot">
+      <button type="button" class="jt-btn" id="jobTreeHideBtn">오늘 더 이상 보지 않기</button>
+      <button type="button" class="jt-btn primary" id="jobTreeCloseBtn">닫기</button>
+    </div>
+  </div>
+</div>
 
 <!-- 🏅 Stage 진입 · 해금 안내 -->
 <div class="modal-backdrop" id="stageNoticeModal">
@@ -1448,6 +1480,8 @@
       html += '<div style="font-size:12.5px;color:#6ee7b7;font-weight:900;">🏆 4차 전직 완료 — 최종 직업이에요!</div>';
     }
 
+    html += '<button type="button" onclick="openJobTree()" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid rgba(148,163,184,0.4);background:rgba(30,41,59,0.9);color:#cbd5e1;font-weight:800;font-size:12.5px;cursor:pointer;">🌳 전직 트리 · 41직업 한눈에 보기</button>';
+
     return html;
   }
 
@@ -1604,6 +1638,7 @@
     spawnFieldWave();
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
     notifyStageEntry(state.stage, true);
+    maybeShowJobTree();
   });
 
   document.getElementById('loginSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('open'));
@@ -1840,6 +1875,69 @@
 
   document.getElementById('stageNoticeOk').addEventListener('click', () => {
     document.getElementById('stageNoticeModal').classList.remove('open');
+  });
+
+  // 🌳 전직 트리 팝업 — 하루 한 번(다음 날 오전 9시까지 숨기기)
+  const JT_KEY = 'maple_v2_jobtree_hide_until';
+  const JT_CLASS_META = {
+    warrior: { name: '전사', emoji: '⚔️', color: '#f87171' },
+    mage: { name: '마법사', emoji: '🔮', color: '#93c5fd' },
+    archer: { name: '궁수', emoji: '🏹', color: '#6ee7b7' },
+    thief: { name: '도적', emoji: '🗡️', color: '#c4b5fd' },
+    pirate: { name: '해적', emoji: '⚓', color: '#fde68a' },
+  };
+
+  function buildJobTreeHtml() {
+    let html = '';
+    Object.keys(JT_CLASS_META).forEach(cls => {
+      const meta = JT_CLASS_META[cls];
+      const t1 = JOB_LIST.find(j => j.cls === cls && j.tier === 1);
+      if (!t1) return;
+      const branches = JOB_LIST.filter(j => j.cls === cls && j.tier === 2).map(j2 => {
+        const j3 = JOB_LIST.find(j => j.parent === j2.id && j.tier === 3);
+        const j4 = j3 ? JOB_LIST.find(j => j.parent === j3.id && j.tier === 4) : null;
+        return '<div class="jt-branch">' +
+          '<span class="jt-chip">' + j2.name + '</span><span class="jt-arrow">→</span>' +
+          '<span class="jt-chip">' + (j3 ? j3.name : '-') + '</span><span class="jt-arrow">→</span>' +
+          '<span class="jt-chip t4">' + (j4 ? j4.name : '-') + '</span>' +
+        '</div>';
+      }).join('');
+      html += '<div class="jt-class">' +
+        '<div class="jt-class-title" style="color:' + meta.color + '">' + meta.emoji + ' ' + meta.name + '</div>' +
+        '<div class="jt-t1">1차 · ' + t1.name + '</div>' + branches +
+      '</div>';
+    });
+    html += '<div class="jt-note">전직 조건 · 2차 <b>Stage 3</b> · 3차 <b>Stage 6</b> · 4차 <b>Stage 10</b> 클리어<br>' +
+      '2차 광역기는 <b>마법사 계열만</b> 있고, 나머지는 3차부터 열려요.</div>';
+    return html;
+  }
+
+  window.openJobTree = function () {
+    document.getElementById('jobTreeBody').innerHTML = buildJobTreeHtml();
+    document.getElementById('jobTreeModal').classList.add('open');
+  };
+
+  function jobTreeNextNine() {
+    const now = new Date();
+    const nine = new Date(now);
+    nine.setHours(9, 0, 0, 0);
+    if (nine <= now) nine.setDate(nine.getDate() + 1);
+    return nine.getTime();
+  }
+
+  function maybeShowJobTree() {
+    let until = 0;
+    try { until = Number(localStorage.getItem(JT_KEY) || 0); } catch (_) {}
+    if (!until || Date.now() >= until) setTimeout(openJobTree, 700);
+  }
+
+  document.getElementById('jobTreeHideBtn').addEventListener('click', () => {
+    try { localStorage.setItem(JT_KEY, String(jobTreeNextNine())); } catch (_) {}
+    document.getElementById('jobTreeModal').classList.remove('open');
+    showToast('🌳 전직 트리를 내일 오전 9시까지 숨겼어요.');
+  });
+  document.getElementById('jobTreeCloseBtn').addEventListener('click', () => {
+    document.getElementById('jobTreeModal').classList.remove('open');
   });
 
   document.querySelectorAll('[data-close]').forEach(btn => {

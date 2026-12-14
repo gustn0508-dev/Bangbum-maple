@@ -1083,6 +1083,10 @@
         if (!state.clearedStages.includes(state.stage)) {
           state.clearedStages.push(state.stage);
           state.lv += 1;
+          if (state.stage === 10 && !state.medalPeak) {
+            state.medalPeak = true;
+            showToast('🏅 [정점] 훈장을 획득했습니다!');
+          }
         }
         if (state.stage < 10) {
           state.stage += 1;
@@ -1118,29 +1122,29 @@
   // 장비 창 슬롯 (unlock: 0 = 기본, N = Stage N 클리어 시 해금)
   const EQUIP_SLOTS = [
     { key: 'helmet', name: '투구', icon: '⛑️', unlock: 0 },
-    { key: 'medal', name: '훈장', icon: '🏅', unlock: 99 },
-    { key: 'acc', name: '장신구', icon: '👑', unlock: 99 },
-    { key: 'ring1', name: '반지 1', icon: '💍', unlock: 5 },
+    { key: 'medal', name: '훈장', icon: '🏅', unlock: 0 },
+    { key: 'acc', name: '장신구', icon: '👑', unlock: 0 },
+    { key: 'ring1', name: '반지 1', icon: '💍', unlock: 0 },
     { key: 'ring2', name: '반지 2', icon: '💍', unlock: 0 },
-    { key: 'face', name: '얼굴장식', icon: '😷', unlock: 0 },
-    { key: 'eye', name: '눈장식', icon: '👁️', unlock: 0 },
-    { key: 'ear', name: '귀걸이', icon: '💎', unlock: 0 },
-    { key: 'cape', name: '망토', icon: '🧣', unlock: 0 },
+    { key: 'face', name: '얼굴장식', icon: '😷', unlock: 6 },
+    { key: 'eye', name: '눈장식', icon: '👁️', unlock: 6 },
+    { key: 'ear', name: '귀걸이', icon: '💎', unlock: 4 },
+    { key: 'cape', name: '망토', icon: '🧣', unlock: 3 },
     { key: 'overall', name: '전신', icon: '🧥', unlock: 0 },
-    { key: 'weapon', name: '무기', icon: '🗡️', unlock: 0 },
+    { key: 'sub', name: '보조무기', icon: '🗡️', unlock: 5 },
+    { key: 'weapon', name: '무기', icon: '⚔️', unlock: 0 },
     { key: 'neck1', name: '목걸이 1', icon: '📿', unlock: 8 },
     { key: 'neck2', name: '목걸이 2', icon: '📿', unlock: 9 },
     { key: 'shoulder', name: '견장', icon: '🎖️', unlock: 7 },
     { key: 'glove', name: '장갑', icon: '🧤', unlock: 0 },
-    { key: 'shoes', name: '신발', icon: '👟', unlock: 0 },
-    { key: 'dye', name: '염색장식', icon: '🎨', unlock: 6 }
+    { key: 'shoes', name: '신발', icon: '👟', unlock: 2 }
   ];
   // 5열 격자 배치 (null = 마네킹이 보이는 빈칸)
   const EQUIP_GRID = [
-    'helmet', 'medal', null, 'ring1', 'ring2',
+    'helmet', 'medal', 'acc', 'ring1', 'ring2',
     null, 'face', null, 'eye', 'ear',
-    'cape', null, 'overall', null, 'weapon',
-    'neck1', 'shoulder', null, 'glove', 'acc',
+    'cape', null, 'overall', 'sub', 'weapon',
+    'neck1', 'shoulder', null, 'glove', null,
     'neck2', null, null, 'shoes', null
   ];
 
@@ -1153,10 +1157,13 @@
     const s = EQUIP_SLOTS.find(v => v.key === key);
     if (!s) return '<div class="eq-cell blank"></div>';
     const open = isSlotUnlocked(s);
+    const hasItem = (s.key === 'medal' && state.medalPeak);
     return '<div class="eq-cell eq-slot ' + (open ? 'unlocked' : 'locked') + '">' +
       '<div class="eq-ico">' + (open ? s.icon : '🔒') + '</div>' +
-      '<div class="eq-name">' + s.name + '</div>' +
-      (open ? '' : '<div class="eq-cond">' + (s.unlock >= 99 ? '해금 안 됨' : 'Stage ' + s.unlock + ' 클리어') + '</div>') +
+      '<div class="eq-name">' + (hasItem ? '[정점] 훈장' : s.name) + '</div>' +
+      (open
+        ? (hasItem ? '<div class="eq-cond" style="color:#fde68a;">획득</div>' : '')
+        : '<div class="eq-cond">Stage ' + s.unlock + ' 클리어</div>') +
     '</div>';
   }
 
@@ -1173,7 +1180,7 @@
         '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + ' · Stage ' + state.stage + ' 진행 중</div>' +
       '</div>' +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
-        '슬롯은 스테이지 클리어로 하나씩 해금돼요. 훈장과 장신구는 Stage 10에서도 해금되지 않습니다.' +
+        '슬롯은 스테이지 클리어로 하나씩 해금돼요. Stage 10을 클리어하면 [정점] 훈장이 지급됩니다.' +
       '</div>';
   }
 
@@ -1184,15 +1191,18 @@
     if (!force && noticedStage === stageId) return;
     noticedStage = stageId;
     const st = STAGES[stageId - 1];
-    const slot = EQUIP_SLOTS.find(s => s.unlock === stageId);
+    const slots = EQUIP_SLOTS.filter(s => s.unlock === stageId && stageId > 0);
     const done = state.clearedStages.includes(stageId);
+    const names = slots.map(s => '<b>' + s.name + '</b>').join(', ');
     let msg;
-    if (slot) {
+    if (slots.length) {
       msg = done
-        ? '이미 클리어한 사냥터예요. <b>' + slot.name + '</b> 슬롯이 해금되어 있어요.'
-        : '이 스테이지를 클리어하면 <b>' + slot.name + '</b> 슬롯이 해금됩니다!';
+        ? '이미 클리어한 사냥터예요. ' + names + ' 슬롯이 해금되어 있어요.'
+        : '이 스테이지를 클리어하면 ' + names + ' 슬롯이 해금됩니다!';
     } else if (stageId === 10) {
-      msg = 'Stage 10은 <b>「훈장 / 장신」</b> 구역이라 장비가 해금되지 않아요. 대신 핑크빈이 기다리고 있죠.';
+      msg = done
+        ? 'Stage 10 클리어! <b>[정점] 훈장</b>을 받았습니다.'
+        : 'Stage 10을 클리어하면 <b>[정점] 훈장</b>이 지급됩니다. 핑크빈이 기다리고 있죠.';
     } else {
       msg = '이 스테이지에서는 해금되는 장비가 없어요. 다음 사냥터를 노려보세요!';
     }

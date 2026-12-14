@@ -1288,7 +1288,7 @@
       mark.style.color = j.markColor || '#fff';
       mark.textContent = j.mark;
       layer.appendChild(mark);
-      setTimeout(() => mark.remove(), 1800);
+      setTimeout(() => mark.remove(), document.body.classList.contains('slowfx') ? 9500 : 1800);
     }
 
     // 파티클

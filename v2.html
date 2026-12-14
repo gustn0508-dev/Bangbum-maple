@@ -397,6 +397,53 @@
   }
   .wave-chip.boss-chip { border-color: rgba(245,158,11,0.5); color: #fde68a; }
 
+  /* 장비 창 */
+  .equip-wrap {
+    display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: start;
+    background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.10), rgba(15,23,42,0.72) 70%);
+    border: 1.5px solid rgba(148,163,184,0.28); border-radius: 16px; padding: 12px 10px; margin-bottom: 10px;
+  }
+  .equip-col { display: flex; flex-direction: column; gap: 8px; }
+  .equip-center { text-align: center; padding-top: 6px; }
+  .equip-hero {
+    width: 104px; height: 104px; image-rendering: pixelated; border-radius: 14px;
+    background: rgba(15,23,42,0.6); filter: drop-shadow(0 6px 12px rgba(0,0,0,0.65));
+  }
+  .equip-nick { font-family: 'Jua', sans-serif; font-size: 16px; color: #fde68a; margin-top: 6px; }
+  .equip-sub { font-size: 11.5px; color: #94a3b8; }
+  .equip-bottom { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+
+  .eq-slot {
+    background: rgba(15,23,42,0.86); border: 1.5px solid rgba(148,163,184,0.32);
+    border-radius: 10px; padding: 7px 3px 6px; text-align: center;
+  }
+  .eq-slot.unlocked { border-color: rgba(245,185,53,0.55); }
+  .eq-slot.locked { opacity: 0.62; border-style: dashed; }
+  .eq-ico { font-size: 18px; line-height: 1.1; }
+  .eq-name { font-size: 10.5px; font-weight: 800; color: #e2e8f0; margin-top: 2px; line-height: 1.2; }
+  .eq-cond { font-size: 9.5px; color: #fbbf24; margin-top: 2px; line-height: 1.2; }
+
+  /* 스테이지 해금 안내 팝업 */
+  .notice-card {
+    width: 100%; max-width: 430px; background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 2px solid rgba(245,185,53,0.5); border-radius: 22px; padding: 26px 22px 20px;
+    text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+  }
+  .notice-stage { font-size: 12px; font-weight: 800; color: #6ee7b7; letter-spacing: 1px; }
+  .notice-title { font-family: 'Jua', sans-serif; font-size: 26px; color: #fff; margin: 6px 0 14px; }
+  .notice-box {
+    background: rgba(245,158,11,0.12); border: 1.5px solid rgba(245,185,53,0.45);
+    border-radius: 14px; padding: 14px 14px; font-size: 13.5px; color: #fde68a; line-height: 1.6;
+    word-break: keep-all;
+  }
+  .notice-box b { color: #fff; }
+  .notice-ok {
+    width: 100%; margin-top: 16px; height: 50px; border: none; border-radius: 14px;
+    background: linear-gradient(180deg, #fbbf24, #d97706); color: #451a03;
+    font-family: 'Jua', sans-serif; font-size: 19px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 0 #92400e;
+  }
+
   /* 장비 강화 탭 */
   .gear-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .gear-card {
@@ -653,6 +700,14 @@
 </div>
 
 <div class="toast-msg" id="toastMsg"></div>
+
+<!-- 🏅 Stage 진입 · 해금 안내 -->
+<div class="modal-backdrop" id="stageNoticeModal">
+  <div class="notice-card">
+    <div id="stageNoticeBody"></div>
+    <button type="button" class="notice-ok" id="stageNoticeOk">확인</button>
+  </div>
+</div>
 
 <script>
   const SB_URL = 'https://ltrnrycmcmsvjbfcwagj.supabase.co';
@@ -1024,6 +1079,7 @@
           state.wave = 1;
           state.maxStage = Math.max(state.maxStage, state.stage);
           showToast('🧗 Stage ' + state.stage + ' 자동 등반!');
+          notifyStageEntry(state.stage);
         } else {
           state.stage = 1;
           state.wave = 1;
@@ -1049,6 +1105,82 @@
     { key: 'ring', icon: '💍', name: '반지', slots: 7, max: 30 }
   ];
   const GEAR_RATE = 0.7;   // 강화 성공률(추후 확정)
+
+  // 장비 창 슬롯 (unlock: 0 = 기본, N = Stage N 클리어 시 해금)
+  const EQUIP_SLOTS = [
+    { key: 'helmet', name: '투구', icon: '⛑️', unlock: 0, pos: 'left' },
+    { key: 'neck1', name: '목걸이 1', icon: '📿', unlock: 8, pos: 'left' },
+    { key: 'neck2', name: '목걸이 2', icon: '📿', unlock: 9, pos: 'left' },
+    { key: 'weapon', name: '무기', icon: '🗡️', unlock: 0, pos: 'right' },
+    { key: 'shoulder', name: '견장', icon: '🎖️', unlock: 7, pos: 'right' },
+    { key: 'glove', name: '장갑', icon: '🧤', unlock: 0, pos: 'right' },
+    { key: 'earring', name: '귀걸이', icon: '💎', unlock: 0, pos: 'bottom' },
+    { key: 'dye', name: '염색장식', icon: '🎨', unlock: 6, pos: 'bottom' },
+    { key: 'shoes', name: '신발', icon: '👟', unlock: 0, pos: 'bottom' },
+    { key: 'ring', name: '반지', icon: '💍', unlock: 5, pos: 'bottom' },
+    { key: 'badge', name: '훈장 / 장신', icon: '🏅', unlock: 99, pos: 'bottom' }
+  ];
+
+  function isSlotUnlocked(s) {
+    return s.unlock === 0 || state.clearedStages.includes(s.unlock);
+  }
+
+  function equipSlotHtml(s) {
+    const open = isSlotUnlocked(s);
+    return '<div class="eq-slot ' + (open ? 'unlocked' : 'locked') + '">' +
+      '<div class="eq-ico">' + (open ? s.icon : '🔒') + '</div>' +
+      '<div class="eq-name">' + s.name + '</div>' +
+      (open ? '<div class="eq-cond" style="color:#94a3b8;">비어 있음</div>'
+            : '<div class="eq-cond">Stage ' + s.unlock + ' 클리어</div>') +
+    '</div>';
+  }
+
+  function renderEquipWindow() {
+    const bodyEl = document.getElementById('menuModalBody');
+    const jb = JOBS[state.job] || JOBS.mage;
+    const colOf = p => EQUIP_SLOTS.filter(s => s.pos === p).map(equipSlotHtml).join('');
+    bodyEl.innerHTML =
+      '<div class="equip-wrap">' +
+        '<div class="equip-col">' + colOf('left') + '</div>' +
+        '<div class="equip-center">' +
+          '<img src="' + jb.img + '" alt="내 캐릭터" class="equip-hero">' +
+          '<div class="equip-nick">' + (state.nick || '모험가') + '</div>' +
+          '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + '</div>' +
+          '<div class="equip-sub" style="color:#6ee7b7;margin-top:4px;">Stage ' + state.stage + ' 진행 중</div>' +
+        '</div>' +
+        '<div class="equip-col">' + colOf('right') + '</div>' +
+      '</div>' +
+      '<div class="equip-bottom">' + colOf('bottom') + '</div>' +
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">' +
+        '슬롯은 스테이지 클리어로 하나씩 해금돼요. Stage 10은 「훈장 / 장신」이라 해금되지 않습니다.' +
+      '</div>';
+  }
+
+  // 스테이지 진입 시 해금 조건 안내
+  let noticedStage = null;
+  function notifyStageEntry(stageId, force) {
+    if (!stageId) return;
+    if (!force && noticedStage === stageId) return;
+    noticedStage = stageId;
+    const st = STAGES[stageId - 1];
+    const slot = EQUIP_SLOTS.find(s => s.unlock === stageId);
+    const done = state.clearedStages.includes(stageId);
+    let msg;
+    if (slot) {
+      msg = done
+        ? '이미 클리어한 사냥터예요. <b>' + slot.name + '</b> 슬롯이 해금되어 있어요.'
+        : '이 스테이지를 클리어하면 <b>' + slot.name + '</b> 슬롯이 해금됩니다!';
+    } else if (stageId === 10) {
+      msg = 'Stage 10은 <b>「훈장 / 장신」</b> 구역이라 장비가 해금되지 않아요. 대신 핑크빈이 기다리고 있죠.';
+    } else {
+      msg = '이 스테이지에서는 해금되는 장비가 없어요. 다음 사냥터를 노려보세요!';
+    }
+    document.getElementById('stageNoticeBody').innerHTML =
+      '<div class="notice-stage">STAGE ' + stageId + ' · WAVE ' + state.wave + '</div>' +
+      '<div class="notice-title">' + st.name + '</div>' +
+      '<div class="notice-box">' + msg + '</div>';
+    document.getElementById('stageNoticeModal').classList.add('open');
+  }
 
   function renderGearUpgrade() {
     const bodyEl = document.getElementById('menuModalBody');
@@ -1135,6 +1267,7 @@
     spawnFieldWave();
     document.getElementById('mapModal').classList.remove('open');
     showToast('🗺️ ' + stId + '단계 Wave ' + w + ' 이동 완료!');
+    notifyStageEntry(stId);
   };
 
   function renderMails() {
@@ -1174,6 +1307,7 @@
     document.getElementById('loginScreen').classList.add('hidden');
     spawnFieldWave();
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
+    notifyStageEntry(state.stage, true);
   });
 
   document.getElementById('loginSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('open'));
@@ -1227,7 +1361,10 @@
       const m = btn.dataset.menu;
       const titleEl = document.getElementById('menuModalTitle');
       const bodyEl = document.getElementById('menuModalBody');
-      if (m === 'upgrade') {
+      if (m === 'gear') {
+        titleEl.textContent = '🛡️ 내 장비';
+        renderEquipWindow();
+      } else if (m === 'upgrade') {
         titleEl.textContent = '📜 장비 강화';
         renderGearUpgrade();
       } else if (m === 'job') {
@@ -1286,6 +1423,10 @@
 
   document.getElementById('saveCloudBtn').onclick = () => showToast('☁️ 현재 진행도가 서버에 안전하게 저장됐어요!');
   document.getElementById('loadCloudBtn').onclick = () => showToast('📥 서버 저장본 확인 중... (PIN 불러오기 지원)');
+
+  document.getElementById('stageNoticeOk').addEventListener('click', () => {
+    document.getElementById('stageNoticeModal').classList.remove('open');
+  });
 
   document.querySelectorAll('[data-close]').forEach(btn => {
     btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));

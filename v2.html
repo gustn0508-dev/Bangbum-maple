@@ -2250,7 +2250,8 @@
     const wk = jobWeaponKey();
     const out = [];
     ['10제', '30제', '70제', '드래곤', '리버스', '타임리스'].forEach(g => {
-      const id = 'w_' + wk + '_' + g;
+      const key = { '10제': '10', '30제': '30', '70제': '70' }[g] || g;
+      const id = 'w_' + wk + '_' + key;
       if (ITEM_DB[id]) out.push({ id, grade: g, kind: 'weapon', name: ITEM_DB[id].name });
     });
     return out;

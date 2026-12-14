@@ -2409,6 +2409,8 @@
   };
 
   const CARD_DB = {
+    card_zakum:     { name: '자쿰 해금카드', targets: ['zk_helmet', 'zk_neck', 'zk_cape', 'zk_belt'], desc: '협동보스 자쿰 처치 시 획득 · 자쿰 장비 4종을 연다' },
+    card_czakum:    { name: '카오스 자쿰 해금카드', targets: ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt'], desc: '카오스 자쿰 처치 시 획득 · 카오스 자쿰 장비 4종을 연다' },
     card_zakum_shoulder: { name: '자쿰의 견장 해금카드', target: 'sh_zakum', desc: '협동보스 자쿰 처치 시 획득 · 자쿰의 견장을 연다' },
     card_coop_ring:  { name: '협동보스 반지 해금카드',  target: '', desc: '협동보스 전용 반지 1종을 연다' },
     card_coop_neck:  { name: '협동보스 목걸이 해금카드', target: '', desc: '협동보스 전용 목걸이 1종을 연다' },
@@ -2634,7 +2636,13 @@
     const bag = cardBag();
     if (!(bag[k] > 0)) { showToast('카드가 없어요.'); return; }
     const c = CARD_DB[k];
-    if (c.target) {
+    if (c.targets && c.targets.length) {
+      c.targets.forEach(id => {
+        if (!ITEM_DB[id]) return;
+        setPermaUnlock(id);
+        bagMap()[id] = true;
+      });
+    } else if (c.target) {
       state.unlockedItems = state.unlockedItems || {};
       state.unlockedItems[c.target] = true;
       if (ITEM_DB[c.target]) {          // 장비 해금카드면 영구 해금 + 미착용 장비로 지급
@@ -3777,17 +3785,14 @@
     state.coopCleared = state.coopCleared || {};
     state.coopCleared[b.id] = (state.coopCleared[b.id] || 0) + 1;
     const got = b.rewards.filter(id => ITEM_DB[id]);
-    state.itemPct = state.itemPct || {};
-    got.forEach(id => {
-      bagMap()[id] = true;
-      setPermaUnlock && setPermaUnlock(id);
-    });
+    const cardId = b.id === 'czakum' ? 'card_czakum' : 'card_zakum';
+    grantCard(cardId, 1);
     state.coins = (state.coins || 0) + 3000;
     saveState();
     const el = document.getElementById('coopFight');
     if (el) el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
       '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🏆 ' + b.name + ' 클리어!</div>' +
-      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상: ' + got.map(id => ITEM_DB[id].name).join(', ') + ' · 🪙 3,000</div></div>';
+      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상: 🎴 ' + (CARD_DB[cardId] || {}).name + ' · 🪙 3,000<br><span style="color:#94a3b8;">인벤토리 → 해금카드 탭에서 사용하면 4종이 열려요.</span></div></div>';
     renderCoopBoss();
   }
 

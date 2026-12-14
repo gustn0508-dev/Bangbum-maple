@@ -442,6 +442,29 @@
     100% { opacity: 0; transform: translate(-50%, 50%) scale(1.18); }
   }
   body.slowfx .aoe-mark { animation-duration: 9s !important; }
+  .aoe-cannon {
+    position: absolute; width: 26px; height: 26px; margin-left: -13px; margin-bottom: -13px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #9ca3af, #111827 72%);
+    box-shadow: 0 0 14px rgba(0,0,0,0.8), 0 0 0 3px rgba(251,191,36,0.35);
+    pointer-events: none; z-index: 6; animation: cannonFall .52s cubic-bezier(.45,0,1,1) forwards;
+  }
+  @keyframes cannonFall {
+    0% { opacity: 0; transform: translateY(-460px) scale(.65); }
+    18% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(0) scale(1.06); }
+  }
+  .aoe-boom {
+    position: absolute; width: 120px; height: 74px; margin-left: -60px; margin-bottom: -30px; border-radius: 50%;
+    border: 6px solid rgba(251,146,60,0.95);
+    box-shadow: 0 0 44px rgba(249,115,22,0.95), inset 0 0 24px rgba(253,224,71,0.85);
+    pointer-events: none; z-index: 7; animation: boomPop .55s ease-out forwards;
+  }
+  @keyframes boomPop {
+    0% { opacity: 0; transform: scale(.25); }
+    28% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.4); }
+  }
   .aoe-shard {
     position: absolute; border-radius: 50%; pointer-events: none; z-index: 3;
     transform: translate(-50%, 50%); animation: aoeShard .62s ease-out forwards;
@@ -1001,7 +1024,7 @@
     { id: 'nightlord', tier: 4, cls: 'thief', name: '나이트로드', parent: 'hermit', basic: '쇼다운', aoe: '트리플 스로우', mark: '🌑', fx: 'dark', markColor: '#a78bfa' },
     { id: 'shadower', tier: 4, cls: 'thief', name: '섀도어', parent: 'chiefbandit', basic: '부메랑 스텝', aoe: '메소 익스플로전', mark: '💰', fx: 'money', markColor: '#fbbf24' },
     { id: 'viper', tier: 4, cls: 'pirate', name: '바이퍼', parent: 'buccaneer', basic: '피스트 오브 퓨리', aoe: '드래곤 스트라이크', mark: '👊', fx: 'fist', markColor: '#fca5a5' },
-    { id: 'captain', tier: 4, cls: 'pirate', name: '캡틴', parent: 'valkyrie', basic: '배틀쉽', aoe: '에어 스트라이크', mark: '🚢', fx: 'arrow', markColor: '#93c5fd' }
+    { id: 'captain', tier: 4, cls: 'pirate', name: '캡틴', parent: 'valkyrie', basic: '배틀쉽', aoe: '에어 스트라이크', mark: '🚢', fx: 'cannon', markColor: '#93c5fd' }
   ];
   const JOB_BY_ID = {};
   JOB_LIST.forEach(j => { JOB_BY_ID[j.id] = j; });
@@ -1489,6 +1512,7 @@
       mark.style.bottom = (heroPos.y + 6) + '%';
       mark.style.color = j.markColor || '#fff';
       mark.textContent = j.mark;
+      if (j.id === 'captain') mark.style.filter = 'drop-shadow(0 0 18px currentColor) brightness(.55) saturate(.75)';
       layer.appendChild(mark);
       setTimeout(() => mark.remove(), document.body.classList.contains('slowfx') ? 9500 : 1800);
     }
@@ -1509,6 +1533,29 @@
       sh.style.setProperty('--dy', (Math.sin(a) * dist * 0.6) + 'px');
       layer.appendChild(sh);
       setTimeout(() => sh.remove(), 700);
+    }
+
+    // 캡틴: 대상마다 포탄이 떨어지고 착탄 폭발
+    if (j.fx === 'cannon') {
+      inRange.forEach((o, i) => {
+        setTimeout(() => {
+          const mob = o.m;
+          const sh = document.createElement('div');
+          sh.className = 'aoe-cannon';
+          sh.style.left = mob.x + '%';
+          sh.style.bottom = mob.y + '%';
+          layer.appendChild(sh);
+          setTimeout(() => {
+            sh.remove();
+            const bm = document.createElement('div');
+            bm.className = 'aoe-boom';
+            bm.style.left = mob.x + '%';
+            bm.style.bottom = mob.y + '%';
+            layer.appendChild(bm);
+            setTimeout(() => bm.remove(), 620);
+          }, 470);
+        }, i * 115);
+      });
     }
 
     // 화면 흔들림

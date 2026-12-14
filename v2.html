@@ -1460,7 +1460,7 @@
     document.getElementById('heroSprite').src = jobImg(jb);
 
     const isMage = ((curJob() || {}).cls === 'mage');
-    document.getElementById('hudAtkText').textContent = (isMage ? '마력 ' : '공격력 ') + calcAtk();
+    document.getElementById('hudAtkText').textContent = (isMage ? '마력 ' : '공격력 ') + calcStats().atk;
 
     const hs = calcStats();
     if (state.hp == null || state.hp > hs.hpMax) state.hp = hs.hpMax;

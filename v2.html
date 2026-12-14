@@ -2423,25 +2423,30 @@
   }
 
   // 상승률 색: 파랑 < 보라 < 노랑 < 쨍한 연두 < 쨍한 빨강
-  // 상승 폭(스공 +)으로 색을 정한다 — 파랑 < 보라 < 노랑 < 쨍한 연두 < 쨍한 빨강
+  // 장비 자체의 스탯 상승폭으로 색을 정한다 — 파랑 < 보라 < 노랑 < 쨍한 연두 < 쨍한 빨강
   function gainColor(delta) {
     if (delta == null) return '#94a3b8';
     if (delta < 0) return '#b91c1c';
     if (delta === 0) return '#94a3b8';
-    if (delta < 10) return '#60a5fa';
-    if (delta < 30) return '#a78bfa';
-    if (delta < 80) return '#fde047';
-    if (delta < 200) return '#a3e635';
+    if (delta < 3) return '#60a5fa';
+    if (delta < 10) return '#a78bfa';
+    if (delta < 25) return '#fde047';
+    if (delta < 60) return '#a3e635';
     return '#ef4444';
+  }
+  // 장비 스탯 점수: 공격력·방어·HP·주스텟·부스텟을 한 줄로 환산
+  function itemStatScore(id) {
+    const it = ITEM_DB[id] || {};
+    return (it.atk || 0) + (it.def || 0) + Math.round((it.hp || 0) / 4) + (it.main || 0) * 2 + (it.sub || 0);
   }
   function gainDeltaOf(id) {
     try {
       const slot = slotKeyForItem(id);
       if (!slot) return null;
       if (((state.equip || {})[slot]) === id) return null;
-      const now = calcStats().sgMax;
-      const after = sgWithItem(slot, id);
-      return after - now;
+      const curId = (state.equip || {})[slot];
+      const cur = (curId && curId !== 'none') ? itemStatScore(curId) : 0;
+      return itemStatScore(id) - cur;
     } catch (e) { return null; }
   }
 
@@ -2717,9 +2722,9 @@
             '<div>남은 업횟 ' + (curSt.left || 0) + ' / ' + (curSt.slots || 0) + '</div>' +
             '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.25);">' +
               (function () {
-                const d = sgAfter - sgNow;
+                const d = itemStatScore(id) - ((curId && curId !== 'none') ? itemStatScore(curId) : 0);
                 const col = gainColor(d);
-                return '내 스공 <b>' + sgNow.toLocaleString() + '</b> → 이 장비 끼면 <b style="color:' + col + ';">' + sgAfter.toLocaleString() + '</b> ('
+                return '장비 스탯 <b>' + ((curId && curId !== 'none') ? itemStatScore(curId) : 0) + '</b> → 이 장비 <b style="color:' + col + ';">' + itemStatScore(id) + '</b> ('
                   + (d >= 0 ? '▲ +' + d : '▼ ' + Math.abs(d)) + ')';
               })() + '</div>' +
             '<div style="font-size:11px;color:#94a3b8;">비교는 작이 끝난 뒤 확정돼요</div>' +

@@ -1294,6 +1294,21 @@
       saveState();
     }
   } catch (_) {}
+  // 개발/테스트용: ?stage=5&wave=10 으로 해당 스테이지 점프
+  try {
+    const qs = new URLSearchParams(location.search);
+    const js = parseInt(qs.get('stage') || '0', 10);
+    if (js >= 1 && js <= 10) {
+      const jw = Math.min(10, Math.max(1, parseInt(qs.get('wave') || '10', 10)));
+      state.stage = js;
+      state.wave = jw;
+      state.kills = 0;
+      state.maxStage = Math.max(state.maxStage || 1, js);
+      state.clearedStages = Array.from({ length: js - 1 }, (_, i) => i + 1);
+      saveState();
+    }
+  } catch (_) {}
+
   if (state.viewMode === 'phone') document.body.classList.add('mode-phone');
 
   const loginInput = document.getElementById('loginNickInput');

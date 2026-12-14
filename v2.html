@@ -769,6 +769,15 @@
       </div>
     </div>
     <div class="setting-row">
+      <div style="flex:1;">
+        <div style="font-size:15px;font-weight:800;">🧪 물약 자동 사용</div>
+        <div style="font-size:12px;color:#94a3b8;">HP가 이 비율 아래로 내려가면 자동으로 회복해요 (물약은 소모되지 않아요)</div>
+        <input type="range" id="potionPctRange" min="10" max="90" step="5" value="40"
+               style="width:100%;margin-top:8px;accent-color:#34d399;">
+        <div style="font-size:12px;color:#6ee7b7;font-weight:800;margin-top:2px;" id="potionPctLabel">40%</div>
+      </div>
+    </div>
+    <div class="setting-row">
       <div>
         <div style="font-size:15px;font-weight:800;">🖥️ 화면 비율 모드</div>
         <div style="font-size:12px;color:#94a3b8;">PC 풀스크린 / Phone 세로 뷰</div>
@@ -1242,7 +1251,8 @@
       document.getElementById('battleArena').appendChild(hpWrap);
     }
     document.getElementById('hpFill').style.width = Math.max(0, (state.hp / hs.hpMax) * 100) + '%';
-    document.getElementById('hpText').textContent = '❤️ ' + Math.max(0, Math.round(state.hp)) + ' / ' + hs.hpMax + '   🧪 ' + (state.potions || 0);
+    document.getElementById('hpText').textContent = '❤️ ' + Math.max(0, Math.round(state.hp)) + ' / ' + hs.hpMax +
+      '   🧪 ' + Math.round(potionTier().pct * 100) + '%';
 
     const goal = state.wave === 10 ? 1 : 20;
     if (state.wave === 10) {
@@ -1338,10 +1348,10 @@
           showToast('💀 쓰러졌어요! 이 웨이브를 다시 시작해요.');
           return;
         }
-        if (state.hp < st2.hpMax * 0.3 && (state.potions || 0) > 0) {
-          state.potions -= 1;
+        const thr = (state.potionPct == null ? 40 : state.potionPct) / 100;
+        if (state.hp < st2.hpMax * thr) {
           state.hp = Math.min(st2.hpMax, state.hp + st2.hpMax * potionTier().pct);
-          showToast('🧪 ' + potionTier().name + ' 사용! (남은 ' + state.potions + '개)');
+          showToast('🧪 ' + potionTier().name + ' 자동 회복 +' + Math.round(potionTier().pct * 100) + '%');
         }
       } else if (state.hp < st2.hpMax) {
         state.hp = Math.min(st2.hpMax, state.hp + Math.round(st2.hpMax * 0.02));
@@ -1521,7 +1531,7 @@
       // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
       const waveCoin = Math.min(20, 2 + 2 * (state.stage - 1));   // 점점 증가, 한 웨이브 최대 20
       state.coins = (state.coins || 0) + (state.wave === 10 ? waveCoin * 2 : waveCoin);
-      state.potions = Math.min(9, (state.potions || 0) + 1);
+
       const stc = calcStats();
       state.hp = Math.min(stc.hpMax, (state.hp || stc.hpMax) + Math.round(stc.hpMax * 0.15));
 
@@ -1787,8 +1797,11 @@
     else if (it.kind === 'sub') { atk = GRADE_SUB[it.grade] + up * 3; }
     else if (it.kind === 'acc') { atk = GRADE_ACC[it.grade] + up * 1; }
     else { def = GRADE_DEF[it.grade] + up * 2; hp = GRADE_HP[it.grade] + up * 4; }
-    const allStat = (it.allStat || 0) + itemBonus(it.id);
-    return { atk, def, hp, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id, allStat };
+    const b = itemBonusRaw(it.id);
+    const allStat = (it.allStat || 0) + b.all;
+    atk += b.atk;
+    return { atk, def, hp, up, grade: it.grade, kind: it.kind, name: it.name, slots: it.slots, left: itemLeft(it), itemId: it.id,
+             allStat, bMain: b.main, bSub: b.sub };
   }
 
   function jobWeaponKey() {
@@ -1805,14 +1818,16 @@
     const cls = (curJob() || {}).cls || 'mage';
     const base = CLASS_STATS[cls] || CLASS_STATS.mage;
     const lv = Math.max(1, state.lv || 1);
-    let bonus = 0;   // 장비 올스텟
+    let bonus = 0, bMain = 0, bSub = 0;   // 장비 올스텟 · 주스탯 · 부스탯
     EQUIP_SLOTS.forEach(sl => {
       if (!isSlotUnlocked(sl)) return;
       const st = equipStats(sl.key);
       if (st.allStat) bonus += st.allStat;
+      if (st.bMain) bMain += st.bMain;
+      if (st.bSub) bSub += st.bSub;
     });
-    const main = 10 + lv * 3 + bonus;
-    const sub = 10 + lv * 1 + bonus;
+    const main = 10 + lv * 3 + bonus + bMain;
+    const sub = 10 + lv * 1 + bonus + bSub;
     return { mainKey: base.main, subKey: base.sub, main, sub };
   }
   function calcStats() {
@@ -1849,6 +1864,19 @@
     const sgMin = Math.round(sgMax * 0.9);
     return { atk: Math.round(atk), def, hpMax, power: Math.round((atk + def * 0.5) * wp.mult),
              sgMax, sgMin, weaponAtk, wp, cs };
+  }
+
+  // 테스트용 전체 해금: 주소에 ?unlock=1 을 붙이면 이 브라우저 저장에만 적용된다
+  function applyTestUnlock() {
+    if (!/[?&]unlock=1/.test(location.search)) return false;
+    state.slotUnlocks = state.slotUnlocks || {};
+    EQUIP_SLOTS.forEach(sl => { if (sl.key !== 'medal') state.slotUnlocks[sl.key] = true; });
+    state.medalPeak = true;
+    state.coins = Math.max(state.coins || 0, 99999);
+    state.scrolls = state.scrolls || {};
+    state.scrolls.poschaos = (state.scrolls.poschaos || 0) + 30;
+    saveState();
+    return true;
   }
 
   // ───────────────────────── 인벤토리 · 해금카드 ─────────────────────────
@@ -1918,15 +1946,26 @@
   ];
 
   const SCROLL_SHOP = [
-    { id: 'poschaos', name: '놀라운 긍정의 혼돈의 주문서 60%', price: 300, desc: '성공 시 올스텟 +1~+5 (하락 없음)', icon: '📜', mode: 'buy' },
-    { id: 'chaos',    name: '혼돈의 주문서 60%',              price: 80,  desc: '성공 시 올스텟 -5~+5 (무제한 제작)', icon: '🌀', mode: 'craft' }
+    { id: 'poschaos', name: '놀라운 긍정의 혼돈의 주문서 60%', price: 300,
+      desc: '성공 시 +3~+10이 공격력(마력)·주스탯·부스탯 중 한 곳에', icon: '📜', mode: 'buy' }
   ];
 
   const GEO_PRICE = { '10제': 100, '30제': 320, '70제': 800, '드래곤': 1500, '리버스': 2400, '타임리스': 3600 };
 
   function scrollBag() { state.scrolls = state.scrolls || {}; return state.scrolls; }
-  function itemBonus(id) { state.itemBonus = state.itemBonus || {}; return state.itemBonus[id] || 0; }
-  function addItemBonus(id, v) { state.itemBonus = state.itemBonus || {}; state.itemBonus[id] = itemBonus(id) + v; }
+  function itemBonusRaw(id) {
+    state.itemBonus = state.itemBonus || {};
+    let v = state.itemBonus[id];
+    if (v == null) v = { all: 0, atk: 0, main: 0, sub: 0 };
+    else if (typeof v === 'number') v = { all: v, atk: 0, main: 0, sub: 0 };   // 예전 저장값 호환
+    state.itemBonus[id] = v;
+    return v;
+  }
+  function itemBonus(id) { return itemBonusRaw(id).all; }
+  function addItemBonus(id, key, v) {
+    const b = itemBonusRaw(id);
+    b[key] = (b[key] || 0) + v;
+  }
 
   function ownedCount(id) {
     const eq = state.equip || {};
@@ -2054,20 +2093,26 @@
     const slots = base.slots || 0;
     if (used >= slots) { showToast('업횟이 없어요.'); return; }
     const bag = scrollBag();
-    if (!(bag[scId] > 0)) { showToast('주문서가 없어요. 코인 상점에서 구매하거나 제작하세요.'); return; }
+    if (!(bag[scId] > 0)) { showToast('주문서가 없어요. 몬스터 코인 상점에서 구매하세요.'); return; }
     bag[scId] -= 1;
     state.itemUsed = state.itemUsed || {};
     state.itemUsed[itemId] = used + 1;   // 성공·실패 모두 업횟 소모
+
     const ok = Math.random() < 0.6;
-    if (ok) {
-      let d;
-      if (scId === 'poschaos') d = 1 + Math.floor(Math.random() * 5);          // +1~+5
-      else d = Math.floor(Math.random() * 11) - 5;                              // -5~+5
-      if (d !== 0) addItemBonus(itemId, d);
-      showToast('✨ ' + sc.name + ' 성공! 올스텟 ' + (d >= 0 ? '+' : '') + d);
-    } else {
+    if (!ok) {
       showToast('💨 ' + sc.name + ' 실패… 업횟만 날아갔어요.');
+      saveState(); openItemWork(itemId);
+      return;
     }
+
+    // 성공: +3~+10이 공격력(마력) · 주스탯 · 부스탯 중 "한 곳"에만 붙는다. HP·방어력은 절대 안 오른다.
+    const d = 3 + Math.floor(Math.random() * 8);   // 3~10
+    const rolls = ['atk', 'main', 'sub'];
+    const pick = rolls[Math.floor(Math.random() * rolls.length)];
+    addItemBonus(itemId, pick, d);
+    const label = pick === 'atk' ? (((curJob() || {}).cls === 'mage') ? '마력' : '공격력')
+                 : (pick === 'main' ? charStats().mainKey : charStats().subKey);
+    showToast('✨ ' + sc.name + ' 성공! ' + label + ' +' + d);
     saveState();
     openItemWork(itemId);
   }
@@ -2080,7 +2125,7 @@
       SCROLL_SHOP.map(sc => {
         const have = scrollBag()[sc.id] || 0;
         const can = coins >= sc.price;
-        const label = sc.mode === 'craft' ? '제작' : '구매';
+        const label = '구매';
         return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
           '<div style="font-size:24px;">' + sc.icon + '</div>' +
           '<div style="flex:1;"><div style="font-weight:900;font-size:13px;">' + sc.name + '</div>' +
@@ -2444,6 +2489,9 @@
     if (!v) { alert('소소월드 내 본캐 닉네임을 입력해 주세요!'); loginInput.focus(); return; }
     state.nick = v;
     saveState();
+    if (applyTestUnlock()) {
+      setTimeout(() => showToast('🔓 테스트 해금 적용 — 슬롯 전체 · 코인 99,999 · 놀긍혼 30장'), 600);
+    }
     document.getElementById('loginScreen').classList.add('hidden');
     spawnFieldWave();
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
@@ -2586,6 +2634,21 @@
   });
 
   // 환경설정 버튼
+  const pctRange = document.getElementById('potionPctRange');
+  const pctLabel = document.getElementById('potionPctLabel');
+  function syncPotionPct() {
+    const v = (state.potionPct == null ? 40 : state.potionPct);
+    if (pctRange) pctRange.value = v;
+    if (pctLabel) pctLabel.textContent = v + '%';
+  }
+  syncPotionPct();
+  if (pctRange) {
+    pctRange.oninput = () => {
+      state.potionPct = Number(pctRange.value);
+      if (pctLabel) pctLabel.textContent = state.potionPct + '%';
+      saveState();
+    };
+  }
   const sOnBtn = document.getElementById('sOnBtn'), sOffBtn = document.getElementById('sOffBtn');
   sOnBtn.onclick = () => { state.soundOn = true; sOnBtn.classList.add('active'); sOffBtn.classList.remove('active'); saveState(); };
   sOffBtn.onclick = () => { state.soundOn = false; sOffBtn.classList.add('active'); sOnBtn.classList.remove('active'); saveState(); };

@@ -1224,12 +1224,15 @@
   function fieldTick() {
     if (!state.nick) return;
 
-    // 제한시간 초과 → 같은 웨이브를 처음부터
+    // 제한시간 초과 → 한 단계 아래 웨이브로 내려가서 계속 사냥
     if (fieldMobs.some(m => m.hp > 0) && Date.now() - waveStartedAt > waveLimit()) {
+      const failedWave = state.wave;
       state.kills = 0;
+      if (state.wave > 1) state.wave -= 1;
+      state.retryGate = { wave: failedWave, cleared: 0 };
       spawnFieldWave();
       updateHud();
-      showToast(state.wave === 10 ? '⏱️ 보스 제한시간 초과! 웨이브를 다시 시작해요.' : '⏱️ 제한시간 초과! 이 웨이브를 다시 시작해요.');
+      showToast('⏱️ 제한시간 초과! WAVE ' + state.wave + '로 내려가요.');
       return;
     }
 
@@ -1412,6 +1415,18 @@
         updateHud();
         setTimeout(() => spawnFieldWave(), 280);
         return;
+      }
+
+      // 실패했던 웨이브는 아래 웨이브를 3번 클리어한 뒤에 다시 도전
+      if (state.retryGate && state.wave + 1 === state.retryGate.wave) {
+        state.retryGate.cleared = (state.retryGate.cleared || 0) + 1;
+        if (state.retryGate.cleared < 3) {
+          saveState(); updateHud();
+          showToast('🛡️ WAVE ' + state.wave + ' 재정비 (' + state.retryGate.cleared + '/3)');
+          setTimeout(() => spawnFieldWave(), 280);
+          return;
+        }
+        state.retryGate = null;
       }
 
       if (state.wave < 10) {

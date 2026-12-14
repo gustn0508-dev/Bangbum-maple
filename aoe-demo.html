@@ -430,16 +430,16 @@ const FX = {
   },
   cannon(x, y, opt) {
     const o = opt || {};
-    const W = o.size || 380;
+    const W = o.size || 440;
     const spots = [];
     for (let i = 0; i < 7; i++) {
-      const ang = (i / 7) * Math.PI * 2;
-      spots.push({ dx: Math.cos(ang) * W * (0.18 + 0.18 * ((i % 3) / 2)), dy: Math.sin(ang) * W * 0.13 });
+      const ang = (i / 7) * Math.PI * 2 + 0.35;
+      spots.push({ dx: Math.cos(ang) * W * (0.22 + 0.2 * ((i % 3) / 2)), dy: Math.sin(ang) * W * 0.16 });
     }
     spots.forEach((p, i) => {
       const tx = x + p.dx, ty = y + p.dy;
       setTimeout(() => {
-        add('fx fx-cannon', tx, ty, {});
+        add('fx fx-cannon', tx, ty, { width: '34px', height: '34px' });
         setTimeout(() => {
           add('fx fx-boom', tx, ty, {});
           flash('rgba(251,146,60,0.32)');
@@ -451,8 +451,8 @@ const FX = {
               width: (9 + (k % 3) * 4) + 'px', height: (9 + (k % 3) * 4) + 'px', borderRadius: '50%'
             });
           }
-        }, 460);
-      }, i * 75);
+        }, 470);
+      }, i * 115);
     });
   },
   shock(x, y, opt) {

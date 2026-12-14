@@ -1054,9 +1054,9 @@
   const BASE_ATK = 60;   // 공격력 성장 없음 (추후 확정)
   function calcAtk() { return calcStats().atk; }
   function calcMobMaxHp() {
-    const base = 120 + (state.stage - 1) * 8;
-    const byWave = base * (1 + (state.wave - 1) * 0.05);
-    return Math.round(state.wave === 10 ? byWave * 6 : byWave);
+    const base = 530 * Math.pow(1.135, state.stage - 1);
+    const byWave = base * (1 + (state.wave - 1) * 0.02);
+    return Math.round(state.wave === 10 ? byWave * 4.2 : byWave);
   }
 
   function clearField() {
@@ -1367,7 +1367,7 @@
     if (targetId === mob.id) targetId = null;
 
     state.kills += 1;
-    state.coins = (state.coins || 0) + (state.wave === 10 ? 30 : 1);
+    state.coins = (state.coins || 0) + (state.wave === 10 ? 50 : 2);
 
     const goal = state.wave === 10 ? 1 : 20;
     if (state.kills >= goal) {

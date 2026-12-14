@@ -2352,11 +2352,11 @@
     const rows = groups.map(function (g) {
       return '<div style="font-size:12px;font-weight:900;color:#fde68a;margin:14px 0 7px;">' + g[0] + '</div>' +
         g[1].map(function (it) {
-          const own = ownedCount(it.id);
+          const own = ownedCount(it.id);          // 한 번 사면 영구 해금 — 개수 제한 없음
           const reqLv = it.reqLv || 10;
           const lvOk = (state.lv || 1) >= reqLv;
           const unlocked = permaUnlock(it.id);
-          const can = (coins >= it.price || unlocked) && own < it.max && lvOk;
+          const can = (coins >= it.price || unlocked) && lvOk;
           return '<div style="display:flex;gap:10px;align-items:center;padding:10px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:8px;">' +
             '<img src="' + (it.img || '') + '" alt="" style="width:30px;height:30px;object-fit:contain;image-rendering:pixelated;">' +
             '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.5px;">' + it.name + ' <span style="color:#94a3b8;font-size:10.5px;">' + own + '/' + it.max + '</span></div>' +
@@ -2364,7 +2364,7 @@
             lvBadge(reqLv, lvOk) +
             '<button type="button" onclick="' + (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')") + '" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
             (own ? 'background:#34d399;color:#062f1f;cursor:pointer;' : unlocked ? 'background:#312e81;color:#c7d2fe;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
-            (unlocked && !own ? '다시 받기' : own ? '📜 작 하기' : '🪙 ' + it.price) + '</button></div>';
+            (unlocked ? (own ? '📜 작 하기' : '다시 받기') : '🪙 ' + it.price) + '</button></div>';
         }).join('');
     }).join('');
 
@@ -2376,11 +2376,10 @@
     const item = ACC_SHOP.find(v => v.id === id);
     if (!item) return;
     if ((state.lv || 1) < (item.reqLv || 10)) { showToast('Lv.' + (item.reqLv || 10) + ' 부터 해금돼요.'); return; }
-    if (ownedCount(id) >= item.max) { showToast('이미 최대 개수만큼 갖고 있어요.'); return; }
     if (permaUnlock(id)) {           // 한 번 해금한 장비는 다시 잠기지 않는다
       bagMap()[id] = true;
       saveState();
-      showToast('🔓 ' + item.name + ' 다시 꺼냈어요 (이미 해금된 장비)');
+      showToast('🔓 ' + item.name + ' 미착용 장비로 다시 꺼냈어요 (이미 해금된 장비)');
       renderAccShop();
       return;
     }

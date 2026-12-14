@@ -1375,7 +1375,8 @@
     if (state.kills >= goal) {
       state.kills = 0;
       // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
-      state.coins = (state.coins || 0) + (state.wave === 10 ? 90 : 40);
+      const waveCoin = 10 + 3 * (state.stage - 1);
+      state.coins = (state.coins || 0) + Math.round(state.wave === 10 ? waveCoin * 2.2 : waveCoin);
 
       if (!state.autoClimb) {
         // 자동 등반 OFF: 지금 웨이브를 그대로 반복 사냥

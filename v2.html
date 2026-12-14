@@ -3075,8 +3075,13 @@
     const list = EQUIP_SLOTS.filter(s => isSlotUnlocked(s));
     const cards = list.map(s => {
       const st = equipStats(s.key);
+      const it = ITEM_DB[st.itemId];
+      const src = (st.itemId && st.itemId !== 'none' && it && (it.icon || it.img)) ? (it.icon || it.img) : null;
+      const ico = src
+        ? '<img src="' + src + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">'
+        : '<span style="font-size:22px;opacity:.4;">' + s.icon + '</span>';
       return '<div class="gear-card' + (st.left === 0 ? ' max' : '') + '" onclick="tryGearUp(\'' + s.key + '\')">' +
-        '<div class="gear-ico">' + s.icon + '</div>' +
+        '<div class="gear-ico">' + ico + '</div>' +
         '<div class="gear-name">' + st.name + '</div>' +
         '<div class="gear-lv">+' + st.up + '강</div>' +
         '<div class="gear-slots">업횟 ' + st.left + ' / ' + st.slots + '</div>' +

@@ -1059,7 +1059,7 @@
   function calcMobMaxHp() {
     const base = 560 * Math.pow(1.09, state.stage - 1);
     const byWave = base * (1 + (state.wave - 1) * 0.02);
-    return Math.round(state.wave === 10 ? byWave * 4.2 : byWave);
+    return Math.round(state.wave === 10 ? byWave * 32 : byWave);
   }
 
   function clearField() {

@@ -1151,12 +1151,15 @@
     }
     return 1;
   }
-  const DMG_SCALE = 20;   // 데미지 숫자 스케일 (몹 HP도 같은 배율)
-  function calcAtk() { return Math.round(calcStats().atk * jobDmgMult() * DMG_SCALE); }
+  // 한 방 피해 = 21.7 × 스공^0.877 × 직업계수 (초반 백 단위 → 후반 10만)
+  function calcAtk() {
+    const sg = Math.max(1, calcStats().sgMax || 1);
+    return Math.round(21.7 * Math.pow(sg, 0.877) * jobDmgMult());
+  }
   function calcMobMaxHp() {
-    const base = 620 * Math.pow(1.16, state.stage - 1);
+    const base = 900 * Math.pow(1.75, state.stage - 1);
     const byWave = base * (1 + (state.wave - 1) * 0.02);
-    return Math.round((state.wave === 10 ? byWave * 45 : byWave) * DMG_SCALE);
+    return Math.round(state.wave === 10 ? byWave * 120 : byWave);
   }
 
   function clearField() {

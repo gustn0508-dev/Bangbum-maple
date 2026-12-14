@@ -2438,6 +2438,7 @@
       if (m) return m;
       j = JOB_BY_ID[j.parent];
     }
+    if (state && state.starterWeapon && WEAPON_PROFILE[state.starterWeapon]) return state.starterWeapon;
     const cs = (curJob() || {}).cls || 'mage';
     return cs === 'mage' ? 'staff' : (cs === 'archer' ? 'bow' : (cs === 'thief' ? 'dagger' : (cs === 'pirate' ? 'knuckle' : 'sword1')));
   }
@@ -3911,13 +3912,34 @@
     if (document.getElementById('jobSelectModal')) return;
     const onboard = isOnboarding !== false;
     const cards = [
-      { id: 't1_warrior', name: '전사',   emoji: '⚔️', desc: '근접 · 높은 HP',   color: '#f87171', img: 'avatars/warrior_m.png' },
-      { id: 't1_mage',    name: '마법사', emoji: '🔮', desc: '원거리 · 광역기',  color: '#93c5fd', img: 'avatars/mage_m.png' },
-      { id: 't1_archer',  name: '궁수',   emoji: '🏹', desc: '원거리 · 단일딜',  color: '#6ee7b7', img: 'avatars/archer_m.png' },
-      { id: 't1_thief',   name: '도적',   emoji: '🗡️', desc: '빠른 공속 · 크리', color: '#c4b5fd', img: 'avatars/thief_m.png' },
-      { id: 't1_pirate',  name: '해적',   emoji: '⚓', desc: '근접 · 밸런스',    color: '#fde68a', img: 'avatars/pirate_m.png' }
+      { id: 't1_warrior', name: '전사',   emoji: '⚔️', desc: '근접 · 높은 HP',   color: '#f87171', img: 'avatars/warrior_m.png',
+        weapons: [
+          { key: 'sword1', label: '검', sub: 'STR · 히어로/팔라딘', icon: 'items/beginner_1302077.png' },
+          { key: 'spear',  label: '창', sub: 'STR · 다크나이트', icon: 'weapons/warrior/spear/1432000.png' }
+        ] },
+      { id: 't1_mage',    name: '마법사', emoji: '🔮', desc: '원거리 · 광역기',  color: '#93c5fd', img: 'avatars/mage_m.png',
+        weapons: [
+          { key: 'staff', label: '스태프', sub: 'INT · 높은 마력', icon: 'weapons/mage/staff/1382000.png' },
+          { key: 'wand',  label: '완드',   sub: 'INT · 빠른 시전', icon: 'items/beginner_1372043.png' }
+        ] },
+      { id: 't1_archer',  name: '궁수',   emoji: '🏹', desc: '원거리 · 단일딜',  color: '#6ee7b7', img: 'avatars/archer_m.png',
+        weapons: [
+          { key: 'bow',  label: '활',   sub: 'DEX · 보우마스터', icon: 'items/beginner_1452051.png' },
+          { key: 'xbow', label: '석궁', sub: 'DEX · 신궁', icon: 'weapons/archer/xbow/1462001.png' }
+        ] },
+      { id: 't1_thief',   name: '도적',   emoji: '🗡️', desc: '빠른 공속 · 크리', color: '#c4b5fd', img: 'avatars/thief_m.png',
+        weapons: [
+          { key: 'claw',   label: '아대', sub: 'LUK · 나이트로드', icon: 'items/beginner_1472061.png' },
+          { key: 'dagger', label: '단검', sub: 'LUK · 섀도어', icon: 'items/beginner_1332063.png' }
+        ] },
+      { id: 't1_pirate',  name: '해적',   emoji: '⚓', desc: '근접 · 밸런스',    color: '#fde68a', img: 'avatars/pirate_m.png',
+        weapons: [
+          { key: 'knuckle', label: '너클', sub: 'STR 주스텟 · 바이퍼', icon: 'weapons/pirate/knuckle/1482000.png' },
+          { key: 'gun',     label: '총',   sub: 'DEX 주스텟 · 캡틴', icon: 'weapons/pirate/gun/1492000.png' }
+        ] }
     ];
     let selJob = (state.jobId && JOB_BY_ID[state.jobId]) ? state.jobId : 't1_warrior';
+    let selWeapon = state.starterWeapon || (cards.find(c => c.id === selJob) || cards[0]).weapons[0].key;
     const curAv = state.avatar || {};
     let selImg = curAv.img || (cards.find(c => c.id === selJob) || cards[0]).img;
     let selFilter = curAv.avFilter || 0;
@@ -3965,6 +3987,16 @@
                     '<div style="font-size:9.5px;color:#94a3b8;">' + c.desc + '</div>' +
                   '</button>'
                 ).join('') +
+              '</div>' +
+              '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin-bottom:6px;">🔫 시작 무기 선택 (주스텟 연동)</div>' +
+              '<div style="display:grid;grid-template-columns:repeat(' + jobInfo.weapons.length + ',1fr);gap:6px;margin-bottom:12px;">' +
+                jobInfo.weapons.map(w =>
+                  '<button type="button" data-cweap="' + w.key + '" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;cursor:pointer;text-align:left;background:' + (selWeapon === w.key ? 'rgba(56,189,248,0.18)' : 'rgba(15,23,42,0.9)') + ';border:2px solid ' + (selWeapon === w.key ? '#38bdf8' : 'rgba(148,163,184,0.22)') + ';">' +
+                    '<img src="' + w.icon + '" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;">' +
+                    '<div><div style="font-weight:900;font-size:12.5px;color:#f1f5f9;">' + w.label + '</div>' +
+                    '<div style="font-size:10px;color:#94a3b8;">' + w.sub + '</div></div>' +
+                  '</button>'
+                ).join('') +
               '</div>'
             : '') +
           '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin-bottom:6px;">' + (onboard ? '2️⃣ ' : '') + '아바타 외형 (남/여 10종)</div>' +
@@ -4001,8 +4033,13 @@
 
       wrap.querySelectorAll('[data-cjob]').forEach(b => b.addEventListener('click', () => {
         selJob = b.getAttribute('data-cjob');
-        if (!userPickedImg) selImg = (cards.find(c => c.id === selJob) || cards[0]).img;
+        const jObj = cards.find(c => c.id === selJob) || cards[0];
+        selWeapon = jObj.weapons[0].key;
+        if (!userPickedImg) selImg = jObj.img;
         renderModal();
+      }));
+      wrap.querySelectorAll('[data-cweap]').forEach(b => b.addEventListener('click', () => {
+        selWeapon = b.getAttribute('data-cweap'); renderModal();
       }));
       wrap.querySelectorAll('[data-cimg]').forEach(b => b.addEventListener('click', () => {
         selImg = b.getAttribute('data-cimg'); userPickedImg = true; renderModal();
@@ -4019,7 +4056,17 @@
       const cb = document.getElementById('custCloseBtn');
       if (cb) cb.addEventListener('click', () => wrap.remove());
       document.getElementById('custConfirmBtn').addEventListener('click', () => {
-        if (onboard) state.jobId = selJob;
+        if (onboard) {
+          state.jobId = selJob;
+          state.starterWeapon = selWeapon;
+          const swId = 'w_' + selWeapon + '_초보자';
+          if (ITEM_DB[swId]) {
+            state.equip = state.equip || {};
+            state.equip.weapon = swId;
+            state.bag = state.bag || {};
+            state.bag[swId] = 1;
+          }
+        }
         state.jobPicked = true;
         state.avatar = { img: selImg, avFilter: selFilter, avAura: selAura, avDeco: selDeco };
         try { localStorage.setItem(JOB_SELECT_KEY, '1'); } catch (_) {}

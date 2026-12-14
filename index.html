@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141050';
+  var APP_VER = '202612141055';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -5465,19 +5465,21 @@
   async function syncUltAdvToCloud() {
     try {
       const nick = (savedNick || '').trim();
-      if (!nick || nick === '익명' || typeof sb === 'undefined') return;
-      const { data } = await sb.from('maple_guild_event').select('state').eq('id', 92).maybeSingle();
+      const sbClient = window.__sb;
+      if (!nick || nick === '익명' || !sbClient) return;
+      const { data } = await sbClient.from('maple_guild_event').select('state').eq('id', 92).maybeSingle();
       const st = (data && data.state && typeof data.state === 'object') ? Object.assign({}, data.state) : {};
       if (!st.ultByNick || typeof st.ultByNick !== 'object') st.ultByNick = {};
       st.ultByNick[nick] = Object.assign({}, ultimateAdvMap);
-      await sb.from('maple_guild_event').upsert({ id: 92, state: st, updated_at: new Date().toISOString() });
+      await sbClient.from('maple_guild_event').upsert({ id: 92, state: st, updated_at: new Date().toISOString() });
     } catch (_) {}
   }
   async function restoreUltAdvFromCloud() {
     try {
       const nick = (savedNick || '').trim();
-      if (!nick || nick === '익명' || typeof sb === 'undefined') return;
-      const { data } = await sb.from('maple_guild_event').select('state').eq('id', 92).maybeSingle();
+      const sbClient = window.__sb;
+      if (!nick || nick === '익명' || !sbClient) return;
+      const { data } = await sbClient.from('maple_guild_event').select('state').eq('id', 92).maybeSingle();
       const map = data && data.state && data.state.ultByNick && data.state.ultByNick[nick];
       if (!map || typeof map !== 'object') return;
       let changed = false;
@@ -5500,7 +5502,7 @@
       }
     } catch (_) {}
   }
-  setTimeout(restoreUltAdvFromCloud, 800);
+  window.__restoreUltAdvFromCloud = restoreUltAdvFromCloud;
   function isPresetUltAdv(pIdx) {
     return getPresetUltLevel(pIdx) >= 1;
   }
@@ -6244,6 +6246,7 @@
     syncNickUI();
     if (typeof renderGuildEventItem === 'function') renderGuildEventItem();
     if (typeof window.__retrackPresence === 'function') window.__retrackPresence();
+    if (typeof window.__restoreUltAdvFromCloud === 'function') window.__restoreUltAdvFromCloud();
     if (nickModalEl) nickModalEl.classList.remove('open');
   }
   syncNickUI();
@@ -10482,6 +10485,8 @@
 
   if (window.supabase && typeof window.supabase.createClient === 'function') {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    window.__sb = sb;
+    if (typeof window.__restoreUltAdvFromCloud === 'function') window.__restoreUltAdvFromCloud();
     const presenceKey = 'u_' + Math.random().toString(36).slice(2, 10);
     const room = sb.channel('bangbum-online', { config: { presence: { key: presenceKey } } });
 

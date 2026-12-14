@@ -2237,42 +2237,85 @@
       .map(id => Object.assign({ id }, ARMOR_DB[id]));
   }
 
+  function lvBadge(reqLv, lvOk) {
+    return '<div style="text-align:center;min-width:46px;padding:6px 6px;border-radius:10px;' +
+      'background:' + (lvOk ? 'rgba(52,211,153,0.14)' : 'rgba(148,163,184,0.14)') + ';' +
+      'border:1px solid ' + (lvOk ? 'rgba(52,211,153,0.55)' : 'rgba(148,163,184,0.35)') + ';">' +
+      '<div style="font-size:9px;color:#94a3b8;font-weight:900;letter-spacing:.04em;">REQ</div>' +
+      '<div style="font-size:14px;font-weight:900;color:' + (lvOk ? '#6ee7b7' : '#f1f5f9') + ';line-height:1.1;">Lv.' + reqLv + '</div></div>';
+  }
+
+  function shopSection(title, rows) {
+    return '<div style="font-size:12px;font-weight:900;color:#fde68a;margin:14px 0 7px;letter-spacing:.02em;">' + title + '</div>' + rows;
+  }
+
   function renderEquipShop() {
     const bodyEl = document.getElementById('menuModalBody');
-    const list = equipShopList();
     const coins = state.coins || 0;
-    bodyEl.innerHTML = coinHeaderHtml() +
-      '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin:4px 0 8px;">⚔️ 무기 · 내 직업 (' + (curJob() || {}).name + ')</div>' +
-      (list.map(it => {
-        const price = GEO_PRICE[it.grade] || 100;
-        const equipped = (state.equip || {}).weapon === it.id;
-        const reqLv = gradeReqLv(it.grade);
-        const lvOk = (state.lv || 1) >= reqLv;
-        const can = coins >= price && !equipped && lvOk;
-        return '<div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:8px;">' +
-          '<div style="flex:1;"><div style="font-weight:800;font-size:13px;">' + it.name + ' <span style="color:#94a3b8;font-size:11px;">' + it.grade + '</span></div>' +
-          '<div style="font-size:11px;color:#94a3b8;">공격력 ' + (GRADE_ATK[it.grade] || 0) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7) + ' · <b style="color:' + (lvOk ? '#6ee7b7' : '#fbbf24') + ';">Lv.' + reqLv + (lvOk ? ' 해금' : ' 필요') + '</b></div></div>' +
-          '<button type="button" onclick="buyGear(\'' + it.id + '\',\'weapon\',' + price + ')" style="padding:7px 11px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
-          (equipped ? 'background:#1f2937;color:#6ee7b7;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
-          (equipped ? '장착 중' : '🪙 ' + price) + '</button></div>';
-      }).join('') || '<div style="color:#94a3b8;font-size:12px;">이 직업 무기는 준비 중이에요.</div>') +
-      '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin:14px 0 8px;">🛡️ 방어구 · 내 직업</div>' +
-      armorShopList().map(it => {
-        const price = ((GEO_PRICE[it.grade] || 100) * (it.slot === 'overall' ? 1.4 : 1)) | 0;
-        const lvOk = (state.lv || 1) >= it.reqLv;
-        const owned = !!bagMap()[it.id];
-        const equipped = (state.equip || {})[it.slot] === it.id;
-        const unlocked = permaUnlock(it.id);
-        const can = (coins >= price || unlocked) && lvOk && !owned && !equipped;
-        return '<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.7);margin-bottom:7px;">' +
-          '<img src="' + (it.img || '') + '" alt="" style="width:28px;height:28px;image-rendering:pixelated;">' +
-          '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">' + it.name + ' <span style="color:#94a3b8;font-size:10.5px;">' + it.grade + ' · ' + ARMOR_PART_NAME[it.slot] + '</span></div>' +
-          '<div style="font-size:10.5px;color:#94a3b8;">방 ' + it.def + ' · HP ' + it.hp + ' · ' + it.mainKey + ' +' + it.main + ' · 업횟 ' + it.tuc + ' · <b style="color:' + (lvOk ? '#6ee7b7' : '#fbbf24') + ';">Lv.' + it.reqLv + (lvOk ? '' : ' 필요') + '</b></div></div>' +
-          '<button type="button" onclick="buyGear(\'' + it.id + '\',\'armor\',' + price + ')" style="padding:6px 10px;border-radius:8px;border:none;font-weight:900;font-size:11px;' +
-          (equipped ? 'background:#1f2937;color:#6ee7b7;' : owned ? 'background:#1f2937;color:#94a3b8;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
-          (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '해금됨' : '🪙 ' + price) + '</button></div>';
+    const tab = state.shopTab || 'weapon';
+    const tabs =
+      '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
+        [['weapon', '⚔️ 무기'], ['armor', '🛡️ 방어구']].map(function (t) {
+          return '<button type="button" onclick="setShopTab(\'' + t[0] + '\')" style="flex:1;padding:10px;border-radius:11px;border:none;font-weight:900;font-size:12.5px;cursor:pointer;' +
+            (tab === t[0] ? 'background:#fbbf24;color:#1e293b;' : 'background:#334155;color:#94a3b8;') + '">' + t[1] + '</button>';
+        }).join('') +
+      '</div>';
+
+    let list;
+    if (tab === 'weapon') {
+      const items = equipShopList();
+      const groups = ['10제', '30제', '70제', '드래곤', '리버스', '타임리스'];
+      list = groups.map(function (g) {
+        const rows = items.filter(function (it) { return it.grade === g; });
+        if (!rows.length) return '';
+        return shopSection(g, rows.map(function (it) {
+          const price = GEO_PRICE[it.grade] || 100;
+          const equipped = (state.equip || {}).weapon === it.id;
+          const reqLv = gradeReqLv(it.grade);
+          const lvOk = (state.lv || 1) >= reqLv;
+          const unlocked = permaUnlock(it.id);
+          const owned = !!bagMap()[it.id];
+          const can = (coins >= price || unlocked) && !equipped && lvOk && !owned;
+          return '<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.7);margin-bottom:7px;">' +
+            '<img src="' + (it.img || ('weapons/' + (curJob() || {}).tree + '/' + it.id + '.png')) + '" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;">' +
+            '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + it.name + '</div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;">공격력 ' + (GRADE_ATK[it.grade] || 0) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7) + '</div></div>' +
+            lvBadge(reqLv, lvOk) +
+            '<button type="button" onclick="buyGear(\'' + it.id + '\',\'weapon\',' + price + ')" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
+            (equipped ? 'background:#1f2937;color:#6ee7b7;' : owned ? 'background:#1f2937;color:#94a3b8;' : unlocked ? 'background:#312e81;color:#c7d2fe;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
+            (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '해금됨' : '🪙 ' + price) + '</button></div>';
+        }).join(''));
       }).join('');
+    } else {
+      const armor = armorShopList();
+      const parts = ['overall', 'hat', 'glove', 'shoes', 'cape', 'shoulder'];
+      list = parts.map(function (part) {
+        const rows = armor.filter(function (it) { return it.slot === part; });
+        if (!rows.length) return '';
+        return shopSection((ARMOR_PART_NAME[part] || part), rows.map(function (it) {
+          const price = ((GEO_PRICE[it.grade] || 100) * (it.slot === 'overall' ? 1.4 : 1)) | 0;
+          const lvOk = (state.lv || 1) >= it.reqLv;
+          const owned = !!bagMap()[it.id];
+          const equipped = (state.equip || {})[it.slot] === it.id;
+          const unlocked = permaUnlock(it.id);
+          const can = (coins >= price || unlocked) && lvOk && !owned && !equipped;
+          return '<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.7);margin-bottom:7px;">' +
+            '<img src="' + (it.img || '') + '" alt="" style="width:28px;height:28px;image-rendering:pixelated;">' +
+            '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + it.name + ' <span style="color:#94a3b8;font-size:10px;">' + it.grade + '</span></div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;">방 ' + it.def + ' · HP ' + it.hp + ' · ' + it.mainKey + ' +' + it.main + ' · 업횟 ' + it.tuc + '</div></div>' +
+            lvBadge(it.reqLv, lvOk) +
+            '<button type="button" onclick="buyGear(\'' + it.id + '\',\'armor\',' + price + ')" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
+            (equipped ? 'background:#1f2937;color:#6ee7b7;' : owned ? 'background:#1f2937;color:#94a3b8;' : unlocked ? 'background:#312e81;color:#c7d2fe;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
+            (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '해금됨' : '🪙 ' + price) + '</button></div>';
+        }).join(''));
+      }).join('');
+    }
+
+    bodyEl.innerHTML = coinHeaderHtml() + tabs + list +
+      '<div style="font-size:11px;color:#94a3b8;line-height:1.6;margin-top:8px;">Lv 표시가 초록이면 지금 장착 가능해요. 산 장비는 내 장비 탭의 미착용 장비로 들어갑니다.</div>';
   }
+
+  window.setShopTab = function (t) { state.shopTab = t; saveState(); renderEquipShop(); };
 
   function buyGear(id, kind, price) {
     if ((state.coins || 0) < price) { showToast('🪙 코인이 부족해요.'); return; }
@@ -2298,22 +2341,33 @@
   function renderAccShop() {
     const bodyEl = document.getElementById('menuModalBody');
     const coins = state.coins || 0;
-    bodyEl.innerHTML = coinHeaderHtml() +
-      ACC_SHOP.map(it => {
-        const own = ownedCount(it.id);
-        const reqLv = it.reqLv || 10;
-        const lvOk = (state.lv || 1) >= reqLv;
-        const unlocked = permaUnlock(it.id);
-        const can = (coins >= it.price || unlocked) && own < it.max && lvOk;
-        return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
-          '<img src="' + (it.img || '') + '" alt="" style="width:32px;height:32px;image-rendering:pixelated;">' +
-          '<div style="flex:1;"><div style="font-weight:900;font-size:14px;">' + it.name + ' <span style="color:#94a3b8;font-size:11px;">' + own + '/' + it.max + '</span></div>' +
-          '<div style="font-size:11.5px;color:#94a3b8;">' + it.desc + ' · <b style="color:' + (lvOk ? '#6ee7b7' : '#fbbf24') + ';">Lv.' + reqLv + (lvOk ? ' 해금' : ' 필요') + '</b></div></div>' +
-          '<button type="button" onclick="' + (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')") + '" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
-          (own ? 'background:#34d399;color:#062f1f;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
-          (unlocked && !own ? '해금됨' : own ? '📜 작 하기' : '🪙 ' + it.price) + '</button></div>';
-      }).join('') +
-      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">한 번 해금하면 계속 다시 작 할 수 있어요. 반지는 반지 1 · 반지 2 칸에 차례로 장착됩니다.</div>';
+    const groups = [
+      ['💍 반지', ACC_SHOP.filter(function (it) { return it.id.indexOf('ring') >= 0 || it.id.indexOf('moon') >= 0 || it.id.indexOf('alch') >= 0; })],
+      ['🎗️ 벨트', ACC_SHOP.filter(function (it) { return it.id.indexOf('belt') >= 0; })],
+      ['📿 목걸이', ACC_SHOP.filter(function (it) { return it.id.indexOf('neck') >= 0 || it.id.indexOf('pendant') >= 0; })]
+    ].filter(function (g) { return g[1].length; });
+
+    const rows = groups.map(function (g) {
+      return '<div style="font-size:12px;font-weight:900;color:#fde68a;margin:14px 0 7px;">' + g[0] + '</div>' +
+        g[1].map(function (it) {
+          const own = ownedCount(it.id);
+          const reqLv = it.reqLv || 10;
+          const lvOk = (state.lv || 1) >= reqLv;
+          const unlocked = permaUnlock(it.id);
+          const can = (coins >= it.price || unlocked) && own < it.max && lvOk;
+          return '<div style="display:flex;gap:10px;align-items:center;padding:10px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:8px;">' +
+            '<img src="' + (it.img || '') + '" alt="" style="width:30px;height:30px;object-fit:contain;image-rendering:pixelated;">' +
+            '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.5px;">' + it.name + ' <span style="color:#94a3b8;font-size:10.5px;">' + own + '/' + it.max + '</span></div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;">' + it.desc + '</div></div>' +
+            lvBadge(reqLv, lvOk) +
+            '<button type="button" onclick="' + (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')") + '" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
+            (own ? 'background:#34d399;color:#062f1f;cursor:pointer;' : unlocked ? 'background:#312e81;color:#c7d2fe;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
+            (unlocked && !own ? '다시 받기' : own ? '📜 작 하기' : '🪙 ' + it.price) + '</button></div>';
+        }).join('');
+    }).join('');
+
+    bodyEl.innerHTML = coinHeaderHtml() + rows +
+      '<div style="font-size:11px;color:#94a3b8;line-height:1.6;margin-top:8px;">한 번 해금하면 다시 잠기지 않아요. 반지는 반지 1 · 반지 2 칸에 차례로 장착됩니다.</div>';
   }
 
   function buyAcc(id) {

@@ -49,6 +49,14 @@
     35% { opacity: 1; }
     100% { opacity: 0; transform: translate(-50%,-50%) rotate(var(--rot)) scaleX(1.9); }
   }
+  .fx-strike { position: absolute; transform-origin: bottom center; opacity: 0;
+    animation: strikeDown .30s cubic-bezier(.3,.9,.4,1) forwards; }
+  @keyframes strikeDown {
+    0% { opacity: 0; transform: translate(-50%,0) scaleY(.15); }
+    18% { opacity: 1; transform: translate(-50%,0) scaleY(1); }
+    70% { opacity: 1; transform: translate(-50%,0) scaleY(1); }
+    100% { opacity: 0; transform: translate(-50%,0) scaleY(1.04); }
+  }
   .fx-bolt { position: absolute; width: 6px; transform-origin: top center; opacity: 0;
     animation: boltDrop .38s ease-out forwards; }
   @keyframes boltDrop {
@@ -240,21 +248,50 @@ const FX = {
   },
   thunder(x, y, opt) {
     const o = opt || {};
-    const w = o.size || 260;
-    for (let i = 0; i < 14; i++) {
-      const bx = x + (rnd() - 0.5) * w;
-      const by = y + (rnd() - 0.5) * w * 0.5;
-      add('fx fx-bolt', bx, by, {
-        height: (70 + rnd() * 110) + 'px',
-        background: 'linear-gradient(180deg,#ffffff,#ffe400,#f59e0b)',
-        boxShadow: '0 0 22px rgba(255,214,0,1)', borderRadius: '3px'
-      });
+    const W = o.size || 300;
+    // 1) 하늘에서 내리꽂히는 낙뢰 3줄
+    for (let k = 0; k < 3; k++) {
+      setTimeout(() => {
+        const bx = x + (rnd() - 0.5) * W * 0.55;
+        const h = y;
+        const zig = [];
+        const seg = 7;
+        for (let i = 0; i <= seg; i++) {
+          const yy = (i / seg) * 100;
+          const xx = 50 + (i === 0 || i === seg ? 0 : (rnd() - 0.5) * 58);
+          zig.push(xx.toFixed(1) + '% ' + yy.toFixed(1) + '%');
+        }
+        const el = document.createElement('div');
+        el.className = 'fx fx-strike';
+        el.style.left = bx + 'px';
+        el.style.bottom = (arena.clientHeight - y) + 'px';
+        el.style.width = (22 + k * 6) + 'px';
+        el.style.height = Math.max(120, h) + 'px';
+        el.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,236,64,0.95) 55%, rgba(255,180,0,0.9))';
+        el.style.clipPath = 'polygon(' + zig.join(',') + ')';
+        el.style.filter = 'drop-shadow(0 0 14px rgba(255,224,0,0.95))';
+        arena.appendChild(el);
+        setTimeout(() => el.remove(), window.__CAPTURE ? 600000 : 900);
+      }, k * 70);
     }
-    add('fx fx-ring', x, y, {
-      width: w + 'px', height: w * 0.6 + 'px', borderWidth: '4px',
-      borderColor: 'rgba(255,214,0,1)', boxShadow: '0 0 46px rgba(255,200,0,0.95)'
-    });
-    flash('rgba(250,204,21,0.5)');
+    // 2) 착탄 지점 폭발 링
+    setTimeout(() => {
+      add('fx fx-ring', x, y, {
+        width: W + 'px', height: W * 0.6 + 'px', borderWidth: '6px',
+        borderColor: 'rgba(255,255,255,0.95)',
+        boxShadow: '0 0 60px rgba(255,224,0,1), inset 0 0 40px rgba(255,255,255,0.9)'
+      });
+      spokes(18, 140, 0.55).forEach(p => {
+        add('fx-shard', x, y, {
+          '--dx': p.dx + 'px', '--dy': p.dy + 'px',
+          background: 'linear-gradient(180deg,#ffffff,#ffd000)',
+          width: '8px', height: '18px', borderRadius: '2px',
+          clipPath: 'polygon(45% 0,100% 40%,55% 100%,0 55%)',
+          boxShadow: '0 0 16px rgba(255,224,0,1)'
+        });
+      });
+    }, 160);
+    flash('rgba(255,235,80,0.6)');
   },
   holy(x, y, opt) {
     const o = opt || {};

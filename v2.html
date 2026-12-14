@@ -1158,7 +1158,7 @@
   }
   function calcMobMaxHp() {
     const base = 900 * Math.pow(1.75, state.stage - 1);
-    const roundMul = Math.pow(3.2, (state.round || 1) - 1);   // 회차마다 몹·보스 HP 3.2배
+    const roundMul = Math.pow(3.2, (state.round || 0));   // 0회차 시작, 한 바퀴 돌 때마다 몹·보스 HP 3.2배
     const byWave = base * (1 + (state.wave - 1) * 0.02) * roundMul;
     return Math.round(state.wave === 10 ? byWave * 120 : byWave);
   }
@@ -1882,12 +1882,12 @@
           showToast('🧗 Stage ' + state.stage + ' 자동 등반!');
           notifyStageEntry(state.stage);
         } else {
-          state.round = (state.round || 1) + 1;
+          state.round = (state.round || 0) + 1;
           state.stage = 1;
           state.wave = 1;
           state.maxStage = Math.max(state.maxStage || 1, 10);
           saveState();
-          setTimeout(() => showToast('🏁 Stage 10 완주! ' + state.round + '회차 시작 — 몬스터가 강해졌어요'), 260);
+          setTimeout(() => showToast('🏁 Stage 10 완주! ' + state.round + '회차 시작 — 몬스터 HP 3.2배'), 260);
         }
       }
       saveState();
@@ -3327,7 +3327,7 @@
       msg = '이 스테이지에서는 해금되는 장비가 없어요. 다음 사냥터를 노려보세요!';
     }
     document.getElementById('stageNoticeBody').innerHTML =
-      '<div class="notice-stage">' + ((state.round || 1) > 1 ? (state.round + '회차 · ') : '') + 'STAGE ' + stageId + ' · WAVE ' + state.wave + '</div>' +
+      '<div class="notice-stage">' + ((state.round || 0) > 0 ? (state.round + '회차 · ') : '') + 'STAGE ' + stageId + ' · WAVE ' + state.wave + '</div>' +
       '<div class="notice-title">' + st.name + '</div>' +
       '<div class="notice-box">' + msg + '</div>';
     document.getElementById('stageNoticeModal').classList.add('open');

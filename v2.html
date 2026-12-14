@@ -1822,7 +1822,17 @@
     });
     const chp = CLASS_HP[(curJob() || {}).cls || 'mage'] || CLASS_HP.mage;
     const hpMax = Math.round(chp.base + (state.lv || 1) * chp.grow + armorHp);
-    return { atk: Math.round(atk), def, hpMax, power: Math.round((atk + def * 0.5) * wp.mult), wp, cs };
+    // 스공 = (주스탯×4 + 부스탯) × 무기공격력 ÷ 100  (옛날 메이플 스탯창 공식)
+    let weaponAtk = 0;
+    EQUIP_SLOTS.forEach(sl => {
+      if (sl.kind !== 'weapon' && sl.kind !== 'sub') return;
+      if (!isSlotUnlocked(sl)) return;
+      weaponAtk += equipStats(sl.key).atk;
+    });
+    const sgMax = Math.round((cs.main * 4 + cs.sub) * weaponAtk / 100);
+    const sgMin = Math.round(sgMax * 0.9);
+    return { atk: Math.round(atk), def, hpMax, power: Math.round((atk + def * 0.5) * wp.mult),
+             sgMax, sgMin, weaponAtk, wp, cs };
   }
 
   function eqCellHtml(key) {
@@ -1890,7 +1900,7 @@
       '<div class="equip-statbar">' +
         '<div><span>공격력</span><b>' + st.atk + '</b></div>' +
         '<div><span>방어력</span><b>' + st.def + '</b></div>' +
-        '<div><span>전투력</span><b style="color:#fde68a;">' + st.power + '</b></div>' +
+        '<div><span>스공</span><b style="color:#fde68a;">' + st.sgMax.toLocaleString() + ' ~ ' + st.sgMin.toLocaleString() + '</b></div>' +
         '<div><span>코인</span><b style="color:#fbbf24;">🪙 ' + (state.coins || 0).toLocaleString() + '</b></div>' +
       '</div>' +
       '<div class="equip-stage">' +
@@ -2245,14 +2255,30 @@
           return;
         }
         document.getElementById('menuModal').classList.add('open');
+        // 내 스공 최대값을 랭킹에 올린다 (랭킹은 최대값 기준)
+        try {
+          const myNick = state.nick || '야동';
+          const mySg = calcStats().sgMax;
+          const jb2 = curJob();
+          await sb.from('maple_ranks').upsert(
+            { nick: myNick, weapon: jb2.name, atk: mySg, updated_at: new Date().toISOString() },
+            { onConflict: 'nick' }
+          );
+        } catch (e) { /* 저장 실패해도 목록은 보여준다 */ }
         const { data, error } = await sb.from('maple_ranks').select('nick,weapon,atk,updated_at').order('atk', { ascending: false }).limit(8);
         if (error) { bodyEl.innerHTML = '랭킹을 불러오지 못했어요.'; return; }
-        bodyEl.innerHTML = (data || []).map((r, i) =>
-          '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);">' +
-            '<span>' + (i + 1) + '. <b>' + esc(r.nick) + '</b> (' + esc(r.weapon || '-') + ')</span>' +
-            '<span style="color:#fde68a;font-weight:800;">공 ' + esc(r.atk) + '</span>' +
-          '</div>'
-        ).join('') || '랭킹 데이터가 없습니다.';
+        const mySgNow = calcStats();
+        bodyEl.innerHTML =
+          '<div style="padding:10px 12px;margin-bottom:8px;border-radius:12px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);font-size:12.5px;">' +
+            '내 스공 <b style="color:#fde68a;">' + mySgNow.sgMax.toLocaleString() + '</b> ~ ' + mySgNow.sgMin.toLocaleString() +
+            '<span style="color:#94a3b8;"> · 랭킹은 최대값 기준</span>' +
+          '</div>' +
+          ((data || []).map((r, i) =>
+            '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);">' +
+              '<span>' + (i + 1) + '. <b>' + esc(r.nick) + '</b> (' + esc(r.weapon || '-') + ')</span>' +
+              '<span style="color:#fde68a;font-weight:800;">스공 ' + esc(r.atk) + '</span>' +
+            '</div>'
+          ).join('') || '랭킹 데이터가 없습니다.');
         return;
       } else {
         const map = {

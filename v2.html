@@ -3096,7 +3096,7 @@
   function coinUpLv(key) { state.coinUp = state.coinUp || {}; return state.coinUp[key] || 0; }
   function coinUpCost(key) {
     const lv = coinUpLv(key);
-    return Math.max(1, Math.round(1 * Math.pow(1.15, lv)));
+    return Math.max(1, Math.round(5 * Math.pow(1.15, lv)));
   }
   function coinUpPct(key) {
     const def = COIN_UP.find(v => v.key === key); if (!def) return 0;

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>떡잎마을 공책메이플 - 로그인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #0f111a;
+    color: #f8fafc;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 배경: 대장장이 짱구 + 눈 피로 방지 필터 (채도·붉은기 완화, 부드러운 오버레이) */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    background: url('banner.png') center center / cover no-repeat;
+    filter: brightness(0.78) saturate(0.85) contrast(0.95);
+    transform: scale(1.02);
+    z-index: 1;
+    transition: filter 0.3s;
+  }
+  .bg-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.45) 0%, rgba(10, 15, 29, 0.82) 85%);
+    backdrop-filter: blur(2.5px);
+    -webkit-backdrop-filter: blur(2.5px);
+    z-index: 2;
+  }
+
+  /* 메인 컨테이너 */
+  .screen-wrap {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* 로그인 카드: 메이플 양피지+우드 프레임 감성 */
+  .login-card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(26, 32, 53, 0.88);
+    border: 2px solid rgba(245, 185, 53, 0.45);
+    border-radius: 20px;
+    padding: 32px 26px 26px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 24px rgba(245, 158, 11, 0.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    text-align: center;
+    position: relative;
+    animation: cardFloat 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes cardFloat {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* 상단 뱃지 & 타이틀 */
+  .badge-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    letter-spacing: 0.3px;
+  }
+  .title-main {
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    font-size: 32px;
+    color: #fff;
+    text-shadow: 0 2px 0 #b45309, 0 4px 14px rgba(245, 158, 11, 0.55);
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  .title-sub {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+
+  /* 닉네임 입력 섹션 */
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+  .input-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .input-label span.req {
+    color: #f59e0b;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .nick-input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .nick-input-box input {
+    width: 100%;
+    height: 50px;
+    padding: 0 46px 0 16px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .nick-input-box input:focus {
+    border-color: #f59e0b;
+    background: rgba(15, 23, 42, 0.98);
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+  }
+  .nick-input-box input::placeholder {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .nick-input-icon {
+    position: absolute;
+    right: 14px;
+    font-size: 18px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* 경고 문구 박스 */
+  .warning-box {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: #fca5a5;
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .warning-box .icon {
+    font-size: 14px;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+  .warning-box strong {
+    color: #fecaca;
+    font-weight: 700;
+  }
+
+  /* 확인 / 모험 시작 버튼 */
+  .btn-confirm {
+    width: 100%;
+    height: 52px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    color: #451a03;
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #92400e, 0 10px 20px rgba(217, 119, 6, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s, box-shadow 0.1s;
+    margin-top: 14px;
+  }
+  .btn-confirm:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #92400e, 0 14px 24px rgba(217, 119, 6, 0.5);
+  }
+  .btn-confirm:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #92400e, 0 4px 10px rgba(217, 119, 6, 0.3);
+  }
+
+  /* 좌측 하단 환경설정 버튼 (손그림 톱니바퀴 위치) */
+  .settings-btn-anchor {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 30;
+  }
+  .btn-gear {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    color: #e2e8f0;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: all 0.2s;
+  }
+  .btn-gear:hover {
+    background: rgba(30, 41, 59, 0.95);
+    border-color: #f59e0b;
+    color: #fde68a;
+    transform: scale(1.04);
+  }
+  .btn-gear .gear-icon {
+    font-size: 16px;
+    transition: transform 0.4s;
+  }
+  .btn-gear:hover .gear-icon {
+    transform: rotate(90deg);
+  }
+
+  /* 우측 하단 버전 안내 */
+  .ver-badge {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 30;
+    font-size: 11px;
+    color: #64748b;
+    background: rgba(15, 23, 42, 0.6);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* 환경설정 팝업 모달 */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(2, 6, 23, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.2s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 380px;
+    background: #1e293b;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    color: #fff;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 900;
+    color: #fde68a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .setting-row:last-child {
+    border-bottom: none;
+  }
+  .setting-info {
+    text-align: left;
+  }
+  .setting-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f1f5f9;
+  }
+  .setting-desc {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  /* 토글 / 선택 버튼 */
+  .btn-toggle-group {
+    display: flex;
+    gap: 4px;
+    background: rgba(15, 23, 42, 0.8);
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .btn-toggle-item {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-toggle-item.active {
+    background: #f59e0b;
+    color: #451a03;
+    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+  }
+
+  /* 화면비 시뮬레이션 프레임 (PC 모드 vs Phone 모드 시각화) */
+  body.mode-phone .screen-wrap {
+    max-width: 430px;
+    height: 100dvh;
+    margin: 0 auto;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgLayer"></div>
+<div class="bg-overlay"></div>
+
+<div class="screen-wrap">
+  <!-- 메인 로그인 카드 -->
+  <div class="login-card">
+    <div class="badge-sub">🍁 소소월드 · 떡잎방범대</div>
+    <h1 class="title-main">떡잎마을 공책메이플</h1>
+    <p class="title-sub">모험과 사냥이 함께하는 방범대 성장 RPG</p>
+
+    <div class="input-group">
+      <div class="input-label">
+        <span>본캐 닉네임 입력</span>
+        <span class="req">※ 소소월드 캐릭터명</span>
+      </div>
+      <div class="nick-input-box">
+        <input type="text" id="nickInput" placeholder="소소월드 내 본캐 닉네임을 입력하세요!" maxlength="12" autofocus>
+        <span class="nick-input-icon">✏️</span>
+      </div>
+    </div>
+
+    <!-- 손그림에 있던 경고 문구 -->
+    <div class="warning-box">
+      <span class="icon">⚠️</span>
+      <div>
+        <strong>주의 사항:</strong> 확인 후 소소월드 본캐 닉네임과 다를 경우 <strong>모든 저장 데이터가 삭제</strong>될 수 있습니다.
+      </div>
+    </div>
+
+    <button type="button" class="btn-confirm" id="btnConfirm">
+      <span>모험 시작 (확인)</span>
+      <span>🗡️</span>
+    </button>
+  </div>
+</div>
+
+<!-- 손그림 ① 좌측 하단 톱니바퀴 (환경설정) -->
+<div class="settings-btn-anchor">
+  <button type="button" class="btn-gear" id="btnGear">
+    <span class="gear-icon">⚙️</span>
+    <span>환경설정</span>
+  </button>
+</div>
+
+<div class="ver-badge">Ver 2.0 Concept</div>
+
+<!-- 환경설정 모달: 음향 on/off + 화면비 설정 (Phone/PC) -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span>⚙️</span>
+        <span>환경설정</span>
+      </div>
+      <button type="button" class="modal-close" id="modalCloseBtn">✕</button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">🔊 음향 효과 (BGM/SFX)</div>
+        <div class="setting-desc">게임 내 배경음악 및 효과음 재생</div>
+      </div>
+      <div class="btn-toggle-group">
+        <button type="button" class="btn-toggle-item active" id="soundOnBtn">ON</button>
+        <button type="button" class="btn-toggle-item" id="soundOffBtn">OFF</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">🖥️ 화면 비율 모드</div>
+        <div class="setting-desc">PC 풀스크린 또는 모바일 세로 뷰</div>
+      </div>
+      <div class="btn-toggle-group">
+        <button type="button" class="btn-toggle-item active" id="viewPcBtn">💻 PC</button>
+        <button type="button" class="btn-toggle-item" id="viewPhoneBtn">📱 Phone</button>
+      </div>
+    </div>
+
+    <div style="margin-top: 18px; text-align: center;">
+      <button type="button" id="modalSaveBtn" style="width:100%;padding:10px;border-radius:10px;border:none;background:#38bdf8;color:#082f49;font-weight:900;font-size:14px;cursor:pointer;">설정 완료</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const btnGear = document.getElementById('btnGear');
+  const settingsModal = document.getElementById('settingsModal');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+  const modalSaveBtn = document.getElementById('modalSaveBtn');
+  const btnConfirm = document.getElementById('btnConfirm');
+  const nickInput = document.getElementById('nickInput');
+
+  btnGear.addEventListener('click', () => settingsModal.classList.add('open'));
+  modalCloseBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
+  modalSaveBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
+  settingsModal.addEventListener('click', e => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
+  // 사운드 토글
+  const soundOnBtn = document.getElementById('soundOnBtn');
+  const soundOffBtn = document.getElementById('soundOffBtn');
+  soundOnBtn.addEventListener('click', () => { soundOnBtn.classList.add('active'); soundOffBtn.classList.remove('active'); });
+  soundOffBtn.addEventListener('click', () => { soundOffBtn.classList.add('active'); soundOnBtn.classList.remove('active'); });
+
+  // 화면비 토글
+  const viewPcBtn = document.getElementById('viewPcBtn');
+  const viewPhoneBtn = document.getElementById('viewPhoneBtn');
+  viewPcBtn.addEventListener('click', () => {
+    viewPcBtn.classList.add('active');
+    viewPhoneBtn.classList.remove('active');
+    document.body.classList.remove('mode-phone');
+  });
+  viewPhoneBtn.addEventListener('click', () => {
+    viewPhoneBtn.classList.add('active');
+    viewPcBtn.classList.remove('active');
+    document.body.classList.add('mode-phone');
+  });
+
+  btnConfirm.addEventListener('click', () => {
+    const nick = (nickInput.value || '').trim();
+    if (!nick) {
+      alert('소소월드 내 본캐 닉네임을 입력해 주세요!');
+      nickInput.focus();
+      return;
+    }
+    alert('[' + nick + '] 님으로 모험을 시작합니다!');
+  });
+</script>
+</body>
+</html>

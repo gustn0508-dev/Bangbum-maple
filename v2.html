@@ -4229,7 +4229,36 @@
         '</div>' +
         '<button type="button" onclick="dojoStart()" style="width:100%;margin-top:10px;padding:11px;border-radius:11px;border:none;background:#fbbf24;color:#1e293b;font-weight:900;font-size:13px;cursor:pointer;">도전 시작 (1층)</button>' +
       '</div>' +
-      '<div id="dojoBox"></div>';
+      '<div id="dojoBox"></div>' +
+      '<div style="margin-top:12px;padding:12px;border-radius:13px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);">' +
+        '<div style="font-weight:900;font-size:12.5px;color:#fde68a;margin-bottom:6px;">🏅 무릉 랭킹 TOP 8</div>' +
+        '<div id="dojoRankBox"><div style="font-size:11.5px;color:#94a3b8;">불러오는 중…</div></div></div>';
+    setTimeout(renderDojoRank, 50);
+  }
+
+  async function dojoSubmit(best) {
+    if (!sb) return;
+    try {
+      const mine = sb.from('maple_dojo');
+      const { data } = await mine.select('floor').eq('nick', state.nick || '야동').maybeSingle();
+      if (!data || (data.floor || 0) < best) {
+        await sb.from('maple_dojo').upsert({ nick: state.nick || '야동', floor: best, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가'), updated_at: new Date().toISOString() }, { onConflict: 'nick' });
+      }
+    } catch (e) { /* 랭킹 실패해도 게임은 진행 */ }
+  }
+
+  async function renderDojoRank() {
+    const el = document.getElementById('dojoRankBox');
+    if (!el) return;
+    if (!sb) { el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">서버에 연결되지 않았어요.</div>'; return; }
+    const { data, error } = await sb.from('maple_dojo').select('nick,floor,job').order('floor', { ascending: false }).limit(8);
+    if (error) { el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">랭킹을 불러오지 못했어요 (SQL 실행 필요)</div>'; return; }
+    el.innerHTML = (data || []).length
+      ? (data || []).map((r, i) =>
+          '<div style="display:flex;justify-content:space-between;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,0.07);font-size:12px;">' +
+            '<span>' + ['🥇','🥈','🥉'][i] + (['🥇','🥈','🥉'][i] ? ' ' : (i + 1) + '. ') + '<b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + esc(r.job || '') + '</span></span>' +
+            '<span style="color:#fde68a;font-weight:900;">' + r.floor + '층</span></div>').join('')
+      : '<div style="font-size:11.5px;color:#94a3b8;">아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요.</div>';
   }
 
   function dojoStart() {
@@ -4258,12 +4287,13 @@
         clearInterval(dojoTimer); dojoTimer = null;
         const reached = dojoState.floor - 1;
         if (!state.dojoBest || reached > state.dojoBest) state.dojoBest = reached;
+        dojoSubmit(state.dojoBest || 0);
         state.coins = (state.coins || 0) + reached * 20;   // 층 보상 한 번 더 정산
         saveState();
         el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
           '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 돌파!</div>' +
           '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 20).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층</div></div>';
-        setTimeout(renderDojo, 1200);
+        setTimeout(() => { renderDojo(); }, 1200);
         dojoState = null;
       }
     }, 150);

@@ -3999,7 +3999,7 @@
         wrap.remove();
         if (onboard) {
           startGame();
-          try { if (typeof pushCloud === 'function' && window.__pendingPin) pushCloud(window.__pendingPin, true); } catch (_) {}
+          try { if (typeof pushCloud === 'function' && window.__pendingPin) pushCloud({ nick: state.nick, pin: window.__pendingPin }, true); } catch (_) {}
           showToast('👑 ' + curJob().name + ' 선택 완료! 모험을 시작합니다');
         } else {
           if (typeof updateHud === 'function') updateHud();

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141425';
+  var APP_VER = '202612141435';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -13044,6 +13044,143 @@
           if (infoEl) infoEl.textContent = '❌ 불러오기 실패: ' + (err && err.message ? err.message : '오류');
         }
       });
+    })();
+
+    // 실시간 자동 클라우드 백업 & 손실 감지 자동 복구 (id=90)
+    (function initAutoCloudBackup() {
+      const WATCH_KEYS = new Set([
+        'maple_scroll_inventory_v1', 'maple_scroll_equipped_v1', 'maple_scroll_presets_v1',
+        'maple_hyper_stats_v1', 'maple_ultimate_adv_v1', 'maple_ultimate_adv_presets_v1',
+        'maple_scroll_boss_coins_v1', 'maple_dojo_coins_v1', 'maple_icog_qty_v1',
+        'maple_scroll_cleared_bosses_v1', 'maple_scroll_boss_drops_v1',
+        'maple_titles_v1', 'maple_active_title_v1', 'maple_scroll_unlocked_weapons_v1'
+      ]);
+      const RESTORE_KEYS = [
+        'maple_scroll_inventory_v1', 'maple_scroll_equipped_v1', 'maple_scroll_presets_v1',
+        'maple_hyper_stats_v1', 'maple_ultimate_adv_v1', 'maple_ultimate_adv_presets_v1',
+        'maple_scroll_boss_coins_v1', 'maple_dojo_coins_v1', 'maple_icog_qty_v1',
+        'maple_scroll_cleared_bosses_v1', 'maple_scroll_boss_drops_v1',
+        'maple_titles_v1', 'maple_active_title_v1', 'maple_scroll_unlocked_weapons_v1',
+        'maple_scroll_avatar_v1'
+      ];
+
+      function collectSnapshot() {
+        const data = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('maple_') && k !== 'maple_coop_raid_save_v1') {
+            data[k] = localStorage.getItem(k);
+          }
+        }
+        return data;
+      }
+
+      function calcScore(data) {
+        if (!data || typeof data !== 'object') return 0;
+        let inv = 0, eq = 0, hs = 0, ult = 0, coins = 0;
+        try { const arr = JSON.parse(data.maple_scroll_inventory_v1 || '[]'); if (Array.isArray(arr)) inv = arr.length; } catch (_) {}
+        try { const g = JSON.parse(data.maple_scroll_equipped_v1 || '{}'); if (g && typeof g === 'object') eq = Object.keys(g).length; } catch (_) {}
+        try { const h = JSON.parse(data.maple_hyper_stats_v1 || '{}'); if (h && typeof h === 'object') hs = (Number(h.allStat)||0)+(Number(h.atk)||0)+(Number(h.crit)||0)+(Number(h.bossDmg)||0); } catch (_) {}
+        try { ult = Number(data.maple_ultimate_adv_v1 || 0) || 0; } catch (_) {}
+        try { coins = Number(data.maple_scroll_boss_coins_v1 || 0) || 0; } catch (_) {}
+        return inv * 10 + eq * 20 + hs * 5 + ult * 50 + Math.min(coins, 500);
+      }
+
+      async function fetchAutoBackups() {
+        const { data, error } = await sb.from('maple_guild_event').select('state').eq('id', 90).maybeSingle();
+        if (error) throw error;
+        return (data && data.state && data.state.backups && typeof data.state.backups === 'object') ? data.state.backups : {};
+      }
+
+      let isBackingUp = false;
+      let backupTimer = null;
+      let lastBackupAt = 0;
+
+      async function runAutoBackup(force) {
+        if (isBackingUp) return;
+        const nick = (localStorage.getItem('maple_scroll_nick_v1') || '').trim();
+        if (!nick || nick === '익명') return;
+        if (!force && Date.now() - lastBackupAt < 15000) return;
+        const snap = collectSnapshot();
+        const localScore = calcScore(snap);
+        if (localScore <= 0) return; // 빈 상태 덮어쓰기 방지
+        isBackingUp = true;
+        try {
+          const backups = await fetchAutoBackups();
+          const prev = backups[nick];
+          const prevScore = prev ? Number(prev.score || calcScore(prev.data) || 0) : 0;
+          // 기존 백업 대비 60% 이상 급감한 비정상 초기화 상태면 덮어쓰지 않음
+          if (prevScore >= 40 && localScore < prevScore * 0.4) {
+            return;
+          }
+          backups[nick] = {
+            updatedAt: Date.now(),
+            score: localScore,
+            data: snap
+          };
+          await sb.from('maple_guild_event').upsert({
+            id: 90,
+            state: { backups },
+            updated_at: new Date().toISOString()
+          });
+          lastBackupAt = Date.now();
+        } catch (_) {}
+        finally { isBackingUp = false; }
+      }
+
+      function scheduleBackup(delayMs) {
+        if (backupTimer) clearTimeout(backupTimer);
+        backupTimer = setTimeout(() => { runAutoBackup(false); }, delayMs || 4000);
+      }
+
+      // 핵심 키 변경 시 즉시 4초 디바운스 백업 예약
+      try {
+        const origSetItem = localStorage.setItem.bind(localStorage);
+        localStorage.setItem = function(k, v) {
+          origSetItem(k, v);
+          if (WATCH_KEYS.has(k)) scheduleBackup(4000);
+        };
+      } catch (_) {}
+
+      // 부팅 시 손실 감지 & 자동 복구 (서버 백업이 있는데 로컬이 비었거나 하이퍼/인벤이 날아갔을 때)
+      (async function autoRestoreIfLost() {
+        const nick = (localStorage.getItem('maple_scroll_nick_v1') || '').trim();
+        if (!nick || nick === '익명') return;
+        if (sessionStorage.getItem('maple_auto_restored_v1')) return;
+        try {
+          const backups = await fetchAutoBackups();
+          const rec = backups[nick];
+          if (!rec || !rec.data) return;
+          const localSnap = collectSnapshot();
+          const localScore = calcScore(localSnap);
+          const srvScore = Number(rec.score || calcScore(rec.data) || 0);
+          let localHs = 0, srvHs = 0, localInv = 0, srvInv = 0;
+          try { const h = JSON.parse(localSnap.maple_hyper_stats_v1 || '{}'); localHs = (Number(h.allStat)||0)+(Number(h.atk)||0)+(Number(h.crit)||0)+(Number(h.bossDmg)||0); } catch (_) {}
+          try { const h = JSON.parse(rec.data.maple_hyper_stats_v1 || '{}'); srvHs = (Number(h.allStat)||0)+(Number(h.atk)||0)+(Number(h.crit)||0)+(Number(h.bossDmg)||0); } catch (_) {}
+          try { localInv = JSON.parse(localSnap.maple_scroll_inventory_v1 || '[]').length; } catch (_) {}
+          try { srvInv = JSON.parse(rec.data.maple_scroll_inventory_v1 || '[]').length; } catch (_) {}
+
+          const needFullRestore = (localScore < srvScore * 0.4 && srvScore >= 40);
+          const needHyperRestore = (localHs === 0 && srvHs > 0);
+          const needInvRestore = (localInv === 0 && srvInv >= 2);
+          if (needFullRestore || needHyperRestore || needInvRestore) {
+            RESTORE_KEYS.forEach(k => {
+              if (rec.data[k] === undefined || rec.data[k] === null) return;
+              if (needFullRestore || (k === 'maple_hyper_stats_v1' && needHyperRestore) || (k === 'maple_scroll_inventory_v1' && needInvRestore)) {
+                localStorage.setItem(k, String(rec.data[k]));
+              }
+            });
+            sessionStorage.setItem('maple_auto_restored_v1', '1');
+            if (typeof showToast === 'function') showToast('🛡️ 손실된 데이터가 서버 자동 백업에서 복구되어 새로고침합니다!');
+            setTimeout(() => location.reload(), 900);
+          }
+        } catch (_) {}
+      })();
+
+      setTimeout(() => runAutoBackup(true), 8000);
+      setInterval(() => runAutoBackup(false), 90000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') runAutoBackup(true); });
+      window.addEventListener('pagehide', () => runAutoBackup(true));
     })();
 
     syncCurrentPresetToJobRanking();

@@ -824,6 +824,7 @@
         '<div class="mob-hp-mini"><i></i></div>' +
         (st.bossImg ? '<img src="' + st.bossImg + '" alt="' + st.boss + '">' : '<div class="emoji-mob" style="font-size:92px;">👹</div>');
       host.appendChild(el);
+      attachMobImgFallback(el, st.boss, '👹');
       fieldMobs.push({ id: 0, el, x: 70, y: 14, hp: mobMaxHp, maxHp: mobMaxHp, name: st.boss, boss: true });
     } else {
       const cols = 5;
@@ -833,7 +834,7 @@
         const y = 10 + row * 11 + (Math.random() - 0.5) * 3;
         const scale = (1.05 - row * 0.06).toFixed(2);
         const name = pool[Math.floor(Math.random() * pool.length)];
-        const img = MOB_IMG[name];
+        const img = 'mobs/' + name + '.png';
         const el = document.createElement('div');
         el.className = 'field-mob';
         el.style.left = x.toFixed(1) + '%';
@@ -843,10 +844,32 @@
         el.innerHTML = '<div class="mob-hp-mini"><i></i></div>' +
           (img ? '<img src="' + img + '" alt="' + name + '">' : '<div class="emoji-mob">' + mobEmoji(name) + '</div>');
         host.appendChild(el);
+        attachMobImgFallback(el, name);
         fieldMobs.push({ id: i, el, x, y, hp: mobMaxHp, maxHp: mobMaxHp, name });
       }
     }
     updateHud();
+  }
+
+  // 그림 없으면(404) 기존 영문 파일 → 그래도 없으면 이름별 이모지로
+  function attachMobImgFallback(el, name, fallbackEmoji) {
+    const im = el.querySelector('img');
+    if (!im) return;
+    let triedAlt = false;
+    const fail = function () {
+      const alt = MOB_IMG[name];
+      if (!triedAlt && alt) {
+        triedAlt = true;
+        im.src = alt;
+        return;
+      }
+      const d = document.createElement('div');
+      d.className = 'emoji-mob';
+      d.textContent = fallbackEmoji || mobEmoji(name);
+      if (im.parentNode) im.replaceWith(d);
+    };
+    im.addEventListener('error', fail);
+    if (im.complete && im.naturalWidth === 0) fail();
   }
 
   function applyHeroPos() {

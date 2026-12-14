@@ -964,8 +964,8 @@
     if (j.tier === 2 && j.cls !== 'mage') return null;
     return {
       name: j.aoe,
-      targets: j.tier === 2 ? 3 : (j.tier === 3 ? 4 : 6),
-      cd: j.tier === 2 ? 6000 : (j.tier === 3 ? 5000 : 4000)
+      targets: j.tier === 2 ? 2 : (j.tier === 3 ? 4 : 6),
+      cd: j.tier === 2 ? 8000 : (j.tier === 3 ? 5000 : 4000)
     };
   }
 

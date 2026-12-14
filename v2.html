@@ -2524,7 +2524,7 @@
       bagMap()[id] = true;
       saveState();
       showToast('🔓 ' + ITEM_DB[id].name + ' 다시 꺼냈어요 (이미 해금된 장비)');
-      renderEquipShop();
+      openItemWork(id);
       return;
     }
     if (bagMap()[id]) { showToast('이미 미착용 장비에 있어요.'); return; }
@@ -2532,8 +2532,8 @@
     bagMap()[id] = true;
     setPermaUnlock(id);
     saveState();
-    showToast('🛒 ' + ITEM_DB[id].name + ' 구매 — 🎒 인벤토리 장비 보관함으로 들어갔어요.');
-    renderEquipShop();
+    showToast('🛒 ' + ITEM_DB[id].name + ' 구매 — 바로 작 화면으로 열게요.');
+    openItemWork(id);
   }
 
   // ── 장신구 상점 ──
@@ -3128,7 +3128,9 @@
     openItemWork(st.itemId);
   };
 
-  window.tryGearUp = function (key) {
+  window.tryGearUp = function (key) { return window.openWorkFor(key); };
+
+  window.tryGearUpLegacy = function (key) {
     const slot = EQUIP_SLOTS.find(s => s.key === key);
     if (!slot || !isSlotUnlocked(slot)) { showToast('먼저 슬롯을 해금해 주세요.'); return; }
     const st = equipStats(key);

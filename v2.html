@@ -2467,7 +2467,7 @@
           return gearCard({
             icon: '<img src="' + (it.img || '') + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">',
             name: it.name, sub: it.grade + ' · ' + (ARMOR_PART_NAME[it.slot] || it.slot),
-            stat: '방어 ' + it.def + ' · HP ' + it.hp + ' · ' + it.mainKey + ' +' + it.main + ' · 업횟 ' + it.tuc,
+            stat: '방어 ' + it.def + ' · HP ' + it.hp + ' · ' + (charStats().mainKey) + ' +' + it.main + ' · 업횟 ' + it.tuc,
             reqLv: it.reqLv, lvOk: lvOk,
             btnLabel: (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '다시 받기' : '🪙 ' + price + ' 해금'),
             btnOnclick: "buyGear('" + it.id + "','armor'," + price + ")",
@@ -2866,10 +2866,21 @@
         '<span class="ed-name">' + st.name + '</span>' +
         '<span class="ed-grade" style="color:' + col + ';border-color:' + col + '66;">' + st.grade + '</span></div>' +
       '<div class="ed-rows">' +
-        '<div><span>공격력</span><b>' + (st.atk ? '+' + st.atk : '—') + '</b></div>' +
-        '<div><span>방어력</span><b>' + (st.def ? '+' + st.def : '—') + '</b></div>' +
-        '<div><span>강화</span><b>+' + st.up + '</b></div>' +
-        '<div><span>남은 업횟</span><b>' + st.left + ' / ' + st.slots + '</b></div>' +
+        (function () {
+          const itm = ITEM_DB[eqItemId(key)] || {};
+          const cs = charStats();
+          const isMage = (curJob() || {}).cls === 'mage';
+          const rows = [];
+          rows.push('<div><span>' + (isMage ? '마력' : '공격력') + '</span><b>' + (st.atk ? '+' + st.atk : '—') + '</b></div>');
+          rows.push('<div><span>방어력</span><b>' + (st.def ? '+' + st.def : '—') + '</b></div>');
+          rows.push('<div><span>HP</span><b>' + (st.hp ? '+' + st.hp : '—') + '</b></div>');
+          rows.push('<div><span>주스텟 ' + cs.mainKey + '</span><b>' + (itm.main ? '+' + itm.main : '—') + '</b></div>');
+          rows.push('<div><span>부스텟 ' + cs.subKey + '</span><b>' + (itm.sub ? '+' + itm.sub : '—') + '</b></div>');
+          if (st.allStat) rows.push('<div><span>올스텟</span><b>+' + st.allStat + '</b></div>');
+          rows.push('<div><span>강화</span><b>+' + st.up + '</b></div>');
+          rows.push('<div><span>남은 업횟</span><b>' + st.left + ' / ' + st.slots + '</b></div>');
+          return rows.join('');
+        })() +
       '</div>';
     box.classList.add('open');
   }

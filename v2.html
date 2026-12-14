@@ -1758,7 +1758,6 @@
     face_basic: { name: '초보자 얼굴장식',  grade: '10제', kind: 'acc',    slots: 7 },
     eye_basic:  { name: '초보자 눈장식',    grade: '10제', kind: 'acc',    slots: 7 },
     neck_basic: { name: '초보자 목걸이',    grade: '10제', kind: 'acc',    slots: 7 },
-    sh_basic:   { name: '초보자 견장',      grade: '10제', kind: 'acc',    slots: 7 },
     sh_broken:  { name: '부러진 견장',      grade: '10제', kind: 'acc', slots: 3, allStat: 1, def: 2,  img: 'items/shoulder_broken.png' },
     sh_shuriken:{ name: '수리검 견장',      grade: '30제', kind: 'acc', slots: 3, allStat: 2, def: 5,  img: 'items/shoulder_shuriken.png' },
     sh_blacktiger:{ name: '흑호 견장',      grade: '70제', kind: 'acc', slots: 3, allStat: 4, def: 9,  img: 'items/shoulder_black_tiger.png' },
@@ -1830,7 +1829,7 @@
     weapon: 'w_basic', helmet: 'h_basic', overall: 'o_basic', glove: 'g_basic',
     shoes: 's_basic', cape: 'c_basic', sub: 'sub_basic', ring1: 'none',
     ring2: 'none', acc: 'acc_basic', ear: 'ear_basic', face: 'face_basic',
-    eye: 'eye_basic', neck1: 'neck_basic', neck2: 'neck_basic', shoulder: 'sh_basic'
+    eye: 'eye_basic', neck1: 'neck_basic', neck2: 'neck_basic', shoulder: 'none'
   };
 
   // 장비 슬롯 (cost: 0 = 기본 해금, N = 몬스터 코인 N개로 해금)
@@ -1869,6 +1868,9 @@
   }
 
   function defaultWeaponId() { return 'w_' + jobWeaponKey() + '_10'; }
+  // 초보자 견장 삭제에 따른 저장값 정리
+  if (state.equip && state.equip.shoulder === 'sh_basic') state.equip.shoulder = 'none';
+
   function eqItemId(slotKey) {
     const eq = (state.equip || {})[slotKey];
     if (eq) return eq;

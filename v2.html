@@ -210,9 +210,9 @@
   body.mode-phone .arena-topbar { padding: 9px 11px; gap: 6px; }
   body.mode-phone .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
   body.mode-phone .arena-quick-bar { padding: 8px 9px; gap: 6px; }
-  body.mode-phone .q-btn { padding: 7px 3px; }
-  body.mode-phone .q-btn .q-main { font-size: 10.5px; }
-  body.mode-phone .q-btn .q-sub { font-size: 9.5px; }
+  body.mode-phone .q-btn { padding: 9px 10px; }
+  body.mode-phone .q-btn .q-main { font-size: 12.5px; }
+  body.mode-phone .q-btn .q-sub { font-size: 11.5px; }
 
   .top-hud > *, .arena-topbar > *, .top-center, .top-right-btns,
   .char-pill, .currency-pills, .map-meta, .q-btn { min-width: 0; }
@@ -342,17 +342,16 @@
   /* 하단 빠른 강화 바 (아레나 내부 바닥 아래) */
   .arena-quick-bar {
     position: relative; z-index: 6;
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
-    padding: 10px 14px;
+    display: flex; gap: 8px; padding: 10px 14px;
     background: rgba(15,23,42,0.92); border-top: 1px solid rgba(255,255,255,0.12);
   }
   .q-btn {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    padding: 8px 6px; border-radius: 10px; border: 1.5px solid rgba(245,185,53,0.4);
+    flex: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px;
+    padding: 10px 14px; border-radius: 10px; border: 1.5px solid rgba(245,185,53,0.4);
     background: rgba(245,158,11,0.16); color: #fde68a; cursor: pointer; line-height: 1.2;
   }
-  .q-btn .q-main { font-size: 12.5px; font-weight: 900; white-space: nowrap; }
-  .q-btn .q-sub { font-size: 11px; font-weight: 700; opacity: 0.88; white-space: nowrap; }
+  .q-btn .q-main { font-size: 14px; font-weight: 900; white-space: nowrap; }
+  .q-btn .q-sub { font-size: 13px; font-weight: 800; opacity: 0.9; white-space: nowrap; }
   .q-btn:hover { background: rgba(245,158,11,0.28); }
   .q-btn.active { border-color: #34d399; background: rgba(16,185,129,0.28); color: #d1fae5; }
   .q-btn.active .q-sub { color: #6ee7b7; opacity: 1; }
@@ -445,9 +444,9 @@
     .arena-topbar { padding: 9px 11px; gap: 6px; }
     .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
     .arena-quick-bar { padding: 8px 9px; gap: 6px; }
-    .q-btn { padding: 7px 3px; }
-    .q-btn .q-main { font-size: 11px; }
-    .q-btn .q-sub { font-size: 10px; }
+    .q-btn { padding: 9px 10px; }
+    .q-btn .q-main { font-size: 12.5px; }
+    .q-btn .q-sub { font-size: 11.5px; }
   }
 </style>
 </head>
@@ -519,15 +518,12 @@
             <span id="hudJob" style="font-size:12px;color:#94a3b8;">(마법사)</span>
             <span class="auto-chip">🤖 자동 사냥</span>
           </div>
-          <div class="currency-pills">
-            <div class="curr-item">🪙 <span id="hudMeso" style="color:#fde68a;">0 메소</span></div>
-            <div class="curr-item">🏅 <span id="hudCoin" style="color:#6ee7b7;">0 코인</span></div>
-          </div>
+          <div class="currency-pills" style="display:none;"></div>
         </div>
         <div class="wave-progress-strip">
           <span id="hudKillText" style="color:#6ee7b7;">처치: 0 / 20</span>
           <div class="kill-bar-outer"><div class="kill-bar-inner" id="hudKillBar"></div></div>
-          <span id="hudAtkText" style="color:#fde68a;">전투력 120</span>
+          <span id="hudAtkText" style="color:#fde68a;">공격력 60</span>
         </div>
       </div>
 
@@ -542,14 +538,6 @@
       </div>
 
       <div class="arena-quick-bar">
-        <button type="button" class="q-btn" id="upgradeAtkBtn">
-          <span class="q-main">⚔️ 공격력 강화</span>
-          <span class="q-sub"><span id="atkCostTxt">100</span> 메소</span>
-        </button>
-        <button type="button" class="q-btn" id="upgradeCritBtn">
-          <span class="q-main">💥 치명타 강화</span>
-          <span class="q-sub"><span id="critCostTxt">150</span> 메소</span>
-        </button>
         <button type="button" class="q-btn" id="autoClimbBtn">
           <span class="q-main">🧗 자동 등반</span>
           <span class="q-sub" id="autoClimbState">OFF</span>
@@ -732,21 +720,17 @@
     nick: '',
     job: 'mage',
     lv: 1,
-    meso: 500,
-    coins: 10,
-    atkLv: 1,
-    critLv: 1,
     stage: 1,
     wave: 1,
     kills: 0,
     maxStage: 1,
     clearedStages: [],
     soundOn: true,
-    autoClimb: false,
+    autoClimb: true,
     viewMode: 'pc',
     mails: [
-      { id: 'm1', title: '👑 운영자 · 새단장 오픈 축하 우편', desc: '보스코인 30개 + 2,000 메소 지원!', coins: 30, meso: 2000, read: false },
-      { id: 'm2', title: '🍁 떡잎방범대 모험 시작 보급품', desc: '초보자 지원 500 메소', coins: 0, meso: 500, read: false }
+      { id: 'm1', title: '👑 운영자 · 새단장 오픈 안내', desc: '떡잎마을 공책메이플 새단장 오픈! 자동 사냥과 자동 등반으로 Stage 1~10을 올라가 보세요.', read: false },
+      { id: 'm2', title: '🍁 떡잎방범대 · 모험 시작 안내', desc: '20마리 처치하면 다음 Wave, 10 Wave는 보스. 자동 등반 ON이면 다음 사냥터로 이어집니다.', read: false }
     ]
   };
 
@@ -787,11 +771,12 @@
     return [st.boss];
   }
 
-  function calcAtk() { return 60 + (state.atkLv - 1) * 45 + (state.lv - 1) * 20; }
-  function calcCrit() { return Math.min(80, 10 + (state.critLv - 1) * 3); }
+  const BASE_ATK = 60;   // 공격력 성장 없음 (추후 확정)
+  function calcAtk() { return BASE_ATK; }
   function calcMobMaxHp() {
-    const base = 120 * Math.pow(1.65, state.stage - 1) * (1 + (state.wave - 1) * 0.25);
-    return Math.round(state.wave === 10 ? base * 6 : base);
+    const base = 120 + (state.stage - 1) * 8;
+    const byWave = base * (1 + (state.wave - 1) * 0.05);
+    return Math.round(state.wave === 10 ? byWave * 6 : byWave);
   }
 
   function clearField() {
@@ -877,9 +862,7 @@
     document.getElementById('hudJob').textContent = jb.name;
     document.getElementById('heroSprite').src = jb.img;
 
-    document.getElementById('hudMeso').textContent = state.meso.toLocaleString() + ' 메소';
-    document.getElementById('hudCoin').textContent = state.coins + ' 코인';
-    document.getElementById('hudAtkText').textContent = '전투력 ' + calcAtk().toLocaleString() + ' (치명 ' + calcCrit() + '%)';
+    document.getElementById('hudAtkText').textContent = '공격력 ' + calcAtk();
 
     const goal = state.wave === 10 ? 1 : 20;
     if (state.wave === 10) {
@@ -892,8 +875,6 @@
       document.getElementById('hudKillBar').style.width = Math.min(100, (state.kills / goal) * 100) + '%';
     }
 
-    document.getElementById('atkCostTxt').textContent = (state.atkLv * 120).toLocaleString();
-    document.getElementById('critCostTxt').textContent = (state.critLv * 160).toLocaleString();
     document.getElementById('battleArena').style.background =
       'linear-gradient(180deg, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.55) 65%, rgba(20,83,45,0.85) 100%), ' + st.bg;
 
@@ -903,7 +884,7 @@
     badge.style.display = unread > 0 ? 'inline-block' : 'none';
   }
 
-  function spawnFxAt(x, y, dmg, isCrit) {
+  function spawnFxAt(x, y, dmg) {
     const layer = document.getElementById('skillFxLayer');
     const jb = JOBS[state.job] || JOBS.mage;
 
@@ -917,8 +898,8 @@
     setTimeout(() => fx.remove(), 460);
 
     const pop = document.createElement('div');
-    pop.className = 'dmg-pop' + (isCrit ? ' crit' : '');
-    pop.textContent = (isCrit ? '💥 ' : '') + '-' + dmg.toLocaleString();
+    pop.className = 'dmg-pop';
+    pop.textContent = '-' + dmg.toLocaleString();
     pop.style.left = x + '%';
     pop.style.bottom = 'calc(' + y + '% + 52px)';
     pop.style.marginLeft = '-16px';
@@ -959,10 +940,9 @@
     mob.el.classList.add('hit');
     setTimeout(() => mob.el.classList.remove('hit'), 140);
 
-    const isCrit = Math.random() * 100 < calcCrit();
-    const dmg = Math.round(calcAtk() * (isCrit ? 1.8 : 1.0) * (0.9 + Math.random() * 0.2));
+    const dmg = Math.round(calcAtk() * (0.9 + Math.random() * 0.2));
     mob.hp -= dmg;
-    spawnFxAt(mob.x, mob.y, dmg, isCrit);
+    spawnFxAt(mob.x, mob.y, dmg);
 
     const bar = mob.el.querySelector('.mob-hp-mini > i');
     if (bar) bar.style.width = Math.max(0, (mob.hp / mob.maxHp) * 100) + '%';
@@ -977,36 +957,37 @@
     setTimeout(() => { if (mob.el.parentNode) mob.el.remove(); }, 260);
     if (targetId === mob.id) targetId = null;
 
-    const rewardMeso = Math.round(35 * Math.pow(1.45, state.stage - 1) * (state.wave === 10 ? 12 : 1));
-    state.meso += rewardMeso;
     state.kills += 1;
 
     const goal = state.wave === 10 ? 1 : 20;
     if (state.kills >= goal) {
       state.kills = 0;
+
+      if (!state.autoClimb) {
+        // 자동 등반 OFF: 지금 웨이브를 그대로 반복 사냥
+        saveState();
+        updateHud();
+        setTimeout(() => spawnFieldWave(), 280);
+        return;
+      }
+
       if (state.wave < 10) {
         state.wave += 1;
         showToast('🌊 WAVE ' + state.wave + ' 진입!');
       } else {
         if (!state.clearedStages.includes(state.stage)) {
           state.clearedStages.push(state.stage);
-          state.coins += 5 * state.stage;
           state.lv += 1;
-          showToast('🎉 Stage ' + state.stage + ' 보스 격파! (+' + (5 * state.stage) + '코인)');
         }
         if (state.stage < 10) {
-          if (state.autoClimb) {
-            state.stage += 1;
-            state.wave = 1;
-            state.maxStage = Math.max(state.maxStage, state.stage);
-            showToast('🧗 Stage ' + state.stage + ' 자동 등반!');
-          } else {
-            state.maxStage = Math.max(state.maxStage, state.stage + 1);
-            state.wave = 1;
-            showToast('🎉 Stage ' + state.stage + ' 클리어! 자동 등반을 켜면 올라가요.');
-          }
-        } else {
+          state.stage += 1;
           state.wave = 1;
+          state.maxStage = Math.max(state.maxStage, state.stage);
+          showToast('🧗 Stage ' + state.stage + ' 자동 등반!');
+        } else {
+          state.stage = 1;
+          state.wave = 1;
+          showToast('🏁 Stage 10 완주! 1단계로 돌아갑니다.');
         }
       }
       saveState();
@@ -1078,6 +1059,14 @@
 
   // 초기화 및 이벤트 바인딩
   loadState();
+  // 자동 등반 기본 ON 1회 적용
+  try {
+    if (!localStorage.getItem('maple_v2_auto_on_mig')) {
+      state.autoClimb = true;
+      localStorage.setItem('maple_v2_auto_on_mig', '1');
+      saveState();
+    }
+  } catch (_) {}
   if (state.viewMode === 'phone') document.body.classList.add('mode-phone');
 
   const loginInput = document.getElementById('loginNickInput');
@@ -1102,15 +1091,15 @@
     document.getElementById('menuModalBody').innerHTML =
       '• <b>떡잎마을 공책메이플</b> Stage 1~10 (100 Wave) 오픈!<br>' +
       '• 🤖 <b>자동 사냥</b>: 캐릭터가 필드 20마리를 알아서 찾아가 공격!<br>' +
-      '• 🧗 <b>자동 등반</b> 버튼 ON 시 Stage 클리어하면 다음 사냥터로 자동 이동!<br>' +
-      '• 10 Wave 보스 등장 · 클리어한 사냥터 체크(✅)+회색 표시!';
+      '• 🧗 <b>자동 등반</b>: ON이면 Wave 1→10, Stage 1→10까지 끊김 없이 계속 상승!<br>' +
+      '• 20마리 처치 = 다음 Wave · 10 Wave는 보스 · OFF면 지금 웨이브 반복 사냥!';
     document.getElementById('menuModal').classList.add('open');
   });
 
   document.getElementById('mailClaimAllBtn').addEventListener('click', () => {
     let cnt = 0;
     state.mails.forEach(m => {
-      if (!m.read) { m.read = true; state.coins += (m.coins || 0); state.meso += (m.meso || 0); cnt++; }
+      if (!m.read) { m.read = true; cnt++; }
     });
     saveState(); updateHud(); renderMails();
     showToast(cnt > 0 ? '📥 우편 ' + cnt + '건 수령 완료!' : '받을 새 우편이 없어요.');
@@ -1121,18 +1110,6 @@
     showToast('🗑️ 읽은 우편을 삭제했어요.');
   });
 
-  document.getElementById('upgradeAtkBtn').addEventListener('click', () => {
-    const cost = state.atkLv * 120;
-    if (state.meso < cost) { showToast('메소가 부족해요!'); return; }
-    state.meso -= cost; state.atkLv += 1; state.lv += 1;
-    saveState(); updateHud(); showToast('⚔️ 공격력 강화 성공!');
-  });
-  document.getElementById('upgradeCritBtn').addEventListener('click', () => {
-    const cost = state.critLv * 160;
-    if (state.meso < cost) { showToast('메소가 부족해요!'); return; }
-    state.meso -= cost; state.critLv += 1;
-    saveState(); updateHud(); showToast('💥 치명타 강화 성공!');
-  });
 
   // 🧗 자동 등반 토글
   function renderAutoClimbBtn() {
@@ -1145,8 +1122,8 @@
     state.autoClimb = !state.autoClimb;
     saveState(); renderAutoClimbBtn();
     showToast(state.autoClimb
-      ? '🧗 자동 등반 ON — Stage 클리어하면 다음 사냥터로 올라가요!'
-      : '🧗 자동 등반 OFF — 지금 사냥터에서 계속 사냥해요.');
+      ? '🧗 자동 등반 ON — Wave 1→10, Stage 1→10 계속 올라가요!'
+      : '🧗 자동 등반 OFF — 지금 웨이브에서 계속 사냥해요.');
   });
   renderAutoClimbBtn();
 
@@ -1180,7 +1157,7 @@
         return;
       } else {
         const map = {
-          gear: ['🛡️ 내 장비', '현재 공격력 Lv.' + state.atkLv + ' · 치명타 Lv.' + state.critLv + '<br>(기존 주문서 강화/인벤토리 시스템이 이 탭에 연결됩니다!)'],
+          gear: ['🛡️ 내 장비', '장비·강화 시스템은 다음 업데이트에서 연결됩니다.'],
           event: ['🎪 떡잎마을 길드 이벤트', '운영자 핫타임 · 럭키 보물상자 이벤트 탭입니다.'],
           dojo: ['🥋 무릉도장 (허수아비)', '15초 허수아비 DPS 측정 및 무릉 상점(놀긍혼) 탭입니다.'],
           coop: ['🦁 협동보스', '길드원들과 함께 공략하는 반레온 협동 레이드 탭입니다.'],

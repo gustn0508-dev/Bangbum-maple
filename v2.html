@@ -1154,7 +1154,7 @@
   const DMG_SCALE = 20;   // 데미지 숫자 스케일 (몹 HP도 같은 배율)
   function calcAtk() { return Math.round(calcStats().atk * jobDmgMult() * DMG_SCALE); }
   function calcMobMaxHp() {
-    const base = 700 * Math.pow(1.16, state.stage - 1);
+    const base = 620 * Math.pow(1.16, state.stage - 1);
     const byWave = base * (1 + (state.wave - 1) * 0.02);
     return Math.round((state.wave === 10 ? byWave * 45 : byWave) * DMG_SCALE);
   }
@@ -1487,7 +1487,8 @@
     const wp = weaponProfile();
     const total = Math.round(calcAtk() * wp.mult * (0.9 + Math.random() * 0.2));
     const hits = Math.max(1, wp.hits || 1);
-    const per = Math.max(1, Math.round(total / hits));
+    const roll = rollDamage(total);
+    const per = Math.max(1, Math.round(roll.dmg / hits));
     for (let i = 0; i < hits; i++) hitMob(mob, per, i === hits - 1);
   }
 
@@ -1779,7 +1780,7 @@
     const sigNow = AOE_SIG[j.id];
     const hitAt = sigNow ? sigNow.dur * 1000 : 150;
     inRange.forEach((o, i) =>
-      setTimeout(() => { if (o.m && o.m.hp > 0) hitMob(o.m, Math.round(calcAtk() * focus)); }, FX_T(i * 90 + hitAt)));
+      setTimeout(() => { if (o.m && o.m.hp > 0) hitMob(o.m, rollDamage(calcAtk() * focus).dmg); }, FX_T(i * 90 + hitAt)));
     updateAoeBtn();
     updateHud();
   }
@@ -1811,7 +1812,8 @@
     state.kills += 1;
 
     // 경험치: 일반 몹 8, 보스 300
-    state.exp = (state.exp || 0) + (state.wave === 10 ? mobExp() * 30 : mobExp());
+    const expGain = Math.round((state.wave === 10 ? mobExp() * 30 : mobExp()) * (1 + coinUpPct('exp') / 100));
+    state.exp = (state.exp || 0) + expGain;
     while (state.exp >= expNeed(state.lv)) {
       state.exp -= expNeed(state.lv);
       state.lv += 1;
@@ -1823,7 +1825,8 @@
       state.kills = 0;
       // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
       const waveCoin = Math.min(20, 2 + 2 * (state.stage - 1));   // 점점 증가, 한 웨이브 최대 20
-      state.coins = (state.coins || 0) + (state.wave === 10 ? waveCoin * 2 : waveCoin);
+      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * (1 + coinUpPct('coinDrop') / 100));
+      state.coins = (state.coins || 0) + coinGain;
 
       const stc = calcStats();
       state.hp = Math.min(stc.hpMax, (state.hp || stc.hpMax) + Math.round(stc.hpMax * 0.15));
@@ -3079,6 +3082,83 @@
   }
 
   // ── 몬스터 코인 상점 (주문서) ──
+
+  // ── 몬스터 코인 강화 7종 (각 50레벨) ──
+  const COIN_UP = [
+    { key: 'crit',    icon: '🎯', name: '크리티컬 확률',     per: 0.3, unit: '%',  cap: 15,  desc: '공격이 크리티컬로 터질 확률' },
+    { key: 'critDmg', icon: '💥', name: '크리티컬 데미지',   per: 1.2, unit: '%',  cap: 60,  desc: '크리티컬 시 추가 피해' },
+    { key: 'dmg',     icon: '⚔️', name: '일반 데미지 증가',   per: 0.6, unit: '%',  cap: 30,  desc: '모든 공격 피해량' },
+    { key: 'exp',     icon: '📘', name: '경험치 획득량',     per: 0.8, unit: '%',  cap: 40,  desc: '몬스터 처치 경험치' },
+    { key: 'ignoreDef', icon: '🛡️', name: '방어력 무시',      per: 0.4, unit: '%',  cap: 20,  desc: '몬스터 방어력 관통' },
+    { key: 'coinDrop', icon: '🪙', name: '코인 드랍률',      per: 1.0, unit: '%',  cap: 50,  desc: '웨이브 종료 코인 획득량' },
+    { key: 'final',   icon: '👑', name: '최종 데미지',       per: 0.4, unit: '%',  cap: 20,  desc: '마지막에 곱해지는 피해량' }
+  ];
+  function coinUpLv(key) { state.coinUp = state.coinUp || {}; return state.coinUp[key] || 0; }
+  function coinUpCost(key) {
+    const lv = coinUpLv(key);
+    return Math.round(14 * Math.pow(1.13, lv));
+  }
+  function coinUpPct(key) {
+    const def = COIN_UP.find(v => v.key === key); if (!def) return 0;
+    return +(coinUpLv(key) * def.per).toFixed(1);
+  }
+  function buyCoinUp(key) {
+    const def = COIN_UP.find(v => v.key === key); if (!def) return;
+    const lv = coinUpLv(key);
+    if (lv >= 50) { showToast('이미 50레벨이에요.'); return; }
+    const cost = coinUpCost(key);
+    if ((state.coins || 0) < cost) { showToast('🪙 코인이 부족해요 (' + cost.toLocaleString() + ' 필요)'); return; }
+    state.coins -= cost;
+    state.coinUp[key] = lv + 1;
+    saveState();
+    showToast(def.icon + ' ' + def.name + ' Lv.' + (lv + 1) + ' — ' + def.per + '% 상승');
+    renderCoinShop();
+  }
+
+  // 몹 방어력 (방어력 무시가 깎는 대상)
+  function mobDefPct() { return Math.min(40, 12 + 3 * (state.stage - 1) + (state.wave === 10 ? 8 : 0)); }
+  function effMobDefPct() { return Math.max(0, mobDefPct() - coinUpPct('ignoreDef')); }
+
+  // 최종 피해 계산: 일반뎀 · 최종뎀 · 방어 관통 · 크리
+  function rollDamage(raw, forceNoCrit) {
+    const def = effMobDefPct();
+    let d = raw * (1 + coinUpPct('dmg') / 100) * (1 + coinUpPct('final') / 100) * (1 - def / 100);
+    const critChance = 5 + coinUpPct('crit');
+    const isCrit = !forceNoCrit && Math.random() * 100 < critChance;
+    if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100);
+    return { dmg: Math.max(1, Math.round(d)), crit: isCrit };
+  }
+
+  function renderCoinUpSection() {
+    const coins = state.coins || 0;
+    let html = '<div style="font-size:12px;font-weight:900;color:#fde68a;margin:16px 0 8px;">💪 스탯 강화 <span style="color:#94a3b8;font-weight:700;">(각 50레벨)</span></div>';
+    html += COIN_UP.map(u => {
+      const lv = coinUpLv(u.key), maxed = lv >= 50, cost = coinUpCost(u.key);
+      const can = !maxed && coins >= cost;
+      const nowPct = +(lv * u.per).toFixed(1), nextPct = +(Math.min(50, lv + 1) * u.per).toFixed(1);
+      return '<div style="padding:11px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.72);margin-bottom:8px;">' +
+        '<div style="display:flex;align-items:center;gap:9px;">' +
+          '<div style="font-size:19px;">' + u.icon + '</div>' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:900;font-size:12.5px;">' + u.name +
+              ' <span style="color:#fde68a;">Lv.' + lv + '</span><span style="color:#64748b;font-size:11px;"> /50</span></div>' +
+            '<div style="font-size:11px;color:#94a3b8;">' + u.desc + ' · ' + nowPct + u.unit +
+              (maxed ? ' <b style="color:#6ee7b7;">최대</b>' : ' → ' + nextPct + u.unit) + '</div>' +
+          '</div>' +
+          (maxed
+            ? '<div style="padding:8px 11px;border-radius:10px;background:#334155;color:#94a3b8;font-weight:900;font-size:11.5px;">MAX</div>'
+            : '<button type="button" onclick="buyCoinUp(\'' + u.key + '\')" style="padding:8px 11px;border-radius:10px;border:none;font-weight:900;font-size:11.5px;' +
+              (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">🪙 ' + cost.toLocaleString() + '</button>') +
+        '</div>' +
+        '<div style="height:5px;border-radius:3px;background:rgba(148,163,184,0.22);margin-top:8px;overflow:hidden;">' +
+          '<div style="height:5px;width:' + (lv / 50 * 100) + '%;background:linear-gradient(90deg,#fbbf24,#fde68a);"></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    html += '<div style="font-size:11px;color:#94a3b8;line-height:1.6;">코인은 웨이브를 끝낼 때마다 들어오고, 강화할수록 다음 레벨 가격이 올라가요.</div>';
+    return html;
+  }
+
   function renderCoinShop() {
     const bodyEl = document.getElementById('menuModalBody');
     const coins = state.coins || 0;
@@ -3094,7 +3174,8 @@
           '<button type="button" onclick="buyScroll(\'' + sc.id + '\')" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
           (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">🪙 ' + sc.price + ' ' + label + '</button></div>';
       }).join('') +
-      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">긍정의 혼돈은 산 개수만큼만 쓸 수 있고, 혼돈의 주문서는 코인만 있으면 계속 제작할 수 있어요.</div>';
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">긍정의 혼돈은 산 개수만큼만 쓸 수 있고, 혼돈의 주문서는 코인만 있으면 계속 제작할 수 있어요.</div>' +
+      renderCoinUpSection();
   }
 
   function buyScroll(id) {

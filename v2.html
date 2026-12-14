@@ -2036,7 +2036,7 @@
   const GRADE_ATK  = { '10제': 40, '30제': 70, '70제': 110, '드래곤': 150, '리버스': 175, '타임리스': 200 };
   const GRADE_DEF  = { '10제': 8,  '30제': 14, '70제': 20, '드래곤': 26, '리버스': 32, '타임리스': 40 };
   const GRADE_ACC  = { '10제': 2,  '30제': 4,  '70제': 6,  '드래곤': 8,  '리버스': 10, '타임리스': 12 };
-  const GRADE_SUB  = { '10제': 3,  '30제': 6,  '70제': 10, '드래곤': 14, '리버스': 18, '타임리스': 22 };
+  const GRADE_SUB  = { '10제': 3,  '30제': 6,  '70제': 10, '드래곤': 14, '리버스': 18, '타임리스': 22, '4차': 10, '중급': 18, '상급': 28 };
   const GRADE_HP   = { '10제': 20, '30제': 40, '70제': 60, '드래곤': 90, '리버스': 120, '타임리스': 150 };
 
 
@@ -2429,6 +2429,19 @@
     if (lvm) state.lv = Math.max(1, Math.min(200, parseInt(lvm[1], 10)));
     const sm = /[?&]stage=(\d+)/.exec(location.search);
     if (sm) { state.stage = Math.max(1, Math.min(10, parseInt(sm[1], 10))); state.maxStage = Math.max(state.maxStage || 1, state.stage); }
+    saveState();
+    return true;
+  }
+
+  function applyTestSub() {
+    if (!isTestUser()) return false;
+    if (!/[?&]sub=1/.test(location.search)) return false;
+    const cls = ((curJob() || {}).cls) || 'mage';
+    const map = { warrior: 'sub_shield', mage: 'sub_book', archer: 'sub_quiver', thief: 'sub_dagger', pirate: 'sub_gun' };
+    const id = map[cls] || 'sub_book';
+    bagMap()[id] = true;
+    state.equip = state.equip || {};
+    state.equip.sub = id;
     saveState();
     return true;
   }
@@ -3125,7 +3138,7 @@
           (base.icon || base.img ? '<img src="' + (base.icon || base.img) + '" alt="" style="width:40px;height:40px;object-fit:contain;image-rendering:pixelated;">' : '') +
           '<div style="font-weight:900;color:' + nameColor(id) + ';">' + (base.name || id) + '</div>' +
         '</div>' +
-        '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">올스텟 +1 (기본) ' + (bonus ? '<b style="color:#6ee7b7;">+' + bonus + '</b>' : '') + ' · 남은 업횟 <b>' + left + ' / ' + (base.slots || 0) + '</b></div>' +
+        '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">올스텟 +' + ((base.allStat || 0) + bonus) + ' · 남은 업횟 <b>' + left + ' / ' + (base.slots || 0) + '</b></div>' +
       '</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;">' +
         '<span style="font-size:12px;font-weight:900;color:#cbd5e1;">주문서</span>' +
@@ -4765,6 +4778,7 @@
     setAuto({ nick: v, pin: pin, gameNick: v });
     saveState();
     if (applyTestJob()) { setTimeout(() => showToast('🧪 테스트 직업 적용 — ' + curJob().name), 650); }
+    if (applyTestSub()) { setTimeout(() => showToast('🧪 테스트 보조무기 지급'), 500); }
     if (applyTestUnlock()) {
       setTimeout(() => showToast('🔓 테스트 해금 적용 — 슬롯 전체 · 코인 99,999 · 놀긍혼 30장'), 600);
     }

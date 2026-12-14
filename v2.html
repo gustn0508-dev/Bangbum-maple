@@ -816,7 +816,7 @@
     <div class="setting-row">
       <div style="flex:1;">
         <div style="font-size:15px;font-weight:800;">🧪 물약 자동 사용</div>
-        <div style="font-size:12px;color:#94a3b8;">HP가 이 비율 아래로 내려가면 자동으로 회복해요 (물약은 소모되지 않아요)</div>
+        <div style="font-size:12px;color:#94a3b8;">HP가 이 비율 아래로 내려가면 자동으로 회복해요 (웨이브마다 3개 지급 · 강화로 최대 6개)</div>
         <input type="range" id="potionPctRange" min="10" max="90" step="5" value="40"
                style="width:100%;margin-top:8px;accent-color:#34d399;">
         <div style="font-size:12px;color:#6ee7b7;font-weight:800;margin-top:2px;" id="potionPctLabel">40%</div>
@@ -1161,6 +1161,25 @@
   function expNeed(lv) { return 40 + 12 * lv; }
   function stageExpPerRun(stage) { return 210 * Math.pow(1.26, stage - 1); }
   function mobExp() { return Math.max(1, Math.round(stageExpPerRun(state.stage) / 210)); }
+  const POTION_BASE_COUNT = 3;      // 웨이브마다 지급되는 기본 물약 개수
+  const POTION_COUNT_MAX = 6;       // 코인 강화로 늘릴 수 있는 최대 개수
+  function potionCap() { return Math.min(POTION_COUNT_MAX, POTION_BASE_COUNT + (state.potionCountUp || 0)); }
+  function potionCountNext() {
+    const up = state.potionCountUp || 0;
+    if (potionCap() >= POTION_COUNT_MAX) return null;
+    return { cap: potionCap() + 1, cost: [200, 600, 1500][up] || 1500 };
+  }
+  window.tryPotionCountUp = function () {
+    const nx = potionCountNext();
+    if (!nx) { showToast('🧪 물약 개수가 최대예요.'); return; }
+    if ((state.coins || 0) < nx.cost) { showToast('🪙 코인이 부족해요 (' + nx.cost.toLocaleString() + ' 필요)'); return; }
+    state.coins -= nx.cost;
+    state.potionCountUp = (state.potionCountUp || 0) + 1;
+    saveState();
+    showToast('🧪 웨이브당 물약 ' + nx.cap + '개로 늘렸어요!');
+    if (typeof renderGearUpgrade === 'function') renderGearUpgrade();
+    updateHud();
+  };
   function potionLv() { return Math.max(0, Math.min(POTION_MAX_LV, state.potionLv || 0)); }
   function potionTier() {
     const lv = potionLv();
@@ -1189,6 +1208,7 @@
   function waveLimit() { return state.wave === 10 ? BOSS_LIMIT : WAVE_LIMIT; }
   function spawnFieldWave() {
     waveStartedAt = Date.now();
+    state.potionLeft = potionCap();
     clearField();
     const st = STAGES[state.stage - 1];
     const pool = getWaveMobs(st, state.wave);
@@ -1312,7 +1332,7 @@
     }
     document.getElementById('hpFill').style.width = Math.max(0, (state.hp / hs.hpMax) * 100) + '%';
     document.getElementById('hpText').textContent = '❤️ ' + Math.max(0, Math.round(state.hp)) + ' / ' + hs.hpMax +
-      '   🧪 ' + Math.round(potionTier().pct * 100) + '%';
+      '   🧪 ' + (state.potionLeft == null ? potionCap() : state.potionLeft) + '개 · 회복 ' + Math.round(potionTier().pct * 100) + '%';
 
     const goal = state.wave === 10 ? 1 : 20;
     if (state.wave === 10) {
@@ -1396,8 +1416,8 @@
         .slice(0, 3);
       if (hitting.length) {
         const cut = Math.min(0.2, st2.def * 0.005);          // 방어력이 최대 20%까지 깎아줌
-        const base = (4 + state.stage) * 1.2;                 // 중간값
-        const bossMul = state.wave === 10 ? 2.5 : 1;
+        const base = 4 + 1.2 * Math.pow(state.stage, 1.9);      // 스테이지에 가파르게
+        const bossMul = state.wave === 10 ? 2 : 1;
         const dmg = Math.max(1, Math.round(base * bossMul * (1 - cut)));
         state.hp -= dmg * hitting.length;
         if (state.hp <= 0) {
@@ -1409,9 +1429,11 @@
           return;
         }
         const thr = (state.potionPct == null ? 40 : state.potionPct) / 100;
-        if (state.hp < st2.hpMax * thr) {
+        if (state.potionLeft == null) state.potionLeft = potionCap();
+        if (state.hp < st2.hpMax * thr && state.potionLeft > 0) {
+          state.potionLeft -= 1;
           state.hp = Math.min(st2.hpMax, state.hp + st2.hpMax * potionTier().pct);
-          showToast('🧪 ' + potionTier().name + ' 자동 회복 +' + Math.round(potionTier().pct * 100) + '%');
+          showToast('🧪 ' + potionTier().name + ' 회복 +' + Math.round(potionTier().pct * 100) + '% (남은 ' + state.potionLeft + '개)');
         }
       } else if (state.hp < st2.hpMax) {
         state.hp = Math.min(st2.hpMax, state.hp + Math.round(st2.hpMax * 0.02));
@@ -1721,11 +1743,11 @@
   };
   // 직업 계열별 주스탯 (레벨업 시 주스탯 +3, 부스탯 +1)
   const CLASS_HP = {
-    warrior: { base: 120, grow: 28 },
-    pirate:  { base: 110, grow: 24 },
-    archer:  { base: 95,  grow: 20 },
-    thief:   { base: 90,  grow: 18 },
-    mage:    { base: 80,  grow: 15 }
+    warrior: { base: 144, grow: 28 },
+    pirate:  { base: 132, grow: 24 },
+    archer:  { base: 114, grow: 20 },
+    thief:   { base: 108, grow: 18 },
+    mage:    { base: 96,  grow: 15 }
   };
   const CLASS_STATS = {
     warrior: { main: 'STR', sub: 'DEX' },
@@ -3075,9 +3097,18 @@
           '<div style="font-size:13px;color:#e2e8f0;margin-bottom:2px;">🧪 ' + t.name + ' +' + step + ' <span style="color:#94a3b8;">회복 ' + Math.round(t.pct * 100) + '%</span></div>' +
           '<div style="font-size:12px;color:#94a3b8;">이 단계 ' + step + '/3 — 3회 채우면 다음 포션으로</div>' +
           (nx ? '<div style="font-size:12px;color:#fbbf24;margin-top:4px;">다음: ' + nx.name + ' ' + Math.round(nx.pct * 100) + '% · ' + nx.cost.toLocaleString() + '🪙</div>' +
-                '<button onclick="tryPotionUp()" style="margin-top:7px;padding:7px 12px;border-radius:9px;border:none;background:#0ea5e9;color:#fff;font-size:12.5px;cursor:pointer;">코인으로 강화</button>'
-              : '<div style="font-size:12px;color:#6ee7b7;margin-top:4px;">최종 단계</div>') +
-          '</div>';
+                '<button onclick="tryPotionUp()" style="margin-top:7px;padding:7px 12px;border-radius:9px;border:none;background:#0ea5e9;color:#fff;font-size:12.5px;cursor:pointer;">회복량 강화</button>'
+              : '<div style="font-size:12px;color:#6ee7b7;margin-top:4px;">회복량 최종 단계</div>') +
+          '</div>' +
+          (function () {
+            const cn = potionCountNext();
+            return '<div style="margin-top:8px;padding:11px 13px;border:1px solid #334155;border-radius:12px;background:#0f172a;">' +
+              '<div style="font-size:13px;color:#e2e8f0;">🧪 웨이브당 물약 <b>' + potionCap() + '개</b> <span style="color:#94a3b8;">(웨이브마다 새로 지급)</span></div>' +
+              (cn ? '<div style="font-size:12px;color:#fbbf24;margin-top:4px;">다음: ' + cn.cap + '개 · ' + cn.cost.toLocaleString() + '🪙</div>' +
+                    '<button onclick="tryPotionCountUp()" style="margin-top:7px;padding:7px 12px;border-radius:9px;border:none;background:#0ea5e9;color:#fff;font-size:12.5px;cursor:pointer;">개수 강화</button>'
+                  : '<div style="font-size:12px;color:#6ee7b7;margin-top:4px;">최대 개수 (6개)</div>') +
+              '</div>';
+          })();
       })();
   }
 

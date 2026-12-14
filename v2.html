@@ -1069,7 +1069,8 @@
     ap: 0,
     apAlloc: {},
     hyper: {},
-    hyperPts: 0,   // 레벨업마다 1p
+    hyperPts: 0,
+    maxRound: 0,
     slotUnlocks: {},
     equip: {},
     itemUp: {},
@@ -1350,15 +1351,26 @@
     const el = document.getElementById('diffBar');
     if (!el) return;
     const cur = state.round || 0;
+    const maxR = state.maxRound || 0;
     el.innerHTML = DIFFS.map((d, i) => {
-      const done = cur > i, now = cur === i;
-      const color = done ? '#6ee7b7' : now ? d.color : '#475569';
-      const mark = done ? '✓' : now ? '▶' : '🔒';
-      return '<div style="flex:1;text-align:center;padding:5px 0;border-radius:8px;' +
+      const done = maxR > i, now = cur === i, open = i <= maxR;
+      const color = now ? d.color : done ? '#6ee7b7' : '#475569';
+      const mark = now ? '▶' : done ? '✓' : '🔒';
+      return '<div onclick="selectDiff(' + i + ')" style="cursor:pointer;flex:1;text-align:center;padding:5px 0;border-radius:8px;' +
         'border:1px solid ' + (now ? d.color : 'rgba(148,163,184,0.22)') + ';' +
         'background:' + (now ? 'rgba(148,163,184,0.12)' : 'transparent') + ';color:' + color + ';">' +
         mark + ' ' + d.name + '</div>';
     }).join('');
+  }
+  function selectDiff(i) {
+    const maxR = state.maxRound || 0;
+    if (i > maxR) { showToast('🔒 이전 난이도를 먼저 클리어해 주세요.'); return; }
+    if ((state.round || 0) === i) return;
+    state.round = i; state.stage = 1; state.wave = 1; state.kills = 0;
+    saveState();
+    showToast('🎖️ ' + DIFFS[i].name + ' 난이도로 이동 — Stage 1부터');
+    spawnFieldWave();
+    updateHud();
   }
 
   function updateHud() {
@@ -1933,6 +1945,7 @@
           notifyStageEntry(state.stage);
         } else {
           state.round = (state.round || 0) + 1;
+          state.maxRound = Math.max(state.maxRound || 0, state.round);
           state.stage = 1;
           state.wave = 1;
           state.maxStage = Math.max(state.maxStage || 1, 10);

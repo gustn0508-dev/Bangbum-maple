@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141025';
+  var APP_VER = '202612141030';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -4315,6 +4315,8 @@
   };
 
   function updateCoinBadge() {
+    bossCoins = Math.max(0, Number(bossCoins) || 0);
+    try { localStorage.setItem(KEY_BOSS_COINS, String(bossCoins)); } catch (_) {}
     const html = '<img src="items/boss_coin.png" alt="코인" style="width:16px;height:16px;vertical-align:-3px;image-rendering:pixelated;margin-right:3px;">' + bossCoins + '개';
     const el = document.getElementById('bossCoinBadge');
     if (el) el.innerHTML = html;
@@ -5543,7 +5545,8 @@
       return;
     }
     if (ultLv === 1) {
-      const curC2 = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
+      const curC2 = Math.max(bossCoins, parseInt(localStorage.getItem(KEY_BOSS_COINS) || '0', 10) || 0);
+      bossCoins = curC2;
       const canBuy2 = curC2 >= 150;
       box.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
@@ -5578,7 +5581,7 @@
     box.addEventListener('click', (ev) => {
       const btn2 = ev.target && ev.target.closest ? ev.target.closest('#ultimateAdv2Btn') : null;
       if (btn2) {
-        const curCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
+        const curCoins = Math.max(bossCoins, parseInt(localStorage.getItem(KEY_BOSS_COINS) || '0', 10) || 0);
         if (getPresetUltLevel(activePresetIdx) !== 1) return;
         if (curCoins < 150) {
           alert('🪙 보스 코인이 부족해요! (2차 궁모 필요: 150개 / 현재 보유: ' + curCoins + '개)');
@@ -5600,7 +5603,7 @@
       }
       const btn1 = ev.target && ev.target.closest ? ev.target.closest('#ultimateAdvBtn') : null;
       if (btn1) {
-        const curCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || String(bossCoins), 10) || 0;
+        const curCoins = Math.max(bossCoins, parseInt(localStorage.getItem(KEY_BOSS_COINS) || '0', 10) || 0);
         if (isPresetUltAdv(activePresetIdx)) return;
         if (curCoins < 100) {
           alert('🪙 보스 코인이 부족해요! (1차 궁모 필요: 100개 / 현재 보유: ' + curCoins + '개)');

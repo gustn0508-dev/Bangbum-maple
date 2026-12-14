@@ -1222,7 +1222,8 @@
     document.getElementById('hudJob').textContent = jobLabel(jb);
     document.getElementById('heroSprite').src = jobImg(jb);
 
-    document.getElementById('hudAtkText').textContent = '공격력 ' + calcAtk();
+    const isMage = ((curJob() || {}).cls === 'mage');
+    document.getElementById('hudAtkText').textContent = (isMage ? '마력 ' : '공격력 ') + calcAtk();
 
     const hs = calcStats();
     if (state.hp == null || state.hp > hs.hpMax) state.hp = hs.hpMax;

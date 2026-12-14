@@ -2277,6 +2277,24 @@
       '<div style="font-size:14px;font-weight:900;color:' + (lvOk ? '#6ee7b7' : '#f1f5f9') + ';line-height:1.1;">Lv.' + reqLv + '</div></div>';
   }
 
+  function gearCard(o) {
+    // o: { icon(html), name, sub, stat, reqLv, lvOk, btnLabel, btnOnclick, can, accent }
+    const accent = o.accent || '#fbbf24';
+    return '<div style="padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.75);margin-bottom:10px;">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">' +
+        o.icon +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + o.name + '</div>' +
+          '<div style="font-size:10.5px;color:#94a3b8;">' + (o.sub || '') + '</div>' +
+        '</div>' +
+        lvBadge(o.reqLv, o.lvOk) +
+      '</div>' +
+      '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;margin-bottom:9px;">' + (o.stat || '') + '</div>' +
+      '<button type="button" onclick="' + o.btnOnclick + '" style="width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
+        (o.can ? 'background:' + accent + ';color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">' + o.btnLabel + '</button>' +
+    '</div>';
+  }
+
   function shopSection(title, rows) {
     return '<div style="font-size:12px;font-weight:900;color:#fde68a;margin:14px 0 7px;letter-spacing:.02em;">' + title + '</div>' + rows;
   }
@@ -2296,7 +2314,7 @@
     let list;
     if (tab === 'weapon') {
       const items = equipShopList();
-      const lvGroups = [[10, 'Lv.10'], [30, 'Lv.30'], [70, 'Lv.70'], [100, 'Lv.100 (드래곤)'], [110, 'Lv.110 (리버스)'], [120, 'Lv.120 (타임리스)']];
+      const lvGroups = [[10, 'Lv.10'], [30, 'Lv.30'], [70, 'Lv.70'], [100, 'Lv.100 · 드래곤'], [110, 'Lv.110 · 리버스'], [120, 'Lv.120 · 타임리스']];
       list = lvGroups.map(function (g) {
         const rows = items.filter(function (it) { return gradeReqLv(it.grade) === g[0]; });
         if (!rows.length) return '';
@@ -2308,15 +2326,15 @@
           const unlocked = permaUnlock(it.id);
           const owned = !!bagMap()[it.id];
           const can = (coins >= price || unlocked) && !equipped && lvOk && !owned;
-          return '<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.7);margin-bottom:7px;">' +
-            (it.img ? '<img src="' + it.img + '" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;">'
-                    : '<div style="width:28px;text-align:center;font-size:18px;">' + (WEAPON_EMOJI[jobWeaponKey()] || '⚔️') + '</div>') +
-            '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + it.name + '</div>' +
-            '<div style="font-size:10.5px;color:#94a3b8;">공격력 ' + (GRADE_ATK[it.grade] || 0) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7) + '</div></div>' +
-            lvBadge(reqLv, lvOk) +
-            '<button type="button" onclick="buyGear(\'' + it.id + '\',\'weapon\',' + price + ')" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
-            (equipped ? 'background:#1f2937;color:#6ee7b7;' : owned ? 'background:#1f2937;color:#94a3b8;' : unlocked ? 'background:#312e81;color:#c7d2fe;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
-            (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '해금됨' : '🪙 ' + price) + '</button></div>';
+          return gearCard({
+            icon: '<div style="width:34px;text-align:center;font-size:22px;">' + (WEAPON_EMOJI[jobWeaponKey()] || '⚔️') + '</div>',
+            name: it.name, sub: it.grade,
+            stat: '공격력 ' + (GRADE_ATK[it.grade] || 0) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7),
+            reqLv: reqLv, lvOk: lvOk,
+            btnLabel: (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '다시 받기' : '🪙 ' + price + ' 해금'),
+            btnOnclick: "buyGear('" + it.id + "','weapon'," + price + ")",
+            can: can
+          });
         }).join(''));
       }).join('');
     } else {
@@ -2327,22 +2345,23 @@
         const rows = armor.filter(function (it) { return it.reqLv === lv; });
         if (!rows.length) return '';
         rows.sort(function (a, b) { return partOrder.indexOf(a.slot) - partOrder.indexOf(b.slot); });
-        return '<div style="margin:14px 0 7px;display:flex;align-items:center;gap:8px;"><span style="font-size:12.5px;font-weight:900;color:#fde68a;">Lv.' + lv + '</span><span style="font-size:10.5px;color:#94a3b8;">' + (rows[0].grade) + '</span></div>' + rows.map(function (it) {
+        return shopSection('Lv.' + lv + ' · ' + rows[0].grade, rows.map(function (it) {
           const price = ((GEO_PRICE[it.grade] || 100) * (it.slot === 'overall' ? 1.4 : 1)) | 0;
           const lvOk = (state.lv || 1) >= it.reqLv;
           const owned = !!bagMap()[it.id];
           const equipped = (state.equip || {})[it.slot] === it.id;
           const unlocked = permaUnlock(it.id);
           const can = (coins >= price || unlocked) && lvOk && !owned && !equipped;
-          return '<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.7);margin-bottom:7px;">' +
-            '<img src="' + (it.img || '') + '" alt="" style="width:28px;height:28px;image-rendering:pixelated;">' +
-            '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + it.name + ' <span style="color:#94a3b8;font-size:10px;">' + it.grade + '</span></div>' +
-            '<div style="font-size:10.5px;color:#94a3b8;">방 ' + it.def + ' · HP ' + it.hp + ' · ' + it.mainKey + ' +' + it.main + ' · 업횟 ' + it.tuc + '</div></div>' +
-            lvBadge(it.reqLv, lvOk) +
-            '<button type="button" onclick="buyGear(\'' + it.id + '\',\'armor\',' + price + ')" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
-            (equipped ? 'background:#1f2937;color:#6ee7b7;' : owned ? 'background:#1f2937;color:#94a3b8;' : unlocked ? 'background:#312e81;color:#c7d2fe;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
-            (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '해금됨' : '🪙 ' + price) + '</button></div>';
-        }).join('');
+          return gearCard({
+            icon: '<img src="' + (it.img || '') + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">',
+            name: it.name, sub: it.grade + ' · ' + (ARMOR_PART_NAME[it.slot] || it.slot),
+            stat: '방어 ' + it.def + ' · HP ' + it.hp + ' · ' + it.mainKey + ' +' + it.main + ' · 업횟 ' + it.tuc,
+            reqLv: it.reqLv, lvOk: lvOk,
+            btnLabel: (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '다시 받기' : '🪙 ' + price + ' 해금'),
+            btnOnclick: "buyGear('" + it.id + "','armor'," + price + ")",
+            can: can
+          });
+        }).join(''));
       }).join('');
     }
 
@@ -2385,19 +2404,21 @@
     const rows = groups.map(function (g) {
       return '<div style="font-size:12px;font-weight:900;color:#fde68a;margin:14px 0 7px;">' + g[0] + '</div>' +
         g[1].map(function (it) {
-          const own = ownedCount(it.id);          // 한 번 사면 영구 해금 — 개수 제한 없음
+          const own = ownedCount(it.id);
           const reqLv = it.reqLv || 10;
           const lvOk = (state.lv || 1) >= reqLv;
           const unlocked = permaUnlock(it.id);
           const can = (coins >= it.price || unlocked) && lvOk;
-          return '<div style="display:flex;gap:10px;align-items:center;padding:10px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:8px;">' +
-            '<img src="' + (it.img || '') + '" alt="" style="width:30px;height:30px;object-fit:contain;image-rendering:pixelated;">' +
-            '<div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.5px;">' + it.name + ' <span style="color:#94a3b8;font-size:10.5px;">' + own + '/' + it.max + '</span></div>' +
-            '<div style="font-size:10.5px;color:#94a3b8;">' + it.desc + '</div></div>' +
-            lvBadge(reqLv, lvOk) +
-            '<button type="button" onclick="' + (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')") + '" style="padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
-            (own ? 'background:#34d399;color:#062f1f;cursor:pointer;' : unlocked ? 'background:#312e81;color:#c7d2fe;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
-            (unlocked ? (own ? '📜 작 하기' : '다시 받기') : '🪙 ' + it.price) + '</button></div>';
+          return gearCard({
+            icon: '<img src="' + (it.img || '') + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">',
+            name: it.name,
+            sub: unlocked ? (own ? '해금 · 미착용' : '해금됨') : '미해금',
+            stat: it.desc,
+            reqLv: reqLv, lvOk: lvOk,
+            btnLabel: (unlocked ? (own ? '📜 작 하기' : '다시 받기') : '🪙 ' + it.price + ' 해금'),
+            btnOnclick: (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')"),
+            can: can
+          });
         }).join('');
     }).join('');
 

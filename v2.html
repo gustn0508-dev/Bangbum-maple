@@ -2090,7 +2090,7 @@
     zk_belt:    { name: '자쿰의 벨트', grade: '110제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 10, def: 10, img: 'boss_items/zakum_belt.png' },
     cz_helmet:  { name: '카오스 자쿰의 투구', grade: '150제', kind: 'acc', bossSlot: 'helmet', slots: 5, allStat: 24, def: 32, img: 'boss_items/czakum_helmet.png', chaos: true },
     cz_neck:    { name: '카오스 자쿰의 목걸이', grade: '150제', kind: 'acc', bossSlot: 'neck1', slots: 3, allStat: 13, def: 0, img: 'boss_items/czakum_neck.png', chaos: true },
-    cz_cape:    { name: '카오스 자쿰의 망토', grade: '150제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 16, def: 16, img: 'boss_items/czakum_cape.png', chaos: true },
+    cz_cape:    { name: '카오스 자쿰의 망토', grade: '150제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 16, def: 16, pCrit: 3, img: 'boss_items/czakum_cape.png', chaos: true },
     cz_belt:    { name: '카오스 자쿰의 벨트', grade: '150제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 16, def: 16, img: 'boss_items/czakum_belt.png', chaos: true },
     alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1, img: 'rings/alchemy.png' },
     star2:      { name: '빛나는 별의 반지 2캐럿', grade: '70제', kind: 'acc', slots: 1, allStat: 3, img: 'rings/star2.png' },
@@ -2332,8 +2332,6 @@
       const it = ITEM_DB[eqItemId(sl.key)];
       if (!it) return;
       ['atk','matk','crit','critDmg','ignore','boss'].forEach(k => { out[k] += (it['p' + k.charAt(0).toUpperCase() + k.slice(1)] || 0); });
-      const roll = (state.itemPct || {})[eqItemId(sl.key)];
-      if (roll && roll.crit) out.crit += roll.crit;
     });
     return out;
   }
@@ -3783,9 +3781,6 @@
     got.forEach(id => {
       bagMap()[id] = true;
       setPermaUnlock && setPermaUnlock(id);
-      if (id === 'cz_cape') {
-        state.itemPct[id] = { crit: 1 + Math.floor(Math.random() * 5) };   // 크확 1~5%
-      }
     });
     state.coins = (state.coins || 0) + 3000;
     saveState();
@@ -3945,8 +3940,7 @@
               (it.pAtk ? ' · 공마 +' + it.pAtk + '%' : '') + (it.pCrit ? ' · 크확 +' + it.pCrit + '%' : '') +
               (it.pCritDmg ? ' · 크뎀 +' + it.pCritDmg + '%' : '') + (it.pBoss ? ' · 보공 +' + it.pBoss + '%' : '') +
               (it.pIgnore ? ' · 방무 +' + it.pIgnore + '%' : '') +
-              ((state.itemPct || {})[id] && (state.itemPct || {})[id].crit ? ' · <b style="color:#f87171;">크확 +' + state.itemPct[id].crit + '%</b>' : '') +
-              (id === 'cz_cape' ? ' <span style="color:#64748b;">(크확 1~5% 랜덤)</span>' : '') + '</div></div>' +
+              '</div></div>' +
             (own
               ? '<button type="button" onclick="openItemWork(\'' + id + '\')" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;background:' + col + ';color:#1e293b;cursor:pointer;">강화</button>'
               : '<div style="padding:8px 10px;border-radius:9px;background:#334155;color:#94a3b8;font-weight:900;font-size:11px;">🔒</div>') +

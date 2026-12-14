@@ -2068,7 +2068,11 @@
     const prev = state.equip[slotKey];
     state.equip[slotKey] = id;
     delete bagMap()[id];
-    if (prev && prev !== 'none' && prev !== id) bagMap()[prev] = true;   // 이전 장비는 보관함으로
+    if (prev && prev !== 'none' && prev !== id) {   // 이전에 끼던 장비는 자동 폐기
+      if (state.itemUsed) delete state.itemUsed[prev];
+      if (state.itemUp) delete state.itemUp[prev];
+      if (state.itemBonus) delete state.itemBonus[prev];
+    }
     saveState();
     showToast('🛡️ ' + (ITEM_DB[id] || {}).name + ' 장착!');
     renderInventory(); updateHud();
@@ -2359,6 +2363,19 @@
         '<div style="font-size:11px;color:#94a3b8;">켜 두면 실패해도 업횟이 날아가지 않아요 (성공·실패 어느 쪽이든 1장 소모)</div></div>' +
         '<button type="button" onclick="toggleWhite()" style="padding:7px 12px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
         (state.useWhite ? 'background:#e2e8f0;color:#0f172a;' : 'background:#334155;color:#94a3b8;') + '">' + (state.useWhite ? 'ON' : 'OFF') + '</button></div>' +
+      (left === 0 ? (function () {
+        const sgNow = calcStats().sgMax;
+        const sgAfter = sgWithItem((function () { return slotKeyForItem(id); })(), id);
+        const d = sgAfter - sgNow;
+        return '<div style="padding:12px;border-radius:12px;border:1px solid rgba(110,231,183,0.45);background:rgba(16,185,129,0.10);margin-bottom:8px;">' +
+          '<div style="font-weight:900;font-size:12.5px;margin-bottom:4px;">✅ 작 완료 — 이제 정하면 돼요</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;">스공 ' + sgNow.toLocaleString() + ' → <b style="color:' + (d >= 0 ? '#6ee7b7' : '#f87171') + ';">' + sgAfter.toLocaleString() + '</b> (' + (d >= 0 ? '▲ ' + d : '▼ ' + Math.abs(d)) + ')</div>' +
+          '<div style="font-size:11px;color:#94a3b8;margin:4px 0 8px;">장착하면 지금 끼던 장비는 자동으로 폐기돼요</div>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" onclick="equipFromBag(\'' + id + '\')" style="flex:1;padding:10px;border-radius:10px;border:none;background:' + (d >= 0 ? '#34d399' : '#fbbf24') + ';color:#0f172a;font-weight:900;font-size:12px;cursor:pointer;">장착하기</button>' +
+            '<button type="button" onclick="discardFromBag(\'' + id + '\')" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(248,113,113,0.6);background:transparent;color:#f87171;font-weight:900;font-size:12px;cursor:pointer;">폐기</button>' +
+          '</div></div>';
+      })() : '') +
       '<button type="button" onclick="renderAccShop()" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 상점으로</button>';
   }
 

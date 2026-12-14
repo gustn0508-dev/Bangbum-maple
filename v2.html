@@ -3215,6 +3215,10 @@
     let html = '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.10);margin-bottom:12px;">' +
       '<div style="font-weight:900;font-size:13px;">남은 AP</div>' +
       '<div style="font-weight:900;font-size:16px;color:#fde68a;">' + ap + '</div></div>';
+    const lvK = 1 + (state.lv || 1) / 300;
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-radius:12px;border:1px solid rgba(96,165,250,0.45);background:rgba(96,165,250,0.10);margin-bottom:10px;">' +
+      '<div style="font-weight:900;font-size:12.5px;">🔮 레벨 보정 (Lv.' + state.lv + ')</div>' +
+      '<div style="font-weight:900;font-size:13px;color:#93c5fd;">스공 ×' + lvK.toFixed(2) + ' <span style="color:#64748b;font-size:11px;">(+' + Math.round((lvK - 1) * 100) + '%)</span></div></div>';
     html += keys.map(k => {
       const isMain = k === cs.mainKey, isSub = k === cs.subKey;
       const total = 10 + (state.lv * (isMain ? 3 : isSub ? 1 : 0)) + (alloc[k] || 0);
@@ -3347,7 +3351,7 @@
       '<div class="equip-statbar">' +
         '<div><span>공격력</span><b>' + st.atk + '</b></div>' +
         '<div><span>방어력</span><b>' + st.def + '</b></div>' +
-        '<div><span>스공</span><b style="color:#fde68a;">' + st.sgMax.toLocaleString() + ' ~ ' + st.sgMin.toLocaleString() + '</b></div>' +
+        '<div><span>스공</span><b style="color:#fde68a;">' + st.sgMax.toLocaleString() + ' ~ ' + st.sgMin.toLocaleString() + '</b> <span style="font-size:9.5px;color:#93c5fd;">Lv+' + Math.round((1 + (state.lv || 1) / 300 - 1) * 100) + '%</span></div>' +
         '<div><span>코인</span><b style="color:#fbbf24;">🪙 ' + (state.coins || 0).toLocaleString() + '</b></div>' +
       '</div>' +
       '<div class="equip-stage">' +

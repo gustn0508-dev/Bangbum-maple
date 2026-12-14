@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612140945';
+  var APP_VER = '202612140955';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -3251,7 +3251,7 @@
               &nbsp;&nbsp;- 🏴‍☠️ <b>해적(너클)</b>: 쓸만한 분노 <b>10초</b> + <b>🐋 노틸러스</b>(거대 고래 <b>10타 × 200%</b>, 쿨 20초)<br>
               &nbsp;&nbsp;- 🏴‍☠️ <b>해적(총)</b>: 배틀쉽 유지 + <b>💣 융단폭격</b>(3초간 <b>20발 × 150%</b> 폭격, 쿨 20초)<br>
               • <b>🥋 무릉도장 &amp; 무릉 상점</b>: 매일 00:00 초기화 샌드백 순위전 (1등 10 / 2등 7 / 3등 5 / 이외 3 무릉코인) + 놀긍혼 구매(5코인) · 보스코인 5개 교환(1코인)<br>
-              • <b>🌈 놀긍혼 개편</b>: 무릉 상점 구매 개수만큼 활성화 (무기당 최대 2회 제한)<br>
+              • <b>🌈 놀긍혼 개편 (🎁 접속자 전원 1장 지급!)</b>: <b>리버스 무기 최대 1장</b> · <b>타임리스 무기 최대 2장</b> (업횟 소모) · 추가분은 무릉 상점 구매<br>
               • <b>📦 인벤토리 부위별 탭 &amp; 개인 보스 4단계(하위·중간·상위·최상위) 분류</b>
             </div>
           </div>
@@ -3512,7 +3512,7 @@
       <div style="font-weight:900;color:#fde68a;font-size:13.5px;margin-bottom:6px;">📢 패치노트 확인하세요 !</div>
       • <b style="color:#fca5a5;">🐉 최상위 개인 보스 2종</b>: <b>카오스 혼테일</b>(1.5억) · <b>여제 시그너스</b>(2.5억) 정식 오픈!<br>
       • <b style="color:#c4b5fd;">👑 2차 궁모 전직 (🪙150)</b>: 직업별 필살기 6종(스탠스·블리자드·노틸러스·융단폭격·일비 등)<br>
-      • <b style="color:#6ee7b7;">🥋 무릉도장 &amp; 🌈 놀긍혼</b>: 매일 00시 초기화 순위전 · 무릉 상점(놀긍혼/보스코인)<br>
+      • <b style="color:#6ee7b7;">🥋 무릉도장 &amp; 🌈 놀긍혼</b>: 매일 00시 초기화 · <b>접속 시 놀긍혼 1장 지급!</b> (리버스 1장 · 타임리스 2장)<br>
       • <b style="color:#7dd3fc;">☰ 메뉴 &amp; 🦁 협동 레이드</b>: 우측 석삼(☰) 메뉴 정리 &amp; 반레온·아카이럼 전용 탭 분리!
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -3619,7 +3619,7 @@
       • 🏴‍☠️ <b>너클</b>: 쓸만한 분노 10초 + 🐋 노틸러스 (10타×200%)<br>
       • 🏴‍☠️ <b>총</b>: 💣 융단폭격 (3초간 20발×150% 폭격)<br>
       <div style="font-weight:900;color:#6ee7b7;margin:8px 0 4px;">🥋 무릉도장 · 🌈 놀긍혼 · 📦 인벤 분류</div>
-      • 무릉도장(매일 00시 초기화) 코인으로 <b>놀긍혼(무기당 2회)</b>·보스코인 교환!<br>
+      • 무릉도장(매일 00시 초기화) 코인으로 <b>놀긍혼(리버스 1장·타임리스 2장)</b>·보스코인 교환! (+🎁 접속 시 1장 지급)<br>
       • 인벤토리 부위별 탭 &amp; 개인 보스 4단계 분류 완료!
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -4313,11 +4313,22 @@
   const KEY_BOSS_COINS = 'maple_scroll_boss_coins_v1';
   const KEY_DOJO_COINS = 'maple_dojo_coins_v1';
   const KEY_ICOG_QTY = 'maple_icog_qty_v1';
+  function getMaxIcogForEq(eqKey) {
+    if (!eqKey) return 0;
+    if (eqKey.startsWith('tl_')) return 2;
+    if (eqKey.startsWith('rv_')) return 1;
+    return 0;
+  }
   const MAX_ICOG_PER_WEAPON = 2;
   const KEY_UNLOCKED_WEAPONS = 'maple_scroll_unlocked_weapons_v1';
   let bossCoins = parseInt(localStorage.getItem(KEY_BOSS_COINS) || '0', 10) || 0;
   let dojoCoins = parseInt(localStorage.getItem(KEY_DOJO_COINS) || '0', 10) || 0;
   let icogQty = parseInt(localStorage.getItem(KEY_ICOG_QTY) || '0', 10) || 0;
+  if (!localStorage.getItem('maple_gift_icog_v134_1')) {
+    icogQty += 1;
+    localStorage.setItem(KEY_ICOG_QTY, String(icogQty));
+    localStorage.setItem('maple_gift_icog_v134_1', '1');
+  }
   function updateDojoAndIcogBadges() {
     const dBadge = document.getElementById('dojoCoinBadge');
     if (dBadge) dBadge.textContent = '🥋 무릉 코인: ' + dojoCoins + '개';
@@ -6332,17 +6343,24 @@
     if (scrollBtnMa60El) scrollBtnMa60El.style.display = isGoddess ? 'flex' : 'none';
     document.querySelectorAll('.ear-scroll-btn').forEach(b => { b.style.display = isEarring ? 'flex' : 'none'; });
     if (scrollBtnChaosPosEl) {
-      scrollBtnChaosPosEl.style.display = t.isWeapon ? 'flex' : 'none';
+      const maxIcog = getMaxIcogForEq(curItem.key);
+      scrollBtnChaosPosEl.style.display = (t.isWeapon && maxIcog > 0) ? 'flex' : 'none';
       const icUsed = curItem.icogUsed || 0;
-      const icLeft = Math.max(0, MAX_ICOG_PER_WEAPON - icUsed);
-      const canUseIcog = t.isWeapon && icogQty > 0 && icLeft > 0 && curItem.slots > 0 && !curItem.destroyed;
+      const icLeft = Math.max(0, maxIcog - icUsed);
+      const canUseIcog = t.isWeapon && maxIcog > 0 && icogQty > 0 && icLeft > 0 && curItem.slots > 0 && !curItem.destroyed;
       scrollBtnChaosPosEl.disabled = !canUseIcog;
       scrollBtnChaosPosEl.style.opacity = canUseIcog ? '1' : '0.45';
       const descEl = document.getElementById('icogLimitDesc');
       if (descEl) {
-        descEl.textContent = icLeft <= 0
-          ? '이 무기 놀긍혼 한도 완료 (2/2회)'
-          : (icogQty <= 0 ? '🔒 무릉 상점에서 구매 필요 (잔여 ' + icLeft + '/2회)' : '무기 놀긍혼 잔여 ' + icLeft + '/2회 · +1~+5!');
+        if (maxIcog <= 0) {
+          descEl.textContent = '🔒 리버스(1장) · 타임리스(2장) 무기만 사용 가능';
+        } else if (icLeft <= 0) {
+          descEl.textContent = '이 무기 놀긍혼 한도 완료 (' + maxIcog + '/' + maxIcog + '회)';
+        } else if (icogQty <= 0) {
+          descEl.textContent = '🔒 무릉 상점에서 구매 필요 (잔여 ' + icLeft + '/' + maxIcog + '회)';
+        } else {
+          descEl.textContent = '잔여 ' + icLeft + '/' + maxIcog + '회 (업횟 소모) · +1~+5!';
+        }
       }
     }
     updateDojoAndIcogBadges();
@@ -6681,14 +6699,15 @@
     unlockAudio();
     const t = EQUIPS[curItem.key];
     if (rate === 'chaos_pos') {
-      if (!t.isWeapon) {
+      const maxIcog = getMaxIcogForEq(curItem.key);
+      if (!t.isWeapon || maxIcog <= 0) {
         scrollMsgEl.className = 'scroll-msg fail';
-        scrollMsgEl.textContent = '🔒 놀긍혼은 무기에만 바를 수 있어요!';
+        scrollMsgEl.textContent = '🔒 놀긍혼은 리버스(1장)·타임리스(2장) 무기에만 바를 수 있어요!';
         return;
       }
-      if ((curItem.icogUsed || 0) >= MAX_ICOG_PER_WEAPON) {
+      if ((curItem.icogUsed || 0) >= maxIcog) {
         scrollMsgEl.className = 'scroll-msg fail';
-        scrollMsgEl.textContent = '🔒 무기 1개당 놀긍혼은 최대 2회까지만 바를 수 있어요!';
+        scrollMsgEl.textContent = '🔒 이 무기는 놀긍혼을 최대 ' + maxIcog + '회까지만 바를 수 있어요!';
         return;
       }
       if (icogQty <= 0) {

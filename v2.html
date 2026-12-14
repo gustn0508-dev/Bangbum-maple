@@ -1175,11 +1175,21 @@
   }
   // 회차 = 난이도 (이지 → 노말 → 하드 → 카오스 → 카오스+)
   const DIFFS = [
-    { name: '이지',   mul: 1,    color: '#86efac' },
-    { name: '노말',   mul: 3.2,  color: '#fde68a' },
-    { name: '하드',   mul: 10,   color: '#fca5a5' },
-    { name: '카오스', mul: 30,   color: '#c084fc' }
+    { name: '이지',   mul: 1,    atk: 1,   coin: 1,  color: '#86efac' },
+    { name: '노말',   mul: 2.6,  atk: 2.0, coin: 3.2, color: '#fde68a' },
+    { name: '하드',   mul: 6,    atk: 3.0, coin: 10,  color: '#fca5a5' },
+    { name: '카오스', mul: 12,   atk: 4.4, coin: 30,  color: '#c084fc' }
   ];
+  function diffAtkBuff() {
+    const r = Math.min(state.round || 0, DIFFS.length - 1);
+    const extra = (state.round || 0) >= DIFFS.length ? Math.pow(1.45, state.round - DIFFS.length + 1) : 1;
+    return DIFFS[r].atk * extra;
+  }
+  function diffCoinMul() {
+    const r = Math.min(state.round || 0, DIFFS.length - 1);
+    const extra = (state.round || 0) >= DIFFS.length ? Math.pow(2.2, state.round - DIFFS.length + 1) : 1;
+    return DIFFS[r].coin * extra;
+  }
   function roundInfo() {
     const r = state.round || 0;
     const i = Math.min(r, DIFFS.length - 1);
@@ -1912,7 +1922,7 @@
       state.kills = 0;
       // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
       const waveCoin = Math.min(14, 2 + 2 * (state.stage - 1));   // 점점 증가, 한 웨이브 최대 14
-      const diffMul = roundInfo().mul;   // 난이도 배율 (이지 1 · 노말 3.2 · 하드 10 · 카오스 30)
+      const diffMul = diffCoinMul();   // 난이도별 코인 배율
       const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * diffMul * (1 + coinUpPct('coinDrop') / 100));
       state.coins = (state.coins || 0) + coinGain;
 
@@ -3332,7 +3342,7 @@
     if (Math.random() > hitRate()) return { dmg: 0, crit: false, miss: true };
     const def = effMobDefPct();
     const vs = isBoss ? coinUpPct('bossDmg') : coinUpPct('mobDmg');
-    let d = raw * (1 + vs / 100) * (1 - def / 100);
+    let d = raw * diffAtkBuff() * (1 + vs / 100) * (1 - def / 100);
     const critChance = 5 + coinUpPct('crit');
     const isCrit = !forceNoCrit && Math.random() * 100 < critChance;
     if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100);

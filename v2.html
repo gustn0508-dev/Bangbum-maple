@@ -2053,6 +2053,16 @@
     s_basic:    { name: '초보자 신발',      grade: '10제', kind: 'armor',  slots: 7 },
     c_basic:    { name: '초보자 망토',      grade: '10제', kind: 'armor',  slots: 7 },
     sub_basic:  { name: '초보자 보조무기',  grade: '10제', kind: 'sub',    slots: 7 },
+    ifia_ring:   { name: '이피아의 반지', grade: '30제', kind: 'acc', slots: 2, allStat: 3, img: 'items/ifia_ring.png' },
+    ifia_ear:    { name: '이피아의 귀걸이', grade: '10제', kind: 'acc', slots: 2, allStat: 1, def: 4, img: 'items/ifia_ear.png' },
+    spiegel_neck:{ name: '슈피겔만의 목걸이', grade: '30제', kind: 'acc', slots: 2, allStat: 2, def: 6, img: 'items/spiegel_neck.png' },
+    cape_worn:   { name: '낡은 망토', grade: '10제', kind: 'acc', slots: 2, allStat: 1, def: 3, img: 'items/cape_worn.png' },
+    cape_dokkaebi:{ name: '도깨비 망토', grade: '30제', kind: 'acc', slots: 3, allStat: 2, def: 6, img: 'items/cape_dokkaebi.png' },
+    cape_vl:     { name: 'VL 망토', grade: '100제', kind: 'acc', slots: 3, allStat: 7, def: 16, img: 'items/cape_vl.png' },
+    vl_belt:     { name: 'VL 벨트', grade: '100제', kind: 'acc', slots: 3, allStat: 7, def: 14, img: 'items/vl_belt.png' },
+    eye_aqua:    { name: '아쿠아 눈장식', grade: '10제', kind: 'acc', slots: 2, allStat: 1, def: 3, img: 'items/eye_aqua.png' },
+    eye_crack:   { name: '크랙 눈장식', grade: '30제', kind: 'acc', slots: 2, allStat: 2, def: 6, img: 'items/eye_crack.png' },
+    eye_pap:     { name: '파풀라투스 눈장식', grade: '110제', kind: 'acc', slots: 3, allStat: 7, def: 16, img: 'items/eye_pap.png' },
     cape_icarus: { name: '이카루스 망토', grade: '50제', kind: 'acc', slots: 5, allStat: 2, def: 8, img: 'items/cape_icarus.png' },
     neck_ht:     { name: '혼테일 목걸이', grade: '120제', kind: 'acc', slots: 3, allStat: 6, def: 15, img: 'items/htp.png' },
     neck_cht:    { name: '카오스 혼테일 목걸이', grade: '150제', kind: 'acc', slots: 3, allStat: 10, def: 25, img: 'items/chtp.png' },
@@ -2612,23 +2622,41 @@
 
   // ───────────────────────── 상점 3종 ─────────────────────────
   const ACC_SHOP = [
-    { id: 'alchemy', name: '연금술사의 반지',   price: 120,  desc: '올스텟 +1 · 업횟 1 · 10제', icon: '💍', img: 'rings/alchemy.png', reqLv: 10, max: 2, slotKeys: ['ring1', 'ring2'] },
-    { id: 'star2',   name: '빛나는 별의 반지 2캐럿', price: 450, desc: '올스텟 +3 · 업횟 1 · 50제', icon: '💍', img: 'rings/star2.png', reqLv: 50, max: 2, slotKeys: ['ring1', 'ring2'] },
-    { id: 'moon3',   name: '달의 돌 반지 3캐럿', price: 1200, desc: '올스텟 +6 · 업횟 1 · 100제', icon: '💍', img: 'rings/moon3.png', reqLv: 100, max: 2, slotKeys: ['ring1', 'ring2'] },
-    { id: 'belt_white',  name: '화이트 벨트', price: 200,  desc: '올스텟 +1 · 업횟 3 · Lv.10',  icon: '🎗️', img: 'belts/white.png',  reqLv: 10, max: 1, slotKeys: ['acc'] },
-    { id: 'belt_yellow', name: '옐로우 벨트', price: 450,  desc: '올스텟 +2 · 업횟 3 · Lv.20',  icon: '🎗️', img: 'belts/yellow.png', reqLv: 20, max: 1, slotKeys: ['acc'] },
-    { id: 'belt_blue',   name: '블루 벨트',   price: 1100, desc: '올스텟 +3 · 업횟 3 · Lv.50',  icon: '🎗️', img: 'belts/blue.png',   reqLv: 50, max: 1, slotKeys: ['acc'] },
-    { id: 'sh_broken',  name: '부러진 견장', price: 300, desc: '올스텟 +1 · 방어 2 · 업횟 3 · Lv.10',  icon: '🎖️', img: 'items/shoulder_broken.png', reqLv: 10, max: 1, slotKeys: ['shoulder'] },
-    { id: 'sh_shuriken', name: '수리검 견장', price: 900, desc: '올스텟 +2 · 방어 5 · 업횟 3 · Lv.30', icon: '🎖️', img: 'items/shoulder_shuriken.png', reqLv: 30, max: 1, slotKeys: ['shoulder'] },
-    { id: 'sh_blacktiger', name: '흑호 견장', price: 2000, desc: '올스텟 +4 · 방어 9 · 업횟 3 · Lv.70', icon: '🎖️', img: 'items/shoulder_black_tiger.png', reqLv: 70, max: 1, slotKeys: ['shoulder'] },
-    { id: 'sh_zakum',   name: '자쿰의 견장', price: 0, cardOnly: true, desc: '올스텟 +7 · 방어 14 · 업횟 3 · Lv.110', icon: '🎖️', img: 'items/shoulder_zakum.png', reqLv: 110, max: 1, slotKeys: ['shoulder'] },
-    { id: 'face_ice',   name: '얼음 얼굴장식', price: 900,  desc: '올스텟 +2 · 방어 6 · 업횟 3 · Lv.70',  icon: '😷', img: 'items/face_ice.png', reqLv: 70, max: 1, slotKeys: ['face'] },
-    { id: 'eye_bean',   name: '검은콩 눈장식', price: 900,  desc: '올스텟 +2 · 방어 6 · 업횟 3 · Lv.70',  icon: '👁️', img: 'items/eye_blackbean.png', reqLv: 70, max: 1, slotKeys: ['eye'] },
-    { id: 'ear_altair', name: '알타이르 귀걸이', price: 1500, desc: '올스텟 +3 · 방어 10 · 업횟 3 · Lv.90', icon: '💎', img: 'items/altair_ear.png', reqLv: 90, max: 1, slotKeys: ['ear'] },
-    { id: 'cape_icarus', name: '이카루스 망토', price: 800, desc: '올스텟 +2 · 방어 8 · 업횟 5 · Lv.50',  icon: '🧣', img: 'items/cape_icarus.png', reqLv: 50, max: 1, slotKeys: ['cape'] },
-    { id: 'neck_ht',    name: '혼테일 목걸이', price: 3000, desc: '올스텟 +6 · 방어 15 · 업횟 3 · Lv.120', icon: '📿', img: 'items/htp.png', reqLv: 120, max: 2, slotKeys: ['neck1', 'neck2'] },
-    { id: 'neck_cht',   name: '카오스 혼테일 목걸이', price: 8000, desc: '올스텟 +10 · 방어 25 · 업횟 3 · Lv.150', icon: '📿', img: 'items/chtp.png', reqLv: 150, max: 2, slotKeys: ['neck1', 'neck2'] },
-    { id: 'belt_black',  name: '블랙 벨트',   price: 2400, desc: '올스텟 +5 · 업횟 3 · Lv.80',  icon: '🎗️', img: 'belts/black.png',  reqLv: 80, max: 1, slotKeys: ['acc'] }
+    // 💍 반지
+    { id: 'alchemy', name: '연금술사의 반지', price: 120, desc: '올스텟 +1 · 업횟 1 · 10제', icon: '💍', img: 'rings/alchemy.png', reqLv: 10, max: 2, slotKeys: ['ring1','ring2'] },
+    { id: 'ifia_ring', name: '이피아의 반지', price: 400, desc: '올스텟 +3 · 업횟 2 · 30제', icon: '💍', img: 'items/ifia_ring.png', reqLv: 30, max: 2, slotKeys: ['ring1','ring2'] },
+    { id: 'star2', name: '빛나는 별의 반지 2캐럿', price: 1000, desc: '올스텟 +5 · 업횟 2 · 70제', icon: '💍', img: 'rings/star2.png', reqLv: 70, max: 2, slotKeys: ['ring1','ring2'] },
+    { id: 'moon3', name: '달의 돌 반지 3캐럿', price: 2000, desc: '올스텟 +8 · 업횟 2 · 100제', icon: '💍', img: 'rings/moon3.png', reqLv: 100, max: 2, slotKeys: ['ring1','ring2'] },
+    // 🎗️ 벨트
+    { id: 'belt_white', name: '화이트 벨트', price: 200, desc: '올스텟 +1 · 업횟 3 · 10제', icon: '🎗️', img: 'belts/white.png', reqLv: 10, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_yellow', name: '옐로우 벨트', price: 450, desc: '올스텟 +2 · 업횟 3 · 20제', icon: '🎗️', img: 'belts/yellow.png', reqLv: 20, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_blue', name: '블루 벨트', price: 900, desc: '올스텟 +3 · 업횟 3 · 30제', icon: '🎗️', img: 'belts/blue.png', reqLv: 30, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_black', name: '블랙 벨트', price: 1500, desc: '올스텟 +4 · 업횟 3 · 70제', icon: '🎗️', img: 'belts/black.png', reqLv: 70, max: 1, slotKeys: ['acc'] },
+    { id: 'vl_belt', name: 'VL 벨트', price: 3500, desc: '올스텟 +7 · 방어 14 · 업횟 3 · 100제', icon: '🎗️', img: 'items/vl_belt.png', reqLv: 100, max: 1, slotKeys: ['acc'] },
+    // 📿 목걸이
+    { id: 'spiegel_neck', name: '슈피겔만의 목걸이', price: 500, desc: '올스텟 +2 · 방어 6 · 업횟 2 · 30제', icon: '📿', img: 'items/spiegel_neck.png', reqLv: 30, max: 2, slotKeys: ['neck1','neck2'] },
+    { id: 'neck_ht', name: '혼테일 목걸이', price: 1500, desc: '올스텟 +5 · 방어 12 · 업횟 3 · 70제', icon: '📿', img: 'items/htp.png', reqLv: 70, max: 2, slotKeys: ['neck1','neck2'] },
+    { id: 'neck_cht', name: '카오스 혼테일 목걸이', price: 6000, desc: '올스텟 +9 · 방어 20 · 업횟 3 · 120제', icon: '📿', img: 'items/chtp.png', reqLv: 120, max: 2, slotKeys: ['neck1','neck2'] },
+    // 💎 귀걸이
+    { id: 'ifia_ear', name: '이피아의 귀걸이', price: 200, desc: '올스텟 +1 · 방어 4 · 업횟 2 · 10제', icon: '💎', img: 'items/ifia_ear.png', reqLv: 10, max: 1, slotKeys: ['ear'] },
+    { id: 'ear_altair', name: '알타이르 귀걸이', price: 1200, desc: '올스텟 +4 · 방어 10 · 업횟 3 · 70제', icon: '💎', img: 'items/altair_ear.png', reqLv: 70, max: 1, slotKeys: ['ear'] },
+    // 🧣 망토
+    { id: 'cape_worn', name: '낡은 망토', price: 150, desc: '올스텟 +1 · 방어 3 · 업횟 2 · 10제', icon: '🧣', img: 'items/cape_worn.png', reqLv: 10, max: 1, slotKeys: ['cape'] },
+    { id: 'cape_dokkaebi', name: '도깨비 망토', price: 500, desc: '올스텟 +2 · 방어 6 · 업횟 3 · 30제', icon: '🧣', img: 'items/cape_dokkaebi.png', reqLv: 30, max: 1, slotKeys: ['cape'] },
+    { id: 'cape_icarus', name: '이카루스 망토', price: 1200, desc: '올스텟 +4 · 방어 10 · 업횟 3 · 70제', icon: '🧣', img: 'items/cape_icarus.png', reqLv: 70, max: 1, slotKeys: ['cape'] },
+    { id: 'cape_vl', name: 'VL 망토', price: 3000, desc: '올스텟 +7 · 방어 16 · 업횟 3 · 100제', icon: '🧣', img: 'items/cape_vl.png', reqLv: 100, max: 1, slotKeys: ['cape'] },
+    // 😷 얼굴
+    { id: 'face_ice', name: '얼음 얼굴장식', price: 900, desc: '올스텟 +3 · 방어 8 · 업횟 3 · 70제', icon: '😷', img: 'items/face_ice.png', reqLv: 70, max: 1, slotKeys: ['face'] },
+    // 👁️ 눈
+    { id: 'eye_aqua', name: '아쿠아 눈장식', price: 200, desc: '올스텟 +1 · 방어 3 · 업횟 2 · 10제', icon: '👁️', img: 'items/eye_aqua.png', reqLv: 10, max: 1, slotKeys: ['eye'] },
+    { id: 'eye_crack', name: '크랙 눈장식', price: 500, desc: '올스텟 +2 · 방어 6 · 업횟 2 · 30제', icon: '👁️', img: 'items/eye_crack.png', reqLv: 30, max: 1, slotKeys: ['eye'] },
+    { id: 'eye_bean', name: '검은콩 눈장식', price: 1200, desc: '올스텟 +4 · 방어 10 · 업횟 3 · 70제', icon: '👁️', img: 'items/eye_blackbean.png', reqLv: 70, max: 1, slotKeys: ['eye'] },
+    { id: 'eye_pap', name: '파풀라투스 눈장식', price: 3500, desc: '올스텟 +7 · 방어 16 · 업횟 3 · 110제', icon: '👁️', img: 'items/eye_pap.png', reqLv: 110, max: 1, slotKeys: ['eye'] },
+    // 🎖️ 견장
+    { id: 'sh_broken', name: '부러진 견장', price: 300, desc: '올스텟 +1 · 방어 2 · 업횟 3 · 10제', icon: '🎖️', img: 'items/shoulder_broken.png', reqLv: 10, max: 1, slotKeys: ['shoulder'] },
+    { id: 'sh_shuriken', name: '수리검 견장', price: 700, desc: '올스텟 +2 · 방어 5 · 업횟 3 · 30제', icon: '🎖️', img: 'items/shoulder_shuriken.png', reqLv: 30, max: 1, slotKeys: ['shoulder'] },
+    { id: 'sh_blacktiger', name: '흑호 견장', price: 1500, desc: '올스텟 +4 · 방어 9 · 업횟 3 · 70제', icon: '🎖️', img: 'items/shoulder_black_tiger.png', reqLv: 70, max: 1, slotKeys: ['shoulder'] },
+    { id: 'sh_zakum', name: '자쿰의 견장', price: 0, cardOnly: true, desc: '올스텟 +7 · 방어 14 · 업횟 3 · 110제', icon: '🎖️', img: 'items/shoulder_zakum.png', reqLv: 110, max: 1, slotKeys: ['shoulder'] }
   ];
 
   const SCROLL_SHOP = [
@@ -2915,7 +2943,7 @@
     const bodyEl = document.getElementById('menuModalBody');
     const coins = state.coins || 0;
     const groups = [
-      ['💍 반지', ACC_SHOP.filter(function (it) { return it.id.indexOf('ring') >= 0 || it.id.indexOf('moon') >= 0 || it.id.indexOf('alch') >= 0; })],
+      ['💍 반지', ACC_SHOP.filter(function (it) { return it.id.indexOf('ring') >= 0 || it.id.indexOf('moon') >= 0 || it.id === 'alchemy' || it.id === 'star2'; })],
       ['🎗️ 벨트', ACC_SHOP.filter(function (it) { return it.id.indexOf('belt') >= 0; })],
       ['📿 목걸이', ACC_SHOP.filter(function (it) { return it.id.indexOf('neck') >= 0 || it.id.indexOf('pendant') >= 0; })],
       ['😷 얼굴·눈', ACC_SHOP.filter(function (it) { return it.id.indexOf('face_') === 0 || it.id.indexOf('eye_') === 0; })],

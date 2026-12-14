@@ -2390,8 +2390,9 @@
     setPermaUnlock(id);
     eqItem(id, ok[0]);          // 해금과 동시에 바로 열린다 (착용 + 작 화면)
     saveState();
-    showToast('🔓 ' + item.name + ' 해금 — ' + (EQUIP_SLOTS.find(function (x) { return x.key === ok[0]; }) || {}).name || '' + ' 자리에 바로 착용했어요.');
-    openItemWork(id);
+    showToast('🔓 ' + item.name + ' 해금 — ' + ((EQUIP_SLOTS.find(function (x) { return x.key === ok[0]; }) || {}).name || '') + ' 자리에 바로 착용했어요.');
+    try { openItemWork(id); }
+    catch (e) { document.getElementById('menuModalBody').innerHTML = '<div style="color:#f87171;font-size:12px;white-space:pre-wrap;">DEBUG ' + (e && e.message) + '</div>'; }
   }
 
   function eqItem(id, slotKey) {

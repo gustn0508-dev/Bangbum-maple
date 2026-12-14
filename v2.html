@@ -1970,6 +1970,97 @@
     }
   }
 
+  // ── 장비 보관함: 구매한 장비는 여기 들어가고, 장착하거나 폐기한다 ──
+  function bagMap() { state.gearBag = state.gearBag || {}; return state.gearBag; }
+  function bagIds() { return Object.keys(bagMap()).filter(id => ITEM_DB[id]); }
+
+  function slotKeyForItem(id) {
+    const base = ITEM_DB[id] || {};
+    if (base.kind === 'weapon') return 'weapon';
+    if (base.kind === 'sub') return 'sub';
+    if (id === 'alchemy' || id === 'star2' || id === 'moon3') {
+      const eq = state.equip || {};
+      if (!eq.ring1 || eq.ring1 === 'none') return 'ring1';
+      if (!eq.ring2 || eq.ring2 === 'none') return 'ring2';
+      return 'ring1';
+    }
+    if (base.kind === 'armor') {
+      if (id.startsWith('h_')) return 'helmet';
+      if (id.startsWith('o_')) return 'overall';
+      if (id.startsWith('g_')) return 'glove';
+      if (id.startsWith('s_')) return 'shoes';
+      if (id.startsWith('c_')) return 'cape';
+    }
+    return 'acc';
+  }
+
+  // 특정 슬롯에 이 장비를 꼈을 때의 스공 (지금과 비교용)
+  function sgWithItem(slotKey, id) {
+    const slot = EQUIP_SLOTS.find(v => v.key === slotKey);
+    let weaponAtk = 0;
+    EQUIP_SLOTS.forEach(sl => {
+      if (sl.kind !== 'weapon' && sl.kind !== 'sub') return;
+      if (!isSlotUnlocked(sl)) return;
+      const st = (sl.key === slotKey) ? null : equipStats(sl.key);
+      weaponAtk += sl.key === slotKey ? 0 : st.atk;
+    });
+    const base = ITEM_DB[id] || {};
+    const up = itemUp(id), b = itemBonusRaw(id);
+    if (slot && (slot.kind === 'weapon' || slot.kind === 'sub')) {
+      const gradeAtk = slot.kind === 'weapon' ? (GRADE_ATK[base.grade] || 0) : (GRADE_SUB[base.grade] || 0);
+      weaponAtk += gradeAtk + up * 3 + b.atk;
+    }
+    const cs = charStats();
+    const main = cs.main + (slotKey === 'weapon' ? 0 : 0);
+    return Math.round((main * 4 + cs.sub) * weaponAtk / 100);
+  }
+
+  function bagRowHtml(id) {
+    const base = ITEM_DB[id] || {};
+    const slotKey = slotKeyForItem(id);
+    const used = (state.itemUsed || {})[id] || 0;
+    const left = Math.max(0, (base.slots || 0) - used);
+    const before = calcStats().sgMax;
+    const after = sgWithItem(slotKey, id);
+    const diff = after - before;
+    const arrow = diff > 0 ? '<b style="color:#6ee7b7;">▲ ' + diff + '</b>'
+                : diff < 0 ? '<b style="color:#f87171;">▼ ' + Math.abs(diff) + '</b>'
+                : '<b style="color:#94a3b8;">± 0</b>';
+    return '<div style="display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:13px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:9px;">' +
+      '<img src="' + (base.img || '') + '" alt="" style="width:30px;height:30px;image-rendering:pixelated;">' +
+      '<div style="flex:1;">' +
+        '<div style="font-weight:900;font-size:13px;">' + base.name + ' <span style="color:#94a3b8;font-size:11px;">' + (base.grade || '') + ' · 업횟 ' + left + '/' + (base.slots || 0) + '</span></div>' +
+        '<div style="font-size:11.5px;color:#94a3b8;">스공 ' + before.toLocaleString() + ' → ' + after.toLocaleString() + ' ' + arrow + '</div>' +
+      '</div>' +
+      '<button type="button" onclick="equipFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:none;background:' + (diff >= 0 ? '#34d399' : '#fbbf24') + ';color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">장착하기</button>' +
+      '<button type="button" onclick="discardFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(248,113,113,0.6);background:transparent;color:#f87171;font-weight:900;font-size:11.5px;cursor:pointer;">폐기</button>' +
+    '</div>';
+  }
+
+  window.equipFromBag = function (id) {
+    const slotKey = slotKeyForItem(id);
+    state.equip = state.equip || {};
+    const prev = state.equip[slotKey];
+    state.equip[slotKey] = id;
+    delete bagMap()[id];
+    if (prev && prev !== 'none' && prev !== id) bagMap()[prev] = true;   // 이전 장비는 보관함으로
+    saveState();
+    showToast('🛡️ ' + (ITEM_DB[id] || {}).name + ' 장착!');
+    renderInventory(); updateHud();
+  };
+
+  window.discardFromBag = function (id) {
+    delete bagMap()[id];
+    if (state.itemUsed) delete state.itemUsed[id];
+    if (state.itemUp) delete state.itemUp[id];
+    if (state.itemBonus) delete state.itemBonus[id];
+    state.discarded = state.discarded || {};
+    state.discarded[id] = true;
+    saveState();
+    showToast('🗑️ ' + (ITEM_DB[id] || {}).name + ' 폐기했어요.');
+    renderInventory();
+  };
+
   function renderInventory() {
     const bodyEl = document.getElementById('menuModalBody');
     const bag = cardBag();
@@ -1989,6 +2080,12 @@
             '<button type="button" onclick="useCard(\'' + k + '\')" style="padding:8px 12px;border-radius:10px;border:none;background:#818cf8;color:#111827;font-weight:900;font-size:12px;cursor:pointer;">사용</button></div>';
         }).join('')
       : '<div style="padding:26px 12px;text-align:center;color:#94a3b8;font-size:12.5px;line-height:1.8;">아직 카드가 없어요.<br>협동보스를 잡으면 그 전용 장비의 해금카드가 떨어져요.</div>';
+
+    const ids = bagIds();
+    html += '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin:6px 0 8px;">🛡️ 장비 보관함 (' + ids.length + ')</div>';
+    html += ids.length
+      ? ids.map(bagRowHtml).join('')
+      : '<div style="padding:18px 12px;text-align:center;color:#94a3b8;font-size:12.5px;">상점에서 장비를 사면 여기로 들어와요.<br>장착하거나 폐기할 수 있어요.</div>';
 
     bodyEl.innerHTML = html;
   }
@@ -2097,11 +2194,13 @@
 
   function buyGear(id, kind, price) {
     if ((state.coins || 0) < price) { showToast('🪙 코인이 부족해요.'); return; }
+    const reqLv = gradeReqLv((ITEM_DB[id] || {}).grade);
+    if ((state.lv || 1) < reqLv) { showToast('Lv.' + reqLv + ' 부터 해금돼요.'); return; }
+    if (bagMap()[id]) { showToast('이미 보관함에 있어요.'); return; }
     state.coins -= price;
-    state.equip = state.equip || {};
-    state.equip[kind] = id;
+    bagMap()[id] = true;
     saveState();
-    showToast('🛒 ' + ITEM_DB[id].name + ' 구매 · 장착 완료!');
+    showToast('🛒 ' + ITEM_DB[id].name + ' 구매 — 🎒 인벤토리 장비 보관함으로 들어갔어요.');
     renderEquipShop();
   }
 
@@ -2134,13 +2233,10 @@
     if ((state.coins || 0) < item.price) { showToast('🪙 코인이 부족해요.'); return; }
     const ok = unlockedSlotKeys(item.slotKeys);
     if (!ok.length) { showToast('반지 슬롯을 먼저 해금해 주세요. (반지 1 = 200코인)'); return; }
-    const eq = state.equip = state.equip || {};
-    const empty = ok.find(k => !eq[k] || eq[k] === 'none');
-    if (!empty) { showToast('끼울 칸이 없어요.'); return; }
-    eq[empty] = id;
     state.coins -= item.price;
+    bagMap()[id] = true;
     saveState();
-    showToast('💍 ' + item.name + ' 해금 · 장착 완료!');
+    showToast('💍 ' + item.name + ' 해금 — 🎒 장비 보관함에서 장착하세요.');
     renderAccShop();
   }
 

@@ -2044,16 +2044,20 @@
     const before = calcStats().sgMax;
     const after = sgWithItem(slotKey, id);
     const diff = after - before;
+    const done = left === 0;   // 업횟을 다 써야 '작 완료' — 그때만 비교를 보여준다
     const arrow = diff > 0 ? '<b style="color:#6ee7b7;">▲ ' + diff + '</b>'
                 : diff < 0 ? '<b style="color:#f87171;">▼ ' + Math.abs(diff) + '</b>'
                 : '<b style="color:#94a3b8;">± 0</b>';
+    const compareLine = done
+      ? '스공 ' + before.toLocaleString() + ' → ' + after.toLocaleString() + ' ' + arrow
+      : '작 진행 중 · 업횟 ' + left + ' / ' + (base.slots || 0) + ' (다 쓰면 비교가 나와요)';
     return '<div style="display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:13px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:9px;">' +
       '<img src="' + (base.img || '') + '" alt="" style="width:30px;height:30px;image-rendering:pixelated;">' +
       '<div style="flex:1;">' +
         '<div style="font-weight:900;font-size:13px;">' + base.name + ' <span style="color:#94a3b8;font-size:11px;">' + (base.grade || '') + ' · 업횟 ' + left + '/' + (base.slots || 0) + '</span></div>' +
-        '<div style="font-size:11.5px;color:#94a3b8;">스공 ' + before.toLocaleString() + ' → ' + after.toLocaleString() + ' ' + arrow + '</div>' +
+        '<div style="font-size:11.5px;color:#94a3b8;">' + compareLine + '</div>' +
       '</div>' +
-      '<button type="button" onclick="equipFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:none;background:' + (diff >= 0 ? '#34d399' : '#fbbf24') + ';color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">장착하기</button>' +
+      '<button type="button" onclick="equipFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:none;background:' + (!done ? '#475569' : (diff >= 0 ? '#34d399' : '#fbbf24')) + ';color:' + (!done ? '#cbd5e1' : '#0f172a') + ';font-weight:900;font-size:11.5px;cursor:pointer;">장착하기</button>' +
       '<button type="button" onclick="discardFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(248,113,113,0.6);background:transparent;color:#f87171;font-weight:900;font-size:11.5px;cursor:pointer;">폐기</button>' +
     '</div>';
   }
@@ -2329,6 +2333,27 @@
           '<button type="button" onclick="applyScroll(\'' + id + '\',\'' + sc.id + '\')" style="padding:7px 11px;border-radius:9px;border:none;font-weight:900;font-size:12px;' +
           (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button></div>';
       }).join('') +
+      (function () {
+        const slotKey = slotKeyForItem(id);
+        const curId = (state.equip || {})[slotKey];
+        const cur = ITEM_DB[curId || 'none'] || ITEM_DB.none;
+        const curSt = equipStats(slotKey);
+        const curBonus = itemBonusRaw(curId || 'none');
+        const sgNow = calcStats().sgMax;
+        const sgAfter = sgWithItem(slotKey, id);
+        return '<button type="button" onclick="toggleCompare()" style="width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(129,140,248,0.45);background:rgba(99,102,241,0.12);margin-bottom:8px;color:#e2e8f0;font-weight:800;font-size:12px;cursor:pointer;">' +
+          '🔍 지금 착용 장비와 비교 ' + (state.showCompare ? '▲' : '▼') + '</button>' +
+          (state.showCompare ? '<div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.35);margin-bottom:8px;font-size:12px;line-height:1.9;">' +
+            '<div style="color:#94a3b8;font-weight:900;margin-bottom:4px;">지금 착용 중</div>' +
+            '<div>' + (cur.name || '없음') + ' · ' + (cur.grade || '') + '</div>' +
+            '<div>공격력 +' + (curSt.atk || 0) + ' · 방어 ' + (curSt.def || 0) + ' · 올스텟 +' + (curSt.allStat || 0) + '</div>' +
+            '<div>남은 업횟 ' + (curSt.left || 0) + ' / ' + (curSt.slots || 0) + '</div>' +
+            '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.25);">' +
+              '내 스공 <b>' + sgNow.toLocaleString() + '</b> → 이 장비 끼면 <b style="color:' + (sgAfter >= sgNow ? '#6ee7b7' : '#f87171') + ';">' + sgAfter.toLocaleString() + '</b>' +
+              ' (' + (sgAfter - sgNow >= 0 ? '▲ ' + (sgAfter - sgNow) : '▼ ' + Math.abs(sgAfter - sgNow)) + ')</div>' +
+            '<div style="font-size:11px;color:#94a3b8;">비교는 작이 끝난 뒤 확정돼요</div>' +
+          '</div>' : '');
+      })() +
       '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(226,232,240,0.35);background:rgba(226,232,240,0.08);margin-bottom:8px;">' +
         '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">⬜ 백의 주문서 1% <span style="color:#94a3b8;font-size:11px;">보유 ' + (scrollBag().white || 0) + '장</span></div>' +
         '<div style="font-size:11px;color:#94a3b8;">켜 두면 실패해도 업횟이 날아가지 않아요 (성공·실패 어느 쪽이든 1장 소모)</div></div>' +
@@ -2336,6 +2361,12 @@
         (state.useWhite ? 'background:#e2e8f0;color:#0f172a;' : 'background:#334155;color:#94a3b8;') + '">' + (state.useWhite ? 'ON' : 'OFF') + '</button></div>' +
       '<button type="button" onclick="renderAccShop()" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 상점으로</button>';
   }
+
+  window.toggleCompare = function () {
+    state.showCompare = !state.showCompare;
+    saveState();
+    if (state.lastWorkItem) openItemWork(state.lastWorkItem);
+  };
 
   window.toggleWhite = function () {
     state.useWhite = !state.useWhite;

@@ -830,10 +830,30 @@
   const ATTACK_INTERVAL = 360;  // 공격 간격(ms)
 
   function loadState() {
+    const defaultMails = state.mails.slice();
     try {
       const saved = localStorage.getItem('maple_v2_state');
       if (saved) Object.assign(state, JSON.parse(saved));
     } catch (_) {}
+    // 새로 추가된 우편은 기존 유저에게도 전달 (삭제한 우편은 제외)
+    state.deletedMailIds = state.deletedMailIds || [];
+    state.mails = state.mails || [];
+    defaultMails.forEach(d => {
+      if (!state.deletedMailIds.includes(d.id) && !state.mails.some(m => m.id === d.id)) state.mails.push(d);
+    });
+    // 몹은 다시 20마리가 나오므로 처치 수도 처음부터
+    state.kills = 0;
+    // 예전 장비 키를 장비창 키로 이전
+    const rename = { hat: 'helmet', shoe: 'shoes', ring: 'ring2' };
+    ['gearUp', 'gearSlots'].forEach(f => {
+      state[f] = state[f] || {};
+      Object.keys(rename).forEach(old => {
+        if (state[f][old] !== undefined) { state[f][rename[old]] = state[f][old]; delete state[f][old]; }
+      });
+    });
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   function saveState() {
     try { localStorage.setItem('maple_v2_state', JSON.stringify(state)); } catch (_) {}
@@ -1110,12 +1130,12 @@
 
   const GEAR_SLOTS = [
     { key: 'weapon', icon: '🗡️', name: '무기', slots: 7, max: 30 },
-    { key: 'hat', icon: '🎩', name: '모자', slots: 7, max: 30 },
+    { key: 'helmet', icon: '🎩', name: '모자', slots: 7, max: 30 },
     { key: 'overall', icon: '🧥', name: '전신', slots: 7, max: 30 },
     { key: 'glove', icon: '🧤', name: '장갑', slots: 7, max: 30 },
-    { key: 'shoe', icon: '👟', name: '신발', slots: 7, max: 30 },
+    { key: 'shoes', icon: '👟', name: '신발', slots: 7, max: 30 },
     { key: 'cape', icon: '🧣', name: '망토', slots: 7, max: 30 },
-    { key: 'ring', icon: '💍', name: '반지', slots: 7, max: 30 }
+    { key: 'ring2', icon: '💍', name: '반지 2', slots: 7, max: 30 }
   ];
   const GEAR_RATE = 0.7;   // 강화 성공률(추후 확정)
 
@@ -1176,7 +1196,7 @@
         '<div class="equip-grid">' + EQUIP_GRID.map(equipSlotHtml).join('') + '</div>' +
       '</div>' +
       '<div class="equip-info">' +
-        '<div class="equip-nick">' + (state.nick || '모험가') + '</div>' +
+        '<div class="equip-nick">' + esc(state.nick || '모험가') + '</div>' +
         '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + ' · Stage ' + state.stage + ' 진행 중</div>' +
       '</div>' +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
@@ -1331,9 +1351,7 @@
     const js = parseInt(qs.get('stage') || '0', 10);
     if (js >= 1 && js <= 10) {
       const jw = Math.min(10, Math.max(1, parseInt(qs.get('wave') || '10', 10)));
-      state.stage = js;
-      state.wave = jw;
-      state.kills = 0;
+      state.stage = js; state.wave = jw; state.kills = 0;
       state.maxStage = Math.max(state.maxStage || 1, js);
       state.clearedStages = Array.from({ length: js - 1 }, (_, i) => i + 1);
       saveState();
@@ -1379,6 +1397,7 @@
     showToast(cnt > 0 ? '📥 우편 ' + cnt + '건 수령 완료!' : '받을 새 우편이 없어요.');
   });
   document.getElementById('mailDelReadBtn').addEventListener('click', () => {
+    state.deletedMailIds = (state.deletedMailIds || []).concat(state.mails.filter(m => m.read).map(m => m.id));
     state.mails = state.mails.filter(m => !m.read);
     saveState(); updateHud(); renderMails();
     showToast('🗑️ 읽은 우편을 삭제했어요.');
@@ -1423,15 +1442,21 @@
             '<span style="font-weight:900;">' + JOBS[k].fx + ' ' + JOBS[k].name + '</span>' +
           '</button>'
         ).join('');
-      } else if (m === 'rank' && sb) {
+      } else if (m === 'rank') {
         titleEl.textContent = '🏆 내 랭킹정보 (길드 실시간)';
         bodyEl.innerHTML = '불러오는 중...';
+        if (!sb) {
+          bodyEl.innerHTML = '서버에 연결하지 못했어요. 새로고침 해주세요.';
+          document.getElementById('menuModal').classList.add('open');
+          return;
+        }
         document.getElementById('menuModal').classList.add('open');
-        const { data } = await sb.from('maple_ranks').select('nick,weapon,atk,updated_at').order('atk', { ascending: false }).limit(8);
+        const { data, error } = await sb.from('maple_ranks').select('nick,weapon,atk,updated_at').order('atk', { ascending: false }).limit(8);
+        if (error) { bodyEl.innerHTML = '랭킹을 불러오지 못했어요.'; return; }
         bodyEl.innerHTML = (data || []).map((r, i) =>
           '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);">' +
-            '<span>' + (i + 1) + '. <b>' + r.nick + '</b> (' + (r.weapon || '-') + ')</span>' +
-            '<span style="color:#fde68a;font-weight:800;">공 ' + r.atk + '</span>' +
+            '<span>' + (i + 1) + '. <b>' + esc(r.nick) + '</b> (' + esc(r.weapon || '-') + ')</span>' +
+            '<span style="color:#fde68a;font-weight:800;">공 ' + esc(r.atk) + '</span>' +
           '</div>'
         ).join('') || '랭킹 데이터가 없습니다.';
         return;
@@ -1467,8 +1492,122 @@
   vPcBtn.onclick = () => { state.viewMode = 'pc'; applyViewBtns(); saveState(); };
   vPhoneBtn.onclick = () => { state.viewMode = 'phone'; applyViewBtns(); saveState(); };
 
-  document.getElementById('saveCloudBtn').onclick = () => showToast('☁️ 현재 진행도가 서버에 안전하게 저장됐어요!');
-  document.getElementById('loadCloudBtn').onclick = () => showToast('📥 서버 저장본 확인 중... (PIN 불러오기 지원)');
+  function askAccount() {
+    const nick = (prompt('닉네임을 입력해 주세요', state.nick || '') || '').trim();
+    if (!nick) return null;
+    const pin = (prompt('PIN 숫자 4~8자리를 입력해 주세요') || '').trim();
+    if (!/^[0-9]{4,8}$/.test(pin)) { showToast('PIN은 숫자 4~8자리예요.'); return null; }
+    return { nick, pin };
+  }
+  const CLOUD_MSG = {
+    wrong_pin: 'PIN이 맞지 않아요.',
+    locked: '여러 번 틀려서 잠겼어요. 10분 뒤에 다시 해주세요.',
+    not_found: '저장된 데이터가 없어요.',
+    invalid: '입력값을 확인해 주세요.'
+  };
+  async function callCloud(fn, args) {
+    if (!sb) { showToast('서버에 연결하지 못했어요.'); return null; }
+    try {
+      const { data, error } = await sb.rpc(fn, args);
+      if (error || !data) throw error || new Error('empty');
+      if (data.status !== 'ok') { showToast(CLOUD_MSG[data.status] || '처리하지 못했어요.'); return null; }
+      return data;
+    } catch (_) {
+      showToast('서버 오류로 처리하지 못했어요.');
+      return null;
+    }
+  }
+  // ☁️ 자동 저장: PIN을 한 번 등록하면 1분마다, 그리고 화면을 벗어날 때 저장
+  const AUTO_KEY = 'maple_v2_auto_cloud';
+  const AUTO_MS = 60000;
+  let lastSaved = '';
+  let saving = false;
+  const offBtn = document.createElement('button');
+  offBtn.type = 'button';
+  offBtn.textContent = '자동저장 끄기';
+  offBtn.className = document.getElementById('loadCloudBtn').className;
+  document.getElementById('loadCloudBtn').after(offBtn);
+  function getAuto() {
+    try { return JSON.parse(localStorage.getItem(AUTO_KEY)); } catch (_) { return null; }
+  }
+  function setAuto(v) {
+    try {
+      if (v) localStorage.setItem(AUTO_KEY, JSON.stringify(v));
+      else localStorage.removeItem(AUTO_KEY);
+    } catch (_) {}
+    offBtn.style.display = getAuto() ? '' : 'none';
+  }
+  function snapshot() { return JSON.stringify(Object.assign({}, state, { cloudRev: 0 })); }
+  async function rpc(fn, args) {
+    const { data, error } = await sb.rpc(fn, args);
+    if (error || !data) throw error || new Error('empty');
+    return data;
+  }
+  // manual=true: 유저가 직접 저장 (확인창을 거쳐 덮어씀)
+  async function pushCloud(acc, manual) {
+    if (!sb) { if (manual) showToast('서버에 연결하지 못했어요.'); return false; }
+    if (saving) return false;
+    saving = true;
+    try {
+      const cur = await rpc('v2_load', { p_nick: acc.nick, p_pin: acc.pin });
+      if (cur.status !== 'ok' && cur.status !== 'not_found') {
+        if (!manual) setAuto(null);
+        showToast((CLOUD_MSG[cur.status] || '저장하지 못했어요.') + (manual ? '' : ' 자동저장을 껐어요.'));
+        return false;
+      }
+      const serverRev = (cur.data && cur.data.cloudRev) || 0;
+      // 다른 기기에서 더 나중에 저장했다면 자동저장이 덮어쓰지 않음
+      if (!manual && serverRev > (state.cloudRev || 0)) {
+        setAuto(null);
+        showToast('다른 기기의 저장본이 있어 자동저장을 껐어요. 불러오기를 해주세요.');
+        return false;
+      }
+      const rev = Math.max(serverRev, state.cloudRev || 0) + 1;
+      const snap = snapshot();
+      const res = await rpc('v2_save', { p_nick: acc.nick, p_pin: acc.pin, p_data: Object.assign(JSON.parse(snap), { cloudRev: rev }) });
+      if (res.status !== 'ok') { showToast(CLOUD_MSG[res.status] || '저장하지 못했어요.'); return false; }
+      state.cloudRev = rev;
+      saveState();
+      lastSaved = snap;
+      return true;
+    } catch (_) {
+      if (manual) showToast('서버 오류로 저장하지 못했어요.');
+      return false;
+    } finally {
+      saving = false;
+    }
+  }
+  function autoSave() {
+    const acc = getAuto();
+    if (!acc || !state.nick || state.nick !== acc.gameNick || snapshot() === lastSaved) return;
+    pushCloud(acc, false);
+  }
+  setInterval(autoSave, AUTO_MS);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) autoSave(); });
+  offBtn.onclick = () => { setAuto(null); showToast('이 기기의 자동저장을 껐어요.'); };
+  offBtn.style.display = getAuto() ? '' : 'none';
+
+  document.getElementById('saveCloudBtn').onclick = async () => {
+    const acc = askAccount();
+    if (!acc) return;
+    if (!confirm('지금 진행 상황(Lv.' + state.lv + ' · Stage ' + state.stage + ')을 서버에 저장할까요?\n이 닉네임의 기존 저장본은 덮어써져요. 데이터가 날아갔다면 취소하고 불러오기를 눌러주세요.')) return;
+    state.nick = state.nick || acc.nick;
+    if (await pushCloud(acc, true)) {
+      setAuto({ nick: acc.nick, pin: acc.pin, gameNick: state.nick });
+      showToast('☁️ 저장 완료! 이제 1분마다 자동 저장돼요.');
+    }
+  };
+  document.getElementById('loadCloudBtn').onclick = async () => {
+    const acc = askAccount();
+    if (!acc) return;
+    const res = await callCloud('v2_load', { p_nick: acc.nick, p_pin: acc.pin });
+    if (!res || !confirm('이 기기의 진행 상황을 서버 저장본으로 바꿀까요?')) return;
+    try {
+      localStorage.setItem('maple_v2_state', JSON.stringify(res.data));
+      setAuto({ nick: acc.nick, pin: acc.pin, gameNick: res.data.nick || acc.nick });
+      location.reload();
+    } catch (_) { showToast('이 브라우저에 저장할 수 없어요.'); }
+  };
 
   document.getElementById('stageNoticeOk').addEventListener('click', () => {
     document.getElementById('stageNoticeModal').classList.remove('open');

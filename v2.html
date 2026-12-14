@@ -1687,6 +1687,10 @@
     alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1, img: 'rings/alchemy.png' },
     star2:      { name: '빛나는 별의 반지 2캐럿', grade: '70제', kind: 'acc', slots: 1, allStat: 3, img: 'rings/star2.png' },
     moon3:      { name: '달의 돌 반지 3캐럿', grade: '타임리스', kind: 'acc', slots: 1, allStat: 6, img: 'rings/moon3.png' },
+    belt_white:  { name: '화이트 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 1, img: 'belts/white.png' },
+    belt_yellow: { name: '옐로우 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 2, img: 'belts/yellow.png' },
+    belt_blue:   { name: '블루 벨트',    grade: '70제', kind: 'acc', slots: 3, allStat: 3, img: 'belts/blue.png' },
+    belt_black:  { name: '블랙 벨트',    grade: '타임리스', kind: 'acc', slots: 3, allStat: 5, img: 'belts/black.png' },
     none:       { name: '비어 있음',        grade: '10제', kind: 'acc',    slots: 0 },
     acc_basic:  { name: '초보자 장신구',    grade: '10제', kind: 'acc',    slots: 7 },
     ear_basic:  { name: '초보자 귀걸이',    grade: '10제', kind: 'acc',    slots: 7 },
@@ -1987,6 +1991,8 @@
 
   // ── 장비 보관함: 구매한 장비는 여기 들어가고, 장착하거나 폐기한다 ──
   function bagMap() { state.gearBag = state.gearBag || {}; return state.gearBag; }
+  function permaUnlock(id) { state.permaUnlock = state.permaUnlock || {}; return !!state.permaUnlock[id]; }
+  function setPermaUnlock(id) { state.permaUnlock = state.permaUnlock || {}; state.permaUnlock[id] = true; }
   function bagIds() { return Object.keys(bagMap()).filter(id => ITEM_DB[id]); }
 
   function slotKeyForItem(id) {
@@ -2129,7 +2135,11 @@
   const ACC_SHOP = [
     { id: 'alchemy', name: '연금술사의 반지',   price: 120,  desc: '올스텟 +1 · 업횟 1 · 10제', icon: '💍', img: 'rings/alchemy.png', reqLv: 10, max: 2, slotKeys: ['ring1', 'ring2'] },
     { id: 'star2',   name: '빛나는 별의 반지 2캐럿', price: 450, desc: '올스텟 +3 · 업횟 1 · 50제', icon: '💍', img: 'rings/star2.png', reqLv: 50, max: 2, slotKeys: ['ring1', 'ring2'] },
-    { id: 'moon3',   name: '달의 돌 반지 3캐럿', price: 1200, desc: '올스텟 +6 · 업횟 1 · 100제', icon: '💍', img: 'rings/moon3.png', reqLv: 100, max: 2, slotKeys: ['ring1', 'ring2'] }
+    { id: 'moon3',   name: '달의 돌 반지 3캐럿', price: 1200, desc: '올스텟 +6 · 업횟 1 · 100제', icon: '💍', img: 'rings/moon3.png', reqLv: 100, max: 2, slotKeys: ['ring1', 'ring2'] },
+    { id: 'belt_white',  name: '화이트 벨트', price: 200,  desc: '올스텟 +1 · 업횟 3 · Lv.10',  icon: '🎗️', img: 'belts/white.png',  reqLv: 10, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_yellow', name: '옐로우 벨트', price: 450,  desc: '올스텟 +2 · 업횟 3 · Lv.20',  icon: '🎗️', img: 'belts/yellow.png', reqLv: 20, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_blue',   name: '블루 벨트',   price: 1100, desc: '올스텟 +3 · 업횟 3 · Lv.50',  icon: '🎗️', img: 'belts/blue.png',   reqLv: 50, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_black',  name: '블랙 벨트',   price: 2400, desc: '올스텟 +5 · 업횟 3 · Lv.80',  icon: '🎗️', img: 'belts/black.png',  reqLv: 80, max: 1, slotKeys: ['acc'] }
   ];
 
   const SCROLL_SHOP = [
@@ -2219,14 +2229,15 @@
         const lvOk = (state.lv || 1) >= it.reqLv;
         const owned = !!bagMap()[it.id];
         const equipped = (state.equip || {})[it.slot] === it.id;
-        const can = coins >= price && lvOk && !owned && !equipped;
+        const unlocked = permaUnlock(it.id);
+        const can = (coins >= price || unlocked) && lvOk && !owned && !equipped;
         return '<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.7);margin-bottom:7px;">' +
           '<img src="' + (it.img || '') + '" alt="" style="width:28px;height:28px;image-rendering:pixelated;">' +
           '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">' + it.name + ' <span style="color:#94a3b8;font-size:10.5px;">' + it.grade + ' · ' + ARMOR_PART_NAME[it.slot] + '</span></div>' +
           '<div style="font-size:10.5px;color:#94a3b8;">방 ' + it.def + ' · HP ' + it.hp + ' · ' + it.mainKey + ' +' + it.main + ' · 업횟 ' + it.tuc + ' · <b style="color:' + (lvOk ? '#6ee7b7' : '#fbbf24') + ';">Lv.' + it.reqLv + (lvOk ? '' : ' 필요') + '</b></div></div>' +
           '<button type="button" onclick="buyGear(\'' + it.id + '\',\'armor\',' + price + ')" style="padding:6px 10px;border-radius:8px;border:none;font-weight:900;font-size:11px;' +
           (equipped ? 'background:#1f2937;color:#6ee7b7;' : owned ? 'background:#1f2937;color:#94a3b8;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
-          (equipped ? '장착 중' : owned ? '보관함' : '🪙 ' + price) + '</button></div>';
+          (equipped ? '장착 중' : owned ? '보관함' : unlocked ? '해금됨' : '🪙 ' + price) + '</button></div>';
       }).join('');
   }
 
@@ -2234,9 +2245,17 @@
     if ((state.coins || 0) < price) { showToast('🪙 코인이 부족해요.'); return; }
     const reqLv = gradeReqLv((ITEM_DB[id] || {}).grade);
     if ((state.lv || 1) < reqLv) { showToast('Lv.' + reqLv + ' 부터 해금돼요.'); return; }
+    if (permaUnlock(id)) {           // 한 번 해금한 장비는 다시 잠기지 않는다
+      bagMap()[id] = true;
+      saveState();
+      showToast('🔓 ' + ITEM_DB[id].name + ' 다시 꺼냈어요 (이미 해금된 장비)');
+      renderEquipShop();
+      return;
+    }
     if (bagMap()[id]) { showToast('이미 보관함에 있어요.'); return; }
     state.coins -= price;
     bagMap()[id] = true;
+    setPermaUnlock(id);
     saveState();
     showToast('🛒 ' + ITEM_DB[id].name + ' 구매 — 🎒 인벤토리 장비 보관함으로 들어갔어요.');
     renderEquipShop();
@@ -2251,14 +2270,15 @@
         const own = ownedCount(it.id);
         const reqLv = it.reqLv || 10;
         const lvOk = (state.lv || 1) >= reqLv;
-        const can = coins >= it.price && own < it.max && lvOk;
+        const unlocked = permaUnlock(it.id);
+        const can = (coins >= it.price || unlocked) && own < it.max && lvOk;
         return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);margin-bottom:10px;">' +
           '<img src="' + (it.img || '') + '" alt="" style="width:32px;height:32px;image-rendering:pixelated;">' +
           '<div style="flex:1;"><div style="font-weight:900;font-size:14px;">' + it.name + ' <span style="color:#94a3b8;font-size:11px;">' + own + '/' + it.max + '</span></div>' +
           '<div style="font-size:11.5px;color:#94a3b8;">' + it.desc + ' · <b style="color:' + (lvOk ? '#6ee7b7' : '#fbbf24') + ';">Lv.' + reqLv + (lvOk ? ' 해금' : ' 필요') + '</b></div></div>' +
           '<button type="button" onclick="' + (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')") + '" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
           (own ? 'background:#34d399;color:#062f1f;cursor:pointer;' : (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;')) + '">' +
-          (own ? '📜 작 하기' : '🪙 ' + it.price) + '</button></div>';
+          (unlocked && !own ? '해금됨' : own ? '📜 작 하기' : '🪙 ' + it.price) + '</button></div>';
       }).join('') +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">한 번 해금하면 계속 다시 작 할 수 있어요. 반지는 반지 1 · 반지 2 칸에 차례로 장착됩니다.</div>';
   }
@@ -2268,11 +2288,19 @@
     if (!item) return;
     if ((state.lv || 1) < (item.reqLv || 10)) { showToast('Lv.' + (item.reqLv || 10) + ' 부터 해금돼요.'); return; }
     if (ownedCount(id) >= item.max) { showToast('이미 최대 개수만큼 갖고 있어요.'); return; }
+    if (permaUnlock(id)) {           // 한 번 해금한 장비는 다시 잠기지 않는다
+      bagMap()[id] = true;
+      saveState();
+      showToast('🔓 ' + item.name + ' 다시 꺼냈어요 (이미 해금된 장비)');
+      renderAccShop();
+      return;
+    }
     if ((state.coins || 0) < item.price) { showToast('🪙 코인이 부족해요.'); return; }
     const ok = unlockedSlotKeys(item.slotKeys);
     if (!ok.length) { showToast('반지 슬롯을 먼저 해금해 주세요. (반지 1 = 200코인)'); return; }
     state.coins -= item.price;
     bagMap()[id] = true;
+    setPermaUnlock(id);
     saveState();
     showToast('💍 ' + item.name + ' 해금 — 🎒 장비 보관함에서 장착하세요.');
     renderAccShop();

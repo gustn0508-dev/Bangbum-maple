@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="지작랭킹쇼">
 <script>
 (function(){
-  var APP_VER = '202612141435';
+  var APP_VER = '202612141810';
   var patchTimer = null;
   function showPatchNotice(newVer, patchMsg, delaySec) {
     if (patchTimer) return;
@@ -2148,6 +2148,29 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+<div id="maintOverlay" style="position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at top,#1e1b4b,#020617 78%);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;">
+  <div style="max-width:420px;width:100%;background:rgba(15,23,42,0.92);border:1.5px solid rgba(245,158,11,0.5);border-radius:20px;padding:28px 22px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+    <div style="font-size:44px;margin-bottom:10px;">🛠️</div>
+    <div style="font-size:20px;font-weight:900;color:#fde68a;margin-bottom:8px;">방범 메이플 서버 점검 중</div>
+    <div style="font-size:13px;color:#cbd5e1;line-height:1.65;">
+      완전 새단장을 위해 서버 접속을 잠시 닫아 두었습니다.<br>
+      기존 데이터는 서버에 안전하게 보관 중이며,<br>
+      새단장이 끝나는 대로 다시 오픈할게요!
+    </div>
+  </div>
+</div>
+<script>
+  (function(){
+    try {
+      var q = new URLSearchParams(location.search);
+      var nick = (localStorage.getItem('maple_scroll_nick_v1') || '').trim();
+      if (q.get('test') === '1' || nick === '야동') {
+        var el = document.getElementById('maintOverlay');
+        if (el) el.remove();
+      }
+    } catch (_) {}
+  })();
+</script>
 <div class="wrap">
   <header class="hero">
     <div class="hero-top-row">

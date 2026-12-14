@@ -2925,15 +2925,7 @@
       showToast('✨ ' + st.name + ' +' + (st.up + 1) + '강 성공! (남은 업횟 ' + itemLeft(eqItem(key)) + ')');
       return;
     }
-    // 실패 → 10% 확률로 장비 파괴
-    if (Math.random() < 0.10) {
-      destroyItem(key);
-      saveState();
-      renderGearUpgrade();
-      playUpgradeFx('boom', st.name + ' 파괴');
-      showToast('💥 ' + st.name + '이(가) 파괴됐어요.');
-      return;
-    }
+    // 실패 → 업횟만 소모 (장비 파괴 없음)
     saveState();
     renderGearUpgrade();
     playUpgradeFx('fail', st.name + ' 강화 실패');

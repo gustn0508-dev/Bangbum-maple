@@ -6,7 +6,7 @@
 <title>떡잎마을 공책메이플</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -375,14 +375,15 @@
     max-height: 86dvh; overflow-y: auto;
   }
   /* 🌳 전직 트리 팝업 */
+  .jt-title { font-family: 'Gaegu', 'Jua', sans-serif; font-size: 26px; font-weight: 700; color: #fde68a; letter-spacing: -0.3px; }
   .jt-class { margin-bottom: 12px; padding: 12px 13px; border-radius: 14px;
     background: rgba(15,23,42,0.72); border: 1px solid rgba(255,255,255,0.08); }
-  .jt-class-title { font-weight: 900; font-size: 14px; margin-bottom: 7px; }
+  .jt-class-title { font-family: 'Gaegu', 'Jua', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 7px; }
   .jt-t1 { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 900;
-    background: rgba(148,163,184,0.16); border: 1px solid rgba(148,163,184,0.35); margin-bottom: 8px; }
-  .jt-branch { display: flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 0; flex-wrap: wrap; }
+    background: rgba(148,163,184,0.16); border: 1px solid rgba(148,163,184,0.35); margin-bottom: 8px; font-family: 'Gowun Dodum', sans-serif; }
+  .jt-branch { display: flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 3px 0; flex-wrap: wrap; font-family: 'Gowun Dodum', sans-serif; }
   .jt-chip { padding: 2.5px 9px; border-radius: 8px; background: rgba(30,41,59,0.95);
-    border: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
+    border: 1px solid rgba(255,255,255,0.12); white-space: nowrap; font-family: 'Gowun Dodum', sans-serif; }
   .jt-chip.t2 { color: #7dd3fc; border-color: rgba(125,211,252,0.42); background: rgba(125,211,252,0.12); }
   .jt-chip.t3 { color: #c4b5fd; border-color: rgba(196,181,253,0.42); background: rgba(196,181,253,0.12); }
   .jt-chip.t4 { color: #fde68a; border-color: rgba(253,230,138,0.42); background: rgba(253,230,138,0.11); font-weight: 900; }
@@ -750,7 +751,7 @@
 <div class="modal-backdrop" id="jobTreeModal">
   <div class="modal-card">
     <div class="modal-header">
-      <div class="modal-title">🌳 전직 트리 · 41직업</div>
+      <div class="modal-title jt-title">📓 공책 메이플 전직트리</div>
       <button type="button" class="modal-close" data-close="jobTreeModal">✕</button>
     </div>
     <div id="jobTreeBody"></div>
@@ -1482,7 +1483,7 @@
       html += '<div style="font-size:12.5px;color:#6ee7b7;font-weight:900;">🏆 4차 전직 완료 — 최종 직업이에요!</div>';
     }
 
-    html += '<button type="button" onclick="openJobTree()" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid rgba(148,163,184,0.4);background:rgba(30,41,59,0.9);color:#cbd5e1;font-weight:800;font-size:12.5px;cursor:pointer;">🌳 전직 트리 · 41직업 한눈에 보기</button>';
+    html += '<button type="button" onclick="openJobTree()" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid rgba(148,163,184,0.4);background:rgba(30,41,59,0.9);color:#cbd5e1;font-weight:800;font-size:12.5px;cursor:pointer;">📓 공책 메이플 전직트리 보기</button>';
 
     return html;
   }

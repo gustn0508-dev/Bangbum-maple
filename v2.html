@@ -1140,7 +1140,8 @@
   const JOB_DMG_2ND = {
     fighter: 1.68, page: 1.68, spearman: 1.87,
     cleric: 1.68, fpmage: 1.83, ilmage: 1.83,
-    crossbow: 1.86, gunslinger: 1.71
+    crossbow: 1.86, gunslinger: 1.71,
+    assassin: 0.72
   };
   function jobDmgMult() {
     let j = curJob(), guard = 0;
@@ -1153,9 +1154,9 @@
   const DMG_SCALE = 20;   // 데미지 숫자 스케일 (몹 HP도 같은 배율)
   function calcAtk() { return Math.round(calcStats().atk * jobDmgMult() * DMG_SCALE); }
   function calcMobMaxHp() {
-    const base = 560 * Math.pow(1.09, state.stage - 1);
+    const base = 700 * Math.pow(1.16, state.stage - 1);
     const byWave = base * (1 + (state.wave - 1) * 0.02);
-    return Math.round((state.wave === 10 ? byWave * 36 : byWave) * DMG_SCALE);
+    return Math.round((state.wave === 10 ? byWave * 45 : byWave) * DMG_SCALE);
   }
 
   function clearField() {

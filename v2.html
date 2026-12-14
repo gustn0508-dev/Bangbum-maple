@@ -1494,9 +1494,175 @@
     else if (primary) updateHud();
   }
 
+
+  // ════════════════════════════════════════════════
+  //  광역기 이펙트 업그레이드 (aoe-fx-v2)
+  // ════════════════════════════════════════════════
+  (function () {
+    const st = document.createElement('style');
+    st.textContent = `
+    #arenaField.bigshake { animation: fieldBig .38s ease-out; }
+    @keyframes fieldBig {
+      0%   { transform: translate(0,0) scale(1); }
+      15%  { transform: translate(-5px,3px) scale(1.04); }
+      35%  { transform: translate(5px,-3px) scale(1.03); }
+      60%  { transform: translate(-3px,-2px) scale(1.015); }
+      100% { transform: translate(0,0) scale(1); }
+    }`;
+    document.head.appendChild(st);
+  })();
+
+  const FX_SLOW = () => document.body.classList.contains('slowfx') ? 6 : 1;
+  const FX_T = ms => ms * FX_SLOW();
+
+  function fxEl(layer, x, y, o) {
+    const e = document.createElement('div');
+    e.style.cssText = 'position:absolute;pointer-events:none;z-index:7;line-height:1;' +
+                      'left:' + x + '%;bottom:' + y + '%;' + (o.css || '');
+    if (o.text) e.textContent = o.text;
+    layer.appendChild(e);
+    const a = e.animate(o.kf, { duration: FX_T(o.dur), delay: FX_T(o.delay || 0),
+                                easing: o.ease || 'ease-out', fill: 'both' });
+    a.onfinish = () => e.remove();
+    return e;
+  }
+
+  function fxSparks(layer, x, y, c, n, dist) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, d = dist * (0.4 + Math.random() * 0.6);
+      const sz = 3 + Math.random() * 5;
+      fxEl(layer, x, y, {
+        css: 'width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + c + ';box-shadow:0 0 10px ' + c + ';',
+        kf: [{ opacity: 1, transform: 'translate(-50%,50%)' },
+             { opacity: 0, transform: 'translate(calc(-50% + ' + (Math.cos(a) * d) + 'px), calc(50% - ' + (Math.sin(a) * d * 0.7 + 20) + 'px))' }],
+        dur: 450 + Math.random() * 250
+      });
+    }
+  }
+
+  function fxImpact(layer, mob, c, k) {
+    fxEl(layer, mob.x, mob.y, {
+      css: 'width:90px;height:50px;margin-left:-45px;margin-bottom:-25px;border-radius:50%;' +
+           'border:4px solid ' + c + ';box-shadow:0 0 28px ' + c + ',inset 0 0 18px ' + c + ';',
+      kf: [{ opacity: 1, transform: 'scale(.2)' }, { opacity: 0, transform: 'scale(' + k + ')' }],
+      dur: 480
+    });
+    fxSparks(layer, mob.x, mob.y, c, 8, 50);
+  }
+
+  function fxVignette(layer, c) {
+    fxEl(layer, 0, 0, {
+      css: 'inset:0;z-index:8;background:radial-gradient(circle,transparent 35%,' + c + ' 130%);',
+      kf: [{ opacity: 0 }, { opacity: .55, offset: .2 }, { opacity: 0 }],
+      dur: 600
+    });
+  }
+
+  function fxPillar(layer, mob, c, w, delay) {
+    fxEl(layer, mob.x, mob.y, {
+      css: 'width:' + w + 'px;height:420px;margin-left:' + (-w / 2) + 'px;mix-blend-mode:screen;' +
+           'background:linear-gradient(to top,' + c + ',rgba(255,255,255,0));',
+      kf: [{ opacity: 0, transform: 'translateX(-50%) scaleX(.1)' },
+           { opacity: 1, transform: 'translateX(-50%) scaleX(1)', offset: .25 },
+           { opacity: 0, transform: 'translateX(-50%) scaleX(.3)' }],
+      dur: 800, delay
+    });
+  }
+
+  function fxFly(layer, hero, mob, sp, c, delay) {
+    const r = layer.getBoundingClientRect();
+    const dx = (mob.x - hero.x) / 100 * r.width;
+    const dy = -(mob.y - hero.y) / 100 * r.height;
+    const spin = sp.spin == null ? 720 : sp.spin;
+    const end = 'translate(calc(-50% + ' + dx + 'px), calc(50% + ' + dy + 'px)) rotate(' + spin + 'deg)';
+    fxEl(layer, hero.x, hero.y, {
+      text: sp.e,
+      css: 'font-size:' + sp.size + 'px;color:' + c + ';filter:drop-shadow(0 0 10px ' + c + ');',
+      kf: [{ opacity: 0, transform: 'translate(-50%,50%) rotate(0deg)' },
+           { opacity: 1, offset: .1 },
+           { opacity: 1, transform: end, offset: .9 },
+           { opacity: 0, transform: end }],
+      dur: 380, delay, ease: 'ease-in'
+    });
+    setTimeout(() => fxImpact(layer, mob, c, 1.3), FX_T(delay + 380));
+  }
+
+  function fxRain(layer, mob, sp, c, delay) {
+    for (let k = 0; k < sp.per; k++) {
+      const sx = (Math.random() * 2 - 1) * sp.sx;
+      const d = delay + k * 70 + Math.random() * 60;
+      const look = sp.arrow
+        ? { css: 'width:3px;height:54px;background:linear-gradient(transparent,' + c + ',#fff);box-shadow:0 0 10px ' + c + ';' }
+        : { text: sp.e, css: 'font-size:' + sp.size + 'px;color:' + c + ';filter:drop-shadow(0 0 10px ' + c + ');' };
+      const kf = [{ opacity: 0, transform: 'translate(calc(-50% + ' + sx + 'px), calc(50% - ' + sp.sy + 'px)) rotate(' + sp.rot + ')' },
+                  { opacity: 1, offset: .15 },
+                  { opacity: 1, offset: .9 },
+                  { opacity: 0, transform: 'translate(-50%,50%) rotate(' + sp.rot + ')' }];
+      const cssBase = look.css || '';
+      const o = { css: cssBase, kf: kf, dur: sp.dur * 1000, delay: d, ease: 'cubic-bezier(.5,0,1,1)' };
+      if (look.text) o.text = look.text;
+      fxEl(layer, mob.x, mob.y, o);
+      setTimeout(() => fxImpact(layer, mob, c, 1.4), FX_T(d + sp.dur * 1000));
+    }
+  }
+
+  const AOE_SIG = {
+    archfpmage: { t: 'rain',   e: '☄️', per: 2, sx: 160, sy: 440, rot: '0deg',   size: 64, dur: .55 },
+    archilmage: { t: 'rain',   e: '❄️', per: 4, sx: 50,  sy: 420, rot: '180deg', size: 34, dur: .7 },
+    bowmaster:  { t: 'rain',   arrow: true, per: 5, sx: 30, sy: 400, rot: '6deg', dur: .35 },
+    marksman:   { t: 'rain',   arrow: true, per: 4, sx: 20, sy: 400, rot: '0deg', dur: .3 },
+    paladin:    { t: 'rain',   e: '🔨', per: 1, sx: 0,   sy: 380, rot: '0deg',   size: 72, dur: .45, pillar: 70 },
+    bishop:     { t: 'pillar', w: 90, dur: .3, rings: true },
+    hero:       { t: 'pillar', w: 80, dur: .3 },
+    nightlord:  { t: 'fly',    e: '✴️', size: 30, dur: .4 },
+    shadower:   { t: 'fly',    e: '🪙', size: 26, dur: .4 },
+    darkknight: { t: 'fly',    e: '🐉', size: 80, spin: 0, dur: .4 }
+  };
+
+  function aoeUpgrade(layer, j, inRange, hero, P) {
+    const c = j.markColor || '#fff';
+    const sig = AOE_SIG[j.id];
+    fxVignette(layer, c);
+
+    const f = document.getElementById('arenaField');
+    f.classList.remove('bigshake'); void f.offsetWidth; f.classList.add('bigshake');
+    setTimeout(() => f.classList.remove('bigshake'), 400);
+
+    if (j.tier >= 3) {
+      fxEl(layer, hero.x, hero.y, {
+        css: 'width:160px;height:160px;margin-left:-80px;margin-bottom:-80px;border-radius:50%;' +
+             'border:3px solid ' + c + ';box-shadow:0 0 36px ' + c + ';',
+        kf: [{ opacity: 0, transform: 'scale(.3)' }, { opacity: .9, offset: .2 }, { opacity: 0, transform: 'scale(2.2)' }],
+        dur: 650, delay: 120
+      });
+    }
+    fxSparks(layer, hero.x, hero.y, c, Math.round(10 * P), 90);
+
+    inRange.forEach((o, i) => {
+      const mob = o.m, delay = i * 90;
+      if (!sig) { setTimeout(() => fxImpact(layer, mob, c, 1 + P * 0.4), FX_T(delay + 150)); return; }
+      if (sig.t === 'rain') fxRain(layer, mob, sig, c, delay);
+      if (sig.t === 'fly') fxFly(layer, hero, mob, sig, c, delay);
+      if (sig.t === 'pillar') { fxPillar(layer, mob, c, sig.w, delay); setTimeout(() => fxImpact(layer, mob, c, 1.5), FX_T(delay + 200)); }
+      if (sig.pillar) setTimeout(() => fxPillar(layer, mob, c, sig.pillar, 0), FX_T(delay + sig.dur * 1000));
+    });
+
+    if (sig && sig.rings) {
+      for (let r = 0; r < 3; r++) {
+        fxEl(layer, hero.x, hero.y, {
+          css: 'width:200px;height:120px;margin-left:-100px;margin-bottom:-60px;border-radius:50%;' +
+               'border:4px solid ' + c + ';box-shadow:0 0 40px ' + c + ',inset 0 0 30px ' + c + ';',
+          kf: [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, offset: .2 }, { opacity: 0, transform: 'scale(5)' }],
+          dur: 900, delay: r * 160
+        });
+      }
+    }
+  }
+
   function castAoe() {
     const spec = aoeSpec();
     const j = curJob();
+    const P = j.tier === 4 ? 1.6 : j.tier === 3 ? 1.25 : 1;
     if (!spec) {
       showToast(j.tier < 2 ? '2차 전직부터 광역기를 쓸 수 있어요.'
         : (j.tier === 2 ? '2차 광역기는 마법사 계열에만 있어요. 3차부터 열립니다.' : '광역기를 쓸 수 없어요.'));
@@ -1591,9 +1757,13 @@
       setTimeout(() => fl.classList.remove('shake'), 240);
     }
 
-    // 대상이 하나뿐이면(보스) 광역기가 그 한 마리에 1.5배로 몰린다
+    // 업그레이드 연출 + 연출 타이밍에 맞춰 피해
     const focus = (state.wave === 10) ? 1.5 : 1.0;   // 보스전 한정 1.5배
-    inRange.forEach(o => hitMob(o.m, Math.round(calcAtk() * focus)));
+    aoeUpgrade(layer, j, inRange, heroPos, P);
+    const sigNow = AOE_SIG[j.id];
+    const hitAt = sigNow ? sigNow.dur * 1000 : 150;
+    inRange.forEach((o, i) =>
+      setTimeout(() => { if (o.m && o.m.hp > 0) hitMob(o.m, Math.round(calcAtk() * focus)); }, FX_T(i * 90 + hitAt)));
     updateAoeBtn();
     updateHud();
   }

@@ -600,6 +600,15 @@
   }
 
   @media (max-width: 560px) {
+    /* 폰 폭에서도 상단은 두 줄로 — 지도 버튼과 배지가 겹치지 않게 */
+    .top-hud {
+      padding: 8px 10px 7px; gap: 6px; row-gap: 7px;
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "map right" "center center";
+    }
+    .top-hud > .map-btn { grid-area: map; justify-self: start; }
+    .top-hud > .top-right-btns { grid-area: right; justify-self: end; }
+    .top-center { grid-area: center; flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 5px; }
     .login-card { padding: 26px 20px 24px; }
     .title-main { font-size: 30px; }
     .title-sub { font-size: 13.5px; margin-bottom: 22px; }
@@ -1622,8 +1631,8 @@
       const rowGap = rows > 1 ? Math.min(13, 58 / (rows - 1)) : 0;
       for (let i = 0; i < count; i++) {
         const col = i % cols, row = Math.floor(i / cols);
-        const x = Math.max(7, Math.min(93, ((col + 0.5) / cols) * 100 + (Math.random() - 0.5) * 1.2));
-        const y = 21 + row * rowGap + (Math.random() - 0.5) * 1.2;
+        const x = Math.max(7, Math.min(93, ((col + 0.5) / cols) * 100 + (Math.random() - 0.5) * 0.6));
+        const y = 21 + row * rowGap + (Math.random() - 0.5) * 0.8;
         const scale = (1.0 - row * 0.04).toFixed(2);
         const name = pool[Math.floor(Math.random() * pool.length)];
         const img = 'mobs/' + name + '.png';

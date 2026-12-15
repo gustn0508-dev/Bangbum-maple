@@ -3972,7 +3972,13 @@
           '<span style="color:#94a3b8;">현재 스공 (장착 중)</span>' +
           '<b style="color:#fde68a;">' + curBeforeSg.toLocaleString() +
           (window.__lastRollSg && window.__lastRollSg.id === id && window.__lastRollSg.before !== curBeforeSg
-            ? ' <span style="color:' + (curBeforeSg >= window.__lastRollSg.before ? '#6ee7b7' : '#f87171') + ';font-size:11px;">(' + window.__lastRollSg.before.toLocaleString() + ' → ' + curBeforeSg.toLocaleString() + ')</span>'
+            ? (function () {
+                const diff = curBeforeSg - window.__lastRollSg.before;
+                const up = diff > 0;
+                const col = up ? '#6ee7b7' : '#f87171';
+                const tag = up ? ('▲ +' + diff.toLocaleString() + ' UP') : ('▼ -' + Math.abs(diff).toLocaleString() + ' DOWN');
+                return ' <span style="color:' + col + ';font-size:11px;font-weight:900;">(' + window.__lastRollSg.before.toLocaleString() + ' → ' + curBeforeSg.toLocaleString() + ' · ' + tag + ')</span>';
+              })()
             : '') +
           '</b></div>')
       : ('<div style="margin-top:6px;padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.72);font-size:11.5px;display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
@@ -4217,11 +4223,20 @@
       if (m) m.remove();
       const pmOld = POT_META[oldGrade] || POT_META.rare;
       const pmNew = POT_META[newGrade] || POT_META.rare;
+      const prevPot = state.itemPot[id];
+      state.itemPot[id] = { grade: newGrade, lines: newLines };
+      const newSg = calcStats().sgMax;
+      if (prevPot) state.itemPot[id] = prevPot; else delete state.itemPot[id];
+      const bcDiff = newSg - beforeSg;
+      const bcDiffHtml = bcDiff > 0
+        ? '<span style="color:#6ee7b7;font-weight:900;">▲ +' + bcDiff.toLocaleString() + ' UP</span>'
+        : (bcDiff < 0 ? '<span style="color:#f87171;font-weight:900;">▼ -' + Math.abs(bcDiff).toLocaleString() + ' DOWN</span>' : '<span style="color:#94a3b8;">변동 없음</span>');
       m = document.createElement('div');
       m.id = 'blackCubeModal';
       m.style.cssText = 'position:fixed;inset:0;z-index:10080;background:rgba(2,6,23,0.85);display:flex;align-items:center;justify-content:center;padding:18px;';
       m.innerHTML = '<div style="max-width:360px;width:100%;padding:16px;border-radius:16px;border:1.5px solid #c084fc;background:#0f172a;">' +
-        '<div style="font-size:14px;font-weight:900;color:#e9d5ff;margin-bottom:10px;text-align:center;">⬛ 블랙 큐브 결과 선택' + (upped ? ' (🎉 ' + pmNew.name + ' 등업!)' : '') + '</div>' +
+        '<div style="font-size:14px;font-weight:900;color:#e9d5ff;margin-bottom:6px;text-align:center;">⬛ 블랙 큐브 결과 선택' + (upped ? ' (🎉 ' + pmNew.name + ' 등업!)' : '') + '</div>' +
+        '<div style="text-align:center;font-size:11.5px;margin-bottom:10px;color:#cbd5e1;">스공 비교: <b>' + beforeSg.toLocaleString() + '</b> → <b>' + newSg.toLocaleString() + '</b> (' + bcDiffHtml + ')</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">' +
           '<div style="padding:10px;border-radius:10px;border:1px solid ' + pmOld.color + '66;background:' + pmOld.bg + ';font-size:11px;">' +
             '<div style="font-weight:900;color:' + pmOld.color + ';margin-bottom:4px;">기존 (' + pmOld.name + ')</div>' +

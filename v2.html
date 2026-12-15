@@ -6315,6 +6315,13 @@
       return;
     }
     document.getElementById('loginScreen').classList.add('hidden');
+    if (typeof isBeforeOfficialOpen === 'function' && !isBeforeOfficialOpen()) {
+      if (!Array.isArray(state.mails)) state.mails = [];
+      if (!state.mails.some(m => m && m.id === 'open_300')) {
+        state.mails.push({ id: 'open_300', title: '🎊 정식 오픈 운영자 지원금 · 몬스터 코인 300개', desc: '10시 정식 오픈을 기념해 운영자 지원금 몬스터 코인 300개를 보내드려요! 즐거운 모험 되세요!', coin: 300, claimed: false, read: false });
+        saveState();
+      }
+    }
     try { if (applyTestSub()) showToast('🧪 테스트 보조무기 지급'); } catch (_) {}
     try { if (applyTestUnlock()) showToast('🔓 테스트 해금 적용'); } catch (_) {}
     if (typeof updateHud === 'function') updateHud();

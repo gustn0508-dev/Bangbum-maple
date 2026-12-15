@@ -3162,6 +3162,9 @@
 
   window.equipFromBag = function (id, chosenSlot) {
     const baseSlot = slotKeyForItem(id);
+    if (!chosenSlot && window._activeEquipSlot && ((baseSlot.startsWith('ring') && window._activeEquipSlot.startsWith('ring')) || (baseSlot.startsWith('neck') && window._activeEquipSlot.startsWith('neck')))) {
+      chosenSlot = window._activeEquipSlot;
+    }
     if (!chosenSlot && (baseSlot === 'ring1' || baseSlot === 'ring2' || baseSlot === 'neck1' || baseSlot === 'neck2')) {
       const isRing = baseSlot.startsWith('ring');
       const s1 = isRing ? 'ring1' : 'neck1', s2 = isRing ? 'ring2' : 'neck2';
@@ -3723,7 +3726,8 @@
   // ── 작(주문서) 화면 ──
   function openItemWork(id) {
     state.lastWorkItem = id;
-    const bodyEl = document.getElementById('menuModalBody');
+    const inlineEl = document.getElementById('inlineWorkBox');
+    const bodyEl = inlineEl || document.getElementById('menuModalBody');
     const base = ITEM_DB[id] || {};
     const used = (state.itemUsed || {})[id] || 0;
     const left = Math.max(0, (base.slots || 0) - used);
@@ -3814,7 +3818,6 @@
         '<div style="display:flex;gap:6px;">' +
           '<button type="button" onclick="useWhiteScroll(\'' + id + '\', 1)" style="flex:1;padding:7px 8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;background:#e2e8f0;color:#0f172a;cursor:pointer;">1회</button>' +
           '<button type="button" onclick="useWhiteScroll(\'' + id + '\', 10)" style="flex:1;padding:7px 8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;background:#cbd5e1;color:#0f172a;cursor:pointer;">10회</button>' +
-          '<button type="button" onclick="useWhiteScroll(\'' + id + '\', \'auto\')" style="flex:1.5;padding:7px 8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;background:#fde047;color:#0f172a;cursor:pointer;">⚡ 성공/터짐까지</button>' +
         '</div>' +
       '</div>' +
       (function () {
@@ -3856,10 +3859,12 @@
             '<div style="font-size:11px;color:#94a3b8;">비교는 작이 끝난 뒤 확정돼요</div>' +
           '</div>' : '');
       })() +
-      '<div style="display:flex;gap:8px;margin-top:6px;">' +
-        '<button type="button" onclick="renderEquipWindow()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 내 장비</button>' +
-        '<button type="button" onclick="renderAccShop()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 장신구 상점</button>' +
-      '</div>';
+      (inlineEl
+        ? '<button type="button" onclick="document.getElementById(\'inlineWorkBox\').innerHTML=\'\'" style="width:100%;margin-top:6px;padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">▲ 작 창 접기</button>'
+        : '<div style="display:flex;gap:8px;margin-top:6px;">' +
+            '<button type="button" onclick="renderEquipWindow()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 내 장비</button>' +
+            '<button type="button" onclick="renderAccShop()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 장신구 상점</button>' +
+          '</div>');
   }
 
   window.toggleCompare = function () {
@@ -4407,38 +4412,134 @@
     showToast('🔓 ' + s.name + ' 슬롯 해금! (' + s.cost.toLocaleString() + '코인 사용)');
   }
 
-  function showEquipDetail(key) {
+  function slotCandidates(key) {
+    const cls = (curJob() || {}).cls || 'mage';
+    const seen = new Set();
+    const list = [];
+    const add = (id, reqLv) => {
+      if (!id || seen.has(id) || !ITEM_DB[id]) return;
+      seen.add(id);
+      list.push({ id, it: ITEM_DB[id], reqLv: reqLv != null ? reqLv : gradeReqLv((ITEM_DB[id] || {}).grade) });
+    };
+    if (key === 'weapon') {
+      equipShopList().forEach(x => add(x.id, gradeReqLv(x.grade)));
+    } else if (key === 'helmet' || key === 'overall' || key === 'glove' || key === 'shoes') {
+      armorShopList().filter(a => a.slot === key).forEach(a => add(a.id, gradeReqLv(a.grade)));
+      if (key === 'glove') {
+        add('goddess_bracelet', 10);
+        add('friends_bracelet', 60);
+      }
+    } else if (key === 'sub') {
+      Object.keys(ITEM_DB).forEach(id => {
+        const it = ITEM_DB[id];
+        if (it && it.kind === 'sub' && (!it.cls || it.cls === cls)) add(id, gradeReqLv(it.grade));
+      });
+    } else {
+      const targetGroup = (key === 'ring1' || key === 'ring2') ? 'ring1'
+                        : ((key === 'neck1' || key === 'neck2') ? 'neck1' : key);
+      Object.keys(ITEM_DB).forEach(id => {
+        const it = ITEM_DB[id];
+        if (!it || id === 'none' || it.kind === 'weapon' || it.kind === 'sub' || ARMOR_DB[id]) return;
+        const sk = slotKeyForItem(id);
+        const norm = (sk === 'ring2') ? 'ring1' : ((sk === 'neck2') ? 'neck1' : sk);
+        if (norm === targetGroup && !id.endsWith('_basic') && id !== 'o_10') {
+          add(id, gradeReqLv(it.grade));
+        }
+      });
+    }
+    list.sort((a, b) => a.reqLv - b.reqLv || (a.it.name || '').localeCompare(b.it.name || ''));
+    return list;
+  }
+
+  window.claimGearInSlot = function (id, key) {
+    const it = ITEM_DB[id] || {};
+    const reqLv = gradeReqLv(it.grade);
+    if ((state.lv || 1) < reqLv) { showToast('Lv.' + reqLv + ' 부터 받을 수 있어요.'); return; }
+    if (it.cardOnly && !(state.unlockedItems || {})[id]) { showToast('🎴 해금카드가 필요해요.'); return; }
+    if (!bagMap()[id]) {
+      state.bag = state.bag || [];
+      state.bag.push(id);
+      saveState();
+      showToast('🎁 ' + (it.name || id) + ' 획득!');
+    }
+    showEquipDetail(key, id);
+  };
+
+  window.equipSlotItem = function (id, key) {
+    if (!bagMap()[id]) {
+      state.bag = state.bag || [];
+      state.bag.push(id);
+    }
+    equipFromBag(id, key);
+    renderEquipWindow();
+    showEquipDetail(key);
+  };
+
+  window.openInlineWork = function (id, key) {
+    window._activeEquipSlot = key;
+    openItemWork(id);
+    const box = document.getElementById('inlineWorkBox');
+    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  function showEquipDetail(key, autoWorkId) {
+    window._activeEquipSlot = key;
     const s = EQUIP_SLOTS.find(v => v.key === key);
     if (!s) return;
-    const st = equipStats(key);
-    const col = GRADE_COLOR[st.grade];
     const box = document.getElementById('equipDetailBox');
     if (!box) return;
+    if (key === 'medal') {
+      box.innerHTML = '<div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.85);font-size:12px;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+        '<span>🏅 칭호·훈장은 칭호 도감에서 바꿀 수 있어요.</span>' +
+        '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;titles&quot;]\').click()" style="padding:6px 10px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">🏷️ 칭호 도감</button>' +
+      '</div>';
+      box.classList.add('open');
+      return;
+    }
+    const curId = eqItemId(key);
+    const cands = slotCandidates(key);
+    const myLv = state.lv || 1;
+    const rowsHtml = cands.map(({ id, it, reqLv }) => {
+      const equipped = curId === id;
+      const owned = !!bagMap()[id] || equipped;
+      const lockedCard = !!(it.cardOnly && !(state.unlockedItems || {})[id]);
+      const lvOk = myLv >= reqLv;
+      const up = (state.itemUp || {})[id] || 0;
+      const left = Math.max(0, (it.slots || 0) - ((state.itemUsed || {})[id] || 0));
+      const col = nameColor(id);
+      const ic = it.icon || it.img || itemIconSrc(id);
+      let btns = '';
+      if (equipped) {
+        btns = '<span style="font-size:10.5px;color:#34d399;font-weight:900;padding:4px 7px;border-radius:7px;background:rgba(52,211,153,0.14);">착용중</span>' +
+          '<button type="button" onclick="openInlineWork(\'' + id + '\',\'' + key + '\')" style="padding:6px 10px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">📜 작</button>';
+      } else if (owned) {
+        btns = '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11.5px;cursor:pointer;">장착</button>' +
+          '<button type="button" onclick="openInlineWork(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">📜 작</button>';
+      } else if (lockedCard) {
+        btns = '<span style="font-size:10.5px;color:#94a3b8;font-weight:800;">🎴 해금필요</span>';
+      } else if (!lvOk) {
+        btns = '<span style="font-size:10.5px;color:#64748b;font-weight:800;">🔒 Lv.' + reqLv + '</span>';
+      } else {
+        btns = '<button type="button" onclick="claimGearInSlot(\'' + id + '\',\'' + key + '\')" style="padding:6px 10px;border-radius:8px;border:none;background:#38bdf8;color:#082f49;font-weight:900;font-size:11.5px;cursor:pointer;">받기</button>';
+      }
+      return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid ' + (equipped ? 'rgba(52,211,153,0.55)' : 'rgba(148,163,184,0.22)') + ';background:rgba(15,23,42,0.72);margin-bottom:6px;">' +
+        (ic ? '<img src="' + ic + '" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:0 0 auto;">' : '<span style="font-size:18px;">' + s.icon + '</span>') +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-weight:900;font-size:12px;color:' + col + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (it.name || id) + (up ? ' <span style="color:#fde68a;">+' + up + '</span>' : '') + '</div>' +
+          '<div style="font-size:10.5px;color:#94a3b8;">Lv.' + reqLv + ' · ' + (it.grade || '') + ' · 업횟 ' + left + '/' + (it.slots || 0) + '</div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:5px;flex:0 0 auto;">' + btns + '</div>' +
+      '</div>';
+    }).join('');
     box.innerHTML =
-      '<div class="ed-head"><span class="ed-ico">' + s.icon + '</span>' +
-        '<span class="ed-name">' + st.name + '</span>' +
-        '<span class="ed-grade" style="color:' + col + ';border-color:' + col + '66;">' + st.grade + '</span></div>' +
-      '<div class="ed-rows">' +
-        (function () {
-          const itm = ITEM_DB[eqItemId(key)] || {};
-          const cs = charStats();
-          const isMage = (curJob() || {}).cls === 'mage';
-          const rows = [];
-          rows.push('<div><span>' + (isMage ? '마력' : '공격력') + '</span><b>' + (st.atk ? '+' + st.atk : '—') + '</b></div>');
-          rows.push('<div><span>방어력</span><b>' + (st.def ? '+' + st.def : '—') + '</b></div>');
-          rows.push('<div><span>HP</span><b>' + (st.hp ? '+' + st.hp : '—') + '</b></div>');
-          rows.push('<div><span>주스텟 ' + cs.mainKey + '</span><b>' + (itm.main ? '+' + itm.main : '—') + '</b></div>');
-          rows.push('<div><span>부스텟 ' + cs.subKey + '</span><b>' + (itm.sub ? '+' + itm.sub : '—') + '</b></div>');
-          if (st.allStat) rows.push('<div><span>올스텟</span><b>+' + st.allStat + '</b></div>');
-          rows.push('<div><span>강화</span><b>+' + st.up + '</b></div>');
-          rows.push('<div><span>남은 업횟</span><b>' + st.left + ' / ' + st.slots + '</b></div>');
-          return rows.join('');
-        })() +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+        '<div style="font-weight:900;font-size:13px;color:#fde68a;">' + s.icon + ' ' + s.name + ' 장비 목록 (레벨순)</div>' +
+        '<button type="button" onclick="window._activeEquipSlot=null;document.getElementById(\'equipDetailBox\').classList.remove(\'open\');document.getElementById(\'equipDetailBox\').innerHTML=\'\';" style="border:none;background:transparent;color:#94a3b8;font-size:13px;cursor:pointer;">✕</button>' +
       '</div>' +
-      (eqItemId(key) && eqItemId(key) !== 'none'
-        ? '<button type="button" onclick="openWorkFor(\'' + key + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:10px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:12.5px;cursor:pointer;">📜 이 장비 강화하기</button>'
-        : '');
+      (rowsHtml || '<div style="font-size:12px;color:#94a3b8;padding:8px;">해당 슬롯에 등록된 장비가 없어요.</div>') +
+      '<div id="inlineWorkBox" style="margin-top:8px;"></div>';
     box.classList.add('open');
+    if (autoWorkId) openInlineWork(autoWorkId, key);
   }
 
   function renderEquipWindow() {
@@ -6485,7 +6586,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152310';
+  const V2_APP_VER = '202612152320';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -6801,12 +6902,19 @@
   document.getElementById('openGuideBtn').addEventListener('click', openGuide);
 
   document.getElementById('openPatchBtn').addEventListener('click', () => {
-    document.getElementById('menuModalTitle').textContent = '📢 패치노트 (v2.0)';
+    document.getElementById('menuModalTitle').textContent = '📢 패치노트 (2026.12.15)';
     document.getElementById('menuModalBody').innerHTML =
-      '• <b>떡잎마을 공책메이플</b> Stage 1~10 (100 Wave) 오픈!<br>' +
-      '• 🤖 <b>자동 사냥</b>: 캐릭터가 필드 20마리를 알아서 찾아가 공격!<br>' +
-      '• 🧗 <b>자동 등반</b>: ON이면 Wave 1→10, Stage 1→10까지 끊김 없이 계속 상승!<br>' +
-      '• 20마리 처치 = 다음 Wave · 10 Wave는 보스 · OFF면 지금 웨이브 반복 사냥!';
+      '<div style="font-weight:900;color:#fde68a;margin-bottom:6px;">🆕 2026-12-15 편의성 & 밸런스 패치</div>' +
+      '• <b>🛡️ 내 장비 올인원 개편</b>: 슬롯을 누르면 해당 부위 장비가 레벨별로 쭈르륵 나오고, 그 자리에서 <b>받기 · 장착 · 📜 작</b>까지 한 번에 진행!<br>' +
+      '• <b>📜 백의 주문서 1% 무제한 무료</b>: 개수 제한 없이 <b>1회 / 10회</b> 버튼으로 바로 사용 가능 + 강화창 상단 <b>🔄 노작 리셋</b> 원터치 추가<br>' +
+      '• <b>🛡️ 전직업 장비 전수 복구</b>: 해적 30/70제 포함 전직업 방어구 120종·무기 60종 전부 정상 표시 (도적 70제 전신 다크 카티나 포함)<br>' +
+      '• <b>🔮 마법사 마력 표기 통일</b>: 내 장비·강화창·주문서 결과·상점 모두 마력으로 통일<br>' +
+      '• <b>💍 반지/목걸이 중복 장착 방지</b>: 1·2칸 선택 장착 및 같은 반지/목걸이 2칸 중복 착용 차단<br>' +
+      '• <b>🦁 연합보스 쿨타임 30분</b>: 자쿰·카자쿰 1회 트라이 후 재입장 쿨타임 30분 적용<br>' +
+      '• <b>☁️ 클라우드 보호</b>: 고레벨 저장본을 Lv.1 빈 화면이 덮어쓰지 못하게 자동 보호<br>' +
+      '<hr style="border:none;border-top:1px solid rgba(148,163,184,0.2);margin:10px 0;">' +
+      '<div style="font-weight:900;color:#93c5fd;margin-bottom:4px;">📌 기본 안내</div>' +
+      '• 🤖 <b>자동 사냥 & 🧗 자동 등반</b>: Wave 1→10, Stage 1→10까지 자동 진행!';
     document.getElementById('menuModal').classList.add('open');
   });
 

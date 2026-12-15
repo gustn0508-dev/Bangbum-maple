@@ -1225,7 +1225,7 @@
     } catch (_) {}
     // 새로 추가된 우편은 기존 유저에게도 전달 (삭제한 우편은 제외)
     state.deletedMailIds = state.deletedMailIds || [];
-    state.mails = (state.mails || []).filter(m => !['m1', 'm2', 'm3', 'm4'].includes(m.id));
+    state.mails = (state.mails || []).filter(m => !['m1', 'm2', 'm3', 'm4'].includes(m.id) && !/^📣 .+클리어하셨습니다!/.test(m.title || ''));
     defaultMails.forEach(d => {
       if (!state.deletedMailIds.includes(d.id) && !state.mails.some(m => m.id === d.id)) state.mails.push(Object.assign({}, d));
     });
@@ -3094,7 +3094,11 @@
     }
     saveState();
     showToast('🛡️ ' + (ITEM_DB[id] || {}).name + ' 장착!');
-    renderInventory(); updateHud();
+    updateHud();
+    const mt = (document.getElementById('menuModalTitle') || {}).textContent || '';
+    if (mt.indexOf('장비 강화') >= 0) openItemWork(id);
+    else if (mt.indexOf('내 장비') >= 0) renderEquipWindow();
+    else renderInventory();
   };
 
   window.discardFromBag = function (id) {
@@ -3124,7 +3128,11 @@
     state.discarded[id] = true;
     saveState();
     showToast('🗑️ ' + (ITEM_DB[id] || {}).name + ' 폐기했어요.' + (resetWeapon ? ' (기본 무기 지급)' : ''));
-    renderInventory(); updateHud();
+    updateHud();
+    const mt = (document.getElementById('menuModalTitle') || {}).textContent || '';
+    if (mt.indexOf('장비 강화') >= 0) renderGearUpgrade();
+    else if (mt.indexOf('내 장비') >= 0) renderEquipWindow();
+    else renderInventory();
   };
 
   function renderInventory() {
@@ -4300,22 +4308,22 @@
   // 스테이지 진입 시 해금 조건 안내
   let noticedStage = null;
 
-  // 스테이지 클리어 공지 (가로 흐르는 티커 + 우편함)
+  // 스테이지 클리어 공지 (접속자 전원 화면에 1회만 띄우고 바로 삭제 — 우편함에 저장 안 함)
+  function showClearTicker(text) {
+    const wrap = document.createElement('div');
+    wrap.className = 'clear-ticker';
+    wrap.innerHTML = '<div class="megaphone">📢</div><div class="line">📣 ' + esc(text) + '</div>';
+    document.body.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 9200);
+  }
   function clearNotice(stageId) {
     const nick = state.nick || '모험가';
     const diff = roundInfo().name;
     const text = nick + '님이 ' + diff + ' Stage ' + stageId + '를 클리어하셨습니다!';
-    state.mails = state.mails || [];
-    state.mails.push({ title: '📣 ' + text, desc: '다음 사냥터가 열렸어요. 난이도는 위 진행 바에서 바꿀 수 있어요.', read: false, at: Date.now() });
-    if (state.mails.length > 30) state.mails = state.mails.slice(-30);
-    saveState();
-    try { updateHud(); } catch (e) {}
-
-    const wrap = document.createElement('div');
-    wrap.className = 'clear-ticker';
-    wrap.innerHTML = '<div class="megaphone">📢</div><div class="line">📣 ' + text + '</div>';
-    document.body.appendChild(wrap);
-    setTimeout(() => wrap.remove(), 9200);
+    showClearTicker(text);
+    try {
+      if (_onlineChan) _onlineChan.send({ type: 'broadcast', event: 'stage_clear', payload: { text } });
+    } catch (_) {}
   }
 
 
@@ -5814,6 +5822,9 @@
       const pKey = (state.nick || 'guest') + '_' + Math.random().toString(36).slice(2, 7);
       const ch = sb.channel('bangbum-v2-online', { config: { presence: { key: pKey } } });
       _onlineChan = ch;
+      ch.on('broadcast', { event: 'stage_clear' }, ({ payload }) => {
+        if (payload && payload.text) showClearTicker(payload.text);
+      });
       const syncList = () => {
         const st = ch.presenceState();
         const byNick = {};

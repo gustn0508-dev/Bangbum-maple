@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>⚔️ 떡잎마을 공책메이플 — 4차 스킬 애니메이션 도감</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 14px 48px;
+    background: radial-gradient(circle at 50% 0%, #1e1b4b, #020617 70%);
+    color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 { margin: 0 0 6px; font-size: clamp(20px, 4vw, 28px); color: #fde68a; }
+  .sub { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .btn {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.35);
+    background: rgba(15,23,42,0.85); color: #e2e8f0; font-weight: 800; font-size: 12.5px; cursor: pointer;
+  }
+  .btn.active { background: #fbbf24; color: #0f172a; border-color: #fbbf24; }
+  .btn.playall { background: linear-gradient(135deg, #ef4444, #f59e0b); color: #fff; border: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+  .card {
+    border-radius: 16px; border: 1px solid rgba(148,163,184,0.25);
+    background: rgba(15,23,42,0.88); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .job-title { font-weight: 900; font-size: 14.5px; }
+  .skill-name { font-size: 12px; font-weight: 800; color: #fde68a; margin-top: 2px; }
+  .cast-btn {
+    padding: 7px 12px; border-radius: 10px; border: none;
+    background: #38bdf8; color: #0f172a; font-weight: 900; font-size: 12px; cursor: pointer;
+  }
+  .stage {
+    position: relative; height: 220px; overflow: hidden; cursor: pointer;
+    background: radial-gradient(circle at 50% 60%, #1e293b, #090d16 80%);
+  }
+  .stage.bigshake { animation: bigshake .36s ease-out; }
+  @keyframes bigshake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-5px, 3px); }
+    40% { transform: translate(5px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  .fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+  .hero {
+    position: absolute; left: 18%; bottom: 18%; transform: translate(-50%, 50%); z-index: 4; text-align: center;
+  }
+  .hero img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; border: 1.5px solid #fbbf24; }
+  .mob {
+    position: absolute; transform: translate(-50%, 50%); z-index: 3; font-size: 30px;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+  }
+  .ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
+    background: linear-gradient(to bottom, rgba(30,41,59,0.5), rgba(2,6,23,0.95));
+    border-top: 1px solid rgba(148,163,184,0.18); z-index: 1;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⚔️ 떡잎마을 공책메이플 — 4차 스킬 애니메이션</h1>
+    <div class="sub">12개 4차 전직 직업의 궁극기 이펙트를 바로 눌러서 구경해 보세요!</div>
+    <div class="toolbar">
+      <button class="btn playall" onclick="playAll()">✨ 12직업 연속 발동</button>
+      <button class="btn active" data-cls="all" onclick="filterCls('all',this)">전체 (12)</button>
+      <button class="btn" data-cls="warrior" onclick="filterCls('warrior',this)">⚔️ 전사</button>
+      <button class="btn" data-cls="mage" onclick="filterCls('mage',this)">🔮 마법사</button>
+      <button class="btn" data-cls="archer" onclick="filterCls('archer',this)">🏹 궁수</button>
+      <button class="btn" data-cls="thief" onclick="filterCls('thief',this)">🗡️ 도적</button>
+      <button class="btn" data-cls="pirate" onclick="filterCls('pirate',this)">⚓ 해적</button>
+    </div>
+  </header>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+  const JOBS4 = [
+    { id: 'hero',       cls: 'warrior', name: '히어로',            aoe: '레이징 블로우',    mark: '🔥', markColor: '#ff8a00', av: 'avatars/warrior_m.png' },
+    { id: 'paladin',    cls: 'warrior', name: '팔라딘',            aoe: '헤븐즈 해머',      mark: '🔨', markColor: '#fef08a', av: 'avatars/warrior_m.png' },
+    { id: 'darkknight', cls: 'warrior', name: '다크나이트',        aoe: '베히모스',         mark: '🐉', markColor: '#a78bfa', av: 'avatars/warrior_m.png' },
+    { id: 'archfpmage', cls: 'mage',    name: '아크메이지 (불,독)', aoe: '메테오',           mark: '☄️', markColor: '#ff6a00', av: 'avatars/mage_m.png' },
+    { id: 'bishop',     cls: 'mage',    name: '비숍',              aoe: '제네시스',         mark: '👼', markColor: '#fff3a0', av: 'avatars/mage_f.png' },
+    { id: 'archilmage', cls: 'mage',    name: '아크메이지 (썬,콜)', aoe: '블리자드',         mark: '❄️', markColor: '#7dd3fc', av: 'avatars/mage_m.png' },
+    { id: 'bowmaster',  cls: 'archer',  name: '보우마스터',        aoe: '애로우 레인',      mark: '🏹', markColor: '#fde68a', av: 'avatars/archer_f.png' },
+    { id: 'marksman',   cls: 'archer',  name: '신궁',              aoe: '피어싱 애로우',    mark: '🎯', markColor: '#fdba74', av: 'avatars/archer_m.png' },
+    { id: 'nightlord',  cls: 'thief',   name: '나이트로드',        aoe: '트리플 스로우',    mark: '🌑', markColor: '#a78bfa', av: 'avatars/thief_m.png' },
+    { id: 'shadower',   cls: 'thief',   name: '섀도어',            aoe: '메소 익스플로전',  mark: '💰', markColor: '#fbbf24', av: 'avatars/thief_f.png' },
+    { id: 'viper',      cls: 'pirate',  name: '바이퍼',            aoe: '드래곤 스트라이크',mark: '👊', markColor: '#fca5a5', av: 'avatars/pirate_m.png' },
+    { id: 'captain',    cls: 'pirate',  name: '캡틴',              aoe: '에어 스트라이크',  mark: '🚢', markColor: '#93c5fd', av: 'avatars/pirate_m.png' }
+  ];
+
+  const AOE_SIG = {
+    archfpmage: { t: 'rain',   e: '☄️', per: 2, sx: 80, sy: 220, rot: '0deg',   size: 44, dur: .5 },
+    archilmage: { t: 'rain',   e: '❄️', per: 4, sx: 40, sy: 210, rot: '180deg', size: 28, dur: .65 },
+    bowmaster:  { t: 'rain',   arrow: true, per: 5, sx: 26, sy: 200, rot: '6deg', dur: .35 },
+    marksman:   { t: 'rain',   arrow: true, per: 4, sx: 18, sy: 200, rot: '0deg', dur: .3 },
+    paladin:    { t: 'rain',   e: '🔨', per: 1, sx: 0,  sy: 190, rot: '0deg',   size: 48, dur: .42, pillar: 54 },
+    bishop:     { t: 'pillar', w: 68, dur: .3, rings: true },
+    hero:       { t: 'pillar', w: 60, dur: .3 },
+    nightlord:  { t: 'fly',    e: '✴️', size: 26, dur: .38 },
+    shadower:   { t: 'fly',    e: '🪙', size: 24, dur: .38 },
+    darkknight: { t: 'fly',    e: '🐉', size: 52, spin: 0, dur: .4 },
+    viper:      { t: 'fly',    e: '👊', size: 38, spin: 0, dur: .34 },
+    captain:    { t: 'rain',   e: '💣', per: 3, sx: 40, sy: 200, rot: '0deg', size: 28, dur: .45 }
+  };
+
+  function fxEl(layer, x, y, o) {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:absolute;left:' + x + '%;bottom:' + y + '%;pointer-events:none;' + (o.css || '');
+    if (o.text) el.textContent = o.text;
+    layer.appendChild(el);
+    const a = el.animate(o.kf, { duration: o.dur, delay: o.delay || 0, easing: o.ease || 'ease-out', fill: 'both' });
+    a.onfinish = () => el.remove();
+  }
+  function fxSparks(layer, x, y, c, n, dist) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, d = dist * (0.4 + Math.random() * 0.6), sz = 3 + Math.random() * 4;
+      fxEl(layer, x, y, {
+        css: 'width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + c + ';box-shadow:0 0 10px ' + c + ';',
+        kf: [{ opacity: 1, transform: 'translate(-50%,50%)' },
+             { opacity: 0, transform: 'translate(calc(-50% + ' + (Math.cos(a) * d) + 'px), calc(50% - ' + (Math.sin(a) * d * 0.7 + 14) + 'px))' }],
+        dur: 420 + Math.random() * 220
+      });
+    }
+  }
+  function fxImpact(layer, mob, c, k) {
+    fxEl(layer, mob.x, mob.y, {
+      css: 'width:70px;height:40px;margin-left:-35px;margin-bottom:-20px;border-radius:50%;border:3px solid ' + c + ';box-shadow:0 0 22px ' + c + ',inset 0 0 14px ' + c + ';',
+      kf: [{ opacity: 1, transform: 'scale(.2)' }, { opacity: 0, transform: 'scale(' + k + ')' }],
+      dur: 450
+    });
+    fxSparks(layer, mob.x, mob.y, c, 7, 40);
+  }
+  function fxPillar(layer, mob, c, w, delay) {
+    fxEl(layer, mob.x, mob.y, {
+      css: 'width:' + w + 'px;height:210px;margin-left:' + (-w / 2) + 'px;mix-blend-mode:screen;background:linear-gradient(to top,' + c + ',rgba(255,255,255,0));',
+      kf: [{ opacity: 0, transform: 'translateX(-50%) scaleX(.1)' }, { opacity: 1, transform: 'translateX(-50%) scaleX(1)', offset: .25 }, { opacity: 0, transform: 'translateX(-50%) scaleX(.3)' }],
+      dur: 700, delay
+    });
+  }
+  function fxFly(layer, hero, mob, sp, c, delay) {
+    const r = layer.getBoundingClientRect();
+    const dx = (mob.x - hero.x) / 100 * r.width, dy = -(mob.y - hero.y) / 100 * r.height;
+    const spin = sp.spin == null ? 720 : sp.spin;
+    const end = 'translate(calc(-50% + ' + dx + 'px), calc(50% + ' + dy + 'px)) rotate(' + spin + 'deg)';
+    fxEl(layer, hero.x, hero.y, {
+      text: sp.e, css: 'font-size:' + sp.size + 'px;color:' + c + ';filter:drop-shadow(0 0 10px ' + c + ');',
+      kf: [{ opacity: 0, transform: 'translate(-50%,50%) rotate(0deg)' }, { opacity: 1, offset: .1 }, { opacity: 1, transform: end, offset: .9 }, { opacity: 0, transform: end }],
+      dur: 360, delay, ease: 'ease-in'
+    });
+    setTimeout(() => fxImpact(layer, mob, c, 1.3), delay + 360);
+  }
+  function fxRain(layer, mob, sp, c, delay) {
+    for (let k = 0; k < sp.per; k++) {
+      const sx = (Math.random() * 2 - 1) * sp.sx, d = delay + k * 65 + Math.random() * 45;
+      const look = sp.arrow
+        ? { css: 'width:3px;height:42px;background:linear-gradient(transparent,' + c + ',#fff);box-shadow:0 0 10px ' + c + ';' }
+        : { text: sp.e, css: 'font-size:' + sp.size + 'px;color:' + c + ';filter:drop-shadow(0 0 10px ' + c + ');' };
+      const kf = [{ opacity: 0, transform: 'translate(calc(-50% + ' + sx + 'px), calc(50% - ' + sp.sy + 'px)) rotate(' + sp.rot + ')' },
+                  { opacity: 1, offset: .15 }, { opacity: 1, offset: .9 },
+                  { opacity: 0, transform: 'translate(-50%,50%) rotate(' + sp.rot + ')' }];
+      fxEl(layer, mob.x, mob.y, { css: look.css || '', text: look.text, kf, dur: sp.dur * 1000, delay: d, ease: 'cubic-bezier(.5,0,1,1)' });
+      setTimeout(() => fxImpact(layer, mob, c, 1.35), d + sp.dur * 1000);
+    }
+  }
+
+  function triggerSkill(id) {
+    const j = JOBS4.find(x => x.id === id);
+    const stage = document.getElementById('stage-' + id);
+    const layer = document.getElementById('fx-' + id);
+    if (!j || !stage || !layer) return;
+    const c = j.markColor, sig = AOE_SIG[j.id];
+    const hero = { x: 18, y: 24 }, mobs = [{ x: 56, y: 26 }, { x: 72, y: 34 }, { x: 84, y: 24 }];
+    stage.classList.remove('bigshake'); void stage.offsetWidth; stage.classList.add('bigshake');
+    fxEl(layer, 0, 0, { css: 'inset:0;background:radial-gradient(circle,transparent 35%,' + c + ' 130%);', kf: [{ opacity: 0 }, { opacity: .55, offset: .2 }, { opacity: 0 }], dur: 600 });
+    fxEl(layer, hero.x, hero.y, {
+      css: 'width:110px;height:110px;margin-left:-55px;margin-bottom:-55px;border-radius:50%;border:3px solid ' + c + ';box-shadow:0 0 28px ' + c + ';',
+      kf: [{ opacity: 0, transform: 'scale(.3)' }, { opacity: .9, offset: .2 }, { opacity: 0, transform: 'scale(2)' }],
+      dur: 600, delay: 80
+    });
+    fxSparks(layer, hero.x, hero.y, c, 14, 65);
+    mobs.forEach((mob, i) => {
+      const delay = i * 90;
+      if (sig.t === 'rain') fxRain(layer, mob, sig, c, delay);
+      if (sig.t === 'fly') fxFly(layer, hero, mob, sig, c, delay);
+      if (sig.t === 'pillar') { fxPillar(layer, mob, c, sig.w, delay); setTimeout(() => fxImpact(layer, mob, c, 1.4), delay + 200); }
+      if (sig.pillar) setTimeout(() => fxPillar(layer, mob, c, sig.pillar, 0), delay + sig.dur * 1000);
+    });
+    if (sig.rings) {
+      for (let r = 0; r < 3; r++) {
+        fxEl(layer, hero.x, hero.y, {
+          css: 'width:140px;height:80px;margin-left:-70px;margin-bottom:-40px;border-radius:50%;border:3px solid ' + c + ';box-shadow:0 0 30px ' + c + ';',
+          kf: [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, offset: .2 }, { opacity: 0, transform: 'scale(4.2)' }],
+          dur: 800, delay: r * 150
+        });
+      }
+    }
+  }
+
+  let curFilter = 'all';
+  function renderGrid() {
+    const items = JOBS4.filter(j => curFilter === 'all' || j.cls === curFilter);
+    document.getElementById('grid').innerHTML = items.map(j =>
+      '<div class="card">' +
+        '<div class="card-head">' +
+          '<div><div class="job-title">' + j.mark + ' ' + j.name + '</div><div class="skill-name">4차 스킬 · ' + j.aoe + '</div></div>' +
+          '<button class="cast-btn" onclick="triggerSkill(\'' + j.id + '\')">⚡ 발동</button>' +
+        '</div>' +
+        '<div class="stage" id="stage-' + j.id + '" onclick="triggerSkill(\'' + j.id + '\')">' +
+          '<div class="ground"></div>' +
+          '<div class="hero"><img src="' + j.av + '" alt=""></div>' +
+          '<div class="mob" style="left:56%;bottom:26%;">🍄</div>' +
+          '<div class="mob" style="left:72%;bottom:34%;">👾</div>' +
+          '<div class="mob" style="left:84%;bottom:24%;">🐌</div>' +
+          '<div class="fx-layer" id="fx-' + j.id + '"></div>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+  }
+  function filterCls(cls, btn) {
+    curFilter = cls;
+    document.querySelectorAll('.toolbar .btn[data-cls]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderGrid();
+  }
+  function playAll() {
+    const items = JOBS4.filter(j => curFilter === 'all' || j.cls === curFilter);
+    items.forEach((j, i) => setTimeout(() => triggerSkill(j.id), i * 320));
+  }
+  renderGrid();
+</script>
+</body>
+</html>

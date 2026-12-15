@@ -7086,7 +7086,7 @@
     function showChatToast(msg) {
       if (muted) return;
       if (toastTimer) clearTimeout(toastTimer);
-      chatToastSenderEl.textContent = '💬 ' + (msg.lv ? 'Lv.' + msg.lv + ' ' : '') + (msg.job ? msg.job + ' ' : '') + (msg.nick || '익명');
+      chatToastSenderEl.innerHTML = '💬 ' + (typeof window.titleBadgesHtml === 'function' ? window.titleBadgesHtml(msg.nick) + ' ' : '') + escHtml(msg.nick || '익명') + (msg.lv ? ' · Lv.' + escHtml(msg.lv) : '') + (msg.stage ? ' · Stage ' + escHtml(msg.stage) : '');
       chatToastBodyEl.textContent = msg.text || '';
       chatToastEl.style.display = 'block';
       toastTimer = setTimeout(() => { chatToastEl.style.display = 'none'; }, 4500);

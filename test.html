@@ -2452,11 +2452,16 @@
         const fxLayer = document.getElementById('skillFxLayer');
         if (fxLayer) {
           const cp = document.createElement('div');
-          cp.className = 'dmg-pop';
           cp.textContent = '🪙 +' + mobCoin;
-          cp.style.cssText = 'left:' + (mob.x || 50) + '%;bottom:calc(' + (mob.y || 30) + '% + 64px);margin-left:-24px;z-index:35;background:rgba(6,78,59,0.94);border:1.5px solid #34d399;border-radius:999px;padding:2px 8px;color:#a7f3d0;font-size:13px;font-weight:900;box-shadow:0 2px 10px rgba(16,185,129,0.55);text-shadow:none;white-space:nowrap;';
+          cp.style.cssText = 'position:absolute;pointer-events:none;left:' + (mob.x || 50) + '%;bottom:calc(' + (mob.y || 30) + '% + 68px);transform:translateX(-50%);z-index:35;background:rgba(6,78,59,0.96);border:2px solid #34d399;border-radius:999px;padding:4px 12px;color:#a7f3d0;font-size:16px;font-weight:900;box-shadow:0 3px 14px rgba(16,185,129,0.65);white-space:nowrap;';
           fxLayer.appendChild(cp);
-          setTimeout(() => cp.remove(), 950);
+          cp.animate([
+            { transform: 'translate(-50%, 6px) scale(0.85)', opacity: 0 },
+            { transform: 'translate(-50%, -6px) scale(1.08)', opacity: 1, offset: 0.14 },
+            { transform: 'translate(-50%, -18px) scale(1)', opacity: 1, offset: 0.7 },
+            { transform: 'translate(-50%, -34px) scale(0.96)', opacity: 0 }
+          ], { duration: 2200, easing: 'ease-out', fill: 'forwards' });
+          setTimeout(() => cp.remove(), 2250);
         }
         updateHud();
       }

@@ -106,7 +106,7 @@
   body:has(#loginScreen:not(.hidden)) #guildChatDrawer { display: none !important; }
   .login-gear-anchor { position: fixed; top: 16px; right: 16px; z-index: 30; }
   @media (max-width: 560px) {
-    #loginScreen { flex-direction: column; overflow-y: auto; padding: 14px 12px; }
+    #loginScreen { flex-direction: column; justify-content: flex-start; overflow-y: auto; padding: 14px 12px 24px; }
     .login-gear-anchor { position: static; margin-top: 10px; display: flex; justify-content: flex-end; width: 100%; max-width: 420px; }
   }
   .btn-gear {
@@ -978,7 +978,9 @@
 <script>
   window.__errs = [];
   window.addEventListener('error', function (e) {
-    window.__errs.push((e && e.message ? e.message : String(e)) + ' @' + (e && e.filename ? e.filename.split('/').pop() : '') + ':' + (e && e.lineno ? e.lineno : ''));
+    var msg = e && e.message ? e.message : String(e);
+    if (msg === 'Script error.' && !(e && e.filename)) return;
+    window.__errs.push(msg + ' @' + (e && e.filename ? e.filename.split('/').pop() : '') + ':' + (e && e.lineno ? e.lineno : ''));
     var d = document.getElementById('__errbox');
     if (!d) {
       d = document.createElement('div');

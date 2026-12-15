@@ -5657,7 +5657,7 @@
       const stageNum = (state.maxRound || 0) * 10 + (state.maxStage || state.stage || 1);
       await sb.from('maple_v2_ranks').upsert({
         nick: state.nick,
-        weapon: (curJob() || {}).name || '모험가',
+        job: (curJob() || {}).name || '모험가',
         atk: calcStats().sgMax,
         stage: stageNum,
         dojo: state.dojoBest || 0,
@@ -5682,6 +5682,7 @@
     spawnFieldWave();
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
     if (!window.__rankSyncTimer) window.__rankSyncTimer = setInterval(() => { syncRanksToCloud(); syncGiftsFromCloud(); }, 180000);
+    syncRanksToCloud();
     syncGiftsFromCloud();
     initOnlinePresence();
     notifyStageEntry(state.stage, true);
@@ -6107,7 +6108,7 @@
 
           if (tab === 'arena') {
             const { data, error } = await sb.from('maple_v2_ranks')
-              .select('nick,weapon,pvp_win,pvp_lose,pvp_score,pvp_title,php,pdps')
+              .select('nick,job,pvp_win,pvp_lose,pvp_score,pvp_title,php,pdps')
               .order('pvp_score', { ascending: false }).limit(20);
             if (error) {
               body.innerHTML = bar + '<div style="font-size:12px;color:#f87171;">PvP 랭킹을 불러오지 못했어요 — SQL 실행이 필요해요.</div>';
@@ -6128,7 +6129,7 @@
           }
 
           const { data, error } = await sb.from('maple_v2_ranks')
-            .select('nick,weapon,atk,stage,dojo,arena')
+            .select('nick,job,atk,stage,dojo,arena')
             .order(cur.col, { ascending: false }).limit(20);
 
           if (error) {
@@ -6147,7 +6148,7 @@
 
           body.innerHTML = bar + myLine + ((data || []).map((r, i) =>
             '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px;">' +
-              '<span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + esc(r.weapon || '') + '</span></span>' +
+              '<span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + esc(r.job || '') + '</span></span>' +
               '<span style="color:#fde68a;font-weight:900;">' + valOf(r) + '</span></div>').join('') || '<div style="font-size:12px;color:#94a3b8;">아직 기록이 없어요.</div>');
         };
         renderRankTab('sg');

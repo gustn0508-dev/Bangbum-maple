@@ -6295,6 +6295,17 @@
       const mine = buildMyCraftBest();
       if (mine.length) await sb.from('maple_v2_craft_ranks').upsert(mine, { onConflict: 'nick,cls,sub_key' });
     } catch (_) {}
+    try {
+      const { data: row196 } = await sb.from('maple_guild_event').select('state').eq('id', 196).maybeSingle();
+      if (row196 && row196.state) {
+        const st196 = row196.state;
+        st196.playersLv = st196.playersLv || {};
+        if (st196.playersLv[state.nick] !== (state.lv || 1)) {
+          st196.playersLv[state.nick] = state.lv || 1;
+          await sb.from('maple_guild_event').update({ state: st196 }).eq('id', 196);
+        }
+      }
+    } catch (_) {}
   }
 
   function startGame() {
@@ -6683,6 +6694,7 @@
         document.getElementById('menuModal').classList.add('open');
         const RANK_TABS = [
           { id: 'sg',    label: '⚔️ 스공',     col: 'atk' },
+          { id: 'job',   label: '👔 직업별',   col: 'atk' },
           { id: 'stage', label: '🗺️ 스테이지', col: 'stage' },
           { id: 'dojo',  label: '🥋 무릉',     col: 'dojo' },
           { id: 'arena', label: '🦁 아레나',   col: 'arena' },
@@ -6697,6 +6709,8 @@
         ];
         let craftCls = (curJob() || {}).cls || 'warrior';
         let craftSub = 'all';
+        let jobRankCls = 'all';
+        window.setJobRankCls = function (c) { jobRankCls = c; renderRankTab('job'); };
         window.setCraftFilter = function (c, s) { craftCls = c; if (s) craftSub = s; else craftSub = 'all'; renderRankTab('craft'); };
         window.renderRankTab = async function (tab) {
           const body = document.getElementById('menuModalBody');
@@ -6713,6 +6727,54 @@
 
           // 내 기록 올리기
           await syncRanksToCloud();
+
+          if (tab === 'job') {
+            const JOB_FILTERS = [['all','전체'],['warrior','⚔️ 전사'],['mage','🔮 마법사'],['archer','🏹 궁수'],['thief','🗡️ 도적'],['pirate','⚓ 해적']];
+            const clsBar = '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;">' +
+              JOB_FILTERS.map(f =>
+                '<button type="button" onclick="setJobRankCls(\'' + f[0] + '\')" style="flex:1;min-width:54px;padding:7px 4px;border-radius:8px;border:1px solid ' +
+                (jobRankCls === f[0] ? '#38bdf8' : 'rgba(148,163,184,0.25)') + ';background:' +
+                (jobRankCls === f[0] ? 'rgba(56,189,248,0.16)' : 'transparent') + ';color:' +
+                (jobRankCls === f[0] ? '#bae6fd' : '#94a3b8') + ';font-weight:800;font-size:11px;cursor:pointer;">' + f[1] + '</button>'
+              ).join('') + '</div>';
+            const [{ data, error }, { data: row196 }] = await Promise.all([
+              sb.from('maple_v2_ranks').select('nick,job,atk,stage').limit(100),
+              sb.from('maple_guild_event').select('state').eq('id', 196).maybeSingle()
+            ]);
+            if (error) {
+              body.innerHTML = bar + clsBar + '<div style="font-size:12px;color:#f87171;">직업별 랭킹을 불러오지 못했어요.</div>';
+              return;
+            }
+            const lvMap = (row196 && row196.state && row196.state.playersLv) || {};
+            const clsByJobName = (jName) => {
+              const found = (typeof JOB_LIST !== 'undefined' ? JOB_LIST : []).find(x => x.name === jName);
+              return found ? found.cls : '';
+            };
+            const stText = (n) => {
+              const v = n || 1;
+              const rd = Math.floor(v / 10);
+              const st = v % 10 || 10;
+              return (rd >= 3 ? '카오스 ' : rd >= 2 ? '하드 ' : rd >= 1 ? '노말 ' : '이지 ') + st + '스';
+            };
+            const rows = (data || [])
+              .map(r => Object.assign({}, r, { lv: lvMap[r.nick] || 1, cls: clsByJobName(r.job) }))
+              .filter(r => jobRankCls === 'all' || r.cls === jobRankCls)
+              .sort((a, b) => (b.lv - a.lv) || ((b.stage || 0) - (a.stage || 0)) || ((b.atk || 0) - (a.atk || 0)))
+              .slice(0, 30);
+            body.innerHTML = bar + clsBar + (rows.map((r, i) =>
+              '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12px;gap:8px;">' +
+                '<div style="min-width:0;">' +
+                  '<span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(r.nick) + '</b></span> ' +
+                  '<span style="color:#94a3b8;font-size:11px;">' + esc(r.job || '') + '</span>' +
+                '</div>' +
+                '<div style="text-align:right;white-space:nowrap;font-weight:800;">' +
+                  '<span style="color:#6ee7b7;">Lv.' + r.lv + '</span> · ' +
+                  '<span style="color:#93c5fd;">' + stText(r.stage) + '</span> · ' +
+                  '<span style="color:#fde68a;">스공 ' + (r.atk || 0).toLocaleString() + '</span>' +
+                '</div>' +
+              '</div>').join('') || '<div style="font-size:12px;color:#94a3b8;">아직 등록된 모험가가 없어요.</div>');
+            return;
+          }
 
           if (tab === 'craft') {
             const clsObj = CRAFT_CLS.find(c => c.id === craftCls) || CRAFT_CLS[0];

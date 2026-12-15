@@ -4012,6 +4012,17 @@
     const pityBadge = (pot && pMax)
       ? '<span style="font-size:10.5px;color:#fde047;font-weight:800;">천장 ' + Math.min(pNow, pMax) + ' / ' + pMax + '</span>'
       : '<span style="font-size:10.5px;color:#94a3b8;">레어 → 에픽 → 유니크 → 레전드리</span>';
+    const testPotPresets = (base.kind === 'weapon' || base.kind === 'sub')
+      ? [ ['atk3', '공공공'], ['bbg', '보보공'], ['bbb', '보보보'], ['aab', '공공방'] ]
+      : (base.slot === 'glove'
+          ? [ ['cdmg3', '크뎀×3'], ['main3', '주스텟×3'] ]
+          : [ ['main3', '주스텟×3'], ['all3', '주/부×3'] ]);
+    const testPotHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(167,139,250,0.35);display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+      '<span style="font-size:10px;color:#c4b5fd;font-weight:900;">🧪 테스트 옵션:</span>' +
+      testPotPresets.map(([pk, pl]) =>
+        '<button type="button" onclick="applyTestPotPreset(\'' + id + '\',\'' + pk + '\')" style="padding:3px 7px;border-radius:7px;border:1px solid rgba(167,139,250,0.55);background:rgba(167,139,250,0.16);color:#e9d5ff;font-size:10.5px;font-weight:900;cursor:pointer;">' + pl + '</button>'
+      ).join('') +
+    '</div>';
     const potHtml = '<div style="padding:12px;border-radius:13px;border:1px solid ' + (pm ? pm.color + '66' : 'rgba(148,163,184,0.3)') + ';background:' + (pm ? pm.bg : 'rgba(15,23,42,0.75)') + ';margin-bottom:10px;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
         '<span style="font-size:12.5px;font-weight:900;color:' + (pm ? pm.color : '#cbd5e1') + ';">🎲 잠재능력 · ' + (pm ? pm.name : '미감정') + '</span>' +
@@ -4031,7 +4042,7 @@
             '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">' + (have > 0 ? '보유 ' + have + '개' : '🪙 ' + cb.price) + '</div>' +
           '</button>';
         }).join('') +
-      '</div></div>';
+      '</div>' + testPotHtml + '</div>';
 
     bodyEl.innerHTML = coinHeaderHtml() +
       '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:10px;">' +
@@ -4143,6 +4154,35 @@
     }
     saveState();
     openItemWork(id);
+  };
+
+  window.applyTestPotPreset = function (id, presetKey) {
+    const isMage = ((curJob() || {}).cls === 'mage');
+    const atkKey = isMage ? 'pMatk' : 'pAtk';
+    const atkLbl = isMage ? '마력' : '공격력';
+    const L_ATK = { k: atkKey, v: 12, t: atkLbl + ' +12%' };
+    const L_BOSS = { k: 'pBoss', v: 30, t: '보스 공격력 +30%' };
+    const L_IED = { k: 'pIed', v: 40, t: '방어력 무시 +40%' };
+    const L_CDMG = { k: 'pCritDmg', v: 16, t: '크리티컬 데미지 +16%' };
+    const L_MAIN = { k: 'pMain', v: 12, t: '주스텟 +12%' };
+    const L_ALL = { k: 'pAll', v: 9, t: '주/부스텟 +9%' };
+    const map = {
+      atk3: [L_ATK, L_ATK, L_ATK],
+      bbg: [L_BOSS, L_BOSS, L_ATK],
+      bbb: [L_BOSS, L_BOSS, L_BOSS],
+      aab: [L_ATK, L_ATK, L_IED],
+      cdmg3: [L_CDMG, L_CDMG, L_CDMG],
+      main3: [L_MAIN, L_MAIN, L_MAIN],
+      all3: [L_ALL, L_ALL, L_ALL]
+    };
+    const lines = map[presetKey];
+    if (!lines) return;
+    const beforeSg = calcStats().sgMax;
+    state.itemPot = state.itemPot || {};
+    state.itemPot[id] = { grade: 'legendary', lines: lines.map(x => Object.assign({}, x)) };
+    window.__lastRollSg = { id, before: beforeSg };
+    window.__lastScrollMsg = { id, html: '<span style="color:#4ade80;">🧪 테스트 옵션 적용 완료 (레전드리)!</span>' };
+    saveState(); updateHud(); openItemWork(id);
   };
 
   window.useStarTicket = function (id, ticketId) {
@@ -6887,14 +6927,14 @@
       return;
     }
     body.innerHTML = state.mails.map(m => {
-      const hasGift = !!((m.coin || m.lv || m.stage || (m.round != null && m.round > 0)) && !m.claimed);
+      const hasGift = !!((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem) && !m.claimed);
       const rName = (m.round != null && m.round > 0 && DIFFS[m.round]) ? (DIFFS[m.round].name + ' ') : '';
       const giftLabel = (m.lv || m.stage || (m.round != null && m.round > 0))
         ? ('🎁 복구 받기 (' + (m.lv ? 'Lv.' + m.lv + ' ' : '') + rName + (m.stage ? 'Stage ' + m.stage + ' ' : '') + (m.coin ? '코인 ' + m.coin : '') + ')').trim()
-        : ('🎁 코인 ' + m.coin + '개 받기');
+        : (m.restoreItem ? '🎁 아이템 받기' : ('🎁 코인 ' + m.coin + '개 받기'));
       const btn = hasGift
         ? '<button type="button" onclick="claimOneMail(\'' + m.id + '\')" style="margin-top:8px;padding:7px 14px;border-radius:8px;border:none;background:#f59e0b;color:#1f2937;font-weight:900;font-size:12px;cursor:pointer;">' + giftLabel + '</button>'
-        : ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0)) ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료</div>' : '');
+        : ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem) ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료</div>' : '');
       return '<div style="background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;margin-bottom:8px;">' +
         '<div style="font-size:13.5px;font-weight:800;color:' + (m.read ? '#94a3b8' : '#fde68a') + ';">' + (m.read ? '[읽음] ' : '') + m.title + '</div>' +
         '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">' + m.desc + '</div>' +
@@ -7607,7 +7647,7 @@
   document.getElementById('mailClaimAllBtn').addEventListener('click', () => {
     let cnt = 0, gotCoin = 0;
     state.mails.forEach(m => {
-      if ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0)) && !m.claimed) {
+      if ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem) && !m.claimed) {
         gotCoin += applyMailRestore(m);
         cnt++;
       } else if (!m.read) {

@@ -4096,6 +4096,7 @@
                 : [ ['main2', '주스텟% 2줄↑'], ['main3', '주스텟% 3줄'] ]))
     );
     const curSniperT = window._cubeSniperTarget || sniperTargets[0][0];
+    if (window._cubeSniperStopOnSgUp === undefined) window._cubeSniperStopOnSgUp = true;
     const sniperRun = !!window._cubeSniperTimer;
     const sniperHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(56,189,248,0.35);">' +
       '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
@@ -4107,7 +4108,11 @@
           ? '<button type="button" onclick="stopCubeSniper(\'' + id + '\')" style="padding:5px 10px;border-radius:7px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:900;cursor:pointer;">⏹️ 중지 (' + (window._cubeSniperTries || 0) + '회)</button>'
           : '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_red\')" style="padding:5px 8px;border-radius:7px;border:none;background:#f87171;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🟥 레드 자동</button>' +
             '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_sus\')" style="padding:5px 8px;border-radius:7px;border:none;background:#38bdf8;color:#0f172a;font-size:10.5px;font-weight:900;cursor:pointer;">🟦 수상 자동</button>') +
-      '</div></div>';
+      '</div>' +
+      '<label style="display:flex;align-items:center;gap:5px;margin-top:5px;font-size:10.5px;color:#a7f3d0;font-weight:800;cursor:pointer;">' +
+        '<input type="checkbox" ' + (window._cubeSniperStopOnSgUp ? 'checked' : '') + ' onchange="window._cubeSniperStopOnSgUp=this.checked">' +
+        '<span>📈 돌리는 중 현재 장착 스공보다 높아지면 즉시 정지</span>' +
+      '</label></div>';
     const potHtml = '<div style="padding:12px;border-radius:13px;border:1px solid ' + (pm ? pm.color + '66' : 'rgba(148,163,184,0.3)') + ';background:' + (pm ? pm.bg : 'rgba(15,23,42,0.75)') + ';margin-bottom:10px;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
         '<span style="font-size:12.5px;font-weight:900;color:' + (pm ? pm.color : '#cbd5e1') + ';">🎲 잠재능력 · ' + (pm ? pm.name : '미감정') + '</span>' +
@@ -4366,7 +4371,7 @@
     const targetKey = (sel && sel.value) || window._cubeSniperTarget || 'atk2';
     window._cubeSniperTarget = targetKey;
     window._cubeSniperTries = 0;
-    const baseSg = sgWithItem(id);
+    const baseSg = Math.max(calcStats().sgMax, sgWithItem(id));
     if (targetKey !== 'sg_up' && matchSniperTarget(id, targetKey, baseSg)) {
       showToast('🎯 이미 목표 옵션이 떠 있어요!');
       return;
@@ -4383,13 +4388,15 @@
         showToast('🪙 코인이 부족해 저격을 멈췄어요 (' + window._cubeSniperTries + '회)');
         return;
       }
-      if (matchSniperTarget(id, targetKey, baseSg)) {
+      const nowSg = sgWithItem(id);
+      const sgBeat = window._cubeSniperStopOnSgUp && nowSg > baseSg;
+      const optHit = matchSniperTarget(id, targetKey, baseSg);
+      if (sgBeat || optHit) {
         const tries = window._cubeSniperTries;
         const cb = CUBE_SHOP.find(v => v.id === cubeId);
         const est = tries * ((cb && cb.price) || 80);
         window.stopCubeSniper(id);
-        const nowSg = sgWithItem(id);
-        showToast(targetKey === 'sg_up'
+        showToast(sgBeat
           ? ('📈 ' + tries + '회 만에 스공 상승! (' + baseSg.toLocaleString() + ' → ' + nowSg.toLocaleString() + ')')
           : ('🎯 ' + tries + '회 만에 저격 성공! (환산 🪙 ' + est.toLocaleString() + ')'));
       }

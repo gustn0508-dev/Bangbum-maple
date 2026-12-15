@@ -1248,9 +1248,9 @@
   // 회차 = 난이도 (이지 → 노말 → 하드 → 카오스 → 카오스+)
   const DIFFS = [
     { name: '이지',   mul: 1,    atk: 1,   coin: 1,  color: '#86efac' },
-    { name: '노말',   mul: 2.6,  atk: 2.0, coin: 3.2, color: '#fde68a' },
-    { name: '하드',   mul: 6,    atk: 3.0, coin: 10,  color: '#fca5a5' },
-    { name: '카오스', mul: 12,   atk: 4.4, coin: 30,  color: '#c084fc' }
+    { name: '노말',   mul: 2.6,  atk: 2,   coin: 3.2, color: '#fde68a' },
+    { name: '하드',   mul: 6,    atk: 4,   coin: 10,  color: '#fca5a5' },
+    { name: '카오스', mul: 12,   atk: 7,   coin: 30,  color: '#c084fc' }
   ];
   function diffAtkBuff() {
     const r = Math.min(state.round || 0, DIFFS.length - 1);
@@ -1275,8 +1275,11 @@
   const EASY_STAGE_HP = [400, 18000, 25000, 60000, 120000, 150000, 175000, 205000, 240000, 405000];
   // 0회차 보스 HP — 그 스테이지 보스에서 약 60~90초 (제한 180/240/420초)
   const EASY_BOSS_HP = [150000, 1300000, 1800000, 4300000, 8800000, 10800000, 12500000, 14800000, 17200000, 29000000];
-  // 1회차(노말) 이상 기준 HP (아직 실측 전 — 노말 밸런스는 따로 손본다)
-  const STAGE_HP = [24000, 40000, 45000, 60000, 65000, 82000, 89000, 96000, 116000, 140000];
+  // ── 1회차(노말) 이상 = Lv.120 기준 ────────────────────────
+  // 스공 10,000(노말) · 20,000(하드) · 40,000(카오스)이면 일반몹 4~5방, 보스 100초 안팎
+  const ROUND_MOB_HP  = [0, 820000, 1500000, 2760000];
+  const ROUND_BOSS_HP = [0, 48000000, 89000000, 163000000];
+  const ROUND_STEP = 1.08;   // 스테이지마다 +8%
   // 보스 HP — 요구 스공 기준 (1스테이지 700 → 10스테이지 10,000), 270초에 잡히는 값
   const BOSS_HP = [1275000, 2848000, 4301000, 6138000, 8758000, 12092000, 16085000, 35760000, 48034000, 65675000];
 
@@ -1305,11 +1308,11 @@
       if (state.wave === 10) return EASY_BOSS_HP[st - 1];
       return Math.round(byWave);
     }
-    const base = STAGE_HP[st - 1] || STAGE_HP[9];
-    const byWave = base * (1 + (state.wave - 1) * 0.02);
-    const roundMul = roundInfo().mul;
-    if (state.wave === 10) return Math.round(bossHpFor(st, round));
-    return Math.round(byWave * roundMul);
+    const r = Math.min(round, 3);
+    const beyond = round > 3 ? Math.pow(1.4, round - 3) : 1;   // 카오스+ 는 1.4배씩
+    const growth = Math.pow(ROUND_STEP, st - 1) * beyond;
+    if (state.wave === 10) return Math.round(ROUND_BOSS_HP[r] * growth);
+    return Math.round(ROUND_MOB_HP[r] * growth * (1 + (state.wave - 1) * 0.02));
   }
 
 
@@ -1378,11 +1381,18 @@
   const BOSS_LIMIT = 300000;         // 8~10스테이지 보스 5분
   const BOSS_LIMIT_LATE = 480000;    // 하드·카오스 보스 8분
   let waveStartedAt = Date.now();
+  // 밀리초로 돌려준다 (사냥 루프가 Date.now() 차이와 비교한다)
   function waveLimit() {
     if (state.wave !== 10) return WAVE_LIMIT;
-    if (state.stage <= 3) return 180;                            // 1~3스테이지 3분
-    if (state.stage <= 7) return 240;                            // 4~7스테이지 4분
-    return 420;                                                  // 8~10스테이지 7분
+    const band = state.stage <= 3 ? 0 : state.stage <= 7 ? 1 : 2;
+    const table = [
+      [180, 240, 420],   // 이지
+      [240, 300, 480],   // 노말
+      [300, 360, 540],   // 하드
+      [360, 420, 600]    // 카오스
+    ];
+    const r = Math.min(state.round || 0, 3);
+    return table[r][band] * 1000;
   }
   function spawnFieldWave() {
     waveStartedAt = Date.now();
@@ -1659,7 +1669,7 @@
         .slice(0, 3);
       if (hitting.length) {
         const cut = Math.min(0.5, st2.def / (st2.def + 400));  // 방어 ÷ (방어+400), 최대 50%
-        const base = 4 + 1.2 * Math.pow(state.stage, 1.9);      // 스테이지에 가파르게
+        const base = (4 + 1.2 * Math.pow(state.stage, 1.9)) * diffAtkBuff();   // 스테이지·난이도에 가파르게
         const bossMul = state.wave === 10 ? 2 : 1;
         const dmg = Math.max(1, Math.round(base * bossMul * (1 - cut)));
         state.hp -= dmg * hitting.length;
@@ -2131,7 +2141,7 @@
           state.wave = 1;
           state.maxStage = Math.max(state.maxStage || 1, 10);
           saveState();
-          setTimeout(() => showToast('🏁 Stage 10 완주! [' + roundInfo().name + '] 난이도 시작 — 몹·보스 HP ' + roundInfo().mul + '배'), 260);
+          setTimeout(() => showToast('🏁 Stage 10 완주! [' + roundInfo().name + '] 난이도 클리어 — 몬스터가 더 강해집니다'), 260);
         }
       }
       saveState();
@@ -3692,7 +3702,7 @@
     const pct = equipPct();
     const def = Math.max(0, effMobDefPct() - pct.ignore);
     const vs = (isBoss ? coinUpPct('bossDmg') + pct.boss : coinUpPct('mobDmg')) + (pct.dmg || 0);
-    let d = raw * diffAtkBuff() * (1 + (pct.atk + pct.matk) / 100) * (1 + vs / 100) * (1 - def / 100);
+    let d = raw * (1 + (pct.atk + pct.matk) / 100) * (1 + vs / 100) * (1 - def / 100);
     const critChance = 5 + coinUpPct('crit') + pct.crit;
     const isCrit = !forceNoCrit && Math.random() * 100 < critChance;
     if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100 + pct.critDmg / 100);
@@ -4524,7 +4534,7 @@
   function coopMyDps() {
     const pct = equipPct();
     const critAvg = 1 + (5 + coinUpPct('crit') + pct.crit) / 100 * (0.5 + coinUpPct('critDmg') / 100 + pct.critDmg / 100);
-    return Math.round(calcAtk() * diffAtkBuff() * 2.9 * hitRate() * critAvg * (1 + (pct.atk + pct.matk) / 100));
+    return Math.round(calcAtk() * 2.9 * hitRate() * critAvg * (1 + (pct.atk + pct.matk) / 100));
   }
 
   async function coopHit() {
@@ -4782,7 +4792,7 @@
   function renderDojo() {
     const bodyEl = document.getElementById('menuModalBody');
     const best = state.dojoBest || 0;
-    const dps = Math.round(calcAtk() * diffAtkBuff() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100));
+    const dps = Math.round(calcAtk() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100));
     bodyEl.innerHTML =
       '<div style="padding:14px;border-radius:14px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.8);margin-bottom:10px;">' +
         '<div style="font-weight:900;color:#fde68a;font-size:13.5px;">🥋 무릉도장 — 허수아비</div>' +
@@ -4849,7 +4859,7 @@
     if (dojoTimer) clearInterval(dojoTimer);
     dojoState = { floor: 1, hp: dojoHp(1), t0: Date.now() };
     const box = document.getElementById('dojoBox');
-    const dps = calcAtk() * diffAtkBuff() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100);
+    const dps = calcAtk() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100);
     dojoTimer = setInterval(() => {
       const el = document.getElementById('dojoBox');
       if (!el || !dojoState) { clearInterval(dojoTimer); return; }
@@ -5355,7 +5365,7 @@
     ]],
     ['7. 난이도', [
       '이지 = 튜토리얼. 10스테이지 한 바퀴면 Lv.120이 찍히고, 그동안 장비·작·전직을 다 만져보는 구간이에요.',
-      '노말부터가 진짜예요. 같은 스테이지라도 몹과 보스가 훨씬 단단하고, 스공 요구치가 확 올라갑니다.',
+      '노말부터가 진짜예요. 스공 10,000부터 수월하고, 하드는 20,000, 카오스는 40,000쯤부터 편해집니다.',
       '상단 난이도 바에서 언제든 바꿀 수 있어요.'
     ]],
     ['8. 협동보스', [

@@ -2372,6 +2372,9 @@
       showToast('🎉 Lv.' + state.lv + ' 달성! 포인트 +5' + (state.lv <= 10 ? ' · 📈 스탯 탭에서 찍기' : ''));
     }
     if (leveled) playSfx('levelup');
+    if (state.lv >= LV_CAP && typeof claimUltimatePathTitle === 'function') {
+      claimUltimatePathTitle(state.nick || '모험가');
+    }
     if (state.lv >= LV_CAP) state.exp = 0;
 
     const goal = state.wave === 10 ? 1 : 20;
@@ -5210,6 +5213,9 @@
     if ((n && Array.isArray(ps.whiteMiracleHolders) && ps.whiteMiracleHolders.includes(n)) || (n === String(state.nick || '').trim() && state.titleWhiteMiracle)) {
       h += '<span style="display:inline-flex;align-items:center;gap:2px;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1.5px solid #10b981;font-weight:900;font-size:10px;padding:1px 6px;border-radius:6px;white-space:nowrap;">🍀 백줌의 기적</span>';
     }
+    if (n && ps.firstLv200 === n) {
+      h += '<span style="display:inline-flex;align-items:center;gap:2px;background:rgba(56,189,248,0.22);color:#7dd3fc;border:1.5px solid #38bdf8;font-weight:900;font-size:10px;padding:1px 6px;border-radius:6px;box-shadow:0 0 8px rgba(56,189,248,0.4);white-space:nowrap;">🌟 궁극의 길</span>';
+    }
     return h;
   }
 
@@ -5301,6 +5307,20 @@
       changed = true;
     }
     if (changed) await savePvpSeasonToCloud();
+  }
+
+  async function claimUltimatePathTitle(nick) {
+    const n = String(nick || '').trim();
+    if (!n || !sb) return;
+    try {
+      await syncPvpSeasonFromCloud();
+      if (!window.__v2PvpState.firstLv200) {
+        window.__v2PvpState.firstLv200 = n;
+        await savePvpSeasonToCloud();
+        showToast('🌟 서버 최초 Lv.200 달성! [궁극의 길] 칭호를 획득했어요!');
+        updateHud();
+      }
+    } catch (_) {}
   }
 
   async function claimWhiteMiracleTitle(nick) {

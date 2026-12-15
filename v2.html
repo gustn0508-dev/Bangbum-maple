@@ -3234,6 +3234,13 @@
     const bag = cardBag();
     if (!(bag[k] > 0)) { showToast('카드가 없어요.'); return; }
     const c = CARD_DB[k];
+    bag[k] -= 1;
+    if (Math.random() >= 0.60) {
+      saveState();
+      showToast('💨 ' + c.name + ' 사용 실패... (획득 확률 60%)');
+      renderInventory();
+      return;
+    }
     if (c.clsPickHigh) {
       const clsMapH = { warrior: 'subhigh_shield', mage: 'subhigh_book', archer: 'subhigh_quiver', thief: 'subhigh_dagger', pirate: 'subhigh_gun' };
       const jbH = JOB_LIST.find(v => v.id === state.jobId) || {};
@@ -3260,9 +3267,8 @@
         bagMap()[c.target] = true;
       }
     }
-    bag[k] -= 1;
     saveState();
-    showToast('🎴 ' + c.name + ' 사용! 해당 장비 강화가 열렸어요.');
+    showToast('🎴 ' + c.name + ' 해금 성공! (60%) — 🛡️ 내 장비에서 확인하세요.');
     renderInventory();
   }
 

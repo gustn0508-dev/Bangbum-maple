@@ -1656,6 +1656,17 @@
     const r = Math.min(state.round || 0, 3);
     return table[r][band] * 1000;
   }
+  function fmtKo(n) {
+    const v = Math.round(Number(n) || 0);
+    if (v >= 100000000) {
+      const eok = Math.floor(v / 100000000);
+      const man = Math.floor((v % 100000000) / 10000);
+      return eok.toLocaleString() + '억' + (man > 0 ? ' ' + man.toLocaleString() + '만' : '');
+    }
+    if (v >= 10000) return Math.floor(v / 10000).toLocaleString() + '만';
+    return v.toLocaleString();
+  }
+
   function fmtSec(sec) {
     sec = Math.max(0, Math.ceil(sec));
     const m = Math.floor(sec / 60), s = sec % 60;
@@ -2044,7 +2055,7 @@
   // 광역기: 기본 공격 1마리와 별개로 쿨타임을 가진 스킬
   let aoeReadyAt = 0;
   let lastMobAtkAt = 0;
-  const AOE_RANGE = 34;      // 광역 사거리(%)
+  const AOE_RANGE = 60;      // 광역 사거리(%)
   const AOE_TICK = 200;      // 쿨타임 표시 갱신(ms)
 
   function hitMob(mob, dmg, primary, isCrit) {
@@ -4922,7 +4933,7 @@
           '<div style="font-weight:900;font-size:14px;color:' + b.color + ';">' + b.name + ' <span style="font-size:11px;color:#94a3b8;">(Lv.' + (b.reqLv || 50) + '+)</span></div>' +
           '<div style="font-size:10.5px;color:#94a3b8;">클리어 ' + c + '회</div>' +
           '<div id="coopCount_' + b.id + '" style="margin-left:auto;font-size:10.5px;color:#94a3b8;">대기 확인 중…</div></div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + (p.hp/10000).toFixed(0) + '만').join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 트라이 1회 후 쿨타임 30분 · 보상 ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + fmtKo(p.hp)).join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 트라이 1회 후 쿨타임 30분 · 보상 ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
         btnHtml +
       '</div>';
     }).join('') +
@@ -5315,7 +5326,7 @@
       '<div style="font-weight:900;font-size:13px;color:#fde68a;">' + b.name + ' · ' + (ph + 1) + '페이즈 ' + b.phases[ph].name + '</div>' +
       '<div style="height:14px;border-radius:99px;background:#0f172a;border:1px solid #334155;overflow:hidden;margin:8px 0;">' +
         '<div style="height:100%;width:' + (left * 100) + '%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .4s;"></div></div>' +
-      '<div style="font-size:11.5px;color:#cbd5e1;">남은 HP ' + Math.max(0, r.hp).toLocaleString() + ' · 경과 ' + (r.elapsed || 0) + '초 / ' + b.limit + '초 · 내 딜 ' + coopMyDps().toLocaleString() + '/초</div></div>';
+      '<div style="font-size:11.5px;color:#cbd5e1;">남은 HP ' + fmtKo(Math.max(0, r.hp)) + ' · 경과 ' + (r.elapsed || 0) + '초 / ' + b.limit + '초 · 내 딜 ' + fmtKo(coopMyDps()) + '/초</div></div>';
   }
 
   function coopClear(b) {
@@ -5977,7 +5988,7 @@
   let dojoTimer = null, dojoState = null;
 
   const DOJO_MAX = 100;
-  function dojoHp(floor) { return Math.round(200000 * Math.pow(1.10, floor - 1)); }
+  function dojoHp(floor) { return Math.round(120000 * Math.pow(1.12, floor - 1)); }
 
   function renderDojo() {
     const bodyEl = document.getElementById('menuModalBody');
@@ -5987,7 +5998,7 @@
     bodyEl.innerHTML =
       '<div style="padding:14px;border-radius:14px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.8);margin-bottom:10px;">' +
         '<div style="font-weight:900;color:#fde68a;font-size:13.5px;">🥋 무릉도장 — 허수아비 (최대 100층)</div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">10초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 10%씩 늘고, 층당 코인 20개를 받아요.</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">10초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 12%씩 늘고, 층당 코인 20개를 받아요.</div>' +
         '<div style="display:flex;gap:8px;margin-top:9px;">' +
           '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">최고 기록</div><div style="font-weight:900;color:#fde68a;">' + (best ? best + '층' + (bestSec ? ' · ' + bestSec + '초' : '') : '—') + '</div></div>' +
           '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">내 DPS</div><div style="font-weight:900;color:#86efac;">' + dps.toLocaleString() + '</div></div>' +
@@ -6119,7 +6130,7 @@
         '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:12.5px;color:#fde68a;"><span>' + dojoState.floor + '층 허수아비</span><span>남은 ' + (10 - left).toFixed(1) + '초 · 누적 ' + totalSec.toFixed(1) + '초</span></div>' +
         '<div style="height:13px;border-radius:99px;background:#0f172a;border:1px solid #334155;overflow:hidden;margin:8px 0;">' +
           '<div style="height:100%;width:' + (ratio * 100) + '%;background:linear-gradient(90deg,#f59e0b,#fde68a);"></div></div>' +
-        '<div style="font-size:11px;color:#cbd5e1;">남은 HP ' + Math.max(0, Math.round(dojoState.hp)).toLocaleString() + ' · 획득 코인 ' + ((dojoState.floor - 1) * 20) + '</div></div>';
+        '<div style="font-size:11px;color:#cbd5e1;">남은 HP ' + fmtKo(Math.max(0, Math.round(dojoState.hp))) + ' · 획득 코인 ' + ((dojoState.floor - 1) * 20) + '</div></div>';
       if (left >= 10) {
         clearInterval(dojoTimer); dojoTimer = null;
         const reached = dojoState.floor - 1;
@@ -6747,7 +6758,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160040';
+  const V2_APP_VER = '202612160045';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

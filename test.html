@@ -1952,6 +1952,13 @@
 
   function fieldTick() {
     if (!state.nick) return;
+    const spd = (typeof curHuntSpeed === 'function') ? curHuntSpeed() : 1;
+    if (spd > 1) {
+      const extraMs = Math.round(FIELD_TICK / spd) * (spd - 1);
+      waveStartedAt -= extraMs;
+      if (state.expBuffUntil && state.expBuffUntil > Date.now()) state.expBuffUntil = Math.max(Date.now(), state.expBuffUntil - extraMs);
+      if (state.coinBuffUntil && state.coinBuffUntil > Date.now()) state.coinBuffUntil = Math.max(Date.now(), state.coinBuffUntil - extraMs);
+    }
     updateStageTimer();
 
     // 제한시간 초과 → 한 단계 아래 웨이브로 내려가서 계속 사냥

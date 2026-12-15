@@ -1611,7 +1611,7 @@
   const LV_CAP = 200;
   function expNeed(lv) { return 40 + 12 * lv; }
   function stageExpPerRun(stage) { return 210 * Math.pow(1.26, stage - 1); }
-  function mobExp() { return Math.max(1, Math.round(stageExpPerRun(state.stage) / 210)); }
+  function mobExp() { return Math.max(1, Math.round(stageExpPerRun(state.stage) / 420)); }
   const POTION_BASE_COUNT = 3;      // 웨이브마다 지급되는 기본 물약 개수
   const POTION_COUNT_MAX = 6;       // 코인 강화로 늘릴 수 있는 최대 개수
   function potionCap() { return Math.min(POTION_COUNT_MAX, POTION_BASE_COUNT + (state.potionCountUp || 0)); }

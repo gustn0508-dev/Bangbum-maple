@@ -368,6 +368,7 @@
   .rail-btn .lbl { font-size: 11.5px; font-weight: 800; line-height: 1.15; word-break: keep-all; text-align: center; }
 
   /* 하단 빠른 강화 바 (아레나 내부 바닥 아래) */
+  .game-shell { padding-bottom: 36px; }
   .arena-quick-bar {
     position: relative; z-index: 6;
     display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px;
@@ -743,6 +744,8 @@
       </div>
     </button>
 
+    <div id="diffBar" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:10.5px;font-weight:900;"></div>
+
     <div class="top-center">
       <button type="button" class="patch-btn" id="openGuideBtn">📖 가이드</button>
       <button type="button" class="patch-btn" id="openPatchBtn">📢 패치노트</button>
@@ -796,7 +799,6 @@
         </div>
       </div>
 
-      <div id="diffBar" style="display:flex;gap:6px;padding:0 10px 8px;font-size:10.5px;font-weight:900;"></div>
       <div class="arena-quick-bar">
         <button type="button" class="q-btn" id="sigBtn">
           <span class="q-main" id="sigName">🔥 고유 스킬</span>

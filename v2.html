@@ -5475,9 +5475,11 @@
       const wavesHtml = Array.from({ length: 10 }, (_, idx) => {
         const w = idx + 1;
         const mobs = getWaveMobs(st, w).join('·');
-        return '<button type="button" class="wave-chip' + (w === 10 ? ' boss-chip' : '') + '" ' +
+        const curWave = isCurrent && (state.wave || 1) === w;
+        const curStyle = curWave ? ' style="border:2px solid #34d399;background:rgba(16,185,129,0.22);box-shadow:0 0 12px rgba(52,211,153,0.45);color:#f8fafc;"' : '';
+        return '<button type="button" class="wave-chip' + (w === 10 ? ' boss-chip' : '') + (curWave ? ' current-wave' : '') + '"' + curStyle + ' ' +
           (isUnlocked ? 'onclick="goStageWave(' + st.id + ',' + w + ')"' : 'disabled') + '>' +
-          '<strong>Wave ' + w + (w === 10 ? ' (보스)' : '') + '</strong><br>' + mobs +
+          '<strong>' + (curWave ? '📍 ' : '') + 'Wave ' + w + (w === 10 ? ' (보스)' : '') + '</strong><br>' + mobs +
         '</button>';
       }).join('');
 

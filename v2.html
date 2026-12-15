@@ -6708,7 +6708,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160005';
+  const V2_APP_VER = '202612160010';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -6731,14 +6731,16 @@
       u.searchParams.delete('new');
       location.replace(u.toString());
     };
+    const isOp = (state && state.nick === '야동');
     b.innerHTML =
       '<div style="min-width:0;flex:1;">' +
         '<div style="font-weight:900;color:#fde68a;">🔄 새 패치 적용 예정 <span id="v2PatchCd" style="color:#6ee7b7;">05:00</span></div>' +
         '<div style="color:#cbd5e1;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(msg || '게임 업데이트가 있어요') + '</div>' +
       '</div>' +
-      '<button type="button" id="v2PatchNowBtn" style="padding:7px 11px;border-radius:9px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;white-space:nowrap;">지금 적용하기</button>';
+      (isOp ? '<button type="button" id="v2PatchNowBtn" style="padding:7px 11px;border-radius:9px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;white-space:nowrap;">지금 적용하기</button>' : '');
     document.body.appendChild(b);
-    document.getElementById('v2PatchNowBtn').onclick = doApply;
+    const nowBtn = document.getElementById('v2PatchNowBtn');
+    if (nowBtn) nowBtn.onclick = doApply;
     const tick = () => {
       const el = document.getElementById('v2PatchCd');
       if (!el) return;

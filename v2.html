@@ -102,7 +102,13 @@
     margin-top: 18px; transition: transform 0.1s;
   }
   .btn-confirm:active { transform: translateY(3px); }
+  body:has(#loginScreen:not(.hidden)) #guildChatFab,
+  body:has(#loginScreen:not(.hidden)) #guildChatDrawer { display: none !important; }
   .login-gear-anchor { position: fixed; top: 16px; right: 16px; z-index: 30; }
+  @media (max-width: 560px) {
+    #loginScreen { flex-direction: column; overflow-y: auto; padding: 14px 12px; }
+    .login-gear-anchor { position: static; margin-top: 10px; display: flex; justify-content: flex-end; width: 100%; max-width: 420px; }
+  }
   .btn-gear {
     display: flex; align-items: center; gap: 6px;
     background: rgba(15,23,42,0.86); border: 1.5px solid rgba(255,255,255,0.22);

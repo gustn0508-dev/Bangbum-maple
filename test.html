@@ -2471,12 +2471,6 @@
       } else {
         if (!state.clearedStages.includes(state.stage)) {
           state.clearedStages.push(state.stage);
-          // 보스 웨이브 클리어 시 1% × (1 + 드랍률%) 확률로 백의 주문서 1% 드랍
-      if (state.wave === 10 && Math.random() < 0.01 * (1 + (equipPct().drop || 0) / 100)) {
-        state.scrolls = state.scrolls || {};
-        state.scrolls.white = (state.scrolls.white || 0) + 1;
-        showToast('⬜ 백의 주문서 1% 를 얻었어요!');
-      }
       if (state.stage === 10 && !state.medalPeak) {
             state.medalPeak = true;
             setTimeout(() => showToast('🏅 [정점] 훈장 슬롯이 바로 열렸어요!'), 1200);

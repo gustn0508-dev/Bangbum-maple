@@ -3113,25 +3113,17 @@
     return 'acc';
   }
 
-  // 특정 슬롯에 이 장비를 꼈을 때의 스공 (지금과 비교용)
+  // 특정 슬롯에 이 장비를 꼈을 때의 스공 (지금과 비교용 — 실제 calcStats() 그대로 시뮬레이션)
   function sgWithItem(slotKey, id) {
-    const slot = EQUIP_SLOTS.find(v => v.key === slotKey);
-    let weaponAtk = 0;
-    EQUIP_SLOTS.forEach(sl => {
-      if (sl.kind !== 'weapon' && sl.kind !== 'sub') return;
-      if (!isSlotUnlocked(sl)) return;
-      const st = (sl.key === slotKey) ? null : equipStats(sl.key);
-      weaponAtk += sl.key === slotKey ? 0 : st.atk;
-    });
-    const base = ITEM_DB[id] || {};
-    const up = itemUp(id), b = itemBonusRaw(id);
-    if (slot && (slot.kind === 'weapon' || slot.kind === 'sub')) {
-      const gradeAtk = slot.kind === 'weapon' ? (GRADE_ATK[base.grade] || 0) : (GRADE_SUB[base.grade] || 0);
-      weaponAtk += gradeAtk + up * 3 + b.atk;
+    state.equip = state.equip || {};
+    const prev = state.equip[slotKey];
+    state.equip[slotKey] = id;
+    try {
+      return calcStats().sgMax;
+    } finally {
+      if (prev === undefined) delete state.equip[slotKey];
+      else state.equip[slotKey] = prev;
     }
-    const cs = charStats();
-    const main = cs.main + (slotKey === 'weapon' ? 0 : 0);
-    return Math.round((main * 4 + cs.sub) * weaponAtk / 100);
   }
 
   function bagRowHtml(id) {
@@ -6708,7 +6700,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160010';
+  const V2_APP_VER = '202612160015';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

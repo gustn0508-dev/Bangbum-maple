@@ -1107,6 +1107,8 @@
   ];
   const JOB_BY_ID = {};
   JOB_LIST.forEach(j => { JOB_BY_ID[j.id] = j; });
+  // 디버그·자동 점검용 (본인 브라우저 안에서만 쓰인다)
+  window.JOB_LIST = JOB_LIST; window.JOB_BY_ID = JOB_BY_ID;
   // 전직 조건: 스테이지 클리어 + 레벨
   const JOB_GATE = { 1: { stage: 0, lv: 0 }, 2: { stage: 3, lv: 30 }, 3: { stage: 6, lv: 70 }, 4: { stage: 10, lv: 120 } };
 
@@ -1196,6 +1198,7 @@
       { id: 'welcome_400', title: '🎁 웰컴 기프트 · 몬스터 코인 400개', desc: '떡잎마을 공책메이플에 오신 걸 환영합니다! 아래 버튼을 눌러 몬스터 코인 400개를 받아 가세요.', coin: 400, claimed: false, read: false }
     ]
   };
+  Object.defineProperty(window, 'state', { get: function () { return state; }, configurable: true });
 
   let mobMaxHp = 100;
   let battleLoop = null;

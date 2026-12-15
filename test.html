@@ -3566,8 +3566,7 @@
       { k: 'pDmg', v: Math.max(2, Math.floor(vDmg / 2)), t: '데미지 +' + Math.max(2, Math.floor(vDmg / 2)) + '%' }
     ];
     if (it.kind === 'acc' && vDrop > 0) {
-      baseList.push({ k: 'pDrop', v: vDrop, t: '아이템 드랍률 +' + vDrop + '%' });
-      baseList.push({ k: 'pCoin', v: vDrop, t: '코인 획득량 +' + vDrop + '%' });
+      baseList.push({ k: 'pCoin', v: vDrop, t: '몬스터 코인 드랍률 +' + vDrop + '%' });
     }
     return baseList;
   }
@@ -4022,7 +4021,7 @@
       : (base.slot === 'glove'
           ? [ ['cdmg3', '크뎀×3'], ['main3', '주스텟×3'] ]
           : (base.kind === 'acc'
-              ? [ ['drop3', '드랍×3'], ['coin3', '메획×3'], ['main3', '주스텟×3'] ]
+              ? [ ['coin3', '코획×3'], ['main3', '주스텟×3'] ]
               : [ ['main3', '주스텟×3'], ['all3', '주/부×3'] ]));
     const testPotHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(167,139,250,0.35);display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
       '<span style="font-size:10px;color:#c4b5fd;font-weight:900;">🧪 테스트 옵션:</span>' +
@@ -4177,8 +4176,7 @@
     const L_CDMG = { k: 'pCritDmg', v: 16, t: '크리티컬 데미지 +16%' };
     const L_MAIN = { k: 'pMain', v: 12, t: '주스텟 +12%' };
     const L_ALL = { k: 'pAll', v: 9, t: '주/부스텟 +9%' };
-    const L_DROP = { k: 'pDrop', v: 20, t: '아이템 드랍률 +20%' };
-    const L_COIN = { k: 'pCoin', v: 20, t: '코인 획득량 +20%' };
+    const L_COIN = { k: 'pCoin', v: 20, t: '몬스터 코인 드랍률 +20%' };
     const map = {
       atk3: [L_ATK, L_ATK, L_ATK],
       bbg: [L_BOSS, L_BOSS, L_ATK],
@@ -4188,7 +4186,6 @@
       cdmg3: [L_CDMG, L_CDMG, L_CDMG],
       main3: [L_MAIN, L_MAIN, L_MAIN],
       all3: [L_ALL, L_ALL, L_ALL],
-      drop3: [L_DROP, L_DROP, L_DROP],
       coin3: [L_COIN, L_COIN, L_COIN]
     };
     const lines = map[presetKey];
@@ -5941,8 +5938,7 @@
     const roomCode = state.coopRoom && state.coopRoom.code;
     if (roomCode) coopBumpSeq(b.id, roomCode);
     const prefix = b.id === 'czakum' ? 'card_cz_' : 'card_zk_';
-    const dropMult = 1 + (equipPct().drop || 0) / 100;
-    const drops = b.rewards.filter(() => Math.random() < Math.min(1, 0.35 * dropMult));
+    const drops = b.rewards.filter(() => Math.random() < 0.35);
     drops.forEach(id => {
       const key = (id === 'sh_zakum') ? 'card_zakum_shoulder' : (prefix + id.replace(b.id === 'czakum' ? 'cz_' : 'zk_', ''));
       if (CARD_DB[key]) grantCard(key, 1);

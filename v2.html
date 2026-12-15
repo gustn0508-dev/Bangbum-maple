@@ -4150,7 +4150,7 @@
           '<button type="button" onclick="buyScroll(\'' + sc.id + '\')" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
           (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">🪙 ' + sc.price + ' ' + label + '</button></div>';
       }).join('') +
-      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">긍정의 혼돈은 산 개수만큼만 쓸 수 있고, 혼돈의 주문서는 코인만 있으면 계속 제작할 수 있어요.</div>';
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">놀긍혼(50%)과 정놀긍(100%)은 산 개수만큼 쓸 수 있고(장비당 1회), 일반 혼돈·60%·10%·백의 주문서는 📜 장비 강화에서 무료로 무제한 쓸 수 있어요.</div>';
   }
 
   function buyScroll(id) {
@@ -5292,7 +5292,7 @@
     bodyEl.innerHTML = tabBar +
       '<div style="font-size:12.5px;color:#94a3b8;line-height:1.55;margin-bottom:12px;">' +
         '장비를 누르면 주문서 작 화면이 열려요. 주문서는 무제한, 놀긍혼만 코인.<br>' +
-        '<span style="color:#fbbf24;">보유 코인 🪙 ' + (state.coins || 0).toLocaleString() + ' (슬롯 해금에 사용)</span>' +
+        '<span style="color:#fbbf24;">보유 코인 🪙 ' + (state.coins || 0).toLocaleString() + ' (물약 강화 · 코인 상점에 사용)</span>' +
       '</div>' +
       '<div class="gear-grid">' + cards + '</div>' +
       (function () {
@@ -5840,8 +5840,8 @@
       'Lv.1부터 직업별 고유 액티브 스킬(레이지·인피니티·샤프아이즈·헤이스트·럭키다이스, 쿨 40초)을 버튼으로 직접 쓸 수 있어요.'
     ]],
     ['3. 레벨과 스탯', [
-      '레벨업마다 AP 5를 받아요. 📈 스탯 탭에서 +1/+5/전부 버튼으로 주스탯에 찍어야 스공이 올라갑니다.',
-      '부스텟에 찍으면 명중이 올라가서 MISS가 줄어요.',
+      '레벨업마다 AP 5를 받아요. 📈 스탯 탭에서 +1/+5/전부 버튼으로 주스탯과 하이퍼 스탯 5종(방무·크확·크뎀·보공·일몹뎀)에 나눠 찍어요.',
+      '스탯 전체 초기화에는 몬스터 코인 50개가 필요하며, 부스텟에 찍으면 명중이 올라서 MISS가 줄어요.',
       '스공 = (주스탯 × 4 + 부스텟) × 무기공격력 ÷ 100 × 레벨 보정. 마법사는 무기공격력 자리에 마력이 들어가요.'
     ]],
     ['4. 전직', [
@@ -5858,7 +5858,7 @@
     ]],
     ['6. 몬스터 코인', [
       '웨이브를 깰 때마다 코인을 받아요. 뒤 스테이지일수록 많이 줍니다.',
-      '🪙 코인 상점에서 스탯 강화 7종(각 50레벨), 물약 강화, 놀긍혼을 살 수 있어요.'
+      '🪙 코인 상점에서는 놀긍혼(50%)·정놀긍(100%)을 사고, 물약 개수·회복량 강화는 📜 장비 강화 탭 아래에서 코인으로 올릴 수 있어요.'
     ]],
     ['7. 난이도', [
       '이지 = 튜토리얼. 10스테이지 한 바퀴면 Lv.120이 찍히고, 그동안 장비·작·전직을 다 만져보는 구간이에요.',

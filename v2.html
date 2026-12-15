@@ -6378,13 +6378,13 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152218';
+  const V2_APP_VER = '202612152222';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
     const b = document.createElement('div');
     b.id = 'v2PatchBanner';
-    b.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10060;width:min(420px,92vw);padding:11px 14px;border-radius:14px;border:1.5px solid #fbbf24;background:rgba(15,23,42,0.96);color:#f8fafc;box-shadow:0 12px 32px rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;';
+    b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + 64px);left:50%;transform:translateX(-50%);z-index:10060;width:min(420px,92vw);padding:11px 14px;border-radius:14px;border:1.5px solid #fbbf24;background:rgba(15,23,42,0.96);color:#f8fafc;box-shadow:0 12px 32px rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;';
     const doApply = async () => {
       try { saveState(); } catch (_) {}
       try {

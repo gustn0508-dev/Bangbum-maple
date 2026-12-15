@@ -6068,19 +6068,19 @@
     if (!ls || !isBeforeOfficialOpen()) return;
     const b = document.createElement('div');
     b.id = 'preOpenBanner';
-    b.style.cssText = 'max-width:400px;width:92%;margin:0 auto 12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(251,191,36,0.55);background:rgba(251,191,36,0.12);color:#fde68a;font-size:12.5px;font-weight:800;text-align:center;line-height:1.5;';
+    b.style.cssText = 'width:100%;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(251,191,36,0.55);background:rgba(251,191,36,0.12);color:#fde68a;font-size:12px;font-weight:800;text-align:center;line-height:1.5;';
     const upd = () => {
       if (!isBeforeOfficialOpen()) { b.remove(); return; }
       if (isBeforePreCreate()) {
-        b.innerHTML = '⏰ <b>21:00 사전 캐릭터 생성 오픈</b> · <b>22:00 정식 오픈</b><br><span style="font-size:11.5px;color:#cbd5e1;">9시부터 닉네임·PIN·직업·커스터마이징 미리 생성 가능!</span>';
+        b.innerHTML = '⏰ <b>21:00 사전 캐릭터 생성 오픈</b> · <b>22:00 정식 오픈</b><br><span style="font-size:11px;color:#cbd5e1;">9시부터 닉네임·PIN·직업·커스터마이징 미리 생성 가능!</span>';
       } else {
-        b.innerHTML = '🎉 <b>사전 캐릭터 생성 중!</b> (정식 오픈: <b>22:00</b>)<br><span style="font-size:11.5px;color:#cbd5e1;">닉네임·PIN 4자리·직업·커스터마이징까지 미리 만들어 둘 수 있어요.</span>';
+        b.innerHTML = '🎉 <b>사전 캐릭터 생성 중!</b> (정식 오픈: <b>22:00</b>)<br><span style="font-size:11px;color:#cbd5e1;">닉네임·PIN 4자리·직업·커스터마이징까지 미리 만들어 둘 수 있어요.</span>';
       }
     };
     upd();
     setInterval(upd, 5000);
-    const card = ls.querySelector('.login-card') || ls.firstElementChild;
-    if (card) ls.insertBefore(b, card);
+    const box = ls.querySelector('.login-box') || ls.querySelector('.login-card') || ls.firstElementChild;
+    if (box) box.insertBefore(b, box.firstChild);
   })();
 
   loadState();

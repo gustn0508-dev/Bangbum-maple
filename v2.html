@@ -523,14 +523,15 @@
     image-rendering: pixelated; pointer-events: none; user-select: none;
   }
   .equip-grid {
-    position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
   }
-  .eq-cell { aspect-ratio: 1 / 1; border-radius: 8px; }
+  .eq-cell { aspect-ratio: 1 / 1; border-radius: 8px; min-width: 0; overflow: hidden; }
   .eq-cell.blank { background: transparent; }
   .eq-slot {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: rgba(11,18,34,0.72); border: 1.5px solid rgba(148,163,184,0.34);
     border-radius: 8px; text-align: center; padding: 2px; backdrop-filter: blur(2px);
+    min-width: 0; overflow: hidden;
   }
   .eq-slot.unlocked { border-color: rgba(245,185,53,0.5); }
   .eq-slot.locked { opacity: 0.72; border-style: dashed; }
@@ -541,9 +542,12 @@
   .equip-nick { font-family: 'Jua', sans-serif; font-size: 15px; color: #fde68a; }
   .equip-sub { font-size: 10.5px; color: #94a3b8; }
   @media (max-width: 560px) {
-    .eq-ico { font-size: 14px; }
-    .eq-name { font-size: 7.5px; }
-    .eq-cond { font-size: 7px; }
+    .equip-stage { padding: 6px; }
+    .equip-grid { gap: 3px; }
+    .eq-slot { padding: 2px 1px; }
+    .eq-ico { font-size: 13px; }
+    .eq-name { font-size: 7px; line-height: 1.15; }
+    .eq-cond { font-size: 6.5px; }
   }
 
   /* 스테이지 해금 안내 팝업 */
@@ -3154,8 +3158,36 @@
     '</div>';
   }
 
-  window.equipFromBag = function (id) {
-    const slotKey = slotKeyForItem(id);
+  window.equipFromBag = function (id, chosenSlot) {
+    const baseSlot = slotKeyForItem(id);
+    if (!chosenSlot && (baseSlot === 'ring1' || baseSlot === 'ring2' || baseSlot === 'neck1' || baseSlot === 'neck2')) {
+      const isRing = baseSlot.startsWith('ring');
+      const s1 = isRing ? 'ring1' : 'neck1', s2 = isRing ? 'ring2' : 'neck2';
+      const lbl = isRing ? '💍 반지' : '📿 목걸이';
+      const cur1 = (state.equip && state.equip[s1] && state.equip[s1] !== 'none' && ITEM_DB[state.equip[s1]]) ? ITEM_DB[state.equip[s1]].name : '미장착';
+      const cur2 = (state.equip && state.equip[s2] && state.equip[s2] !== 'none' && ITEM_DB[state.equip[s2]]) ? ITEM_DB[state.equip[s2]].name : '미장착';
+      let m = document.getElementById('slotPickModal');
+      if (m) m.remove();
+      m = document.createElement('div');
+      m.id = 'slotPickModal';
+      m.style.cssText = 'position:fixed;inset:0;z-index:10070;background:rgba(2,6,23,0.82);display:flex;align-items:center;justify-content:center;padding:18px;';
+      m.innerHTML =
+        '<div style="max-width:340px;width:100%;padding:18px;border-radius:16px;border:1.5px solid #fbbf24;background:#0f172a;text-align:center;">' +
+          '<div style="font-size:15px;font-weight:900;color:#fde68a;margin-bottom:6px;">' + lbl + ' 장착 위치 선택</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;margin-bottom:14px;"><b>' + esc((ITEM_DB[id] || {}).name || '') + '</b>을(를) 어느 칸에 장착할까요?</div>' +
+          '<div style="display:flex;flex-direction:column;gap:8px;">' +
+            '<button type="button" id="pickSlot1Btn" style="padding:11px;border-radius:10px;border:1px solid #38bdf8;background:rgba(56,189,248,0.16);color:#f8fafc;font-weight:900;font-size:12.5px;cursor:pointer;">' + lbl + ' 1 칸에 장착 <span style="color:#94a3b8;font-weight:600;">(' + esc(cur1) + ')</span></button>' +
+            '<button type="button" id="pickSlot2Btn" style="padding:11px;border-radius:10px;border:1px solid #38bdf8;background:rgba(56,189,248,0.16);color:#f8fafc;font-weight:900;font-size:12.5px;cursor:pointer;">' + lbl + ' 2 칸에 장착 <span style="color:#94a3b8;font-weight:600;">(' + esc(cur2) + ')</span></button>' +
+            '<button type="button" id="pickSlotCancelBtn" style="padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:#94a3b8;font-weight:800;font-size:12px;cursor:pointer;">취소</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(m);
+      document.getElementById('pickSlot1Btn').onclick = () => { m.remove(); window.equipFromBag(id, s1); };
+      document.getElementById('pickSlot2Btn').onclick = () => { m.remove(); window.equipFromBag(id, s2); };
+      document.getElementById('pickSlotCancelBtn').onclick = () => m.remove();
+      return;
+    }
+    const slotKey = chosenSlot || baseSlot;
     state.equip = state.equip || {};
     const prev = state.equip[slotKey];
     state.equip[slotKey] = id;
@@ -6346,7 +6378,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152212';
+  const V2_APP_VER = '202612152218';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

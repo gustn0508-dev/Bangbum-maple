@@ -1237,6 +1237,28 @@
     // 몹은 다시 20마리가 나오므로 처치 수도 처음부터
     state.kills = 0;
     sanitizeEquip();
+    // 잘못된 슬롯(예: acc에 들어간 방어구/목걸이/귀걸이/망토/견장/눈·얼굴장식)을 제자리로 자동 이동
+    (function fixMisplacedEquip() {
+      state.equip = state.equip || {};
+      state.gearBag = state.gearBag || {};
+      Object.keys(state.equip).forEach(curSlot => {
+        const id = state.equip[curSlot];
+        if (!id || id === 'none' || !ITEM_DB[id]) return;
+        const target = slotKeyForItem(id);
+        const valid = (target === curSlot) ||
+          ((target === 'ring1' || target === 'ring2') && (curSlot === 'ring1' || curSlot === 'ring2')) ||
+          ((target === 'neck1' || target === 'neck2') && (curSlot === 'neck1' || curSlot === 'neck2'));
+        if (!valid) {
+          state.equip[curSlot] = DEFAULT_EQUIP[curSlot] || 'none';
+          const prevAtTarget = state.equip[target];
+          if (!prevAtTarget || prevAtTarget === 'none' || prevAtTarget === DEFAULT_EQUIP[target]) {
+            state.equip[target] = id;
+          } else {
+            state.gearBag[id] = true;
+          }
+        }
+      });
+    })();
     // 예전 장비 키를 장비창 키로 이전
     const rename = { hat: 'helmet', shoe: 'shoes', ring: 'ring2' };
     ['gearUp', 'gearSlots'].forEach(f => {
@@ -3020,7 +3042,8 @@
 
   function slotKeyForItem(id) {
     const base = ITEM_DB[id] || {};
-    if (base.bossSlot) return base.bossSlot;   // 보스 장비는 자기 자리(투구·목걸이·망토·벨트)로
+    if (base.bossSlot) return base.bossSlot;   // 보스 장비는 자기 자리(투구·목걸이·망토·견장·장신구)로
+    if (base.slot) return base.slot;           // 전직업 방어구 118종 + 팔찌 등 명시된 슬롯 우선
     if (base.kind === 'weapon') return 'weapon';
     if (base.kind === 'sub') return 'sub';
     if (id === 'alchemy' || id === 'ifia_ring' || id === 'star2' || id === 'moon3') {
@@ -3029,6 +3052,18 @@
       if (!eq.ring2 || eq.ring2 === 'none') return 'ring2';
       return 'ring1';
     }
+    if (id === 'spiegel_neck' || id === 'neck_ht' || id === 'neck_cht' || id === 'neck_basic') {
+      const eq = state.equip || {};
+      if (!eq.neck1 || eq.neck1 === 'none' || eq.neck1 === 'neck_basic') return 'neck1';
+      if (!eq.neck2 || eq.neck2 === 'none') return 'neck2';
+      return 'neck1';
+    }
+    if (id.startsWith('ear_') || id === 'ifia_ear') return 'ear';
+    if (id.startsWith('face_')) return 'face';
+    if (id.startsWith('eye_')) return 'eye';
+    if (id.startsWith('cape_') || id.startsWith('c_')) return 'cape';
+    if (id.startsWith('sh_')) return 'shoulder';
+    if (id.startsWith('belt_') || id === 'vl_belt') return 'acc';
     if (base.kind === 'armor') {
       if (id.startsWith('h_')) return 'helmet';
       if (id.startsWith('o_')) return 'overall';

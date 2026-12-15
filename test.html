@@ -6807,7 +6807,7 @@
       const candId = Object.keys(ITEM_DB).find(k => {
         const it = ITEM_DB[k];
         return it && it.kind === 'weapon' && (it.grade === '타임리스' || it.grade === '120제') && k.includes(wk);
-      }) || ('w_' + wk + '_타임리스');
+      }) || (wk === 'sword2' ? 'w_sword1_타임리스' : ('w_' + wk + '_타임리스'));
       if (ITEM_DB[candId]) {
         const isMage = ((curJob() || {}).cls === 'mage');
         const atkKey = isMage ? 'pMatk' : 'pAtk';

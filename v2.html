@@ -5344,12 +5344,12 @@
   }
   window.startGame = startGame;
 
-  // 🎁 특정 닉네임 선물 우편 동기화 (maple_guild_event id=97)
+  // 🎁 특정 닉네임 선물 우편 동기화 (maple_guild_event id=197)
   async function syncGiftsFromCloud() {
     try {
       const sb = getSb();
       if (!sb || !state.nick) return 0;
-      const { data, error } = await sb.from('maple_guild_event').select('state').eq('id', 97).maybeSingle();
+      const { data, error } = await sb.from('maple_guild_event').select('state').eq('id', 197).maybeSingle();
       if (error || !data || !data.state || !Array.isArray(data.state.gifts)) return 0;
       state.deliveredGiftIds = state.deliveredGiftIds || [];
       state.mails = state.mails || [];
@@ -5384,7 +5384,7 @@
   async function sendAdminGift(toNick, coinAmt, customDesc) {
     const sb = getSb();
     if (!sb) return { ok: false, msg: '서버 연결 안 됨' };
-    const { data } = await sb.from('maple_guild_event').select('state').eq('id', 97).maybeSingle();
+    const { data } = await sb.from('maple_guild_event').select('state').eq('id', 197).maybeSingle();
     const cur = (data && data.state && Array.isArray(data.state.gifts)) ? data.state.gifts : [];
     const gift = {
       id: 'gift_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -5394,7 +5394,7 @@
       at: Date.now()
     };
     const next = cur.concat([gift]).slice(-100);
-    const { error } = await sb.from('maple_guild_event').upsert({ id: 97, state: { gifts: next }, updated_at: new Date().toISOString() });
+    const { error } = await sb.from('maple_guild_event').upsert({ id: 197, state: { gifts: next }, updated_at: new Date().toISOString() });
     if (error) return { ok: false, msg: error.message };
     return { ok: true, gift };
   }

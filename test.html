@@ -3484,10 +3484,15 @@
     else if (cur < 20) { succ = 30; down = cur === 15 ? 0 : 1; boom = 2 + Math.floor((cur - 15) / 2); cost = 200 + (cur - 15) * 40; }
     else if (cur < 25) { succ = 25 - (cur - 20) * 2; down = cur === 20 ? 0 : 1; boom = 7 + (cur - 20); cost = 420 + (cur - 20) * 70; }
     else { succ = Math.max(3, 12 - (cur - 25) * 2); down = 1; boom = 12 + (cur - 25); cost = 800 + (cur - 25) * 150; }
-    const chance = ((state.starFailStreak || {})[id || window._lastStarId || ''] || 0) >= 2;
+    const itemKey = id || window._lastStarId || '';
+    const failSt = (state.starFailStreak || {})[itemKey] || 0;
+    const winSt = (state.starWinStreak || {})[itemKey] || 0;
+    const chance = failSt >= 5;
+    const winFever = !chance && winSt >= 5;
     if (chance) { succ = 100; boom = 0; down = 0; }
+    else if (winFever) { succ = Math.min(100, succ + 15); cost = 0; }
     const keep = Math.max(0, 100 - succ - boom);
-    return { succ, keep, down, boom, cost, chance };
+    return { succ, keep, down, boom, cost, chance, winFever, failSt, winSt };
   }
 
   const POT_GRADES = ['rare', 'epic', 'unique', 'legendary'];
@@ -4015,9 +4020,13 @@
         (lastLog ? '<div style="margin-top:7px;padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.75);font-size:11.5px;font-weight:800;">' + lastLog + '</div>' : '') +
       '</div>' +
       '<div style="padding:12px;border-radius:13px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);margin-bottom:10px;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">' +
           '<span style="font-size:12.5px;font-weight:900;color:#fde68a;">⭐ 스타포스 강화 (' + star + ' → ' + Math.min(maxS, star + 1) + '성)</span>' +
-          (rule.chance ? '<span style="font-size:10.5px;font-weight:900;color:#4ade80;background:rgba(74,222,128,0.18);padding:2px 7px;border-radius:999px;">✨ 찬스타임 100%</span>' : '') +
+          (rule.chance
+            ? '<span style="font-size:10.5px;font-weight:900;color:#4ade80;background:rgba(74,222,128,0.18);padding:2px 7px;border-radius:999px;">✨ 5연속 하락 찬스타임 100%</span>'
+            : (rule.winFever
+                ? '<span style="font-size:10.5px;font-weight:900;color:#fb923c;background:rgba(251,146,60,0.2);padding:2px 7px;border-radius:999px;">🔥 5연속 성공 피버 (무료·+15%)</span>'
+                : '<span style="font-size:10px;color:#94a3b8;font-weight:800;">🔥 연승 ' + rule.winSt + '/5 · 💔 하락 ' + rule.failSt + '/5</span>')) +
         '</div>' +
         (star >= maxS
           ? '<div style="font-size:12px;font-weight:900;color:#6ee7b7;">🏆 최대 성수(' + maxS + '성) 달성 완료!</div>'
@@ -4044,6 +4053,7 @@
     const maxS = maxStarForItem(id);
     state.itemStar = state.itemStar || {};
     state.starFailStreak = state.starFailStreak || {};
+    state.starWinStreak = state.starWinStreak || {};
     const cur = state.itemStar[id] || 0;
     if (cur >= maxS) { showToast('🏆 이미 최대 성수(' + maxS + '성)예요.'); return; }
     const rule = starRuleFor(cur, id);
@@ -4054,14 +4064,17 @@
     if (r < rule.succ) {
       state.itemStar[id] = cur + 1;
       state.starFailStreak[id] = 0;
+      state.starWinStreak[id] = rule.winFever ? 0 : ((state.starWinStreak[id] || 0) + 1);
+      const feverReady = state.starWinStreak[id] >= 5;
       window.__lastRollSg = { id, before: beforeSg };
-      window.__lastScrollMsg = { id, html: '<span style="color:#6ee7b7;">⭐ ' + (cur + 1) + '성 강화 성공!</span>' };
-      playUpgradeFx('success', '⭐ ' + (cur + 1) + '성 성공!');
-      showToast('⭐ ' + (base.name || id) + ' ' + (cur + 1) + '성 성공!');
+      window.__lastScrollMsg = { id, html: '<span style="color:#6ee7b7;">⭐ ' + (cur + 1) + '성 강화 성공!' + (feverReady ? ' (🔥 5연승 피버 발동!)' : '') + '</span>' };
+      playUpgradeFx('success', feverReady ? '🔥 5연승 피버!' : ('⭐ ' + (cur + 1) + '성 성공!'));
+      showToast('⭐ ' + (base.name || id) + ' ' + (cur + 1) + '성 성공!' + (feverReady ? ' 🔥 다음 1회 무료+15%!' : ''));
     } else if (r < rule.succ + rule.boom) {
       const rec = Math.min(cur, 12);
       state.itemStar[id] = rec;
       state.starFailStreak[id] = 0;
+      state.starWinStreak[id] = 0;
       window.__lastRollSg = { id, before: beforeSg };
       window.__lastScrollMsg = { id, html: '<span style="color:#f87171;">💥 장비 파괴! ' + rec + '성으로 복구됐어요.</span>' };
       playUpgradeFx('fail', '💥 파괴 (' + rec + '성 복구)');
@@ -4069,10 +4082,12 @@
     } else if (rule.down) {
       state.itemStar[id] = Math.max(0, cur - 1);
       state.starFailStreak[id] = (state.starFailStreak[id] || 0) + 1;
+      state.starWinStreak[id] = 0;
       window.__lastRollSg = { id, before: beforeSg };
-      window.__lastScrollMsg = { id, html: '<span style="color:#fbbf24;">📉 강화 실패 · ' + state.itemStar[id] + '성으로 하락' + (state.starFailStreak[id] >= 2 ? ' (✨ 찬스타임!)' : '') + '</span>' };
+      window.__lastScrollMsg = { id, html: '<span style="color:#fbbf24;">📉 강화 실패 · ' + state.itemStar[id] + '성으로 하락' + (state.starFailStreak[id] >= 5 ? ' (✨ 5연속 하락 찬스타임!)' : '') + '</span>' };
       playUpgradeFx('fail', '📉 ' + state.itemStar[id] + '성 하락');
     } else {
+      state.starWinStreak[id] = 0;
       window.__lastScrollMsg = { id, html: '<span style="color:#94a3b8;">💨 강화 실패 · ' + cur + '성 유지</span>' };
       playUpgradeFx('fail', cur + '성 유지');
     }

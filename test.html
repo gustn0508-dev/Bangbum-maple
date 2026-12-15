@@ -4026,6 +4026,7 @@
       (inlineEl
         ? '<button type="button" onclick="document.getElementById(\'inlineWorkBox\').innerHTML=\'\'" style="width:100%;margin-top:6px;padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">▲ 강화창 접기</button>'
         : '<div style="display:flex;gap:8px;margin-top:6px;">' +
+            '<button type="button" onclick="const sl=window._activeEquipSlot||slotKeyForItem(\'' + id + '\');renderEquipWindow();showEquipDetail(sl)" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#7dd3fc;font-weight:800;font-size:12px;cursor:pointer;">🔄 다른 장비로 교체</button>' +
             '<button type="button" onclick="renderEquipWindow()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 내 장비</button>' +
           '</div>');
   }
@@ -4665,7 +4666,7 @@
     const nameHtml = eqTitleMeta
       ? '<span style="color:' + eqTitleMeta.fg + ';">[' + eqTitleMeta.name + ']</span>'
       : (hasMedal ? '[정점]' : s.name);
-    return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + borderCol + ';box-shadow:inset 0 0 12px ' + borderCol + '40, 0 2px 8px rgba(0,0,0,0.4);" onclick="showEquipDetail(\'' + s.key + '\')">' +
+    return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + borderCol + ';box-shadow:inset 0 0 12px ' + borderCol + '40, 0 2px 8px rgba(0,0,0,0.4);" onclick="window._activeEquipSlot=\'' + s.key + '\';openItemWork(\'' + curId + '\')">' +
       '<div class="eq-ico">' + icoHtml + '</div>' +
       '<div class="eq-name" style="color:#f8fafc;">' + nameHtml + '</div>' +
       '<div class="eq-cond" style="color:#cbd5e1;">' + (eqTitleMeta ? '칭호 장착 중' : ('⭐ ' + (st.star || 0) + '성' + (st.pot && Object.keys(st.pot).length ? ' · 🎲' : ''))) + '</div>' +
@@ -4785,10 +4786,10 @@
       let btns = '';
       if (equipped) {
         btns = '<span style="font-size:10.5px;color:#34d399;font-weight:900;padding:4px 7px;border-radius:7px;background:rgba(52,211,153,0.14);">착용중</span>' +
-          '<button type="button" onclick="openInlineWork(\'' + id + '\',\'' + key + '\')" style="padding:6px 10px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">📜 작</button>';
+          '<button type="button" onclick="openInlineWork(\'' + id + '\',\'' + key + '\')" style="padding:6px 10px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">⭐ 강화</button>';
       } else if (owned) {
         btns = '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11.5px;cursor:pointer;">장착</button>' +
-          '<button type="button" onclick="openInlineWork(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">📜 작</button>';
+          '<button type="button" onclick="openInlineWork(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">⭐ 강화</button>';
       } else if (lockedCard) {
         btns = '<span style="font-size:10.5px;color:#94a3b8;font-weight:800;">🎴 해금필요</span>';
       } else if (!lvOk) {

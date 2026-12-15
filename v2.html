@@ -6081,18 +6081,40 @@
     notifyStageEntry(stId);
   };
 
+  function applyMailRestore(m) {
+    if (!m || m.claimed) return 0;
+    let gotCoin = 0;
+    if (m.coin) { state.coins = (state.coins || 0) + m.coin; gotCoin = m.coin; }
+    if (m.lv && m.lv > (state.lv || 1)) {
+      const diff = m.lv - (state.lv || 1);
+      state.lv = m.lv;
+      state.exp = 0;
+      state.pts = (state.pts || 0) + diff * 5;
+      if (typeof calcStats === 'function') state.hp = calcStats().hpMax;
+    }
+    if (m.stage && m.stage > (state.stage || 1)) {
+      state.stage = m.stage;
+      state.wave = 1;
+      state.clearedStages = state.clearedStages || [];
+      for (let s = 1; s < m.stage; s++) {
+        if (!state.clearedStages.includes(s)) state.clearedStages.push(s);
+      }
+      if (typeof spawnFieldWave === 'function') spawnFieldWave();
+    }
+    m.claimed = true;
+    m.read = true;
+    return gotCoin;
+  }
+
   function claimOneMail(id) {
     const m = (state.mails || []).find(x => x.id === id);
     if (!m) return;
-    let gotCoin = 0;
-    if (m.coin && !m.claimed) {
-      state.coins = (state.coins || 0) + m.coin;
-      gotCoin = m.coin;
-      m.claimed = true;
-    }
+    const gotCoin = applyMailRestore(m);
     m.read = true;
     saveState(); updateHud(); renderMails();
-    if (gotCoin > 0) showToast('🎁 몬스터 코인 ' + gotCoin + '개를 받았어요!');
+    if (typeof syncRanksToCloud === 'function') syncRanksToCloud();
+    if (m.lv || m.stage) showToast('🎁 복구 완료! Lv.' + (state.lv || 1) + ' · Stage ' + (state.stage || 1) + (gotCoin > 0 ? (' · 코인 +' + gotCoin) : ''));
+    else if (gotCoin > 0) showToast('🎁 몬스터 코인 ' + gotCoin + '개를 받았어요!');
   }
   window.claimOneMail = claimOneMail;
 
@@ -6103,10 +6125,13 @@
       return;
     }
     body.innerHTML = state.mails.map(m => {
-      const hasGift = !!(m.coin && !m.claimed);
+      const hasGift = !!((m.coin || m.lv || m.stage) && !m.claimed);
+      const giftLabel = (m.lv || m.stage)
+        ? ('🎁 복구 받기 (' + (m.lv ? 'Lv.' + m.lv + ' ' : '') + (m.stage ? 'Stage ' + m.stage + ' ' : '') + (m.coin ? '코인 ' + m.coin : '') + ')').trim()
+        : ('🎁 코인 ' + m.coin + '개 받기');
       const btn = hasGift
-        ? '<button type="button" onclick="claimOneMail(\'' + m.id + '\')" style="margin-top:8px;padding:7px 14px;border-radius:8px;border:none;background:#f59e0b;color:#1f2937;font-weight:900;font-size:12px;cursor:pointer;">🎁 코인 ' + m.coin + '개 받기</button>'
-        : (m.coin ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료 (코인 ' + m.coin + '개)</div>' : '');
+        ? '<button type="button" onclick="claimOneMail(\'' + m.id + '\')" style="margin-top:8px;padding:7px 14px;border-radius:8px;border:none;background:#f59e0b;color:#1f2937;font-weight:900;font-size:12px;cursor:pointer;">' + giftLabel + '</button>'
+        : ((m.coin || m.lv || m.stage) ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료</div>' : '');
       return '<div style="background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;margin-bottom:8px;">' +
         '<div style="font-size:13.5px;font-weight:800;color:' + (m.read ? '#94a3b8' : '#fde68a') + ';">' + (m.read ? '[읽음] ' : '') + m.title + '</div>' +
         '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">' + m.desc + '</div>' +
@@ -6429,7 +6454,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152255';
+  const V2_APP_VER = '202612152300';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -6511,6 +6536,8 @@
             title: g.title || ('🎁 운영자 선물 · 몬스터 코인 ' + (g.coin || 0) + '개'),
             desc: g.desc || '운영자가 보낸 몬스터 코인 선물입니다. 아래 버튼을 눌러 수령해 주세요!',
             coin: Number(g.coin) || 0,
+            lv: Number(g.lv) || 0,
+            stage: Number(g.stage) || 0,
             claimed: false,
             read: false
           });
@@ -6755,11 +6782,8 @@
   document.getElementById('mailClaimAllBtn').addEventListener('click', () => {
     let cnt = 0, gotCoin = 0;
     state.mails.forEach(m => {
-      if (m.coin && !m.claimed) {
-        state.coins = (state.coins || 0) + m.coin;
-        gotCoin += m.coin;
-        m.claimed = true;
-        m.read = true;
+      if ((m.coin || m.lv || m.stage) && !m.claimed) {
+        gotCoin += applyMailRestore(m);
         cnt++;
       } else if (!m.read) {
         m.read = true;
@@ -7140,6 +7164,13 @@
         return false;
       }
       const serverRev = (cur.data && cur.data.cloudRev) || 0;
+      const serverLv = (cur.data && cur.data.lv) || 1;
+      // 서버에 더 높은 레벨 저장본이 있으면 Lv.1 빈 화면이 자동저장으로 덮어쓰지 못하게 차단
+      if (!manual && serverLv > (state.lv || 1) + 1) {
+        setAuto(null);
+        showToast('🛡️ 서버에 Lv.' + serverLv + ' 저장본이 있어 덮어쓰기를 막았어요. ⚙️ 불러오기로 복구하세요!');
+        return false;
+      }
       // 다른 기기에서 더 나중에 저장했다면 자동저장이 덮어쓰지 않음
       if (!manual && serverRev > (state.cloudRev || 0)) {
         setAuto(null);

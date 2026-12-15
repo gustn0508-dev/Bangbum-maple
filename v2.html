@@ -2740,6 +2740,7 @@
       const v = state.equip[k];
       if (v && v !== 'none' && !ITEM_DB[v] && !DEFAULT_EQUIP[k]) state.equip[k] = 'none';
     });
+    if (!state.equip.weapon || state.equip.weapon === 'none') state.equip.weapon = defaultWeaponId();
     if (state.equip.acc === 'medal_peak') state.equip.acc = 'none';
     if (state.equip.shoulder === 'sh_basic') state.equip.shoulder = 'none';
     if (state.equip.ring1 && state.equip.ring1 !== 'none' && state.equip.ring1 === state.equip.ring2) state.equip.ring2 = 'none';
@@ -6778,7 +6779,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160105';
+  const V2_APP_VER = '202612160110';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

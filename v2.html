@@ -1607,14 +1607,16 @@
       attachMobImgFallback(el, st.boss, '👹');
       fieldMobs.push({ id: 0, el, x: 70, y: 14, hp: mobMaxHp, maxHp: mobMaxHp, name: st.boss, boss: true });
     } else {
-      // 필드 실제 폭에 맞춰 칸 수를 정해 몬스터끼리 겹치지 않게 배치
+      // 필드 실제 폭에 맞춰 칸 수·줄 간격을 정해 몬스터끼리 겹치지 않게 배치
       const fieldW = host.clientWidth || 380;
-      const cols = fieldW < 320 ? 3 : (fieldW < 440 ? 4 : 5);
+      const cols = Math.max(3, Math.min(5, Math.floor(fieldW / 62)));
+      const rows = Math.ceil(count / cols);
+      const rowGap = rows > 1 ? Math.min(13, 58 / (rows - 1)) : 0;
       for (let i = 0; i < count; i++) {
         const col = i % cols, row = Math.floor(i / cols);
-        const x = Math.max(7, Math.min(93, ((col + 0.5) / cols) * 100 + (Math.random() - 0.5) * 1.4));
-        const y = 16 + row * 13 + (Math.random() - 0.5) * 1.5;
-        const scale = (1.0 - row * 0.05).toFixed(2);
+        const x = Math.max(7, Math.min(93, ((col + 0.5) / cols) * 100 + (Math.random() - 0.5) * 1.2));
+        const y = 15 + row * rowGap + (Math.random() - 0.5) * 1.2;
+        const scale = (1.0 - row * 0.04).toFixed(2);
         const name = pool[Math.floor(Math.random() * pool.length)];
         const img = 'mobs/' + name + '.png';
         const el = document.createElement('div');
@@ -1627,7 +1629,7 @@
           (img ? '<img src="' + img + '" alt="' + name + '">' : '<div class="emoji-mob">' + mobEmoji(name) + '</div>');
         host.appendChild(el);
         attachMobImgFallback(el, name);
-        fieldMobs.push({ id: i, el, x, y, hp: mobMaxHp, maxHp: mobMaxHp, name });
+        fieldMobs.push({ id: i, el, x, y, hx: x, hy: y, hp: mobMaxHp, maxHp: mobMaxHp, name });
       }
     }
     updateHud();
@@ -1832,8 +1834,10 @@
       if (m.hp <= 0 || m.boss) return;
       if (m.vx == null) { m.vx = (Math.random() - 0.5) * 0.45; m.vy = (Math.random() - 0.5) * 0.25; }
       if (Math.random() < 0.04) { m.vx = (Math.random() - 0.5) * 0.45; m.vy = (Math.random() - 0.5) * 0.25; }
-      m.x = Math.max(7, Math.min(93, m.x + m.vx));
-      m.y = Math.max(8, Math.min(48, m.y + m.vy));
+      // 자기 자리 근처에서만 배회해 서로 겹치지 않게
+      const hx = m.hx != null ? m.hx : m.x, hy = m.hy != null ? m.hy : m.y;
+      m.x = Math.max(Math.max(7, hx - 2.6), Math.min(Math.min(93, hx + 2.6), m.x + m.vx));
+      m.y = Math.max(Math.max(8, hy - 2.2), Math.min(Math.min(60, hy + 2.2), m.y + m.vy));
       m.el.style.left = m.x + '%';
       m.el.style.bottom = m.y + '%';
     });

@@ -2603,7 +2603,7 @@
     belt_white:  { name: '화이트 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 1, img: 'belts/white.png' },
     belt_yellow: { name: '옐로우 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 2, img: 'belts/yellow.png' },
     belt_blue:   { name: '블루 벨트',    grade: '70제', kind: 'acc', slots: 3, allStat: 3, img: 'belts/blue.png' },
-    belt_black:  { name: '블랙 벨트',    grade: '타임리스', kind: 'acc', slots: 3, allStat: 12, def: 18, img: 'belts/black.png' },
+    belt_black:  { name: '블랙 벨트',    grade: '90제', kind: 'acc', slots: 3, allStat: 5, def: 8, img: 'belts/black.png' },
     none:       { name: '비어 있음',        grade: '10제', kind: 'acc',    slots: 0 },
     acc_basic:  { name: '초보자 장신구',    grade: '10제', kind: 'acc',    slots: 7 },
     ear_basic:  { name: '초보자 귀걸이',    grade: '10제', kind: 'acc',    slots: 7 },
@@ -3351,7 +3351,7 @@
     { id: 'belt_white', name: '화이트 벨트', price: 140, desc: '올스텟 +1 · 업횟 3 · 10제', icon: '🎗️', img: 'belts/white.png', reqLv: 10, max: 1, slotKeys: ['acc'] },
     { id: 'belt_yellow', name: '옐로우 벨트', price: 320, desc: '올스텟 +2 · 업횟 3 · 20제', icon: '🎗️', img: 'belts/yellow.png', reqLv: 20, max: 1, slotKeys: ['acc'] },
     { id: 'belt_blue', name: '블루 벨트', price: 630, desc: '올스텟 +3 · 업횟 3 · 30제', icon: '🎗️', img: 'belts/blue.png', reqLv: 30, max: 1, slotKeys: ['acc'] },
-    { id: 'belt_black', name: '블랙 벨트', price: 1050, desc: '올스텟 +12 · 방어 +18 · 업횟 3 · 타임리스', icon: '🎗️', img: 'belts/black.png', reqLv: 120, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_black', name: '블랙 벨트', price: 1050, desc: '올스텟 +5 · 방어 +8 · 업횟 3 · 90제', icon: '🎗️', img: 'belts/black.png', reqLv: 90, max: 1, slotKeys: ['acc'] },
     { id: 'vl_belt', name: 'VL 벨트', price: 2450, desc: '올스텟 +7 · 방어 14 · 업횟 3 · 100제', icon: '🎗️', img: 'items/vl_belt.png', reqLv: 100, max: 1, slotKeys: ['acc'] },
     // 📿 목걸이
     { id: 'spiegel_neck', name: '슈피겔만의 목걸이', price: 350, desc: '올스텟 +2 · 방어 6 · 업횟 2 · 30제', icon: '📿', img: 'items/spiegel_neck.png', reqLv: 30, max: 2, slotKeys: ['neck1','neck2'] },
@@ -3402,7 +3402,7 @@
     { id: 'g_matk10', name: '장갑 마력 주문서 10%', icon: 'scrolls/scroll_10.png', rate: 0.10, matk: 3, mageMain: 1, sub: 0, desc: '마력 +3 · INT +1 (마법사 전용)', forKind: 'glove' }
   ];
 
-  const GRADE_REQ_LV = { '10제': 10, '30제': 30, '60제': 60, '70제': 70, '드래곤': 100, '리버스': 110, '타임리스': 120 };
+  const GRADE_REQ_LV = { '10제': 10, '30제': 30, '60제': 60, '70제': 70, '90제': 90, '드래곤': 100, '리버스': 110, '타임리스': 120 };
   function gradeReqLv(g) { return GRADE_REQ_LV[g] || 10; }
 
   const GEO_PRICE = { '10제': 40, '30제': 80, '60제': 100, '70제': 120, '드래곤': 1200, '리버스': 1800, '타임리스': 2500 };
@@ -6784,7 +6784,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160115';
+  const V2_APP_VER = '202612160120';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

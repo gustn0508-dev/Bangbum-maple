@@ -4733,6 +4733,17 @@
     }
   }
 
+  const COOP_CD_MS = 30 * 60 * 1000;   // 연합보스 1회 트라이 후 쿨타임 30분
+  function coopCdLeftMs() {
+    return Math.max(0, (state.coopCdUntil || 0) - Date.now());
+  }
+  function fmtCoopCd(ms) {
+    const s = Math.ceil(ms / 1000);
+    const m = Math.floor(s / 60), ss = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }
+  let _coopCdTimer = null;
+
   function renderCoopBoss() {
     const bodyEl = document.getElementById('menuModalBody');
     if (!coopUnlocked()) {
@@ -4744,23 +4755,44 @@
     }
     const done = state.coopCleared || {};
     const myLv = state.lv || 1;
-    bodyEl.innerHTML = COOP_BOSSES.map(b => {
+    const cdMs = coopCdLeftMs();
+    const onCd = cdMs > 0;
+    bodyEl.innerHTML = (onCd
+      ? '<div id="coopCdBanner" style="padding:10px 12px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.1);color:#fde68a;font-size:12px;font-weight:800;margin-bottom:10px;text-align:center;">⏳ 연합보스 재입장 쿨타임 <span id="coopCdClock">' + fmtCoopCd(cdMs) + '</span> 남음 (1회 트라이 후 30분)</div>'
+      : '') +
+      COOP_BOSSES.map(b => {
       const c = done[b.id] || 0;
-      const canEnter = myLv >= (b.reqLv || 50);
+      const canLv = myLv >= (b.reqLv || 50);
+      const canEnter = canLv && !onCd;
+      const btnHtml = !canLv
+        ? '<button type="button" onclick="showToast(\'🔒 Lv.' + (b.reqLv || 50) + '부터 입장할 수 있어요.\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:#334155;color:#94a3b8;cursor:not-allowed;">🔒 Lv.' + (b.reqLv || 50) + ' 필요</button>'
+        : (onCd
+          ? '<button type="button" class="coop-cd-btn" onclick="showToast(\'⏳ 연합보스 쿨타임 ' + fmtCoopCd(cdMs) + ' 남았어요.\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:#334155;color:#fde68a;cursor:not-allowed;">⏳ 쿨타임 ' + fmtCoopCd(cdMs) + '</button>'
+          : '<button type="button" onclick="coopPrompt(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (3인)</button>');
       return '<div style="padding:14px;border-radius:14px;border:1px solid ' + b.color + '55;background:rgba(15,23,42,0.78);margin-bottom:10px;' + (canEnter ? '' : 'opacity:0.65;') + '">' +
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
           '<img src="' + b.img + '" alt="' + b.name + '" style="width:42px;height:42px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;">' +
           '<div style="font-weight:900;font-size:14px;color:' + b.color + ';">' + b.name + ' <span style="font-size:11px;color:#94a3b8;">(Lv.' + (b.reqLv || 50) + '+)</span></div>' +
           '<div style="font-size:10.5px;color:#94a3b8;">클리어 ' + c + '회</div>' +
           '<div id="coopCount_' + b.id + '" style="margin-left:auto;font-size:10.5px;color:#94a3b8;">대기 확인 중…</div></div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + (p.hp/10000).toFixed(0) + '만').join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 보상 ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
-        (canEnter
-          ? '<button type="button" onclick="coopPrompt(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (3인)</button>'
-          : '<button type="button" onclick="showToast(\'🔒 Lv.' + (b.reqLv || 50) + '부터 입장할 수 있어요.\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:#334155;color:#94a3b8;cursor:not-allowed;">🔒 Lv.' + (b.reqLv || 50) + ' 필요</button>') +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + (p.hp/10000).toFixed(0) + '만').join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 트라이 1회 후 쿨타임 30분 · 보상 ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
+        btnHtml +
       '</div>';
     }).join('') +
       '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">3명 이상 모이면 그 보스가 활성화돼요. 버튼을 누르면 대기방으로 들어가요.</div>' +
       '<div id="coopFight"></div>';
+    if (_coopCdTimer) { clearInterval(_coopCdTimer); _coopCdTimer = null; }
+    if (onCd) {
+      _coopCdTimer = setInterval(() => {
+        const clk = document.getElementById('coopCdClock');
+        if (!clk) { clearInterval(_coopCdTimer); _coopCdTimer = null; return; }
+        const left = coopCdLeftMs();
+        if (left <= 0) { clearInterval(_coopCdTimer); _coopCdTimer = null; renderCoopBoss(); return; }
+        const s = fmtCoopCd(left);
+        clk.textContent = s;
+        document.querySelectorAll('.coop-cd-btn').forEach(btn => { btn.textContent = '⏳ 쿨타임 ' + s; });
+      }, 1000);
+    }
     setTimeout(coopRefreshCounts, 60);
   }
 
@@ -4768,6 +4800,8 @@
   let coopPoll = null, coopFightTimer = null;
 
   async function coopCreate(bossId) {
+    const left = coopCdLeftMs();
+    if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
     const code = bossId === 'czakum' ? 'CZAKUM' : 'ZAKUM';   // 보스별 하나의 대기방
     const b = COOP_BOSSES.find(v => v.id === bossId);
     state.coopRoom = { code: code, boss: bossId, hp: b.phases[0].hp, phase: 0 };
@@ -4779,6 +4813,8 @@
   }
 
   async function coopJoin() {
+    const left = coopCdLeftMs();
+    if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
     const el = document.getElementById('coopCode');
     const code = (el && el.value || '').trim();
     if (code.length !== 4) { showToast('4자리 코드를 입력해 주세요.'); return; }
@@ -4795,6 +4831,8 @@
   function coopPrompt(bossId) {
     const _cb = COOP_BOSSES.find(v => v.id === bossId);
     if (_cb && (state.lv || 1) < (_cb.reqLv || 50)) { showToast('🔒 ' + _cb.name + '은(는) Lv.' + (_cb.reqLv || 50) + '부터 입장할 수 있어요.'); return; }
+    const left = coopCdLeftMs();
+    if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
     const b = COOP_BOSSES.find(v => v.id === bossId);
     document.querySelectorAll('.coop-prompt').forEach(el => el.remove());
     const wrap = document.createElement('div');
@@ -5035,6 +5073,11 @@
     }
     // 전투 중
     if (r.started) {
+      if (state.coopCdRoom !== room.code) {
+        state.coopCdRoom = room.code;
+        state.coopCdUntil = Date.now() + COOP_CD_MS;
+        saveState();
+      }
       if (!arenaOpen) openArena();
       if (!coopFightTimer) coopFightTimer = setInterval(coopHit, 1000);
       coopRenderFight(r);
@@ -6386,7 +6429,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152245';
+  const V2_APP_VER = '202612152250';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -6659,7 +6702,7 @@
       '상단 난이도 바에서 언제든 바꿀 수 있어요.'
     ]],
     ['8. 협동보스', [
-      '입장 조건: 자쿰 최소 Lv.50 / 카오스 자쿰 최소 Lv.120.',
+      '입장 조건: 자쿰 최소 Lv.50 / 카오스 자쿰 최소 Lv.120 (1회 트라이 후 재입장 쿨타임 30분).',
       '🦁 협동보스에서 보스가 열리면 8초 안에 참여를 누르세요. 최소 3명부터 시작합니다.',
       '아레나에서 각자 캐릭터가 실시간으로 보이고, 잡으면 각자 35% 확률로 장비 해금카드를 받아요.',
       '카드는 🎒 인벤토리 → 해금카드에서 사용하면 장비가 영구히 열립니다.'

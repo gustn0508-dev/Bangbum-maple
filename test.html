@@ -370,11 +370,11 @@
   /* 하단 빠른 강화 바 (아레나 내부 바닥 아래) */
   .arena-quick-bar {
     position: relative; z-index: 6;
-    display: flex; gap: 8px; padding: 10px 14px;
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px;
     background: rgba(15,23,42,0.92); border-top: 1px solid rgba(255,255,255,0.12);
   }
   .q-btn {
-    flex: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px;
+    flex: 1 1 130px; min-width: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px;
     padding: 10px 14px; border-radius: 10px; border: 1.5px solid rgba(245,185,53,0.4);
     background: rgba(245,158,11,0.16); color: #fde68a; cursor: pointer; line-height: 1.2;
   }
@@ -809,6 +809,10 @@
         <button type="button" class="q-btn" id="autoClimbBtn">
           <span class="q-main">🧗 자동 등반</span>
           <span class="q-sub" id="autoClimbState">OFF</span>
+        </button>
+        <button type="button" class="q-btn" id="huntSpeedBtn">
+          <span class="q-main">⏩ 배속</span>
+          <span class="q-sub" id="huntSpeedState">1×</span>
         </button>
       </div>
     </section>
@@ -7421,7 +7425,7 @@
     try { if (applyTestUnlock()) showToast('🔓 테스트 해금 적용'); } catch (_) {}
     if (typeof updateHud === 'function') updateHud();
     spawnFieldWave();
-    if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
+    if (!battleLoop) applyHuntSpeed();
     if (!window.__rankSyncTimer) window.__rankSyncTimer = setInterval(() => { syncRanksToCloud(); syncGiftsFromCloud(); }, 180000);
     syncRanksToCloud();
     syncGiftsFromCloud();
@@ -7832,6 +7836,43 @@
     showToast('🗑️ 읽은 우편을 삭제했어요.');
   });
 
+
+  function maxHuntSpeed() {
+    const mr = state.maxRound || 0;
+    if (mr >= 2) return 3;
+    if (mr >= 1) return 2;
+    return 1;
+  }
+  function curHuntSpeed() {
+    return Math.min(maxHuntSpeed(), Math.max(1, state.huntSpeed || 1));
+  }
+  function applyHuntSpeed() {
+    const spd = curHuntSpeed();
+    if (battleLoop) { clearInterval(battleLoop); battleLoop = null; }
+    battleLoop = setInterval(fieldTick, Math.max(30, Math.round(FIELD_TICK / spd)));
+    renderHuntSpeedBtn();
+  }
+  function renderHuntSpeedBtn() {
+    const btn = document.getElementById('huntSpeedBtn');
+    const txt = document.getElementById('huntSpeedState');
+    if (!btn || !txt) return;
+    const maxS = maxHuntSpeed();
+    const curS = curHuntSpeed();
+    btn.classList.toggle('active', curS > 1);
+    txt.textContent = maxS <= 1 ? '🔒 1× (이지클)' : (curS + '× / ' + maxS + '×');
+  }
+  document.getElementById('huntSpeedBtn').addEventListener('click', () => {
+    const maxS = maxHuntSpeed();
+    if (maxS <= 1) {
+      showToast('🔒 이지 10단계 클리어 시 2배속, 노말 클리어 시 최대 3배속이 열려요!');
+      return;
+    }
+    const next = (curHuntSpeed() >= maxS) ? 1 : (curHuntSpeed() + 1);
+    state.huntSpeed = next;
+    saveState(); applyHuntSpeed();
+    showToast('⏩ 사냥 속도 ' + next + '배속 적용!');
+  });
+  renderHuntSpeedBtn();
 
   // 🧗 자동 등반 토글
   function renderAutoClimbBtn() {

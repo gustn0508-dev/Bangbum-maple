@@ -3192,15 +3192,14 @@
           const equipped = (state.equip || {}).weapon === it.id;
           const reqLv = gradeReqLv(it.grade);
           const lvOk = (state.lv || 1) >= reqLv;
-          const unlocked = permaUnlock(it.id);
           const owned = !!bagMap()[it.id];
-          const can = (coins >= price || unlocked) && !equipped && lvOk && !owned;
+          const can = !equipped && lvOk && !owned;   // 장비는 레벨만 되면 공짜로 받는다
           return gearCard({
             icon: itemIconHtml(ITEM_DB[it.id]),
             name: it.name, sub: it.grade,
             stat: (((curJob() || {}).cls === 'mage') ? '마력 ' : '공격력 ') + (ITEM_DB[it.id].atk != null ? ITEM_DB[it.id].atk : (GRADE_ATK[it.grade] || 0)) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7),
             reqLv: reqLv, lvOk: lvOk, score: itemScoreWithUp(it.id), nameColor: nameColor(it.id),
-            btnLabel: (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '다시 받기' : '🪙 ' + price + ' 해금'),
+            btnLabel: (equipped ? '장착 중' : owned ? '미착용' : '받기'),
             btnOnclick: "buyGear('" + it.id + "','weapon'," + price + ")",
             can: can
           });
@@ -3219,8 +3218,7 @@
           const lvOk = (state.lv || 1) >= it.reqLv;
           const owned = !!bagMap()[it.id];
           const equipped = (state.equip || {})[it.slot] === it.id;
-          const unlocked = permaUnlock(it.id);
-          const can = (coins >= price || unlocked) && lvOk && !owned && !equipped;
+          const can = lvOk && !owned && !equipped;   // 장비는 레벨만 되면 공짜로 받는다
           const statParts = ['방어 ' + it.def];
           if (it.hp) statParts.push('HP ' + it.hp);
           if (it.allStat) statParts.push('올스텟 +' + it.allStat);
@@ -3233,7 +3231,7 @@
             name: it.name, sub: it.grade + ' · ' + (ARMOR_PART_NAME[it.slot] || it.slot),
             stat: statParts.join(' · '),
             reqLv: it.reqLv, lvOk: lvOk, score: itemScoreWithUp(it.id), nameColor: nameColor(it.id),
-            btnLabel: (equipped ? '장착 중' : owned ? '미착용' : unlocked ? '다시 받기' : '🪙 ' + price + ' 해금'),
+            btnLabel: (equipped ? '장착 중' : owned ? '미착용' : '받기'),
             btnOnclick: "buyGear('" + it.id + "','armor'," + price + ")",
             can: can
           });
@@ -3242,28 +3240,22 @@
     }
 
     bodyEl.innerHTML = coinHeaderHtml() + tabs + list +
-      '<div style="font-size:11px;color:#94a3b8;line-height:1.6;margin-top:8px;">Lv 표시가 초록이면 지금 장착 가능해요. 산 장비는 내 장비 탭의 미착용 장비로 들어갑니다.</div>';
+      '<div style="font-size:11px;color:#94a3b8;line-height:1.6;margin-top:8px;">Lv 표시가 초록이면 바로 받을 수 있어요. 장비는 코인 없이 공짜이고, 협동보스 장비만 해금카드가 필요해요.</div>';
   }
 
   window.setShopTab = function (t) { state.shopTab = t; saveState(); renderEquipShop(); };
 
+  // 장비는 해금·코인 없이 레벨만 되면 바로 받는다 (협동보스 장비만 해금카드 필요)
   function buyGear(id, kind, price) {
-    if ((state.coins || 0) < price) { showToast('🪙 코인이 부족해요.'); return; }
-    const reqLv = gradeReqLv((ITEM_DB[id] || {}).grade);
-    if ((state.lv || 1) < reqLv) { showToast('Lv.' + reqLv + ' 부터 해금돼요.'); return; }
-    if (permaUnlock(id)) {           // 한 번 해금한 장비는 다시 잠기지 않는다
-      bagMap()[id] = true;
-      saveState();
-      showToast('🔓 ' + ITEM_DB[id].name + ' 다시 꺼냈어요 (이미 해금된 장비)');
-      openItemWork(id);
-      return;
-    }
+    const base = ITEM_DB[id] || {};
+    const reqLv = gradeReqLv(base.grade);
+    if ((state.lv || 1) < reqLv) { showToast('Lv.' + reqLv + ' 부터 받을 수 있어요.'); return; }
+    if (base.cardOnly && !isItemUnlocked(id)) { showToast('🎴 협동보스 해금카드가 필요해요.'); return; }
     if (bagMap()[id]) { showToast('이미 미착용 장비에 있어요.'); return; }
-    state.coins -= price;
     bagMap()[id] = true;
     setPermaUnlock(id);
     saveState();
-    showToast('🛒 ' + ITEM_DB[id].name + ' 구매 — 바로 작 화면으로 열게요.');
+    showToast('🛡️ ' + (base.name || '장비') + ' 받음 — 바로 작 화면으로 열게요.');
     openItemWork(id);
   }
 
@@ -3288,16 +3280,15 @@
           const own = ownedCount(it.id);
           const reqLv = it.reqLv || 10;
           const lvOk = (state.lv || 1) >= reqLv;
-          const unlocked = permaUnlock(it.id);
-          const cardLocked = it.cardOnly && !unlocked;
-          const can = !cardLocked && (coins >= it.price || unlocked) && lvOk;
+          const cardLocked = it.cardOnly && !permaUnlock(it.id);
+          const can = !cardLocked && lvOk;   // 장신구도 레벨만 되면 공짜
           return gearCard({
             icon: '<img src="' + (it.img || '') + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">',
             name: it.name,
-            sub: cardLocked ? '해금카드 필요' : (unlocked ? (own ? '해금 · 미착용' : '해금됨') : '미해금'),
+            sub: cardLocked ? '해금카드 필요' : (own ? '미착용' : '받기 가능'),
             stat: it.desc,
             reqLv: reqLv, lvOk: lvOk, score: itemScoreWithUp(it.id), nameColor: nameColor(it.id),
-            btnLabel: cardLocked ? '🎴 자쿰 카드 필요' : (unlocked ? (own ? '📜 작 하기' : '다시 받기') : '🪙 ' + it.price + ' 해금'),
+            btnLabel: cardLocked ? '🎴 자쿰 카드 필요' : (own ? '📜 작 하기' : '받기'),
             btnOnclick: cardLocked ? 'noop()' : (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')"),
             can: can
           });
@@ -3313,23 +3304,20 @@
   function buyAcc(id) {
     const item = ACC_SHOP.find(v => v.id === id);
     if (!item) return;
-    if ((state.lv || 1) < (item.reqLv || 10)) { showToast('Lv.' + (item.reqLv || 10) + ' 부터 해금돼요.'); return; }
-    if (permaUnlock(id)) {           // 한 번 해금한 장비는 다시 잠기지 않는다
-      bagMap()[id] = true;
-      saveState();
-      showToast('🔓 ' + item.name + ' 미착용 장비로 다시 꺼냈어요 (이미 해금된 장비)');
-      renderAccShop();
+    if ((state.lv || 1) < (item.reqLv || 10)) { showToast('Lv.' + (item.reqLv || 10) + ' 부터 받을 수 있어요.'); return; }
+    if (item.cardOnly && !isItemUnlocked(id)) { showToast('🎴 협동보스 해금카드가 필요해요.'); return; }
+    if (permaUnlock(id) && bagMap()[id]) {
+      showToast('이미 미착용 장비에 있어요.');
       return;
     }
-    if ((state.coins || 0) < item.price) { showToast('🪙 코인이 부족해요.'); return; }
     const ok = unlockedSlotKeys(item.slotKeys);
-    if (!ok.length) { showToast('반지 슬롯을 먼저 해금해 주세요. (반지 1 = 200코인)'); return; }
-    state.coins -= item.price;
+    if (!ok.length) { showToast('장착할 슬롯이 없어요.'); return; }
     setPermaUnlock(id);
+    bagMap()[id] = true;
     state.equip = state.equip || {};
-    state.equip[ok[0]] = id;    // 해금과 동시에 바로 열린다 (착용 + 작 화면)
+    state.equip[ok[0]] = id;    // 받으면서 바로 착용
     saveState();
-    showToast('🔓 ' + item.name + ' 해금 — ' + ((EQUIP_SLOTS.find(function (x) { return x.key === ok[0]; }) || {}).name || '') + ' 자리에 바로 착용했어요.');
+    showToast('🛡️ ' + item.name + ' 받음 — ' + ((EQUIP_SLOTS.find(function (x) { return x.key === ok[0]; }) || {}).name || '') + ' 자리에 바로 착용했어요.');
     openItemWork(id);
   }
 
@@ -4586,15 +4574,13 @@
     const names = slots.map(s => '<b>' + s.name + '</b>').join(', ');
     let msg;
     if (slots.length) {
-      msg = done
-        ? '이미 클리어한 사냥터예요. 몬스터 코인으로 장비 슬롯을 해금할 수 있어요.'
-        : '몬스터 코인을 모으면 이 지역 장비 슬롯을 해금할 수 있어요.';
+      msg = '모든 장비 슬롯이 열려 있어요. 장비는 레벨만 되면 상점에서 바로 받을 수 있습니다.';
     } else if (stageId === 10) {
       msg = done
         ? 'Stage 10 클리어! <b>[정점] 훈장</b>을 받았습니다.'
-        : 'Stage 10을 클리어하면 <b>[정점] 훈장</b>이 지급되고, 코인으로 훈장 슬롯도 열 수 있어요.';
+        : 'Stage 10을 클리어하면 <b>[정점] 훈장</b>이 지급됩니다.';
     } else {
-      msg = '이 스테이지에서는 해금되는 장비가 없어요. 다음 사냥터를 노려보세요!';
+      msg = '장비는 레벨만 되면 상점에서 바로 받을 수 있어요. 협동보스 장비만 해금카드가 필요합니다.';
     }
     document.getElementById('stageNoticeBody').innerHTML =
       '<div class="notice-stage">' + ((state.round || 0) > 0 ? ('<b style="color:' + roundInfo().color + ';">' + roundInfo().name + '</b> · ') : '') + 'STAGE ' + stageId + ' · WAVE ' + state.wave + '</div>' +

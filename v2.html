@@ -3750,8 +3750,9 @@
       '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:12px;">' +
         '<div style="display:flex;align-items:center;gap:10px;">' +
           (base.icon || base.img ? '<img src="' + (base.icon || base.img) + '" alt="" style="width:40px;height:40px;object-fit:contain;image-rendering:pixelated;">' : '') +
-          '<div><div style="font-weight:900;color:' + nameColor(id) + ';">' + (base.name || id) + '</div>' +
+          '<div style="flex:1;min-width:0;"><div style="font-weight:900;color:' + nameColor(id) + ';">' + (base.name || id) + '</div>' +
           '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">남은 업횟 <b style="color:#fde68a;">' + left + ' / ' + (base.slots || 0) + '</b></div></div>' +
+          '<button type="button" onclick="quickResetItem(\'' + id + '\')" style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:1px solid rgba(248,113,113,0.5);background:rgba(248,113,113,0.12);color:#fca5a5;font-weight:900;font-size:11px;cursor:pointer;">🔄 노작 리셋</button>' +
         '</div>' +
         '<div style="font-size:12px;color:#e2e8f0;margin-top:8px;line-height:1.55;">' + (statChips.length ? statChips.join(' · ') : '기본 스탯 없음') + '</div>' +
         (lastLog ? '<div style="margin-top:7px;padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.75);font-size:11.5px;font-weight:800;">' + lastLog + '</div>' : '') +
@@ -3804,12 +3805,18 @@
             (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button></div>';
         }).join('') +
       '</div>' +
-      '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(226,232,240,0.35);background:rgba(226,232,240,0.08);margin-bottom:8px;">' +
-        '<img src="scrolls/white.png" alt="" style="width:26px;height:26px;image-rendering:pixelated;">' +
-        '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">백의 주문서 1% <span style="color:#94a3b8;font-size:11px;">무제한</span>' +
-          '' + '</div>' +
-        '<div style="font-size:11px;color:#94a3b8;">업횟을 다 쓴 장비에 발라 업횟 1칸을 되살려요 · 1% 성공 / 2% 파괴 / 97% 실패 (무제한)</div></div>' +
-        '<button type="button" onclick="useWhiteScroll(\'' + id + '\')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:900;font-size:12px;background:#e2e8f0;color:#0f172a;cursor:pointer;">사용</button></div>' +
+      '<div style="padding:10px 12px;border-radius:12px;border:1px solid rgba(226,232,240,0.35);background:rgba(226,232,240,0.08);margin-bottom:8px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">' +
+          '<img src="scrolls/white.png" alt="" style="width:26px;height:26px;image-rendering:pixelated;">' +
+          '<div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">백의 주문서 1% <span style="color:#94a3b8;font-size:11px;">무제한</span></div>' +
+          '<div style="font-size:11px;color:#94a3b8;">1% 성공(업횟 +1) / 2% 터짐(노작 리셋) / 97% 실패 · 횟수 제한 없음</div></div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" onclick="useWhiteScroll(\'' + id + '\', 1)" style="flex:1;padding:7px 8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;background:#e2e8f0;color:#0f172a;cursor:pointer;">1회</button>' +
+          '<button type="button" onclick="useWhiteScroll(\'' + id + '\', 10)" style="flex:1;padding:7px 8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;background:#cbd5e1;color:#0f172a;cursor:pointer;">10회</button>' +
+          '<button type="button" onclick="useWhiteScroll(\'' + id + '\', \'auto\')" style="flex:1.5;padding:7px 8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;background:#fde047;color:#0f172a;cursor:pointer;">⚡ 성공/터짐까지</button>' +
+        '</div>' +
+      '</div>' +
       (function () {
         const sgNow = calcStats().sgMax;
         const sgAfter = sgWithItem((function () { return slotKeyForItem(id); })(), id);
@@ -3861,29 +3868,51 @@
     if (state.lastWorkItem) openItemWork(state.lastWorkItem);
   };
 
-  window.useWhiteScroll = function (itemId) {
-    // 백의 주문서 1%: 업횟 0인 장비에 발라 업횟을 되살리는 주문서
-    // 1% 성공(업횟 +1) · 2% 장비 파괴 · 97% 실패
+  window.quickResetItem = function (itemId) {
     const base = ITEM_DB[itemId] || {};
-    const slots = base.slots || 0;
-    const used = (state.itemUsed || {})[itemId] || 0;
+    const up = (state.itemUp || {})[itemId] || 0;
+    const posUsed = !!((state.poschaosUsed || {})[itemId]);
+    if ((up >= 3 || posUsed) && !confirm((base.name || '이 장비') + '는 이미 +' + up + '강' + (posUsed ? '(놀긍혼 적용)' : '') + '이에요. 정말 노작으로 리셋할까요?')) return;
+    if (state.itemUp) delete state.itemUp[itemId];
+    if (state.itemUsed) delete state.itemUsed[itemId];
+    if (state.itemBonus) delete state.itemBonus[itemId];
+    if (state.poschaosUsed) delete state.poschaosUsed[itemId];
+    if (state.whiteArmed) delete state.whiteArmed[itemId];
+    window.__lastScrollMsg = { id: itemId, html: '<span style="color:#fca5a5;">🔄 ' + (base.name || '장비') + ' 노작(+0강 · 풀업횟) 리셋 완료</span>' };
+    saveState(); updateHud();
+    showToast('🔄 노작 상태로 리셋했어요.');
+    openItemWork(itemId);
+  };
+
+  window.useWhiteScroll = function (itemId, mode) {
+    // 백의 주문서 1%: 1% 성공(업횟 +1) · 2% 장비 파괴(노작 리셋) · 97% 실패 (횟수 제한 없음)
+    const base = ITEM_DB[itemId] || {};
     const slotKey = slotKeyForItem(itemId);
-    const roll = Math.random();
-    if (roll < 0.01) {
+    const maxTries = mode === 'auto' ? Infinity : (Number(mode) || 1);
+    let tries = 0, outcome = 'fail';
+    while (tries < maxTries) {
+      tries++;
+      const roll = Math.random();
+      if (roll < 0.01) { outcome = 'success'; break; }
+      if (roll < 0.03) { outcome = 'boom'; break; }
+    }
+    if (outcome === 'success') {
+      const used = (state.itemUsed || {})[itemId] || 0;
       state.itemUsed = state.itemUsed || {};
-      state.itemUsed[itemId] = Math.max(0, used - 1);   // 업횟 1칸 복구 (남아 있으면 그대로)
+      state.itemUsed[itemId] = Math.max(0, used - 1);
       state.whiteSuccessCount = (state.whiteSuccessCount || 0) + 1;
       if (state.whiteSuccessCount >= 100 && !state.titleWhiteMiracle) {
         state.titleWhiteMiracle = true;
         if (typeof claimWhiteMiracleTitle === 'function') claimWhiteMiracleTitle(state.nick || '모험가');
       }
+      window.__lastScrollMsg = { id: itemId, html: '<span style="color:#6ee7b7;">⬜ 백줌 ' + tries + '회차 성공!</span> · 업횟 +1 복구 (' + state.whiteSuccessCount + '/100회)' };
       saveState();
       playUpgradeFx('success', '업횟 +1 복구');
-      showToast('⬜ 백의 주문서 성공! (' + state.whiteSuccessCount + '/100회)');
+      showToast('⬜ ' + tries + '회 만에 백의 주문서 성공! (' + state.whiteSuccessCount + '/100회)');
       openItemWork(itemId);
       return;
     }
-    if (roll < 0.03) {
+    if (outcome === 'boom') {
       if (state.equip && state.equip[slotKey] === itemId) {
         destroyItem(slotKey);
       } else {
@@ -3893,14 +3922,16 @@
         if (state.poschaosUsed) delete state.poschaosUsed[itemId];
         if (state.whiteArmed) delete state.whiteArmed[itemId];
       }
+      window.__lastScrollMsg = { id: itemId, html: '<span style="color:#f87171;">💥 백줌 ' + tries + '회차 터짐!</span> · 노작 상태로 리셋됨' };
       saveState();
       playUpgradeFx('boom', '노작 리셋');
-      showToast('💥 백의 주문서 2% — ' + (base.name || '장비') + '가 노작 상태로 돌아갔어요.');
+      showToast('💥 ' + tries + '회차에 터짐 — ' + (base.name || '장비') + '가 노작 상태로 돌아갔어요.');
       openItemWork(itemId); updateHud();
       return;
     }
+    window.__lastScrollMsg = { id: itemId, html: '<span style="color:#94a3b8;">💨 백줌 ' + tries + '회 연속 실패 (97%)</span>' };
     playUpgradeFx('fail', '백의 주문서 실패');
-    showToast('💨 백의 주문서 97% 실패 — 업횟은 그대로예요.');
+    showToast('💨 백의 주문서 ' + tries + '회 실패 — 업횟은 그대로예요.');
     openItemWork(itemId);
   };
   function renderAccShopLastItem() {
@@ -6454,7 +6485,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152300';
+  const V2_APP_VER = '202612152310';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

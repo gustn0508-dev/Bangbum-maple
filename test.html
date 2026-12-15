@@ -4337,7 +4337,7 @@
   window._cubeSniperTimer = null;
   window._cubeSniperTries = 0;
   function matchSniperTarget(id, targetKey, baseSg) {
-    if (targetKey === 'sg_up') return calcStats().sgMax > (baseSg || 0);
+    if (targetKey === 'sg_up') return sgWithItem(id) > (baseSg || 0);
     const pot = itemPot(id);
     if (!pot || !Array.isArray(pot.lines)) return false;
     const isMage = ((curJob() || {}).cls === 'mage');
@@ -4367,7 +4367,7 @@
     const targetKey = (sel && sel.value) || window._cubeSniperTarget || 'atk2';
     window._cubeSniperTarget = targetKey;
     window._cubeSniperTries = 0;
-    const baseSg = calcStats().sgMax;
+    const baseSg = sgWithItem(id);
     if (targetKey !== 'sg_up' && matchSniperTarget(id, targetKey, baseSg)) {
       showToast('🎯 이미 목표 옵션이 떠 있어요!');
       return;
@@ -4389,7 +4389,7 @@
         const cb = CUBE_SHOP.find(v => v.id === cubeId);
         const est = tries * ((cb && cb.price) || 80);
         window.stopCubeSniper(id);
-        const nowSg = calcStats().sgMax;
+        const nowSg = sgWithItem(id);
         showToast(targetKey === 'sg_up'
           ? ('📈 ' + tries + '회 만에 스공 상승! (' + baseSg.toLocaleString() + ' → ' + nowSg.toLocaleString() + ')')
           : ('🎯 ' + tries + '회 만에 저격 성공! (환산 🪙 ' + est.toLocaleString() + ')'));

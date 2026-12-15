@@ -2686,7 +2686,7 @@
     w_gun_드래곤: { name: '드래곤 세인트', grade: '드래곤', kind: 'weapon', slots: 7 , icon: 'items/dr_gun.png' },
     w_gun_리버스: { name: '리버스 블라인드니스', grade: '리버스', kind: 'weapon', slots: 7 , icon: 'items/rv_gun.png' },
     w_gun_타임리스: { name: '타임리스 블라인드니스', grade: '타임리스', kind: 'weapon', slots: 7 , icon: 'items/tl_gun.png' },
-    medal_peak: { name: '[정점] 훈장',      grade: '타임리스', kind: 'acc', slots: 7 }
+    medal_peak: { name: '[정점] 훈장',      grade: '타임리스', kind: 'medal', slots: 0 }
   };
   // 슬롯별 기본 장착 장비
   const DEFAULT_EQUIP = {
@@ -2740,6 +2740,7 @@
       const v = state.equip[k];
       if (v && v !== 'none' && !ITEM_DB[v] && !DEFAULT_EQUIP[k]) state.equip[k] = 'none';
     });
+    if (state.equip.acc === 'medal_peak') state.equip.acc = 'none';
     if (state.equip.shoulder === 'sh_basic') state.equip.shoulder = 'none';
     if (state.equip.ring1 && state.equip.ring1 !== 'none' && state.equip.ring1 === state.equip.ring2) state.equip.ring2 = 'none';
     if (state.equip.neck1 && state.equip.neck1 !== 'none' && state.equip.neck1 === state.equip.neck2) state.equip.neck2 = 'none';
@@ -3113,6 +3114,7 @@
     if (id.startsWith('eye_')) return 'eye';
     if (id.startsWith('cape_') || id.startsWith('c_')) return 'cape';
     if (id.startsWith('sh_')) return 'shoulder';
+    if (id === 'medal_peak' || base.kind === 'medal') return 'medal';
     if (id.startsWith('belt_') || id === 'vl_belt') return 'acc';
     if (base.kind === 'armor') {
       if (id.startsWith('h_')) return 'helmet';
@@ -3775,6 +3777,10 @@
     const inlineEl = document.getElementById('inlineWorkBox');
     const bodyEl = inlineEl || document.getElementById('menuModalBody');
     const base = ITEM_DB[id] || {};
+    if (base.kind === 'medal') {
+      bodyEl.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(15,23,42,0.8);font-size:12px;color:#fde68a;">🏅 <b>' + esc(base.name || '훈장') + '</b>은(는) 훈장 전용 슬롯 아이템이라 강화(작)할 수 없어요.</div>';
+      return;
+    }
     const used = (state.itemUsed || {})[id] || 0;
     const left = Math.max(0, (base.slots || 0) - used);
     const statChips = itemStatChipsHtml(id);
@@ -6772,7 +6778,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160055';
+  const V2_APP_VER = '202612160100';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

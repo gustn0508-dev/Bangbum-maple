@@ -3572,7 +3572,8 @@
     const gi = Math.max(0, POT_GRADES.indexOf(grade));
     const lines = [];
     for (let i = 0; i < 3; i++) {
-      const useG = (i === 0 || gi === 0 || Math.random() < 0.35) ? grade : POT_GRADES[gi - 1];
+      const primeRate = (i === 1 ? 0.10 : (i === 2 ? 0.03 : 1));
+      const useG = (i === 0 || gi === 0 || Math.random() < primeRate) ? grade : POT_GRADES[gi - 1];
       const p = potPoolForItem(id, useG);
       lines.push(Object.assign({}, p[Math.floor(Math.random() * p.length)]));
     }
@@ -4018,11 +4019,15 @@
       : (base.slot === 'glove'
           ? [ ['cdmg3', '크뎀×3'], ['main3', '주스텟×3'] ]
           : [ ['main3', '주스텟×3'], ['all3', '주/부×3'] ]);
+    const legRate = window._testLegRate || 0.01;
     const testPotHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(167,139,250,0.35);display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
       '<span style="font-size:10px;color:#c4b5fd;font-weight:900;">🧪 테스트 옵션:</span>' +
       testPotPresets.map(([pk, pl]) =>
         '<button type="button" onclick="applyTestPotPreset(\'' + id + '\',\'' + pk + '\')" style="padding:3px 7px;border-radius:7px;border:1px solid rgba(167,139,250,0.55);background:rgba(167,139,250,0.16);color:#e9d5ff;font-size:10.5px;font-weight:900;cursor:pointer;">' + pl + '</button>'
       ).join('') +
+      '<span style="font-size:10px;color:#fde68a;font-weight:900;margin-left:4px;">유→레:</span>' +
+      '<button type="button" onclick="window._testLegRate=0.01;openItemWork(\'' + id + '\')" style="padding:3px 7px;border-radius:7px;border:1px solid ' + (legRate === 0.01 ? '#fde047' : 'rgba(253,224,71,0.35)') + ';background:' + (legRate === 0.01 ? 'rgba(253,224,71,0.22)' : 'transparent') + ';color:#fef08a;font-size:10.5px;font-weight:900;cursor:pointer;">1%</button>' +
+      '<button type="button" onclick="window._testLegRate=0.007;openItemWork(\'' + id + '\')" style="padding:3px 7px;border-radius:7px;border:1px solid ' + (legRate === 0.007 ? '#fde047' : 'rgba(253,224,71,0.35)') + ';background:' + (legRate === 0.007 ? 'rgba(253,224,71,0.22)' : 'transparent') + ';color:#fef08a;font-size:10.5px;font-weight:900;cursor:pointer;">0.7%</button>' +
     '</div>';
     const potHtml = '<div style="padding:12px;border-radius:13px;border:1px solid ' + (pm ? pm.color + '66' : 'rgba(148,163,184,0.3)') + ';background:' + (pm ? pm.bg : 'rgba(15,23,42,0.75)') + ';margin-bottom:10px;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
@@ -4248,7 +4253,8 @@
       if (gi < maxGi) {
         const nextCnt = (state.itemPotPity[id] || 0) + 1;
         const pLimit = POT_PITY_MAX[oldGrade] || 999;
-        const baseRate = oldGrade === 'rare' ? 0.10 : (oldGrade === 'epic' ? 0.05 : 0.02);
+        const legRate = window._testLegRate || 0.01;
+        const baseRate = oldGrade === 'rare' ? 0.04 : (oldGrade === 'epic' ? 0.02 : legRate);
         if (nextCnt >= pLimit) {
           newGrade = POT_GRADES[gi + 1];
           pityHit = true;

@@ -1247,7 +1247,7 @@
     t.textContent = msg;
     t.style.display = 'block';
     // 하단 퀵버튼·채팅 버튼과 겹치지 않게 그 위로 띄운다
-    const anchor = document.getElementById('diffBar') || document.querySelector('.arena-quick-bar');
+    const anchor = document.getElementById('hpWrap') || document.getElementById('diffBar') || document.querySelector('.arena-quick-bar');
     if (anchor) {
       const r = anchor.getBoundingClientRect();
       const fab = document.getElementById('guildChatFab');
@@ -6433,7 +6433,7 @@
     const chatFabEl = document.getElementById('guildChatFab');
     // 퀵버튼 바로 위에 붙인다 (화면 높이가 달라도 겹치지 않게)
     window.positionChatFab = function () {
-      const bar = document.getElementById('diffBar') || document.querySelector('.arena-quick-bar');
+      const bar = document.getElementById('hpWrap') || document.getElementById('diffBar') || document.querySelector('.arena-quick-bar');
       const drawer = document.getElementById('guildChatDrawer');
       if (!bar || !chatFabEl) return;
       const r = bar.getBoundingClientRect();

@@ -3073,11 +3073,10 @@
   };
 
   window.discardFromBag = function (id) {
-    if (isStarterItem(id)) {
-      showToast('🛡️ 기본 장비는 폐기되지 않아요. 계속 보관됩니다.');
-      return;
-    }
     delete bagMap()[id];
+    // 끼고 있던 장비면 그 자리를 비운다 (기본 장비로 되돌리지 않음)
+    const eq = state.equip || {};
+    Object.keys(eq).forEach(k => { if (eq[k] === id) eq[k] = 'none'; });
     if (state.itemUsed) delete state.itemUsed[id];
     if (state.itemUp) delete state.itemUp[id];
     if (state.itemBonus) delete state.itemBonus[id];
@@ -3711,12 +3710,12 @@
     const base = ITEM_DB[itemId] || {};
     const slots = base.slots || 0;
     const used = (state.itemUsed || {})[itemId] || 0;
-    if (used < slots) { showToast('백의 주문서는 업횟을 다 쓴 장비에만 발라요.'); return; }
+    if ((scrollBag().white || 0) <= 0) { showToast('⬜ 백의 주문서가 없어요.'); return; }
     const slotKey = slotKeyForItem(itemId);
     const roll = Math.random();
     if (roll < 0.01) {
       state.itemUsed = state.itemUsed || {};
-      state.itemUsed[itemId] = used - 1;       // 업횟 1칸 복구
+      state.itemUsed[itemId] = Math.max(0, used - 1);   // 업횟 1칸 복구 (남아 있으면 그대로)
       saveState();
       playUpgradeFx('success', '업횟 +1 복구');
       showToast('⬜ 백의 주문서 성공! 업횟 1칸이 살아났어요.');
@@ -5329,12 +5328,7 @@
     const slot = EQUIP_SLOTS.find(v => v.key === key);
     state.equip = state.equip || {};
     const destroyedId = eqItem(key).id;          // 파괴되는 장비의 id를 먼저 잡는다
-    if (slot && (slot.kind === 'acc')) {
-      state.equip[key] = 'none';
-    } else {
-      const basic = DEFAULT_EQUIP[key];
-      if (basic) state.equip[key] = basic;
-    }
+    state.equip[key] = 'none';                   // 기본 장비로 되돌리지 않고 빈 슬롯으로
     if (state.itemUp) delete state.itemUp[destroyedId];
     if (state.itemUsed) delete state.itemUsed[destroyedId];
     if (state.itemBonus) delete state.itemBonus[destroyedId];

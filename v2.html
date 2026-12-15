@@ -4936,9 +4936,13 @@
     if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
     const code = bossId === 'czakum' ? 'CZAKUM' : 'ZAKUM';   // 보스별 하나의 대기방
     const b = COOP_BOSSES.find(v => v.id === bossId);
+    const nick = state.nick || '나';
     state.coopRoom = { code: code, boss: bossId, hp: b.phases[0].hp, phase: 0 };
-    const r = await coopRpc('v2_coop_create', { p_code: code, p_boss: bossId, p_nick: state.nick || '나', p_hp: b.phases[0].hp });
-    if (!r || !r.ok) { showToast('방 생성 실패: ' + ((r && r.error) || '확인 필요')); state.coopRoom = null; return; }
+    let r = await coopRpc('v2_coop_create', { p_code: code, p_boss: bossId, p_nick: nick, p_hp: b.phases[0].hp });
+    if (r && r.ok && !(r.players || []).includes(nick)) {
+      r = await coopRpc('v2_coop_join', { p_code: code, p_nick: nick });
+    }
+    if (!r || !r.ok) { showToast('방 참가 실패: ' + ((r && r.error) || '확인 필요')); state.coopRoom = null; return; }
     saveState();
     renderCoopBoss();
     coopEnterRoom();
@@ -6599,7 +6603,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152320';
+  const V2_APP_VER = '202612152330';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

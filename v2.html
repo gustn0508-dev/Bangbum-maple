@@ -816,7 +816,6 @@
     <aside class="side-menu-rail">
       <button type="button" class="rail-btn" data-menu="stats"><span class="ico">📈</span><span class="lbl">스탯</span></button>
       <button type="button" class="rail-btn" data-menu="gear"><span class="ico">🛡️</span><span class="lbl">내 장비</span></button>
-      <button type="button" class="rail-btn" data-menu="equipshop"><span class="ico">🗡️</span><span class="lbl">장비 상점</span></button>
       <button type="button" class="rail-btn" data-menu="accshop"><span class="ico">🛍️</span><span class="lbl">장신구 상점</span></button>
       <button type="button" class="rail-btn" data-menu="shop"><span class="ico">🪙</span><span class="lbl">코인 상점</span></button>
       <button type="button" class="rail-btn" data-menu="inv"><span class="ico">🎒</span><span class="lbl">인벤토리</span></button>
@@ -4582,7 +4581,6 @@
         '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + ' · Stage ' + state.stage + ' 진행 중</div>' +
       '</div>' +
       '<div class="equip-actions">' +
-        '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;equipshop&quot;]\').click()">🗡️ 장비 상점</button>' +
         '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;accshop&quot;]\').click()">🛍️ 장신구 상점</button>' +
       '</div>' +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
@@ -6717,7 +6715,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160020';
+  const V2_APP_VER = '202612160025';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -6984,7 +6982,7 @@
       '광역기는 마법사만 2차부터, 나머지 직업은 3차부터 열립니다.'
     ]],
     ['5. 장비와 작(주문서)', [
-      '🗡️ 장비 상점: 레벨만 맞으면 코인 없이 바로 받아요. 자쿰·카오스 자쿰 장비만 협동보스 해금카드가 필요합니다.',
+      '🛡️ 내 장비: 슬롯을 누르면 레벨에 맞는 무기·방어구·장신구를 코인 없이 바로 받고 장착·작까지 한 번에 할 수 있어요. 자쿰·카오스 자쿰 장비만 협동보스 해금카드가 필요합니다.',
       '무료 주문서(60%·10%·혼돈)는 바르기/연속 버튼으로 편하게 쓸 수 있고, 놀긍혼(50%)·정놀긍(100%)은 코인으로 사요.',
       '백의 주문서(무제한, 1% 성공 / 2% 파괴)는 업횟이 남아 있어도 언제든 쓸 수 있어요.',
       '장비가 파괴되거나 리셋(폐기)되면 초보자로 떨어지지 않고, 그 장비 그대로 노작(0강·풀업횟) 상태로 돌아갑니다.',

@@ -4603,8 +4603,12 @@
         saveState();
         wrap.remove();
         if (onboard) {
-          startGame();
           try { if (typeof pushCloud === 'function' && window.__pendingPin) pushCloud({ nick: state.nick, pin: window.__pendingPin }, true); } catch (_) {}
+          if (typeof isBeforeOfficialOpen === 'function' && isBeforeOfficialOpen() && state.nick !== '테스트봇') {
+            if (typeof showPreOpenModal === 'function') showPreOpenModal(true);
+            return;
+          }
+          startGame();
           showToast('👑 ' + curJob().name + ' 선택 완료! 모험을 시작합니다');
           // 가이드북은 생성 창 하단 & 상단 📖 가이드 버튼에서 확인
         } else {
@@ -6017,11 +6021,73 @@
         .forEach(k => localStorage.removeItem(k));
     } catch (_) {}
   }
+  const PRECREATE_OPEN_AT = new Date('2026-12-15T21:00:00+09:00').getTime();
+  const OFFICIAL_OPEN_AT  = new Date('2026-12-15T22:00:00+09:00').getTime();
+  function isBeforePreCreate() { return Date.now() < PRECREATE_OPEN_AT; }
+  function isBeforeOfficialOpen() { return Date.now() < OFFICIAL_OPEN_AT; }
+
+  function showPreOpenModal(justCreated) {
+    document.getElementById('loginScreen').classList.remove('hidden');
+    let m = document.getElementById('preOpenWaitModal');
+    if (m) m.remove();
+    m = document.createElement('div');
+    m.id = 'preOpenWaitModal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(2,6,23,0.92);display:flex;align-items:center;justify-content:center;padding:18px;';
+    const jb = (typeof curJob === 'function' ? curJob() : null) || {};
+    m.innerHTML =
+      '<div style="max-width:380px;width:100%;padding:22px 20px;border-radius:18px;border:1.5px solid #fbbf24;background:#0f172a;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.6);">' +
+        '<div style="font-size:32px;margin-bottom:8px;">' + (justCreated ? '🎉' : '⏰') + '</div>' +
+        '<div style="font-size:17px;font-weight:900;color:#fde68a;margin-bottom:8px;">' + (justCreated ? '사전 캐릭터 생성 완료!' : '정식 오픈 대기 중') + '</div>' +
+        '<div style="font-size:13px;color:#e2e8f0;line-height:1.65;margin-bottom:14px;">' +
+          '<b>' + esc(state.nick || '모험가') + '</b> (' + esc(jb.name || '모험가') + ') 캐릭터가 안전하게 저장됐어요.<br>' +
+          '<b>오늘 밤 10시 (22:00)</b> 정식 오픈 후 바로 모험을 시작할 수 있어요!' +
+        '</div>' +
+        '<div id="preOpenCountdown" style="font-size:20px;font-weight:900;color:#6ee7b7;margin-bottom:14px;"></div>' +
+        '<button type="button" onclick="document.getElementById(\'preOpenWaitModal\').remove()" style="width:100%;padding:11px;border-radius:11px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:13.5px;cursor:pointer;">확인 (로그인 화면으로)</button>' +
+      '</div>';
+    document.body.appendChild(m);
+    const tick = () => {
+      const el = document.getElementById('preOpenCountdown');
+      if (!el) return;
+      const rem = Math.max(0, OFFICIAL_OPEN_AT - Date.now());
+      if (rem <= 0) {
+        el.textContent = '🎊 정식 오픈! 지금 바로 접속하세요!';
+        return;
+      }
+      const mm = String(Math.floor(rem / 60000)).padStart(2, '0');
+      const ss = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+      el.textContent = '오픈까지 ' + mm + ':' + ss;
+      setTimeout(tick, 1000);
+    };
+    tick();
+  }
+
+  // 로그인 화면 상단에 사전 생성/정식 오픈 안내 배지 표시
+  (function initPreOpenBanner() {
+    const ls = document.getElementById('loginScreen');
+    if (!ls || !isBeforeOfficialOpen()) return;
+    const b = document.createElement('div');
+    b.id = 'preOpenBanner';
+    b.style.cssText = 'max-width:400px;width:92%;margin:0 auto 12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(251,191,36,0.55);background:rgba(251,191,36,0.12);color:#fde68a;font-size:12.5px;font-weight:800;text-align:center;line-height:1.5;';
+    const upd = () => {
+      if (!isBeforeOfficialOpen()) { b.remove(); return; }
+      if (isBeforePreCreate()) {
+        b.innerHTML = '⏰ <b>21:00 사전 캐릭터 생성 오픈</b> · <b>22:00 정식 오픈</b><br><span style="font-size:11.5px;color:#cbd5e1;">9시부터 닉네임·PIN·직업·커스터마이징 미리 생성 가능!</span>';
+      } else {
+        b.innerHTML = '🎉 <b>사전 캐릭터 생성 중!</b> (정식 오픈: <b>22:00</b>)<br><span style="font-size:11.5px;color:#cbd5e1;">닉네임·PIN 4자리·직업·커스터마이징까지 미리 만들어 둘 수 있어요.</span>';
+      }
+    };
+    upd();
+    setInterval(upd, 5000);
+    const card = ls.querySelector('.login-card') || ls.firstElementChild;
+    if (card) ls.insertBefore(b, card);
+  })();
+
   loadState();
-  // ☁️ 이미 이 기기에 저장본과 계정이 있으면 로그인 화면을 건너뛴다
+  // ☁️ 이미 이 기기에 저장본과 계정이 있으면 로그인 화면을 건너뛴다 (단, 정식 오픈 전에는 건너뛰지 않음)
   try {
     const _auto = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null');
-    if (_auto && _auto.gameNick && state.nick && state.nick === _auto.gameNick) setTimeout(() => startGame(), 0);
+    if (_auto && _auto.gameNick && state.nick && state.nick === _auto.gameNick && (!isBeforeOfficialOpen() || state.nick === '테스트봇')) setTimeout(() => startGame(), 0);
   } catch (_) {}
   // 자동 등반 기본 ON 1회 적용
   try {
@@ -6057,6 +6123,11 @@
     const msgEl = document.getElementById('loginPinMsg');
     msgEl.textContent = '';
     if (!v) { alert('소소월드 내 본캐 닉네임을 입력해 주세요!'); loginInput.focus(); return; }
+    if (v !== '테스트봇' && isBeforePreCreate()) {
+      msgEl.style.color = '#fbbf24';
+      msgEl.textContent = '⏰ 오늘 밤 9시(21:00)부터 사전 캐릭터 생성이 열립니다!';
+      return;
+    }
     if (!/^[0-9]{4}$/.test(pin)) { alert('본인 전용 PIN 숫자 4자리를 입력해 주세요!'); pinEl.focus(); return; }
 
     btn.disabled = true; btn.textContent = '☁️ 확인 중...';
@@ -6212,6 +6283,10 @@
 
   function startGame() {
     if (!state.nick) state.nick = '모험가';
+    if (state.nick !== '테스트봇' && isBeforeOfficialOpen()) {
+      showPreOpenModal(false);
+      return;
+    }
     document.getElementById('loginScreen').classList.add('hidden');
     try { if (applyTestSub()) showToast('🧪 테스트 보조무기 지급'); } catch (_) {}
     try { if (applyTestUnlock()) showToast('🔓 테스트 해금 적용'); } catch (_) {}

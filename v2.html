@@ -862,6 +862,16 @@
         <button type="button" id="loadCloudBtn" style="padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.5);background:rgba(56,189,248,0.2);color:#bae6fd;font-weight:900;cursor:pointer;">📥 불러오기</button>
       </div>
     </div>
+    <div class="setting-row" id="adminGiftRow" style="display:none;border-top:1px solid rgba(255,255,255,0.1);border-bottom:none;flex-direction:column;align-items:stretch;gap:8px;margin-top:6px;padding-top:14px;">
+      <div style="font-size:15px;font-weight:800;color:#fde68a;">🎁 운영자 전용 · 특정 닉네임 코인 지급</div>
+      <div style="font-size:12px;color:#94a3b8;">입력한 닉네임의 우편함으로 몬스터 코인이 발송됩니다.</div>
+      <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:8px;">
+        <input type="text" id="adminGiftNick" placeholder="받는 닉네임" style="padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.18);background:#0f172a;color:#f8fafc;font-size:13px;">
+        <input type="number" id="adminGiftCoin" placeholder="코인 수량" min="1" step="1" style="padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.18);background:#0f172a;color:#f8fafc;font-size:13px;">
+      </div>
+      <input type="text" id="adminGiftDesc" placeholder="메시지 (선택 · 비우면 기본 안내)" style="padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.18);background:#0f172a;color:#f8fafc;font-size:13px;">
+      <button type="button" id="adminGiftSendBtn" style="padding:10px;border-radius:10px;border:none;background:#f59e0b;color:#1f2937;font-weight:900;cursor:pointer;">🎁 우편함으로 지급하기</button>
+    </div>
   </div>
 </div>
 
@@ -5327,11 +5337,67 @@
     if (typeof updateHud === 'function') updateHud();
     spawnFieldWave();
     if (!battleLoop) battleLoop = setInterval(fieldTick, FIELD_TICK);
-    if (!window.__rankSyncTimer) window.__rankSyncTimer = setInterval(syncRanksToCloud, 180000);
+    if (!window.__rankSyncTimer) window.__rankSyncTimer = setInterval(() => { syncRanksToCloud(); syncGiftsFromCloud(); }, 180000);
+    syncGiftsFromCloud();
     notifyStageEntry(state.stage, true);
     maybeShowJobTree();
   }
   window.startGame = startGame;
+
+  // 🎁 특정 닉네임 선물 우편 동기화 (maple_guild_event id=97)
+  async function syncGiftsFromCloud() {
+    try {
+      const sb = getSb();
+      if (!sb || !state.nick) return 0;
+      const { data, error } = await sb.from('maple_guild_event').select('state').eq('id', 97).maybeSingle();
+      if (error || !data || !data.state || !Array.isArray(data.state.gifts)) return 0;
+      state.deliveredGiftIds = state.deliveredGiftIds || [];
+      state.mails = state.mails || [];
+      let added = 0;
+      data.state.gifts.forEach(g => {
+        if (!g || !g.id || g.to !== state.nick) return;
+        if (state.deliveredGiftIds.includes(g.id)) return;
+        state.deliveredGiftIds.push(g.id);
+        if (!state.mails.some(m => m.id === g.id)) {
+          state.mails.unshift({
+            id: g.id,
+            title: g.title || ('🎁 운영자 선물 · 몬스터 코인 ' + (g.coin || 0) + '개'),
+            desc: g.desc || '운영자가 보낸 몬스터 코인 선물입니다. 아래 버튼을 눌러 수령해 주세요!',
+            coin: Number(g.coin) || 0,
+            claimed: false,
+            read: false
+          });
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveState();
+        if (typeof updateHud === 'function') updateHud();
+        if (document.getElementById('mailModal').classList.contains('open')) renderMails();
+        showToast('📬 새 선물 우편 ' + added + '통이 도착했어요!');
+      }
+      return added;
+    } catch (_) { return 0; }
+  }
+  window.syncGiftsFromCloud = syncGiftsFromCloud;
+
+  async function sendAdminGift(toNick, coinAmt, customDesc) {
+    const sb = getSb();
+    if (!sb) return { ok: false, msg: '서버 연결 안 됨' };
+    const { data } = await sb.from('maple_guild_event').select('state').eq('id', 97).maybeSingle();
+    const cur = (data && data.state && Array.isArray(data.state.gifts)) ? data.state.gifts : [];
+    const gift = {
+      id: 'gift_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      to: String(toNick || '').trim(),
+      coin: Math.max(1, Math.round(Number(coinAmt) || 0)),
+      desc: String(customDesc || '').trim() || '운영자가 보낸 몬스터 코인 선물입니다!',
+      at: Date.now()
+    };
+    const next = cur.concat([gift]).slice(-100);
+    const { error } = await sb.from('maple_guild_event').upsert({ id: 97, state: { gifts: next }, updated_at: new Date().toISOString() });
+    if (error) return { ok: false, msg: error.message };
+    return { ok: true, gift };
+  }
 
   // 저장된 PIN이 있으면 로그인 화면에 미리 채워 둔다
   try {
@@ -5343,10 +5409,31 @@
     }
   } catch (_) {}
 
-  document.getElementById('loginSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('open'));
-  document.getElementById('openSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('open'));
+  function openSettingsWithRole() {
+    const row = document.getElementById('adminGiftRow');
+    if (row) row.style.display = (state.nick === '야동') ? 'flex' : 'none';
+    document.getElementById('settingsModal').classList.add('open');
+  }
+  document.getElementById('loginSettingsBtn').addEventListener('click', openSettingsWithRole);
+  document.getElementById('openSettingsBtn').addEventListener('click', openSettingsWithRole);
+  document.getElementById('adminGiftSendBtn').addEventListener('click', async () => {
+    if (state.nick !== '야동') return;
+    const toNick = (document.getElementById('adminGiftNick').value || '').trim();
+    const amt = Number(document.getElementById('adminGiftCoin').value || 0);
+    const desc = (document.getElementById('adminGiftDesc').value || '').trim();
+    if (!toNick || !(amt > 0)) { showToast('닉네임과 코인 수량을 입력해 주세요.'); return; }
+    const res = await sendAdminGift(toNick, amt, desc);
+    if (res.ok) {
+      document.getElementById('adminGiftNick').value = '';
+      document.getElementById('adminGiftCoin').value = '';
+      document.getElementById('adminGiftDesc').value = '';
+      showToast('🎁 ' + toNick + '님 우편함으로 코인 ' + Math.round(amt) + '개를 보냈어요!');
+    } else {
+      showToast('발송 실패: ' + (res.msg || '오류'));
+    }
+  });
   document.getElementById('openMapBtn').addEventListener('click', () => { renderWorldMap(); document.getElementById('mapModal').classList.add('open'); });
-  document.getElementById('openMailBtn').addEventListener('click', () => { renderMails(); document.getElementById('mailModal').classList.add('open'); });
+  document.getElementById('openMailBtn').addEventListener('click', () => { renderMails(); document.getElementById('mailModal').classList.add('open'); syncGiftsFromCloud(); });
   // 📖 처음 온 사람을 위한 가이드북
   const GUIDE_SECTIONS = [
     ['1. 시작하기', [

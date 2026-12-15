@@ -6802,6 +6802,24 @@
       }
       try { if (typeof syncRanksToCloud === 'function') syncRanksToCloud(); } catch (_) {}
     }
+    if (m.restoreItem && m.restoreItem.applyToEquippedWeapon) {
+      const curW = (state.equip && state.equip.weapon) || defaultWeaponId();
+      if (ITEM_DB[curW]) {
+        const isMage = ((curJob() || {}).cls === 'mage');
+        const atkKey = isMage ? 'pMatk' : 'pAtk';
+        const atkLbl = isMage ? '마력' : '공격력';
+        state.itemPot = state.itemPot || {};
+        state.itemPot[curW] = {
+          grade: 'legendary',
+          lines: [
+            { k: atkKey, v: 12, t: atkLbl + ' +12%' },
+            { k: atkKey, v: 12, t: atkLbl + ' +12%' },
+            { k: atkKey, v: 12, t: atkLbl + ' +12%' }
+          ]
+        };
+        try { if (typeof syncRanksToCloud === 'function') syncRanksToCloud(); } catch (_) {}
+      }
+    }
     if (m.restoreItem && m.restoreItem.autoJobTimelessWeapon) {
       const wk = jobWeaponKey();
       const candId = Object.keys(ITEM_DB).find(k => {

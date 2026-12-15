@@ -110,7 +110,15 @@
   }
   .btn-confirm:active { transform: translateY(3px); }
   body:has(#loginScreen:not(.hidden)) #guildChatFab,
-  body:has(#loginScreen:not(.hidden)) #guildChatDrawer { display: none !important; }
+  body:has(#loginScreen:not(.hidden)) #guildChatDrawer,
+  body:has(.modal-backdrop.open) #guildChatFab,
+  body:has(.modal-backdrop.open) #guildChatDrawer { display: none !important; }
+  @media (min-width: 768px) {
+    body:not(.mode-phone) #guildChatFab { padding: 11px 18px !important; font-size: 14px !important; }
+    body:not(.mode-phone) #guildChatDrawer { width: 440px !important; }
+    body:not(.mode-phone) #guildChatList { height: 360px !important; font-size: 13.5px !important; }
+    body:not(.mode-phone) #guildChatInput { font-size: 13.5px !important; padding: 9px 12px !important; }
+  }
   .login-gear-anchor { position: fixed; top: 16px; right: 16px; z-index: 30; }
   @media (max-width: 560px) {
     #loginScreen { flex-direction: column; justify-content: flex-start; overflow-y: auto; padding: 14px 12px 24px; }
@@ -208,10 +216,11 @@
   body.mode-phone .top-hud {
     padding: 8px 10px 7px; gap: 6px; row-gap: 7px;
     grid-template-columns: 1fr auto;
-    grid-template-areas: "map right" "center center";
+    grid-template-areas: "map right" "center center" "diff diff";
   }
   body.mode-phone .top-hud > .map-btn { grid-area: map; justify-self: start; }
   body.mode-phone .top-hud > .top-right-btns { grid-area: right; justify-self: end; }
+  body.mode-phone .top-hud > #diffBar { grid-area: diff; justify-content: center; width: 100%; }
   body.mode-phone .top-center { grid-area: center; flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 5px; }
   body.mode-phone .top-center .patch-btn { font-size: 10.5px; padding: 2px 9px; }
   body.mode-phone .top-center .wave-box { font-size: 11.5px; padding: 2px 9px; }
@@ -627,10 +636,11 @@
     .top-hud {
       padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px 7px; gap: 6px; row-gap: 7px;
       grid-template-columns: 1fr auto;
-      grid-template-areas: "map right" "center center";
+      grid-template-areas: "map right" "center center" "diff diff";
     }
     .top-hud > .map-btn { grid-area: map; justify-self: start; }
     .top-hud > .top-right-btns { grid-area: right; justify-self: end; }
+    .top-hud > #diffBar { grid-area: diff; justify-content: center; width: 100%; }
     .top-center { grid-area: center; flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 5px; }
     .login-card { padding: 26px 20px 24px; }
     .title-main { font-size: 30px; }

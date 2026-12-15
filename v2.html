@@ -4241,8 +4241,8 @@
     const borderCol = (nc === '#e2e8f0') ? '#64748b' : nc;
     return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + borderCol + ';box-shadow:inset 0 0 12px ' + borderCol + '40, 0 2px 8px rgba(0,0,0,0.4);" onclick="showEquipDetail(\'' + s.key + '\')">' +
       '<div class="eq-ico">' + (hasMedal ? '🏅' : (function(){ const ic = itemIconSrc(curId); return ic ? '<img src="' + ic + '" alt="" style="max-width:34px;max-height:34px;image-rendering:pixelated;">' : s.icon; })()) + '</div>' +
-      '<div class="eq-name" style="color:' + nc + ';">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
-      '<div class="eq-cond" style="color:' + nc + ';">+' + st.up + ' · 업횟 ' + st.left + '</div>' +
+      '<div class="eq-name" style="color:#f8fafc;">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
+      '<div class="eq-cond" style="color:#cbd5e1;">+' + st.up + ' · 업횟 ' + st.left + '</div>' +
     '</div>';
   }
 

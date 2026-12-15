@@ -4831,8 +4831,8 @@
   function coopPrompt(bossId) {
     const _cb = COOP_BOSSES.find(v => v.id === bossId);
     if (_cb && (state.lv || 1) < (_cb.reqLv || 50)) { showToast('🔒 ' + _cb.name + '은(는) Lv.' + (_cb.reqLv || 50) + '부터 입장할 수 있어요.'); return; }
-    const left = coopCdLeftMs();
-    if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
+    const cdLeft = coopCdLeftMs();
+    if (cdLeft > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(cdLeft) + ' 남았어요.'); return; }
     const b = COOP_BOSSES.find(v => v.id === bossId);
     document.querySelectorAll('.coop-prompt').forEach(el => el.remove());
     const wrap = document.createElement('div');
@@ -6429,7 +6429,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152250';
+  const V2_APP_VER = '202612152255';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

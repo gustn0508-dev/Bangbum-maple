@@ -4048,10 +4048,14 @@
         CUBE_SHOP.map(cb => {
           const have = scrollBag()[cb.id] || 0;
           const canUse = have > 0 || (state.coins || 0) >= cb.price;
-          return '<button type="button" onclick="useCube(\'' + id + '\',\'' + cb.id + '\')" style="padding:8px 6px;border-radius:10px;border:1px solid ' + cb.color + '66;background:rgba(15,23,42,0.85);color:#f8fafc;cursor:' + (canUse ? 'pointer' : 'not-allowed') + ';opacity:' + (canUse ? '1' : '0.45') + ';text-align:center;">' +
-            '<div style="font-size:12px;font-weight:900;">' + cb.icon + ' ' + cb.short + '</div>' +
-            '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">' + (have > 0 ? '보유 ' + have + '개' : '🪙 ' + cb.price) + '</div>' +
-          '</button>';
+          const x10Btn = !cb.choose
+            ? '<button type="button" onclick="useCubeMulti(\'' + id + '\',\'' + cb.id + '\',10)" style="margin-top:4px;width:100%;padding:4px 0;border-radius:7px;border:1px solid ' + cb.color + '55;background:rgba(2,6,23,0.65);color:#e2e8f0;font-size:10px;font-weight:900;cursor:pointer;">×10연속</button>'
+            : '<div style="margin-top:4px;font-size:9.5px;color:#94a3b8;padding:4px 0;text-align:center;">전후 선택</div>';
+          return '<div style="display:flex;flex-direction:column;">' +
+            '<button type="button" onpointerdown="window._startHold(() => useCube(\'' + id + '\',\'' + cb.id + '\'))" onclick="useCube(\'' + id + '\',\'' + cb.id + '\')" style="touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:8px 6px;border-radius:10px;border:1px solid ' + cb.color + '66;background:rgba(15,23,42,0.85);color:#f8fafc;cursor:' + (canUse ? 'pointer' : 'not-allowed') + ';opacity:' + (canUse ? '1' : '0.45') + ';text-align:center;">' +
+              '<div style="font-size:12px;font-weight:900;">' + cb.icon + ' ' + cb.short + '</div>' +
+              '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">' + (have > 0 ? '보유 ' + have + '개' : '🪙 ' + cb.price) + '</div>' +
+            '</button>' + x10Btn + '</div>';
         }).join('') +
       '</div>' + testPotHtml + '</div>';
 
@@ -4233,16 +4237,55 @@
     saveState(); updateHud(); openItemWork(id);
   };
 
-  window.useCube = function (id, cubeId) {
+  window._holdDelay = null;
+  window._holdLoop = null;
+  window._stopHold = function () {
+    if (window._holdDelay) { clearTimeout(window._holdDelay); window._holdDelay = null; }
+    if (window._holdLoop) { clearInterval(window._holdLoop); window._holdLoop = null; }
+  };
+  window._startHold = function (fn) {
+    window._stopHold();
+    window._holdDelay = setTimeout(() => {
+      window._holdLoop = setInterval(() => {
+        try { if (fn() === false) window._stopHold(); } catch (_) { window._stopHold(); }
+      }, 85);
+    }, 280);
+  };
+  if (!window._holdBound) {
+    window._holdBound = true;
+    document.addEventListener('pointerup', window._stopHold);
+    document.addEventListener('pointercancel', window._stopHold);
+  }
+
+  window.useCubeMulti = function (id, cubeId, times) {
+    window._stopHold();
+    let ran = 0, uppedGrade = null;
+    for (let i = 0; i < (times || 10); i++) {
+      const beforeG = (itemPot(id) || {}).grade || 'rare';
+      const ok = window.useCube(id, cubeId, true);
+      if (!ok) break;
+      ran++;
+      const afterG = (itemPot(id) || {}).grade || 'rare';
+      if (afterG !== beforeG) { uppedGrade = afterG; break; }
+    }
+    if (ran > 0) {
+      if (uppedGrade) showToast('🎉 ' + ran + '회 만에 [' + (POT_META[uppedGrade] || {}).name + '] 등업!');
+      else showToast('🎲 큐브 ' + ran + '회 연속 사용 완료');
+    }
+  };
+
+  window.useCube = function (id, cubeId, silent) {
     const cb = CUBE_SHOP.find(v => v.id === cubeId);
-    if (!cb) return;
+    if (!cb) return false;
     const bag = scrollBag();
     if ((bag[cubeId] || 0) > 0) {
       bag[cubeId] -= 1;
     } else if ((state.coins || 0) >= cb.price) {
       state.coins -= cb.price;
     } else {
-      showToast('🪙 큐브와 코인이 부족해요.'); return;
+      window._stopHold();
+      if (!silent) showToast('🪙 큐브와 코인이 부족해요.');
+      return false;
     }
     const beforeSg = calcStats().sgMax;
     state.itemPot = state.itemPot || {};
@@ -4272,6 +4315,7 @@
     }
     const newLines = rollPotLines(id, newGrade);
     const upped = POT_GRADES.indexOf(newGrade) > POT_GRADES.indexOf(oldGrade);
+    if (upped || cb.choose) window._stopHold();
     if (cb.choose && cur && cur.lines) {
       let m = document.getElementById('blackCubeModal');
       if (m) m.remove();
@@ -4314,7 +4358,7 @@
         window.__lastScrollMsg = { id, html: '<span style="color:' + pmNew.color + ';">⬛ 블랙 큐브 적용 (' + pmNew.name + ')!</span>' };
         saveState(); openItemWork(id);
       };
-      return;
+      return true;
     }
     state.itemPot[id] = { grade: newGrade, lines: newLines };
     const pmNew = POT_META[newGrade] || POT_META.rare;
@@ -4323,6 +4367,7 @@
     if (upped) playUpgradeFx('success', '🎉 ' + pmNew.name + ' 등업!');
     saveState();
     openItemWork(id);
+    return true;
   };
 
   window.toggleCompare = function () {
@@ -4567,13 +4612,16 @@
   const HYPER_MAX = 50;
   function coinUpLv(key) { state.hyper = state.hyper || {}; return state.hyper[key] || 0; }
   function hyperPts() { return state.ap || 0; }   // AP와 하이퍼는 같은 포인트 풀
-  function allocHyper(key) {
+  function allocHyper(key, cnt) {
     const lv = coinUpLv(key);
-    if (lv >= HYPER_MAX) { showToast('이미 50레벨이에요.'); return; }
-    if (hyperPts() <= 0) { showToast('하이퍼 포인트가 없어요. 레벨업하면 1씩 들어와요.'); return; }
-    state.hyper[key] = lv + 1;
-    state.ap = hyperPts() - 1;
+    const pts = hyperPts();
+    const n = Math.min(cnt || 1, HYPER_MAX - lv, pts);
+    if (lv >= HYPER_MAX) { window._stopHold(); showToast('이미 50레벨이에요.'); return false; }
+    if (pts <= 0 || n <= 0) { window._stopHold(); showToast('하이퍼 포인트가 없어요. 레벨업하면 1씩 들어와요.'); return false; }
+    state.hyper[key] = lv + n;
+    state.ap = pts - n;
     saveState(); renderStats(); updateHud();
+    return (state.hyper[key] < HYPER_MAX && (state.ap || 0) > 0);
   }
   const HYPER_RESET_COST = 50;
   function resetHyper() {
@@ -4725,7 +4773,7 @@
           '<div style="font-weight:900;font-size:13px;color:' + color + ';min-width:52px;">' + key +
             ' <span style="font-size:9px;color:' + color + '99;">' + tag + '</span></div>' +
           '<div style="flex:1;font-size:12px;color:#cbd5e1;">기본 ' + baseVal + ' + AP ' + allocVal + ' = <b style="color:' + color + ';">' + (baseVal + allocVal) + '</b></div>' +
-          '<button type="button" onclick="allocStat(\'' + key + '\',1)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
+          '<button type="button" onpointerdown="window._startHold(() => allocStat(\'' + key + '\',1))" onclick="allocStat(\'' + key + '\',1)" style="touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
             (ap > 0 ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>' +
           '<button type="button" onclick="allocStat(\'' + key + '\',5)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;margin-left:5px;' +
             (ap >= 5 ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+5</button>' +
@@ -4755,8 +4803,14 @@
             ' <span style="color:#fde68a;">Lv.' + lv + '</span><span style="color:#64748b;font-size:10.5px;"> /50</span></div>' +
             '<div style="font-size:10.5px;color:#94a3b8;">' + (lv * u.per).toFixed(1) + u.unit + '</div></div>' +
           (maxed ? '<div style="padding:7px 10px;border-radius:9px;background:#334155;color:#94a3b8;font-weight:900;font-size:11px;">MAX</div>'
-                 : '<button type="button" onclick="allocHyper(\'' + u.key + '\')" style="padding:7px 11px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
-                   (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>') +
+                 : '<div style="display:flex;gap:4px;">' +
+                     '<button type="button" onpointerdown="window._startHold(() => allocHyper(\'' + u.key + '\',1))" onclick="allocHyper(\'' + u.key + '\',1)" style="touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
+                       (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>' +
+                     '<button type="button" onclick="allocHyper(\'' + u.key + '\',10)" style="padding:7px 9px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
+                       (can ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+10</button>' +
+                     '<button type="button" onclick="allocHyper(\'' + u.key + '\',50)" style="padding:7px 8px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
+                       (can ? 'background:#10b981;color:#022c22;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">MAX</button>' +
+                   '</div>') +
         '</div></div>';
     }).join('');
     html += '<button type="button" onclick="resetHyper()" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(248,113,113,0.5);background:transparent;color:#f87171;font-weight:900;font-size:11.5px;cursor:pointer;margin-bottom:10px;">하이퍼 초기화</button>';

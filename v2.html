@@ -4150,6 +4150,8 @@
           startGame();
           try { if (typeof pushCloud === 'function' && window.__pendingPin) pushCloud({ nick: state.nick, pin: window.__pendingPin }, true); } catch (_) {}
           showToast('👑 ' + curJob().name + ' 선택 완료! 모험을 시작합니다');
+          // 캐릭터 생성(직업 + 커스터마이징)을 마친 신규 유저에게 가이드북을 자동으로 보여준다
+          setTimeout(() => { try { openGuide(); } catch (_) {} }, 700);
         } else {
           if (typeof updateHud === 'function') updateHud();
           showToast('🎨 캐릭터 꾸미기를 저장했어요!');
@@ -5380,13 +5382,17 @@
         }).join('');
     }).join('');
   }
-  document.getElementById('openGuideBtn').addEventListener('click', () => {
+  function openGuide() {
+    const notice = document.getElementById('stageNoticeModal');
+    if (notice) notice.classList.remove('open');
     document.getElementById('menuModalTitle').textContent = '📖 처음 오셨다면 — 즐기는 방법';
     document.getElementById('menuModalBody').innerHTML =
       '<div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">이지는 튜토리얼이에요. 한 바퀴 돌면 Lv.120이 찍히고, 그동안 시스템을 다 만져볼 수 있어요.</div>' +
       renderGuide();
     document.getElementById('menuModal').classList.add('open');
-  });
+  }
+  window.openGuide = openGuide;
+  document.getElementById('openGuideBtn').addEventListener('click', openGuide);
 
   document.getElementById('openPatchBtn').addEventListener('click', () => {
     document.getElementById('menuModalTitle').textContent = '📢 패치노트 (v2.0)';

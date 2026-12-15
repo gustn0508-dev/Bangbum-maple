@@ -3975,7 +3975,7 @@
 
     const pot = itemPot(id);
     const pm = pot ? (POT_META[pot.grade] || POT_META.rare) : null;
-    const potPityMax = { rare: 12, epic: 25, unique: 45 };
+    const potPityMax = { rare: 100, epic: 150, unique: 200 };
     const curGrade = pot ? pot.grade : 'rare';
     const pMax = potPityMax[curGrade] || 0;
     const pNow = (state.itemPotPity || {})[id] || 0;
@@ -4094,7 +4094,7 @@
     const beforeSg = calcStats().sgMax;
     state.itemPot = state.itemPot || {};
     state.itemPotPity = state.itemPotPity || {};
-    const POT_PITY_MAX = { rare: 12, epic: 25, unique: 45 };
+    const POT_PITY_MAX = { rare: 100, epic: 150, unique: 200 };
     const cur = state.itemPot[id] || null;
     const oldGrade = cur ? cur.grade : 'rare';
     let newGrade = oldGrade;

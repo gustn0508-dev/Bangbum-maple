@@ -4227,13 +4227,22 @@
         '<div class="eq-cond" style="color:#fbbf24;">' + condTxt + '</div>' +
       '</div>';
     }
-    const st = equipStats(s.key);
-    const col = GRADE_COLOR[st.grade];
+    const curId = eqItemId(s.key);
     const hasMedal = (s.key === 'medal' && state.medalPeak);
-    return '<div class="eq-cell eq-slot unlocked" style="border-color:' + col + '55;box-shadow:inset 0 0 12px ' + col + '33;" onclick="showEquipDetail(\'' + s.key + '\')">' +
-      '<div class="eq-ico">' + (hasMedal ? '🏅' : (function(){ const ic = itemIconSrc(eqItemId(s.key)); return ic ? '<img src="' + ic + '" alt="" style="max-width:34px;max-height:34px;image-rendering:pixelated;">' : s.icon; })()) + '</div>' +
-      '<div class="eq-name">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
-      '<div class="eq-cond" style="color:' + col + ';">+' + st.up + ' · 업횟 ' + st.left + '</div>' +
+    const isEmpty = !hasMedal && (!curId || curId === 'none');
+    if (isEmpty) {
+      return '<div class="eq-cell eq-slot empty" style="background:rgba(15,23,42,0.32);border:1.5px dashed rgba(100,116,139,0.3);opacity:0.46;box-shadow:none;" onclick="showEquipDetail(\'' + s.key + '\')">' +
+        '<div class="eq-name" style="color:#64748b;font-size:9.5px;">' + s.name + '</div>' +
+        '<div class="eq-cond" style="color:#475569;font-size:7.5px;">미장착</div>' +
+      '</div>';
+    }
+    const st = equipStats(s.key);
+    const col = GRADE_COLOR[st.grade] || '#60a5fa';
+    const borderCol = (col === '#94a3b8') ? '#60a5fa' : col;
+    return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + borderCol + ';box-shadow:inset 0 0 12px ' + borderCol + '40, 0 2px 8px rgba(0,0,0,0.4);" onclick="showEquipDetail(\'' + s.key + '\')">' +
+      '<div class="eq-ico">' + (hasMedal ? '🏅' : (function(){ const ic = itemIconSrc(curId); return ic ? '<img src="' + ic + '" alt="" style="max-width:34px;max-height:34px;image-rendering:pixelated;">' : s.icon; })()) + '</div>' +
+      '<div class="eq-name" style="color:#f8fafc;">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
+      '<div class="eq-cond" style="color:' + borderCol + ';">+' + st.up + ' · 업횟 ' + st.left + '</div>' +
     '</div>';
   }
 

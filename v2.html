@@ -3077,17 +3077,32 @@
 
   window.discardFromBag = function (id) {
     delete bagMap()[id];
-    // 끼고 있던 장비면 그 자리를 비운다 (기본 장비로 되돌리지 않음)
-    const eq = state.equip || {};
-    Object.keys(eq).forEach(k => { if (eq[k] === id) eq[k] = 'none'; });
+    const eq = state.equip = state.equip || {};
+    let resetWeapon = false;
+    Object.keys(eq).forEach(k => {
+      if (eq[k] === id) {
+        if (k === 'weapon') { eq[k] = defaultWeaponId(); resetWeapon = true; }
+        else { eq[k] = DEFAULT_EQUIP[k] || 'none'; }
+      }
+    });
+    if (slotKeyForItem(id) === 'weapon' && (!eq.weapon || eq.weapon === 'none')) {
+      eq.weapon = defaultWeaponId();
+      resetWeapon = true;
+    }
     if (state.itemUsed) delete state.itemUsed[id];
     if (state.itemUp) delete state.itemUp[id];
     if (state.itemBonus) delete state.itemBonus[id];
+    if (resetWeapon) {
+      const dw = defaultWeaponId();
+      if (state.itemUsed) delete state.itemUsed[dw];
+      if (state.itemUp) delete state.itemUp[dw];
+      if (state.itemBonus) delete state.itemBonus[dw];
+    }
     state.discarded = state.discarded || {};
     state.discarded[id] = true;
     saveState();
-    showToast('🗑️ ' + (ITEM_DB[id] || {}).name + ' 폐기했어요.');
-    renderInventory();
+    showToast('🗑️ ' + (ITEM_DB[id] || {}).name + ' 폐기했어요.' + (resetWeapon ? ' (기본 무기 지급)' : ''));
+    renderInventory(); updateHud();
   };
 
   function renderInventory() {
@@ -3726,11 +3741,18 @@
       return;
     }
     if (roll < 0.03) {
-      destroyItem(slotKey);
+      if (state.equip && state.equip[slotKey] === itemId) {
+        destroyItem(slotKey);
+      } else {
+        delete bagMap()[itemId];
+        if (state.itemUp) delete state.itemUp[itemId];
+        if (state.itemUsed) delete state.itemUsed[itemId];
+        if (state.itemBonus) delete state.itemBonus[itemId];
+      }
       saveState();
       playUpgradeFx('boom', '장비 파괴');
       showToast('💥 백의 주문서 2% — 장비가 파괴됐어요.');
-      renderAccShop();
+      renderAccShop(); updateHud();
       return;
     }
     playUpgradeFx('fail', '백의 주문서 실패');
@@ -5328,13 +5350,14 @@
   };
 
   function destroyItem(key) {
-    const slot = EQUIP_SLOTS.find(v => v.key === key);
     state.equip = state.equip || {};
     const destroyedId = eqItem(key).id;          // 파괴되는 장비의 id를 먼저 잡는다
-    state.equip[key] = 'none';                   // 기본 장비로 되돌리지 않고 빈 슬롯으로
-    if (state.itemUp) delete state.itemUp[destroyedId];
-    if (state.itemUsed) delete state.itemUsed[destroyedId];
-    if (state.itemBonus) delete state.itemBonus[destroyedId];
+    const fallbackId = (key === 'weapon') ? defaultWeaponId() : (DEFAULT_EQUIP[key] || 'none');
+    state.equip[key] = fallbackId;               // 무기는 자기 직업 기본 무기로, 나머지는 기본 장비/빈 슬롯으로
+    delete bagMap()[destroyedId];
+    if (state.itemUp) { delete state.itemUp[destroyedId]; delete state.itemUp[fallbackId]; }
+    if (state.itemUsed) { delete state.itemUsed[destroyedId]; delete state.itemUsed[fallbackId]; }
+    if (state.itemBonus) { delete state.itemBonus[destroyedId]; delete state.itemBonus[fallbackId]; }
   }
 
   function renderWorldMap() {

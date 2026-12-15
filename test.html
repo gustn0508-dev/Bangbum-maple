@@ -4086,13 +4086,15 @@
         '<button type="button" onclick="applyTestPotPreset(\'' + id + '\',\'' + pk + '\')" style="padding:3px 7px;border-radius:7px;border:1px solid rgba(167,139,250,0.55);background:rgba(167,139,250,0.16);color:#e9d5ff;font-size:10.5px;font-weight:900;cursor:pointer;">' + pl + '</button>'
       ).join('') +
     '</div>';
-    const sniperTargets = (base.kind === 'weapon' || base.kind === 'sub')
-      ? [ ['atk2', '공/마% 2줄↑'], ['atk3', '공/마% 3줄'], ['boss2', '보공+공/마 2줄↑'], ['boss3', '보공+공/마 3줄'], ['ied2', '공/보/방 유효 3줄'] ]
-      : (base.slot === 'glove'
-          ? [ ['cdmg1', '크뎀 1줄↑'], ['cdmg2', '크뎀 2줄↑'], ['main2', '주스텟% 2줄↑'] ]
-          : (base.kind === 'acc'
-              ? [ ['coin1', '코인드랍 1줄↑'], ['coin2', '코인드랍 2줄↑'], ['main2', '주스텟% 2줄↑'], ['main3', '주스텟% 3줄'] ]
-              : [ ['main2', '주스텟% 2줄↑'], ['main3', '주스텟% 3줄'] ]));
+    const sniperTargets = [ ['sg_up', '📈 현재 스공 초과 시 정지'] ].concat(
+      (base.kind === 'weapon' || base.kind === 'sub')
+        ? [ ['atk2', '공/마% 2줄↑'], ['atk3', '공/마% 3줄'], ['boss2', '보공+공/마 2줄↑'], ['boss3', '보공+공/마 3줄'], ['ied2', '공/보/방 유효 3줄'] ]
+        : (base.slot === 'glove'
+            ? [ ['cdmg1', '크뎀 1줄↑'], ['cdmg2', '크뎀 2줄↑'], ['main2', '주스텟% 2줄↑'] ]
+            : (base.kind === 'acc'
+                ? [ ['coin1', '코인드랍 1줄↑'], ['coin2', '코인드랍 2줄↑'], ['main2', '주스텟% 2줄↑'], ['main3', '주스텟% 3줄'] ]
+                : [ ['main2', '주스텟% 2줄↑'], ['main3', '주스텟% 3줄'] ]))
+    );
     const curSniperT = window._cubeSniperTarget || sniperTargets[0][0];
     const sniperRun = !!window._cubeSniperTimer;
     const sniperHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(56,189,248,0.35);">' +
@@ -4334,7 +4336,8 @@
 
   window._cubeSniperTimer = null;
   window._cubeSniperTries = 0;
-  function matchSniperTarget(id, targetKey) {
+  function matchSniperTarget(id, targetKey, baseSg) {
+    if (targetKey === 'sg_up') return calcStats().sgMax > (baseSg || 0);
     const pot = itemPot(id);
     if (!pot || !Array.isArray(pot.lines)) return false;
     const isMage = ((curJob() || {}).cls === 'mage');
@@ -4364,7 +4367,8 @@
     const targetKey = (sel && sel.value) || window._cubeSniperTarget || 'atk2';
     window._cubeSniperTarget = targetKey;
     window._cubeSniperTries = 0;
-    if (matchSniperTarget(id, targetKey)) {
+    const baseSg = calcStats().sgMax;
+    if (targetKey !== 'sg_up' && matchSniperTarget(id, targetKey, baseSg)) {
       showToast('🎯 이미 목표 옵션이 떠 있어요!');
       return;
     }
@@ -4380,14 +4384,17 @@
         showToast('🪙 코인이 부족해 저격을 멈췄어요 (' + window._cubeSniperTries + '회)');
         return;
       }
-      if (matchSniperTarget(id, targetKey)) {
+      if (matchSniperTarget(id, targetKey, baseSg)) {
         const tries = window._cubeSniperTries;
         const cb = CUBE_SHOP.find(v => v.id === cubeId);
         const est = tries * ((cb && cb.price) || 80);
         window.stopCubeSniper(id);
-        showToast('🎯 ' + tries + '회 만에 저격 성공! (환산 🪙 ' + est.toLocaleString() + ')');
+        const nowSg = calcStats().sgMax;
+        showToast(targetKey === 'sg_up'
+          ? ('📈 ' + tries + '회 만에 스공 상승! (' + baseSg.toLocaleString() + ' → ' + nowSg.toLocaleString() + ')')
+          : ('🎯 ' + tries + '회 만에 저격 성공! (환산 🪙 ' + est.toLocaleString() + ')'));
       }
-    }, 55);
+    }, 45);
     openItemWork(id);
   };
 

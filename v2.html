@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest-v2.json?v=1">
 <meta name="theme-color" content="#090d16">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="공책메이플">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -620,7 +620,7 @@
   @media (max-width: 560px) {
     /* 폰 폭에서도 상단은 두 줄로 — 지도 버튼과 배지가 겹치지 않게 */
     .top-hud {
-      padding: 8px 10px 7px; gap: 6px; row-gap: 7px;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px 7px; gap: 6px; row-gap: 7px;
       grid-template-columns: 1fr auto;
       grid-template-areas: "map right" "center center";
     }
@@ -635,7 +635,7 @@
     .nick-input-box input { height: 52px; font-size: 15px; }
     .warning-box { font-size: 12.5px; padding: 11px 13px; }
     .btn-confirm { height: 56px; font-size: 20px; margin-top: 16px; }
-    .top-hud { padding: 9px 10px; gap: 6px; }
+    .top-hud { padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px 8px; gap: 6px; }
     .map-btn { padding: 6px 12px 6px 8px; gap: 7px; }
     .map-circle { width: 32px; height: 32px; font-size: 15px; }
     .map-name { font-size: 11.5px; }
@@ -6335,12 +6335,71 @@
     syncGiftsFromCloud();
     syncPvpSeasonFromCloud();
     initOnlinePresence();
+    initPatchWatcher();
     notifyStageEntry(state.stage, true);
     maybeShowJobTree();
   }
   window.startGame = startGame;
 
+  const V2_APP_VER = '202612152212';
+  let _patchTimerId = null;
+  function showV2PatchBanner(ver, msg, applyAtMs) {
+    if (document.getElementById('v2PatchBanner')) return;
+    const b = document.createElement('div');
+    b.id = 'v2PatchBanner';
+    b.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10060;width:min(420px,92vw);padding:11px 14px;border-radius:14px;border:1.5px solid #fbbf24;background:rgba(15,23,42,0.96);color:#f8fafc;box-shadow:0 12px 32px rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;';
+    const doApply = async () => {
+      try { saveState(); } catch (_) {}
+      try {
+        const auto = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null');
+        if (auto && typeof pushCloud === 'function') await pushCloud(auto, true);
+      } catch (_) {}
+      const u = new URL(location.href);
+      u.searchParams.set('v', ver);
+      u.searchParams.delete('reset');
+      u.searchParams.delete('new');
+      location.replace(u.toString());
+    };
+    b.innerHTML =
+      '<div style="min-width:0;flex:1;">' +
+        '<div style="font-weight:900;color:#fde68a;">🔄 새 패치 적용 예정 <span id="v2PatchCd" style="color:#6ee7b7;">05:00</span></div>' +
+        '<div style="color:#cbd5e1;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(msg || '게임 업데이트가 있어요') + '</div>' +
+      '</div>' +
+      '<button type="button" id="v2PatchNowBtn" style="padding:7px 11px;border-radius:9px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;white-space:nowrap;">지금 적용하기</button>';
+    document.body.appendChild(b);
+    document.getElementById('v2PatchNowBtn').onclick = doApply;
+    const tick = () => {
+      const el = document.getElementById('v2PatchCd');
+      if (!el) return;
+      const rem = Math.max(0, applyAtMs - Date.now());
+      const mm = String(Math.floor(rem / 60000)).padStart(2, '0');
+      const ss = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+      el.textContent = mm + ':' + ss;
+      if (rem <= 0) { doApply(); return; }
+      setTimeout(tick, 1000);
+    };
+    tick();
+  }
+  function initPatchWatcher() {
+    if (_patchTimerId) return;
+    const check = async () => {
+      try {
+        const s = getSb();
+        if (!s) return;
+        const { data } = await s.from('maple_guild_event').select('state').eq('id', 196).maybeSingle();
+        const st = data && data.state;
+        if (st && st.patchVer && st.patchVer !== V2_APP_VER) {
+          const applyAt = Number(st.patchApplyAt) || (Date.now() + 5 * 60 * 1000);
+          showV2PatchBanner(st.patchVer, st.patchMsg || '최신 패치가 준비됐어요', applyAt);
+        }
+      } catch (_) {}
+    };
+    setTimeout(check, 5000);
+    _patchTimerId = setInterval(check, 30000);
+  }
+
   // 🎁 특정 닉네임 선물 우편 동기화 (maple_guild_event id=197)
+  function getSb() { return typeof sb !== 'undefined' ? sb : null; }
   async function syncGiftsFromCloud() {
     try {
       const sb = getSb();

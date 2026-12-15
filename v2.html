@@ -748,6 +748,7 @@
           <div class="char-pill">
             <span class="char-lv" id="hudLv">Lv.1</span>
             <span id="hudNick">모험가</span>
+            <span id="hudTitleBadges" style="display:inline-flex;gap:4px;align-items:center;"></span>
             <span id="hudSg" style="font-size:11px;font-weight:900;color:#6ee7b7;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0;">스공 0</span>
             <span id="hudJob" style="font-size:12px;color:#94a3b8;">(마법사)</span>
             <span class="auto-chip">🤖 자동 사냥</span>
@@ -806,6 +807,7 @@
       <button type="button" class="rail-btn locked" data-menu="event" disabled><span class="ico">🔒</span><span class="lbl">길드 이벤트</span></button>
       <button type="button" class="rail-btn" data-menu="dojo"><span class="ico">🥋</span><span class="lbl">무릉도장</span></button>
       <button type="button" class="rail-btn" data-menu="coop"><span class="ico">🦁</span><span class="lbl">협동보스</span></button>
+      <button type="button" class="rail-btn" data-menu="pvp"><span class="ico">⚔️</span><span class="lbl">1:1 아레나</span></button>
       <button type="button" class="rail-btn" data-menu="job"><span class="ico">👑</span><span class="lbl">전직하기</span></button>
       <button type="button" class="rail-btn locked" data-menu="preset" disabled><span class="ico">🔒</span><span class="lbl">프리셋 불러오기</span></button>
     </aside>
@@ -1789,6 +1791,8 @@
       document.getElementById('expText').textContent = 'EXP ' + expNow + ' / ' + needExp;
     }
     document.getElementById('hudNick').textContent = state.nick || '모험가';
+    const tb = document.getElementById('hudTitleBadges');
+    if (tb && typeof titleBadgesHtml === 'function') tb.innerHTML = titleBadgesHtml(state.nick || '모험가');
     document.getElementById('heroTag').textContent = (state.nick || '모험가') + ' ⚔️';
     const jb = curJob();
     document.getElementById('hudJob').textContent = jobLabel(jb);
@@ -2419,6 +2423,9 @@
             setTimeout(() => showToast('🏅 [정점] 훈장 슬롯이 바로 열렸어요!'), 1200);
             showToast('🏅 [정점] 훈장을 획득했습니다!');
           }
+      if (state.stage === 10 && (state.round || 0) === 0 && typeof claimFirstEasyClear === 'function') {
+        claimFirstEasyClear(state.nick || '모험가');
+      }
         }
         clearNotice(state.stage);
         if (state.stage < 10) {
@@ -4256,7 +4263,8 @@
       '</div>';
     }
     const curId = eqItemId(s.key);
-    const hasMedal = (s.key === 'medal' && state.medalPeak);
+    const hasTushin = (s.key === 'medal' && typeof isTushinHolder === 'function' && isTushinHolder(state.nick));
+    const hasMedal = (s.key === 'medal' && (state.medalPeak || hasTushin));
     const isEmpty = !hasMedal && (!curId || curId === 'none');
     if (isEmpty) {
       return '<div class="eq-cell eq-slot empty" style="background:rgba(15,23,42,0.32);border:1.5px dashed rgba(100,116,139,0.3);opacity:0.46;box-shadow:none;" onclick="showEquipDetail(\'' + s.key + '\')">' +
@@ -4265,11 +4273,11 @@
       '</div>';
     }
     const st = equipStats(s.key);
-    const nc = hasMedal ? '#fde047' : nameColor(curId);
+    const nc = hasTushin ? '#ef4444' : (hasMedal ? '#fde047' : nameColor(curId));
     const borderCol = (nc === '#e2e8f0') ? '#64748b' : nc;
     return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + borderCol + ';box-shadow:inset 0 0 12px ' + borderCol + '40, 0 2px 8px rgba(0,0,0,0.4);" onclick="showEquipDetail(\'' + s.key + '\')">' +
-      '<div class="eq-ico">' + (hasMedal ? '🏅' : (function(){ const ic = itemIconSrc(curId); return ic ? '<img src="' + ic + '" alt="" style="max-width:34px;max-height:34px;image-rendering:pixelated;">' : s.icon; })()) + '</div>' +
-      '<div class="eq-name" style="color:#f8fafc;">' + (hasMedal ? '[정점]' : s.name) + '</div>' +
+      '<div class="eq-ico">' + (hasTushin ? '🔥' : (hasMedal ? '🏅' : (function(){ const ic = itemIconSrc(curId); return ic ? '<img src="' + ic + '" alt="" style="max-width:34px;max-height:34px;image-rendering:pixelated;">' : s.icon; })())) + '</div>' +
+      '<div class="eq-name" style="color:' + (hasTushin ? '#fca5a5' : '#f8fafc') + ';">' + (hasTushin ? '[투신]' : (hasMedal ? '[정점]' : s.name)) + '</div>' +
       '<div class="eq-cond" style="color:#cbd5e1;">+' + st.up + ' · 업횟 ' + st.left + '</div>' +
     '</div>';
   }
@@ -4341,7 +4349,7 @@
       '</div>' +
       '<div id="equipDetailBox" class="equip-detail"></div>' +
       '<div class="equip-info">' +
-        '<div class="equip-nick">' + esc(state.nick || '모험가') + '</div>' +
+        '<div class="equip-nick">' + esc(state.nick || '모험가') + ' ' + (typeof titleBadgesHtml === 'function' ? titleBadgesHtml(state.nick || '모험가') : '') + '</div>' +
         '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + ' · Stage ' + state.stage + ' 진행 중</div>' +
       '</div>' +
       '<div class="equip-actions">' +
@@ -5148,6 +5156,203 @@
   function myPvpDps() { return Math.max(1, Math.round(coopMyDps())); }
   function myPvpHp() { try { const h = calcStats().hpMax || calcStats().hp || 1000; return Math.max(1, Math.round(h)); } catch (e) { return 1000; } }
 
+  // ── ⚔️ 1:1 아레나 & 칭호/훈장 (id=196) ──
+  const PVP_EVENT_ID = 196;
+  const PVP_TWO_DAYS_MS = 48 * 3600 * 1000;
+  const PVP_REGEN_MS = 2 * 3600 * 1000;
+  window.__v2PvpState = window.__v2PvpState || {
+    seasonId: 1, seasonEndAt: Date.now() + PVP_TWO_DAYS_MS,
+    players: {}, tushinHolder: '', firstEasyClear: '', pendingRewards: {}
+  };
+
+  function isTushinHolder(nick) {
+    const n = String(nick || '').trim();
+    return !!n && window.__v2PvpState && window.__v2PvpState.tushinHolder === n;
+  }
+  function isEasyFirstClearHolder(nick) {
+    const n = String(nick || '').trim();
+    return !!n && window.__v2PvpState && window.__v2PvpState.firstEasyClear === n;
+  }
+  function titleBadgesHtml(nick) {
+    let h = '';
+    if (isTushinHolder(nick)) {
+      h += '<span style="display:inline-flex;align-items:center;gap:2px;background:rgba(239,68,68,0.22);color:#fca5a5;border:1.5px solid #ef4444;font-weight:900;font-size:10px;padding:1px 6px;border-radius:6px;box-shadow:0 0 8px rgba(239,68,68,0.45);white-space:nowrap;">🔥 투신</span>';
+    }
+    if (isEasyFirstClearHolder(nick)) {
+      h += '<span style="display:inline-flex;align-items:center;gap:2px;background:rgba(59,130,246,0.22);color:#93c5fd;border:1.5px solid #3b82f6;font-weight:900;font-size:10px;padding:1px 6px;border-radius:6px;white-space:nowrap;">💧 식은죽</span>';
+    }
+    return h;
+  }
+
+  function getPvpTickets() {
+    const key = 'maple_v2_pvp_tickets';
+    const now = Date.now();
+    let st = { count: 5, lastRegenAt: now };
+    try { const raw = localStorage.getItem(key); if (raw) st = JSON.parse(raw); } catch (_) {}
+    if (typeof st.count !== 'number') st.count = 5;
+    if (!st.lastRegenAt) st.lastRegenAt = now;
+    if (st.count < 10) {
+      const gained = Math.floor((now - st.lastRegenAt) / PVP_REGEN_MS);
+      if (gained > 0) {
+        st.count = Math.min(10, st.count + gained);
+        st.lastRegenAt += gained * PVP_REGEN_MS;
+        if (st.count >= 10) st.lastRegenAt = now;
+        try { localStorage.setItem(key, JSON.stringify(st)); } catch (_) {}
+      }
+    }
+    return st;
+  }
+  function savePvpTickets(st) {
+    try { localStorage.setItem('maple_v2_pvp_tickets', JSON.stringify(st)); } catch (_) {}
+  }
+
+  async function syncPvpSeasonFromCloud() {
+    if (!sb) return;
+    try {
+      const { data } = await sb.from('maple_guild_event').select('state').eq('id', PVP_EVENT_ID).maybeSingle();
+      if (data && data.state && typeof data.state === 'object') {
+        window.__v2PvpState = Object.assign({
+          seasonId: 1, seasonEndAt: Date.now() + PVP_TWO_DAYS_MS,
+          players: {}, tushinHolder: '', firstEasyClear: '', pendingRewards: {}
+        }, data.state);
+      } else {
+        await sb.from('maple_guild_event').upsert({ id: PVP_EVENT_ID, state: window.__v2PvpState, updated_at: new Date().toISOString() });
+      }
+      await checkPvpSeasonRolloverAndClaim();
+      const tb = document.getElementById('hudTitleBadges');
+      if (tb) tb.innerHTML = titleBadgesHtml(state.nick || '모험가');
+    } catch (_) {}
+  }
+
+  async function savePvpSeasonToCloud() {
+    if (!sb) return;
+    try {
+      await sb.from('maple_guild_event').upsert({ id: PVP_EVENT_ID, state: window.__v2PvpState, updated_at: new Date().toISOString() });
+    } catch (_) {}
+  }
+
+  async function checkPvpSeasonRolloverAndClaim() {
+    const ps = window.__v2PvpState;
+    if (!ps) return;
+    const now = Date.now();
+    let changed = false;
+    if (now >= (ps.seasonEndAt || 0)) {
+      const sorted = Object.entries(ps.players || {}).sort((a, b) => (b[1].rating || 1000) - (a[1].rating || 1000));
+      ps.pendingRewards = ps.pendingRewards || {};
+      if (sorted[0]) {
+        ps.tushinHolder = sorted[0][0];
+        ps.pendingRewards[sorted[0][0]] = (ps.pendingRewards[sorted[0][0]] || 0) + 200;
+      }
+      if (sorted[1]) ps.pendingRewards[sorted[1][0]] = (ps.pendingRewards[sorted[1][0]] || 0) + 15;
+      if (sorted[2]) ps.pendingRewards[sorted[2][0]] = (ps.pendingRewards[sorted[2][0]] || 0) + 5;
+      ps.seasonId = (ps.seasonId || 1) + 1;
+      ps.seasonEndAt = now + PVP_TWO_DAYS_MS;
+      ps.players = {};
+      changed = true;
+    }
+    const myNick = String(state.nick || '').trim();
+    if (myNick && ps.pendingRewards && ps.pendingRewards[myNick] > 0) {
+      const amt = ps.pendingRewards[myNick];
+      delete ps.pendingRewards[myNick];
+      state.coins = (state.coins || 0) + amt;
+      saveState(); updateHud();
+      showToast('🏆 아레나 시즌 보상 코인 ' + amt + '개' + (ps.tushinHolder === myNick ? ' + 🔥 [투신] 훈장' : '') + '을 받았어요!');
+      changed = true;
+    }
+    if (changed) await savePvpSeasonToCloud();
+  }
+
+  async function claimFirstEasyClear(nick) {
+    const n = String(nick || '').trim();
+    if (!n || !sb) return;
+    try {
+      await syncPvpSeasonFromCloud();
+      if (!window.__v2PvpState.firstEasyClear) {
+        window.__v2PvpState.firstEasyClear = n;
+        await savePvpSeasonToCloud();
+        showToast('💧 이지 난이도 최초 클리어! [식은죽] 칭호를 획득했어요!');
+        updateHud();
+      }
+    } catch (_) {}
+  }
+
+  let _pvpMatching = false;
+  async function renderPvpArenaTab() {
+    const bodyEl = document.getElementById('menuModalBody');
+    if (!bodyEl) return;
+    bodyEl.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12.5px;">⚔️ 아레나 시즌 정보를 불러오는 중…</div>';
+    await syncPvpSeasonFromCloud();
+    const ps = window.__v2PvpState;
+    const tSt = getPvpTickets();
+    const rem = Math.max(0, (ps.seasonEndAt || Date.now()) - Date.now());
+    const hrs = Math.floor(rem / 3600000), mins = Math.floor((rem % 3600000) / 60000);
+    let regenTxt = '';
+    if (tSt.count < 10) {
+      const rm = Math.ceil(Math.max(0, PVP_REGEN_MS - (Date.now() - tSt.lastRegenAt)) / 60000);
+      regenTxt = ' (' + Math.floor(rm / 60) + 'h ' + (rm % 60) + 'm 뒤 +1)';
+    }
+    const sorted = Object.entries(ps.players || {}).sort((a, b) => (b[1].rating || 1000) - (a[1].rating || 1000));
+    const myNick = String(state.nick || '모험가').trim();
+    const myRec = (ps.players || {})[myNick] || { rating: 1000, wins: 0, losses: 0 };
+
+    bodyEl.innerHTML =
+      '<div style="padding:12px;border-radius:14px;border:1px solid rgba(248,113,113,0.45);background:rgba(239,68,68,0.08);margin-bottom:12px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<span style="font-weight:900;font-size:13.5px;color:#fca5a5;">⚔️ 떡잎 시즌 ' + (ps.seasonId || 1) + '</span>' +
+          '<span style="font-size:11.5px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.4);padding:2px 8px;border-radius:999px;">🎫 ' + tSt.count + ' / 10장' + regenTxt + '</span>' +
+        '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.65;">' +
+          '• 기본 <b>1,000점</b> · 2시간마다 입장권 +1장 (최대 10장) · 남은 시간 <b>' + hrs + '시간 ' + mins + '분</b><br>' +
+          '• <b>1등</b> <span style="color:#fca5a5;font-weight:900;border:1px solid #ef4444;padding:0 5px;border-radius:5px;background:rgba(239,68,68,0.2);">🔥 투신 훈장</span> + <b>🪙 200코인</b> · <b>2등</b> 🪙 15 · <b>3등</b> 🪙 5' +
+        '</div>' +
+      '</div>' +
+      (ps.tushinHolder || ps.firstEasyClear
+        ? '<div style="padding:9px 12px;border-radius:11px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.12);margin-bottom:10px;font-size:12px;display:flex;flex-direction:column;gap:4px;">' +
+            (ps.tushinHolder ? '<div>🔥 현 시즌 투신: <b style="color:#fca5a5;">' + esc(ps.tushinHolder) + '</b></div>' : '') +
+            (ps.firstEasyClear ? '<div>💧 이지 최초 클리어: <b style="color:#93c5fd;">' + esc(ps.firstEasyClear) + ' [식은죽]</b></div>' : '') +
+          '</div>'
+        : '') +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.28);margin-bottom:10px;font-size:12.5px;">' +
+        '<span>내 기록: <b style="color:#fde68a;">' + (myRec.rating || 1000) + '점</b> (' + (myRec.wins || 0) + '승 ' + (myRec.losses || 0) + '패)</span>' +
+        '<span style="color:#94a3b8;font-size:11.5px;">스공 ' + calcStats().sgMax.toLocaleString() + '</span>' +
+      '</div>' +
+      '<button type="button" onclick="matchRandomPvp()" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-weight:900;font-size:13.5px;cursor:pointer;margin-bottom:14px;box-shadow:0 4px 14px rgba(239,68,68,0.35);">🎲 랜덤 결투 매칭! (입장권 1장)</button>' +
+      '<div style="font-weight:900;font-size:12.5px;color:#fde68a;margin-bottom:6px;">🏆 아레나 시즌 랭킹</div>' +
+      (sorted.length
+        ? sorted.map((e, i) =>
+            '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px;">' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;">' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(e[0]) + '</b> ' + titleBadgesHtml(e[0]) + '</span>' +
+              '<span style="color:#fde68a;font-weight:900;">' + (e[1].rating || 1000) + '점 <span style="color:#94a3b8;font-weight:600;font-size:11px;">(' + (e[1].wins || 0) + '승 ' + (e[1].losses || 0) + '패)</span></span>' +
+            '</div>').join('')
+        : '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12px;">아직 이번 시즌 결투 기록이 없어요! 첫 랜덤 매칭에 도전해 보세요.</div>');
+  }
+
+  window.matchRandomPvp = async function () {
+    if (_pvpMatching) return;
+    const tSt = getPvpTickets();
+    if (tSt.count <= 0) { showToast('🎫 입장권이 부족해요! (2시간마다 +1장)'); return; }
+    if (!sb) { showToast('서버 연결이 필요해요.'); return; }
+    _pvpMatching = true;
+    try {
+      const myNick = String(state.nick || '모험가').trim();
+      const { data } = await sb.from('maple_v2_ranks').select('nick,job,atk,php,pdps').limit(50);
+      const pool = (data || []).filter(r => r && r.nick && r.nick !== myNick);
+      if (!pool.length) {
+        showToast('매칭할 수 있는 다른 유저가 아직 없어요.');
+        _pvpMatching = false;
+        return;
+      }
+      const opp = pool[Math.floor(Math.random() * pool.length)];
+      if (tSt.count >= 10) tSt.lastRegenAt = Date.now();
+      tSt.count -= 1;
+      savePvpTickets(tSt);
+      await startPvp(Object.assign({ weapon: opp.job || '모험가' }, opp));
+    } catch (_) {
+      showToast('매칭 중 오류가 났어요.');
+    }
+    _pvpMatching = false;
+  };
+
   function closePvp() {
     if (pvpTimer) { clearInterval(pvpTimer); pvpTimer = null; }
     const el = document.getElementById('pvpArena');
@@ -5206,15 +5411,29 @@
   }
 
   async function reportPvp(winner, loser, iWon) {
-    let gain = 10, loss = 10;
+    let delta = iWon ? 25 : -15;
     try {
-      const r = await coopRpc('v2_pvp_result', { p_winner: winner, p_loser: loser });
-      if (r && r.ok) { gain = r.gain || 10; loss = r.loss || 10; }
+      await syncPvpSeasonFromCloud();
+      const ps = window.__v2PvpState;
+      ps.players = ps.players || {};
+      const myNick = String(state.nick || '모험가').trim();
+      const opNick = String(iWon ? loser : winner).trim();
+      const myRec = ps.players[myNick] || { rating: 1000, wins: 0, losses: 0 };
+      const opRec = ps.players[opNick] || { rating: 1000, wins: 0, losses: 0 };
+      if (iWon) {
+        myRec.rating = (myRec.rating || 1000) + 25; myRec.wins = (myRec.wins || 0) + 1;
+        opRec.rating = Math.max(800, (opRec.rating || 1000) - 15); opRec.losses = (opRec.losses || 0) + 1;
+      } else {
+        myRec.rating = Math.max(800, (myRec.rating || 1000) - 15); myRec.losses = (myRec.losses || 0) + 1;
+        opRec.rating = (opRec.rating || 1000) + 25; opRec.wins = (opRec.wins || 0) + 1;
+      }
+      ps.players[myNick] = myRec;
+      ps.players[opNick] = opRec;
+      await savePvpSeasonToCloud();
       const log = document.querySelector('#pvpLog');
-      if (log) log.innerHTML += '<div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">' + (iWon ? '+' + gain : '-' + loss) + '점</div>';
+      if (log) log.innerHTML += '<div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">' + (iWon ? '+25점 (현재 ' + myRec.rating + '점)' : '-15점 (현재 ' + myRec.rating + '점)') + '</div>';
     } catch (e) {}
-    /* 승리 보상은 점수 (서버에서 +10) — 코인 지급 없음 */
-    setTimeout(() => { closePvp(); renderRankTab('arena'); }, 1400);
+    setTimeout(() => { closePvp(); renderPvpArenaTab(); }, 1400);
   }
 
   // ── 무릉도장 (허수아비) ──
@@ -5765,6 +5984,7 @@
     if (!window.__rankSyncTimer) window.__rankSyncTimer = setInterval(() => { syncRanksToCloud(); syncGiftsFromCloud(); }, 180000);
     syncRanksToCloud();
     syncGiftsFromCloud();
+    syncPvpSeasonFromCloud();
     initOnlinePresence();
     notifyStageEntry(state.stage, true);
     maybeShowJobTree();
@@ -6114,6 +6334,11 @@
         titleEl.textContent = '🗡️ 장비 상점';
         document.getElementById('menuModal').classList.add('open');
         renderEquipShop();
+        return;
+      } else if (m === 'pvp') {
+        titleEl.textContent = '⚔️ 1:1 아레나';
+        document.getElementById('menuModal').classList.add('open');
+        renderPvpArenaTab();
         return;
       } else if (m === 'accshop') {
         titleEl.textContent = '🛍️ 장신구 상점';

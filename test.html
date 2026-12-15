@@ -1899,8 +1899,8 @@
         '<div id="hpFill" style="height:100%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .2s;"></div></div>' +
         '<div id="hpText" style="font-size:11px;font-weight:900;color:#fff;text-align:center;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,.85);"></div>';
       const ba = document.getElementById('battleArena');
-      const db = document.getElementById('diffBar');
-      if (ba && db) ba.insertBefore(hpWrap, db); else if (ba) ba.appendChild(hpWrap);
+      const qb = ba ? ba.querySelector('.arena-quick-bar') : null;
+      if (ba && qb) ba.insertBefore(hpWrap, qb); else if (ba) ba.appendChild(hpWrap);
     }
     document.getElementById('hpFill').style.width = Math.max(0, (state.hp / hs.hpMax) * 100) + '%';
     document.getElementById('hpText').textContent = '❤️ ' + Math.max(0, Math.round(state.hp)) + ' / ' + hs.hpMax +

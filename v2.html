@@ -1191,7 +1191,7 @@
     if (j.tier === 2 && j.cls !== 'mage') return null;
     return {
       name: j.aoe,
-      targets: j.tier === 2 ? 4 : (j.tier === 3 ? 4 : 6),
+      targets: 6,
       cd: j.tier === 2 ? 6000 : (j.tier === 3 ? 5000 : 4000)
     };
   }
@@ -2346,13 +2346,14 @@
 
     // 업그레이드 연출 + 연출 타이밍에 맞춰 피해
     const focus = (state.wave === 10) ? 1.5 : 1.0;   // 보스전 한정 1.5배
+    const nonMageAoeBuff = (j.cls !== 'mage') ? 1.30 : 1.0;   // 마법사 제외 전직업 다수기 +30%
     aoeUpgrade(layer, j, inRange, heroPos, P);
     const sigNow = AOE_SIG[j.id];
     const hitAt = sigNow ? sigNow.dur * 1000 : 150;
     inRange.forEach((o, i) =>
       setTimeout(() => {
         if (o.m && o.m.hp > 0) {
-          const r = rollDamage(calcAtk() * focus, false, state.wave === 10);
+          const r = rollDamage(calcAtk() * focus * nonMageAoeBuff, false, state.wave === 10);
           if (r.miss) spawnMiss(o.m);
           else hitMob(o.m, r.dmg, true, r.crit);
         }
@@ -6758,7 +6759,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160045';
+  const V2_APP_VER = '202612160050';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

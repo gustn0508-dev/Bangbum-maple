@@ -6315,10 +6315,10 @@
       return;
     }
     document.getElementById('loginScreen').classList.add('hidden');
-    if (typeof isBeforeOfficialOpen === 'function' && !isBeforeOfficialOpen()) {
+    if (typeof isBeforeOfficialOpen === 'function' && !isBeforeOfficialOpen() && Date.now() <= OFFICIAL_OPEN_AT + 5 * 60 * 1000) {
       if (!Array.isArray(state.mails)) state.mails = [];
       if (!state.mails.some(m => m && m.id === 'open_300')) {
-        state.mails.push({ id: 'open_300', title: '🎊 정식 오픈 운영자 지원금 · 몬스터 코인 300개', desc: '10시 정식 오픈을 기념해 운영자 지원금 몬스터 코인 300개를 보내드려요! 즐거운 모험 되세요!', coin: 300, claimed: false, read: false });
+        state.mails.push({ id: 'open_300', title: '🎁 사전등록 보상 · 몬스터 코인 300개', desc: '사전등록에 참여해 주셔서 감사합니다! 10시 오픈 기념 보상 몬스터 코인 300개를 받아 가세요.', coin: 300, claimed: false, read: false });
         saveState();
       }
     }

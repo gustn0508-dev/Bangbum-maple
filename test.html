@@ -4061,8 +4061,9 @@
       potHtml +
       (inlineEl
         ? '<button type="button" onclick="document.getElementById(\'inlineWorkBox\').innerHTML=\'\'" style="width:100%;margin-top:6px;padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">▲ 강화창 접기</button>'
-        : '<div style="margin-top:6px;">' +
-            '<button type="button" onclick="const sl=window._activeEquipSlot||slotKeyForItem(\'' + id + '\');openSlotSwapView(sl,\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#7dd3fc;font-weight:800;font-size:12px;cursor:pointer;">🔄 다른 장비로 교체</button>' +
+        : '<div style="display:flex;gap:8px;margin-top:6px;">' +
+            '<button type="button" onclick="renderEquipWindow()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 내 장비</button>' +
+            '<button type="button" onclick="const sl=window._activeEquipSlot||slotKeyForItem(\'' + id + '\');openSlotSwapView(sl,\'' + id + '\')" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#7dd3fc;font-weight:800;font-size:12px;cursor:pointer;">🔄 레벨별 장비 교체</button>' +
           '</div>');
   }
 

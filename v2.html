@@ -1237,6 +1237,12 @@
     const t = document.getElementById('toastMsg');
     t.textContent = msg;
     t.style.display = 'block';
+    // 하단 퀵버튼·채팅 버튼과 겹치지 않게 그 위로 띄운다
+    const bar = document.querySelector('.arena-quick-bar');
+    if (bar) {
+      const r = bar.getBoundingClientRect();
+      if (r.top > 0 && r.height > 0) t.style.bottom = Math.round(window.innerHeight - r.top + 54) + 'px';
+    }
     clearTimeout(window.__toastT);
     window.__toastT = setTimeout(() => { t.style.display = 'none'; }, 2400);
   }
@@ -6403,6 +6409,21 @@
     document.body.appendChild(wrap);
 
     const chatFabEl = document.getElementById('guildChatFab');
+    // 퀵버튼 바로 위에 붙인다 (화면 높이가 달라도 겹치지 않게)
+    window.positionChatFab = function () {
+      const bar = document.querySelector('.arena-quick-bar');
+      const drawer = document.getElementById('guildChatDrawer');
+      if (!bar || !chatFabEl) return;
+      const r = bar.getBoundingClientRect();
+      if (r.height === 0 || r.top <= 0) return;
+      const gap = Math.max(8, Math.round(window.innerHeight - r.top + 8));
+      chatFabEl.style.bottom = gap + 'px';
+      if (drawer) drawer.style.bottom = (gap + chatFabEl.offsetHeight + 8) + 'px';
+    };
+    positionChatFab();
+    setInterval(positionChatFab, 1200);
+    window.addEventListener('resize', positionChatFab);
+    window.addEventListener('orientationchange', positionChatFab);
     const chatDrawerEl = document.getElementById('guildChatDrawer');
     const chatCloseBtnEl = document.getElementById('guildChatCloseBtn');
     const chatMuteBtnEl = document.getElementById('guildChatMuteBtn');

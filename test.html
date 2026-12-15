@@ -1629,8 +1629,11 @@
   ];
   const POTION_STEP = 0.03;   // 강화 1회당 회복 +3%p
   const POTION_MAX_LV = 11;   // 4단계 × 3회 = 12칸(0~11)
-  const LV_CAP = 200;
-  function expNeed(lv) { return 40 + 12 * lv; }
+  const LV_CAP = 250;
+  function expNeed(lv) {
+    const base = 40 + 12 * lv;
+    return lv >= 201 ? base * 2 : base;
+  }
   function stageExpPerRun(stage) { return 210 * Math.pow(1.26, stage - 1); }
   function mobExp() { return Math.max(1, Math.round(stageExpPerRun(state.stage) / 420)); }
   const POTION_BASE_COUNT = 3;      // 웨이브마다 지급되는 기본 물약 개수
@@ -2455,7 +2458,7 @@
       showToast('🎉 Lv.' + state.lv + ' 달성! 포인트 +5' + (state.lv <= 10 ? ' · 📈 스탯 탭에서 찍기' : ''));
     }
     if (leveled) playSfx('levelup');
-    if (state.lv >= LV_CAP && typeof claimUltimatePathTitle === 'function') {
+    if (state.lv >= 200 && typeof claimUltimatePathTitle === 'function') {
       claimUltimatePathTitle(state.nick || '모험가');
     }
     if (state.lv >= LV_CAP) state.exp = 0;
@@ -7494,6 +7497,9 @@
           state.exp -= expNeed(state.lv);
           state.lv += 1;
           state.ap = (state.ap || 0) + 5;
+        }
+        if (state.lv >= 200 && typeof claimUltimatePathTitle === 'function') {
+          claimUltimatePathTitle(state.nick || '모험가');
         }
         if (state.lv >= LV_CAP) state.exp = 0;
       }

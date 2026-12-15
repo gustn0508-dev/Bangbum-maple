@@ -4062,7 +4062,7 @@
       (inlineEl
         ? '<button type="button" onclick="document.getElementById(\'inlineWorkBox\').innerHTML=\'\'" style="width:100%;margin-top:6px;padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">▲ 강화창 접기</button>'
         : '<div style="display:flex;gap:8px;margin-top:6px;">' +
-            '<button type="button" onclick="const sl=window._activeEquipSlot||slotKeyForItem(\'' + id + '\');renderEquipWindow();showEquipDetail(sl)" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#7dd3fc;font-weight:800;font-size:12px;cursor:pointer;">🔄 다른 장비로 교체</button>' +
+            '<button type="button" onclick="const sl=window._activeEquipSlot||slotKeyForItem(\'' + id + '\');openSlotSwapView(sl,\'' + id + '\')" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#7dd3fc;font-weight:800;font-size:12px;cursor:pointer;">🔄 다른 장비로 교체</button>' +
             '<button type="button" onclick="renderEquipWindow()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 내 장비</button>' +
           '</div>');
   }
@@ -4831,6 +4831,21 @@
     openItemWork(id);
     const box = document.getElementById('inlineWorkBox');
     if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  window.openSlotSwapView = function (key, backItemId) {
+    window._activeEquipSlot = key;
+    const s = EQUIP_SLOTS.find(v => v.key === key);
+    const bodyEl = document.getElementById('menuModalBody');
+    if (!s || !bodyEl) return;
+    document.getElementById('menuModalTitle').textContent = s.icon + ' ' + s.name + ' 교체';
+    bodyEl.innerHTML = coinHeaderHtml() +
+      '<div id="equipDetailBox" class="equip-detail open" style="margin-top:0;"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;">' +
+        (backItemId ? '<button type="button" onclick="openItemWork(\'' + backItemId + '\')" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.12);color:#fde68a;font-weight:800;font-size:12px;cursor:pointer;">← 강화창으로</button>' : '') +
+        '<button type="button" onclick="renderEquipWindow()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 내 장비</button>' +
+      '</div>';
+    showEquipDetail(key);
   };
 
   function showEquipDetail(key, autoWorkId) {

@@ -213,7 +213,7 @@
   body.mode-phone .rail-btn { min-height: 44px; }
   body.mode-phone .rail-btn .lbl { font-size: 10px; }
   body.mode-phone .hero-sprite { width: 64px; height: 64px; }
-  body.mode-phone .field-mob img { width: 46px; height: 46px; }
+  body.mode-phone .field-mob img { width: 46px; height: 46px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
   body.mode-phone .field-mob .emoji-mob { width: 46px; height: 46px; font-size: 29px; }
   body.mode-phone .mob-hp-mini { width: 42px; }
   body.mode-phone #hudJob, body.mode-phone .auto-chip { display: none; }
@@ -242,7 +242,7 @@
   }
   .arena-topbar {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    padding: 12px 16px; background: rgba(2,6,23,0.62); backdrop-filter: blur(6px); z-index: 6;
+    padding: 12px 16px; background: rgba(2,6,23,0.82); z-index: 6;
   }
   .char-pill { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; color: #fde68a; }
   .char-lv { background: #f59e0b; color: #451a03; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 900; }
@@ -629,7 +629,7 @@
     .rail-btn { min-height: 44px; }
     .rail-btn .lbl { font-size: 10px; }
     .hero-sprite { width: 64px; height: 64px; }
-    .field-mob img { width: 46px; height: 46px; }
+    .field-mob img { width: 46px; height: 46px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
     .field-mob .emoji-mob { width: 46px; height: 46px; font-size: 29px; }
     .field-mob.boss-mob img { width: 92px; height: 92px; }
     .mob-hp-mini { width: 42px; }
@@ -1599,6 +1599,7 @@
   }
   function spawnFieldWave() {
     waveStartedAt = Date.now();
+    setTimeout(() => { if (typeof positionChatFab === 'function') positionChatFab(); }, 60);
     state.potionLeft = potionCap();
     clearField();
     const st = STAGES[state.stage - 1];
@@ -1794,8 +1795,12 @@
       document.getElementById('hudKillBar').style.width = Math.min(100, (state.kills / goal) * 100) + '%';
     }
 
-    document.getElementById('battleArena').style.background =
-      'linear-gradient(180deg, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.55) 65%, rgba(20,83,45,0.85) 100%), ' + st.bg;
+    const bgKey = st.bg + '|' + (state.round || 0);
+    if (window.__bgKey !== bgKey) {
+      window.__bgKey = bgKey;
+      document.getElementById('battleArena').style.background =
+        'linear-gradient(180deg, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.55) 65%, rgba(20,83,45,0.85) 100%), ' + st.bg;
+    }
 
     updateAoeBtn();
 
@@ -1855,13 +1860,19 @@
       const hx = m.hx != null ? m.hx : m.x, hy = m.hy != null ? m.hy : m.y;
       m.x = Math.max(Math.max(7, hx - 2.6), Math.min(Math.min(93, hx + 2.6), m.x + m.vx));
       m.y = Math.max(Math.max(8, hy - 2.2), Math.min(Math.min(60, hy + 2.2), m.y + m.vy));
-      m.el.style.left = m.x + '%';
-      m.el.style.bottom = m.y + '%';
+      m._t = (m._t || 0) + 1;
+      if (m._t % 3 === 0) {
+        m.el.style.left = m.x.toFixed(2) + '%';
+        m.el.style.bottom = m.y.toFixed(2) + '%';
+      }
     });
 
     let tgt = fieldMobs.find(m => m.id === targetId && m.hp > 0) || null;
     if (!tgt) { tgt = pickTarget(); targetId = tgt ? tgt.id : null; }
-    fieldMobs.forEach(m => m.el.classList.toggle('target', m === tgt));
+    if (window.__shownTarget !== (tgt ? tgt.id : null)) {
+      window.__shownTarget = tgt ? tgt.id : null;
+      fieldMobs.forEach(m => m.el.classList.toggle('target', m === tgt));
+    }
     if (!tgt) return;
 
     const dx = tgt.x - heroPos.x;
@@ -6432,7 +6443,6 @@
       if (drawer) drawer.style.bottom = (gap + chatFabEl.offsetHeight + 8) + 'px';
     };
     positionChatFab();
-    setInterval(positionChatFab, 1200);
     window.addEventListener('resize', positionChatFab);
     window.addEventListener('orientationchange', positionChatFab);
     const chatDrawerEl = document.getElementById('guildChatDrawer');

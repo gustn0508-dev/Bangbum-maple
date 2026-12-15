@@ -3809,9 +3809,14 @@
     if (roll < 0.01) {
       state.itemUsed = state.itemUsed || {};
       state.itemUsed[itemId] = Math.max(0, used - 1);   // 업횟 1칸 복구 (남아 있으면 그대로)
+      state.whiteSuccessCount = (state.whiteSuccessCount || 0) + 1;
+      if (state.whiteSuccessCount >= 100 && !state.titleWhiteMiracle) {
+        state.titleWhiteMiracle = true;
+        if (typeof claimWhiteMiracleTitle === 'function') claimWhiteMiracleTitle(state.nick || '모험가');
+      }
       saveState();
       playUpgradeFx('success', '업횟 +1 복구');
-      showToast('⬜ 백의 주문서 성공! 업횟 1칸이 살아났어요.');
+      showToast('⬜ 백의 주문서 성공! (' + state.whiteSuccessCount + '/100회)');
       openItemWork(itemId);
       return;
     }
@@ -5202,6 +5207,9 @@
     if (n && ps.dojoWonHolder === n) {
       h += '<span style="display:inline-flex;align-items:center;gap:2px;background:rgba(20,184,166,0.22);color:#5eead4;border:1.5px solid #14b8a6;font-weight:900;font-size:10px;padding:1px 6px;border-radius:6px;white-space:nowrap;">🥋 무릉도원</span>';
     }
+    if ((n && Array.isArray(ps.whiteMiracleHolders) && ps.whiteMiracleHolders.includes(n)) || (n === String(state.nick || '').trim() && state.titleWhiteMiracle)) {
+      h += '<span style="display:inline-flex;align-items:center;gap:2px;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1.5px solid #10b981;font-weight:900;font-size:10px;padding:1px 6px;border-radius:6px;white-space:nowrap;">🍀 백줌의 기적</span>';
+    }
     return h;
   }
 
@@ -5293,6 +5301,23 @@
       changed = true;
     }
     if (changed) await savePvpSeasonToCloud();
+  }
+
+  async function claimWhiteMiracleTitle(nick) {
+    const n = String(nick || '').trim();
+    if (!n) return;
+    showToast('🍀 백의 주문서 1% 100회 성공! [백줌의 기적] 칭호를 획득했어요!');
+    updateHud();
+    if (!sb) return;
+    try {
+      await syncPvpSeasonFromCloud();
+      const ps = window.__v2PvpState;
+      ps.whiteMiracleHolders = Array.isArray(ps.whiteMiracleHolders) ? ps.whiteMiracleHolders : [];
+      if (!ps.whiteMiracleHolders.includes(n)) {
+        ps.whiteMiracleHolders.push(n);
+        await savePvpSeasonToCloud();
+      }
+    } catch (_) {}
   }
 
   async function recordDojoDaily(floor) {

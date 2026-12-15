@@ -6802,11 +6802,41 @@
       }
       try { if (typeof syncRanksToCloud === 'function') syncRanksToCloud(); } catch (_) {}
     }
+    if (m.restoreItem && m.restoreItem.autoJobTimelessWeapon) {
+      const wk = jobWeaponKey();
+      const candId = Object.keys(ITEM_DB).find(k => {
+        const it = ITEM_DB[k];
+        return it && it.kind === 'weapon' && (it.grade === '타임리스' || it.grade === '120제') && k.includes(wk);
+      }) || ('w_' + wk + '_타임리스');
+      if (ITEM_DB[candId]) {
+        const isMage = ((curJob() || {}).cls === 'mage');
+        const atkKey = isMage ? 'pMatk' : 'pAtk';
+        const atkLbl = isMage ? '마력' : '공격력';
+        m.restoreItem.id = candId;
+        m.restoreItem.slot = 'weapon';
+        m.restoreItem.pot = {
+          grade: 'legendary',
+          lines: [
+            { k: atkKey, v: 12, t: atkLbl + ' +12%' },
+            { k: atkKey, v: 12, t: atkLbl + ' +12%' },
+            { k: atkKey, v: 12, t: atkLbl + ' +12%' }
+          ]
+        };
+      }
+    }
     if (m.restoreItem && m.restoreItem.id && ITEM_DB[m.restoreItem.id]) {
       const ri = m.restoreItem;
       bagMap()[ri.id] = true;
       state.equip = state.equip || {};
       if (ri.slot) state.equip[ri.slot] = ri.id;
+      if (ri.pot) {
+        state.itemPot = state.itemPot || {};
+        state.itemPot[ri.id] = ri.pot;
+      }
+      if (ri.star != null) {
+        state.itemStar = state.itemStar || {};
+        state.itemStar[ri.id] = ri.star;
+      }
       state.itemBonus = state.itemBonus || {};
       state.itemBonus[ri.id] = { atk: ri.atk || 0, matk: ri.matk || 0, main: ri.main || 0, sub: ri.sub || 0, all: ri.all || 0 };
       state.itemUp = state.itemUp || {};
@@ -7286,11 +7316,13 @@
       const sb = getSb();
       if (!sb || !state.nick) return 0;
       const { data, error } = await sb.from('maple_guild_event').select('state').eq('id', 197).maybeSingle();
-      if (error || !data || !data.state || !Array.isArray(data.state.gifts)) return 0;
+      if (error || !data || !data.state) return 0;
+      const list = (Array.isArray(data.state.gifts) ? data.state.gifts : [])
+        .concat(Array.isArray(data.state.testGifts) ? data.state.testGifts : []);
       state.deliveredGiftIds = state.deliveredGiftIds || [];
       state.mails = state.mails || [];
       let added = 0;
-      data.state.gifts.forEach(g => {
+      list.forEach(g => {
         if (!g || !g.id || g.to !== state.nick) return;
         if (state.deliveredGiftIds.includes(g.id)) return;
         state.deliveredGiftIds.push(g.id);

@@ -326,11 +326,14 @@
     100% { opacity: 0; transform: scale(1.6) rotate(25deg); }
   }
   .dmg-pop {
-    position: absolute; font-family: 'Jua', sans-serif; font-size: 26px;
-    color: #fbbf24; text-shadow: 0 2px 0 #991b1b, 0 0 10px rgba(245,158,11,0.85);
+    position: absolute; font-family: 'Jua', sans-serif; font-size: 22px;
+    color: #fbbf24; text-shadow: 0 2px 0 #92400e, 0 0 8px rgba(245,158,11,0.65);
     animation: dmgUp 0.7s ease-out forwards;
   }
-  .dmg-pop.crit { font-size: 32px; color: #f87171; text-shadow: 0 2px 0 #450a0a, 0 0 14px #ef4444; }
+  .dmg-pop.crit {
+    font-size: 33px; color: #ff4d6d; z-index: 9;
+    text-shadow: 0 2px 0 #450a0a, 0 0 14px #f43f5e, 0 0 22px rgba(251,191,36,0.7);
+  }
   @keyframes dmgUp {
     0% { opacity: 1; transform: translateY(0) scale(0.85); }
     30% { opacity: 1; transform: translateY(-16px) scale(1.15); }
@@ -1834,7 +1837,7 @@
     badge.style.display = unread > 0 ? 'inline-block' : 'none';
   }
 
-  function spawnFxAt(x, y, dmg) {
+  function spawnFxAt(x, y, dmg, isCrit) {
     const layer = document.getElementById('skillFxLayer');
     const jb = curJob();
 
@@ -1849,11 +1852,11 @@
 
     if (layer.querySelectorAll('.dmg-pop').length >= 12) return;   // 동시 표시 상한
     const pop = document.createElement('div');
-    pop.className = 'dmg-pop';
-    pop.textContent = '-' + dmg.toLocaleString();
+    pop.className = 'dmg-pop' + (isCrit ? ' crit' : '');
+    pop.textContent = (isCrit ? '💥-' : '-') + dmg.toLocaleString();
     pop.style.left = x + '%';
     pop.style.bottom = 'calc(' + y + '% + 52px)';
-    pop.style.marginLeft = '-16px';
+    pop.style.marginLeft = isCrit ? '-26px' : '-16px';
     layer.appendChild(pop);
     setTimeout(() => pop.remove(), 700);
   }
@@ -1982,7 +1985,7 @@
     const roll = rollDamage(total, false, state.wave === 10);
     if (roll.miss) { spawnMiss(mob); return; }
     const per = Math.max(1, Math.round(roll.dmg / hits));
-    for (let i = 0; i < hits; i++) hitMob(mob, per, i === hits - 1);
+    for (let i = 0; i < hits; i++) hitMob(mob, per, i === hits - 1, roll.crit);
   }
 
   // 광역기: 기본 공격 1마리와 별개로 쿨타임을 가진 스킬
@@ -1991,12 +1994,12 @@
   const AOE_RANGE = 34;      // 광역 사거리(%)
   const AOE_TICK = 200;      // 쿨타임 표시 갱신(ms)
 
-  function hitMob(mob, dmg, primary) {
+  function hitMob(mob, dmg, primary, isCrit) {
     if (dmg > 0) {
       mob.el.classList.add('hit');
       setTimeout(() => mob.el.classList.remove('hit'), 140);
       mob.hp -= dmg;
-      spawnFxAt(mob.x, mob.y, dmg);
+      spawnFxAt(mob.x, mob.y, dmg, isCrit);
       const bar = mob.el.querySelector('.mob-hp-mini > i');
       if (bar) bar.style.width = Math.max(0, (mob.hp / mob.maxHp) * 100) + '%';
     }
@@ -2283,7 +2286,13 @@
     const sigNow = AOE_SIG[j.id];
     const hitAt = sigNow ? sigNow.dur * 1000 : 150;
     inRange.forEach((o, i) =>
-      setTimeout(() => { if (o.m && o.m.hp > 0) hitMob(o.m, rollDamage(calcAtk() * focus, false, state.wave === 10).dmg); }, FX_T(i * 90 + hitAt)));
+      setTimeout(() => {
+        if (o.m && o.m.hp > 0) {
+          const r = rollDamage(calcAtk() * focus, false, state.wave === 10);
+          if (r.miss) spawnMiss(o.m);
+          else hitMob(o.m, r.dmg, true, r.crit);
+        }
+      }, FX_T(i * 90 + hitAt)));
     updateAoeBtn();
     updateHud();
   }

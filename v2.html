@@ -798,7 +798,6 @@
     <aside class="side-menu-rail">
       <button type="button" class="rail-btn" data-menu="stats"><span class="ico">📈</span><span class="lbl">스탯</span></button>
       <button type="button" class="rail-btn" data-menu="gear"><span class="ico">🛡️</span><span class="lbl">내 장비</span></button>
-      <button type="button" class="rail-btn" data-menu="upgrade"><span class="ico">📜</span><span class="lbl">장비 강화</span></button>
       <button type="button" class="rail-btn" data-menu="equipshop"><span class="ico">🗡️</span><span class="lbl">장비 상점</span></button>
       <button type="button" class="rail-btn" data-menu="accshop"><span class="ico">🛍️</span><span class="lbl">장신구 상점</span></button>
       <button type="button" class="rail-btn" data-menu="shop"><span class="ico">🪙</span><span class="lbl">코인 상점</span></button>
@@ -3116,8 +3115,9 @@
         '<div style="font-weight:900;font-size:13px;">' + base.name + ' <span style="color:#94a3b8;font-size:11px;">' + (base.grade || '') + ' · 업횟 ' + left + '/' + (base.slots || 0) + '</span></div>' +
         '<div style="font-size:11.5px;color:#94a3b8;">' + compareLine + '</div>' +
       '</div>' +
-      '<button type="button" onclick="equipFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:none;background:' + (!done ? '#475569' : (diff >= 0 ? '#34d399' : '#fbbf24')) + ';color:' + (!done ? '#cbd5e1' : '#0f172a') + ';font-weight:900;font-size:11.5px;cursor:pointer;">장착하기</button>' +
-      '<button type="button" onclick="discardFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(248,113,113,0.6);background:transparent;color:#f87171;font-weight:900;font-size:11.5px;cursor:pointer;">폐기</button>' +
+      '<button type="button" onclick="openItemWork(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">📜 작</button>' +
+      '<button type="button" onclick="equipFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:none;background:' + (!done ? '#475569' : (diff >= 0 ? '#34d399' : '#fbbf24')) + ';color:' + (!done ? '#cbd5e1' : '#0f172a') + ';font-weight:900;font-size:11.5px;cursor:pointer;">장착</button>' +
+      '<button type="button" onclick="discardFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(248,113,113,0.6);background:transparent;color:#f87171;font-weight:900;font-size:11.5px;cursor:pointer;">리셋</button>' +
     '</div>';
   }
 
@@ -3773,7 +3773,7 @@
           '</div>' : '');
       })() +
       '<div style="display:flex;gap:8px;margin-top:6px;">' +
-        '<button type="button" onclick="renderGearUpgrade()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 강화 목록</button>' +
+        '<button type="button" onclick="renderEquipWindow()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 내 장비</button>' +
         '<button type="button" onclick="renderAccShop()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 장신구 상점</button>' +
       '</div>';
   }
@@ -4311,7 +4311,10 @@
           rows.push('<div><span>남은 업횟</span><b>' + st.left + ' / ' + st.slots + '</b></div>');
           return rows.join('');
         })() +
-      '</div>';
+      '</div>' +
+      (eqItemId(key) && eqItemId(key) !== 'none'
+        ? '<button type="button" onclick="openWorkFor(\'' + key + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:10px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:12.5px;cursor:pointer;">📜 이 장비 강화하기</button>'
+        : '');
     box.classList.add('open');
   }
 
@@ -4336,11 +4339,11 @@
         '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + ' · Stage ' + state.stage + ' 진행 중</div>' +
       '</div>' +
       '<div class="equip-actions">' +
-        '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;upgrade&quot;]\').click()">📜 장비 강화</button>' +
+        '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;equipshop&quot;]\').click()">🗡️ 장비 상점</button>' +
         '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;accshop&quot;]\').click()">🛍️ 장신구 상점</button>' +
       '</div>' +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
-        '모든 슬롯이 처음부터 열려 있어요. 장비를 누르면 강화 수치가 보여요.' +
+        '장비를 누르면 상세 스탯과 바로 강화 버튼이 나와요. 미착용 장비도 아래에서 바로 작할 수 있어요.' +
       '</div>' +
       (bagIds().length
         ? '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin:14px 0 8px;">🛡️ 미착용 장비 (' + bagIds().length + ')</div>' + bagIds().map(bagRowHtml).join('')

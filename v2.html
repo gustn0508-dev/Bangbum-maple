@@ -3786,13 +3786,18 @@
     const left = Math.max(0, (base.slots || 0) - used);
     const statChips = itemStatChipsHtml(id);
     const lastLog = window.__lastScrollMsg && window.__lastScrollMsg.id === id ? window.__lastScrollMsg.html : '';
+    const isEquippedNow = Object.values(state.equip || {}).includes(id);
+    const equipBtnHtml = (!isEquippedNow && base.kind !== 'medal')
+      ? '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + (window._activeEquipSlot || slotKeyForItem(id)) + '\')" style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11px;cursor:pointer;">🛡️ 장착하기</button>'
+      : '';
     bodyEl.innerHTML = coinHeaderHtml() +
       '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:12px;">' +
         '<div style="display:flex;align-items:center;gap:10px;">' +
           (base.icon || base.img ? '<img src="' + (base.icon || base.img) + '" alt="" style="width:40px;height:40px;object-fit:contain;image-rendering:pixelated;">' : '') +
           '<div style="flex:1;min-width:0;"><div style="font-weight:900;color:' + nameColor(id) + ';">' + (base.name || id) + '</div>' +
           '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">남은 업횟 <b style="color:#fde68a;">' + left + ' / ' + (base.slots || 0) + '</b></div></div>' +
-          '<button type="button" onclick="quickResetItem(\'' + id + '\')" style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:1px solid rgba(248,113,113,0.5);background:rgba(248,113,113,0.12);color:#fca5a5;font-weight:900;font-size:11px;cursor:pointer;">🔄 노작 리셋</button>' +
+          '<div style="display:flex;gap:5px;flex:0 0 auto;">' + equipBtnHtml +
+          '<button type="button" onclick="quickResetItem(\'' + id + '\')" style="padding:6px 10px;border-radius:9px;border:1px solid rgba(248,113,113,0.5);background:rgba(248,113,113,0.12);color:#fca5a5;font-weight:900;font-size:11px;cursor:pointer;">🔄 노작 리셋</button></div>' +
         '</div>' +
         '<div style="font-size:12px;color:#e2e8f0;margin-top:8px;line-height:1.55;">' + (statChips.length ? statChips.join(' · ') : '기본 스탯 없음') + '</div>' +
         (lastLog ? '<div style="margin-top:7px;padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.75);font-size:11.5px;font-weight:800;">' + lastLog + '</div>' : '') +
@@ -6779,7 +6784,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160110';
+  const V2_APP_VER = '202612160115';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

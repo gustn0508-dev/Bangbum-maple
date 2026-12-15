@@ -7155,19 +7155,19 @@
     tick();
   }
   function initPatchWatcher() {
-    if (!document.getElementById('testPatchNotice') && !localStorage.getItem('test_patch_notice_20261216')) {
+    if (!document.getElementById('testPatchNotice') && !localStorage.getItem('test_patch_notice_20261216_b')) {
       const pn = document.createElement('div');
       pn.id = 'testPatchNotice';
       pn.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9998;width:min(360px,calc(100vw - 24px));background:rgba(15,23,42,0.96);border:1.5px solid #a78bfa;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,0.65);color:#f8fafc;font-size:11.5px;line-height:1.55;';
       pn.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
           '<b style="color:#e9d5ff;font-size:12.5px;">📢 테스트 서버 패치 적용 완료!</b>' +
-          '<button type="button" onclick="localStorage.setItem(\'test_patch_notice_20261216\',\'1\');document.getElementById(\'testPatchNotice\').remove();" style="border:none;background:#334155;color:#cbd5e1;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer;">닫기</button>' +
+          '<button type="button" onclick="localStorage.setItem(\'test_patch_notice_20261216_b\',\'1\');document.getElementById(\'testPatchNotice\').remove();" style="border:none;background:#334155;color:#cbd5e1;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer;">닫기</button>' +
         '</div>' +
         '<div style="color:#cbd5e1;">' +
           '• <b>⭐ 스타포스</b> (10/20/25/30성 · 5연속 하락/성공 보너스)<br>' +
           '• <b>💥 파괴 흔적</b> → 레벨별 코인으로 12성 복구 (15~19성 파괴방지)<br>' +
           '• <b>🎲 잠재능력</b> 큐브 3종 & 천장 100/150/200회<br>' +
-          '• <b>🛡️ 내 장비</b> 미착용 장비 제거 · 클릭 즉시 강화' +
+          '• <b>🔄 레벨별 장비 교체</b> 강화창 아래 전용 교체 목록 분리' +
         '</div>';
       document.body.appendChild(pn);
     }
@@ -7468,7 +7468,7 @@
       '• <b>🔥 5연속 보너스</b>: <b>5연속 하락</b> 시 다음 1회 100% 찬스타임 · <b>5연속 성공</b> 시 다음 1회 무료(+15%) 피버!<br>' +
       '• <b>💥 장비 파괴 & 코인 복구</b>: 15성 이상 파괴 시 <b>💥 흔적</b> 상태(잠재 유지) → 레벨별 코인 내고 <b>12성 복구</b> (15~19성 <b>🛡️ 파괴 방지</b> 2배 선택 가능)<br>' +
       '• <b>🎲 잠재능력 & 큐브 3종</b>: <b>수상한(30) · 레드(80) · 블랙(150)</b> 큐브로 3줄 옵션 & 레어→에픽→유니크→레전드리 등업 (<b>천장 100/150/200회</b>)<br>' +
-      '• <b>🛡️ 내 장비 개편</b>: 미착용 장비 제거 · 장착된 장비 클릭 시 <b>바로 강화창</b> 오픈!<br>' +
+      '• <b>🛡️ 내 장비 개편</b>: 미착용 장비 제거 · 장착된 장비 클릭 시 <b>바로 강화창</b> 오픈 + <b>🔄 레벨별 장비 교체</b> 전용 목록 분리!<br>' +
       '<hr style="border:none;border-top:1px solid rgba(148,163,184,0.2);margin:10px 0;">' +
       '<div style="font-weight:900;color:#93c5fd;margin-bottom:4px;">📌 테스트 안내</div>' +
       '• 오른쪽 아래 <b>+10만 코인 & Lv.120</b> 버튼으로 바로 테스트해 볼 수 있어요!';

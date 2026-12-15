@@ -2515,8 +2515,8 @@
     sword1:  { label: '한손검', stat: 'STR', mult: 1.55, hits: 1, speed: 360, wconst: 4.0 },
     sword2:  { label: '두손검', stat: 'STR', mult: 1.70, hits: 1, speed: 420, wconst: 4.6 },
     spear:   { label: '창',     stat: 'STR', mult: 1.70, hits: 1, speed: 420, wconst: 4.0 },
-    staff:   { label: '스태프', stat: 'INT', mult: 2.10, hits: 1, speed: 460, wconst: 1.2 },
-    wand:    { label: '완드',   stat: 'INT', mult: 2.05, hits: 1, speed: 400, wconst: 1.2 },
+    staff:   { label: '스태프', stat: 'INT', mult: 2.10, hits: 1, speed: 460, wconst: 3.6 },
+    wand:    { label: '완드',   stat: 'INT', mult: 2.05, hits: 1, speed: 400, wconst: 3.6 },
     bow:     { label: '활',     stat: 'DEX', mult: 1.30, hits: 2, speed: 380, wconst: 3.4 },
     xbow:    { label: '석궁',   stat: 'DEX', mult: 2.20, hits: 1, speed: 440, wconst: 3.6 },
     dagger:  { label: '단검',   stat: 'LUK', mult: 1.25, hits: 2, speed: 320, wconst: 3.6 },
@@ -2881,18 +2881,18 @@
     });
     const chp = CLASS_HP[(curJob() || {}).cls || 'mage'] || CLASS_HP.mage;
     const hpMax = Math.round(chp.base + (state.lv || 1) * chp.grow + armorHp);
-    // 스공 = (주스탯×4 + 부스탯) × 무기공격력 ÷ 100  (옛날 메이플 스탯창 공식)
+    // 스공 = (주스탯×무기상수 + 부스탯) × 총 장비 공격력(마력) ÷ 100 × 레벨계수 (전 직업 동일 공식)
     let weaponAtk = 0;
     EQUIP_SLOTS.forEach(sl => {
-      if (sl.kind !== 'weapon' && sl.kind !== 'sub' && sl.key !== 'glove') return;
       if (!isSlotUnlocked(sl)) return;
       const stW = equipStats(sl.key);
-      weaponAtk += (sl.key === 'glove') ? (isMage ? 0 : (stW.atk || 0)) : stW.atk;
+      if (sl.key === 'glove') weaponAtk += isMage ? ((stW.matk || 0) + (stW.atk || 0)) : (stW.atk || 0);
+      else if (sl.kind === 'weapon' || sl.kind === 'sub' || sl.kind === 'acc') weaponAtk += (stW.atk || 0) + (isMage ? (stW.matk || 0) : 0);
+      else if (stW.atk || (isMage && stW.matk)) weaponAtk += (stW.atk || 0) + (isMage ? (stW.matk || 0) : 0);
     });
     const wc = (wp && wp.wconst) ? wp.wconst : 4;
     const lvK = 1 + (state.lv || 1) / 300;   // 레벨 성장 계수 (Lv200 = 1.67배)
-    // 마법사는 마력에 비례 — 장비 공격력 합 대신 실제 마력(표시값)을 쓴다
-    const atkForSg = isMage ? Math.max(1, Math.round(atk)) : weaponAtk;
+    const atkForSg = Math.max(1, Math.round(weaponAtk));
     const sgMax = Math.round((cs.main * wc + cs.sub) * atkForSg / 100 * lvK);
     const sgMin = Math.round(sgMax * 0.9);
     return { atk: Math.round(atk), def, hpMax, power: Math.round((atk + def * 0.5) * wp.mult),
@@ -6784,7 +6784,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160120';
+  const V2_APP_VER = '202612160125';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

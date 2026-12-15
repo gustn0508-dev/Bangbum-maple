@@ -3396,8 +3396,12 @@
               return fs.desc.replace('공격력(마력)', isMage ? '마력' : '공격력')
                 .replace(/주스텟|주스탯/g, cs.mainKey).replace(/부스텟|부스탯/g, cs.subKey);
             })() + '</div>' +
-            '<button type="button" onclick="applyFreeScroll(\'' + id + '\',\'' + fs.id + '\')" style="width:100%;padding:8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
-            (can ? 'background:#38bdf8;color:#082f49;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button></div>';
+            '<div style="display:flex;gap:5px;">' +
+              '<button type="button" onclick="applyFreeScroll(\'' + id + '\',\'' + fs.id + '\')" style="flex:1;padding:8px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
+              (can ? 'background:#38bdf8;color:#082f49;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">바르기</button>' +
+              '<button type="button" onclick="applyFreeScrollAll(\'' + id + '\',\'' + fs.id + '\')" style="padding:8px 9px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
+              (can ? 'background:#0ea5e9;color:#f8fafc;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">연속</button>' +
+            '</div></div>';
         }).join('') +
         SCROLL_SHOP.map(sc => {
           const have = scrollBag()[sc.id] || 0;
@@ -3511,6 +3515,50 @@
   function renderAccShopLastItem() {
     if (state.lastWorkItem) openItemWork(state.lastWorkItem);
   }
+
+  function applyFreeScrollAll(itemId, fsId) {
+    const fs = FREE_SCROLLS.find(v => v.id === fsId);
+    const base = ITEM_DB[itemId] || {};
+    if (!fs) return;
+    const slots = base.slots || 0;
+    state.itemUsed = state.itemUsed || {};
+    if ((state.itemUsed[itemId] || 0) >= slots) { showToast('업횟이 없어요.'); return; }
+    let total = 0, okCnt = 0, guard = 0;
+    const isMage = ((curJob() || {}).cls === 'mage');
+    const b = itemBonusRaw(itemId);
+    while ((state.itemUsed[itemId] || 0) < slots && guard++ < 30) {
+      total++;
+      const whiteOn = !!((state.whiteArmed || {})[itemId]);
+      if (whiteOn) delete state.whiteArmed[itemId];
+      const ok = Math.random() < fs.rate;
+      if (!ok) {
+        if (!whiteOn) state.itemUsed[itemId] = (state.itemUsed[itemId] || 0) + 1;
+        continue;
+      }
+      state.itemUsed[itemId] = (state.itemUsed[itemId] || 0) + 1;
+      okCnt++;
+      if (fs.chaos) {
+        b.atk = (b.atk || 0) + (Math.floor(Math.random() * 11) - 5);
+        b.main = (b.main || 0) + (Math.floor(Math.random() * 11) - 5);
+      } else {
+        if (fs.atk) b.atk = (b.atk || 0) + fs.atk;
+        if (fs.matk) b.matk = (b.matk || 0) + fs.matk;
+        if (fs.main) b.main = (b.main || 0) + fs.main;
+        if (fs.physMain && !isMage) b.main = (b.main || 0) + fs.physMain;
+        if (fs.mageMain && isMage) b.main = (b.main || 0) + fs.mageMain;
+        if (fs.sub) b.sub = (b.sub || 0) + fs.sub;
+      }
+    }
+    const failCnt = total - okCnt;
+    window.__lastScrollMsg = {
+      id: itemId,
+      html: '<span style="color:' + (okCnt > 0 ? '#6ee7b7' : '#f87171') + ';">⚡ ' + fs.name + ' ' + total + '회 연속</span> · 성공 ' + okCnt + ' · 실패 ' + failCnt
+    };
+    playSfx(okCnt > 0 ? 'upgrade_ok' : 'upgrade_fail');
+    showToast('⚡ ' + fs.name + ' ' + total + '회 연속 (성공 ' + okCnt + ' / 실패 ' + failCnt + ')');
+    saveState(); openItemWork(itemId);
+  }
+  window.applyFreeScrollAll = applyFreeScrollAll;
 
   function applyFreeScroll(itemId, fsId) {
     const fs = FREE_SCROLLS.find(v => v.id === fsId);
@@ -3787,8 +3835,10 @@
           '<div style="flex:1;font-size:12px;color:#cbd5e1;">기본 ' + baseVal + ' + AP ' + allocVal + ' = <b style="color:' + color + ';">' + (baseVal + allocVal) + '</b></div>' +
           '<button type="button" onclick="allocStat(\'' + key + '\',1)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;' +
             (ap > 0 ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>' +
-          '<button type="button" onclick="allocStat(\'' + key + '\',5)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;margin-left:6px;' +
+          '<button type="button" onclick="allocStat(\'' + key + '\',5)" style="padding:8px 11px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;margin-left:5px;' +
             (ap >= 5 ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+5</button>' +
+          '<button type="button" onclick="allocStat(\'' + key + '\',' + ap + ')" style="padding:8px 10px;border-radius:9px;border:none;font-weight:900;font-size:11.5px;margin-left:5px;' +
+            (ap > 0 ? 'background:#10b981;color:#022c22;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">전부</button>' +
         '</div></div>';
     html += rowHtml(mainKey, base, allocated, '#fde68a', '주');
     html += rowHtml(subKey, subBase, subAlloc, '#93c5fd', '부');
@@ -4120,6 +4170,19 @@
           '<button type="button" id="custConfirmBtn" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(90deg,#f59e0b,#eab308);color:#0f172a;font-size:15px;font-weight:900;cursor:pointer;">' +
             (onboard ? '모험 시작하기! 🗡️' : '꾸미기 저장 ✅') +
           '</button>' +
+          (onboard && typeof GUIDE_SECTIONS !== 'undefined'
+            ? '<div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);">' +
+                '<div style="font-weight:900;font-size:13.5px;color:#fde68a;margin-bottom:8px;">📖 모험 가이드북 (스크롤해서 미리 보기)</div>' +
+                '<div style="max-height:220px;overflow-y:auto;padding-right:4px;">' +
+                  GUIDE_SECTIONS.map(sec =>
+                    '<div style="padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.55);margin-bottom:6px;">' +
+                      '<div style="font-weight:900;font-size:12px;color:#fbbf24;margin-bottom:4px;">' + sec[0] + '</div>' +
+                      sec[1].map(line => '<div style="font-size:11px;color:#cbd5e1;line-height:1.45;">· ' + line + '</div>').join('') +
+                    '</div>'
+                  ).join('') +
+                '</div>' +
+              '</div>'
+            : '') +
         '</div>';
 
       wrap.querySelectorAll('[data-cjob]').forEach(b => b.addEventListener('click', () => {
@@ -4167,8 +4230,7 @@
           startGame();
           try { if (typeof pushCloud === 'function' && window.__pendingPin) pushCloud({ nick: state.nick, pin: window.__pendingPin }, true); } catch (_) {}
           showToast('👑 ' + curJob().name + ' 선택 완료! 모험을 시작합니다');
-          // 캐릭터 생성(직업 + 커스터마이징)을 마친 신규 유저에게 가이드북을 자동으로 보여준다
-          setTimeout(() => { try { openGuide(); } catch (_) {} }, 700);
+          // 가이드북은 생성 창 하단 & 상단 📖 가이드 버튼에서 확인
         } else {
           if (typeof updateHud === 'function') updateHud();
           showToast('🎨 캐릭터 꾸미기를 저장했어요!');

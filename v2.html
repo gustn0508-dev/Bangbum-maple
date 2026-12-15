@@ -5164,8 +5164,17 @@
     seasonId: 1, seasonEndAt: Date.now() + PVP_TWO_DAYS_MS,
     players: {}, tushinHolder: '',
     firstEasyClear: '', firstNormalClear: '', firstHardClear: '', firstChaosClear: '',
+    dojoDayKey: '', dojoDailyScores: {}, dojoWonHolder: '',
     pendingRewards: {}
   };
+
+  function seoulDayKey() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+    } catch (_) {
+      return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+  }
 
   function isTushinHolder(nick) {
     const n = String(nick || '').trim();
@@ -5189,6 +5198,9 @@
     }
     if (n && ps.firstChaosClear === n) {
       h += '<span style="display:inline-flex;align-items:center;background:rgba(15,23,42,0.88);border:1.5px solid rgba(251,191,36,0.75);font-weight:900;font-size:10px;padding:1px 6px;border-radius:6px;box-shadow:0 0 8px rgba(251,191,36,0.35);white-space:nowrap;">👑 <span style="color:#ef4444;">정</span><span style="color:#f97316;">점</span><span style="color:#fde047;">에</span>&nbsp;<span style="color:#22c55e;">선</span></span>';
+    }
+    if (n && ps.dojoWonHolder === n) {
+      h += '<span style="display:inline-flex;align-items:center;gap:2px;background:rgba(20,184,166,0.22);color:#5eead4;border:1.5px solid #14b8a6;font-weight:900;font-size:10px;padding:1px 6px;border-radius:6px;white-space:nowrap;">🥋 무릉도원</span>';
     }
     return h;
   }
@@ -5268,7 +5280,41 @@
       showToast('🏆 아레나 시즌 보상 코인 ' + amt + '개' + (ps.tushinHolder === myNick ? ' + 🔥 [투신] 훈장' : '') + '을 받았어요!');
       changed = true;
     }
+    const today = seoulDayKey();
+    if (!ps.dojoDayKey) {
+      ps.dojoDayKey = today;
+      ps.dojoDailyScores = ps.dojoDailyScores || {};
+      changed = true;
+    } else if (ps.dojoDayKey !== today) {
+      const dSorted = Object.entries(ps.dojoDailyScores || {}).sort((a, b) => (b[1].floor || 0) - (a[1].floor || 0) || (a[1].at || 0) - (b[1].at || 0));
+      if (dSorted[0]) ps.dojoWonHolder = dSorted[0][0];
+      ps.dojoDayKey = today;
+      ps.dojoDailyScores = {};
+      changed = true;
+    }
     if (changed) await savePvpSeasonToCloud();
+  }
+
+  async function recordDojoDaily(floor) {
+    const n = String(state.nick || '').trim();
+    if (!n || !sb || !floor) return;
+    try {
+      await syncPvpSeasonFromCloud();
+      const ps = window.__v2PvpState;
+      const today = seoulDayKey();
+      if (ps.dojoDayKey !== today) {
+        ps.dojoDayKey = today;
+        ps.dojoDailyScores = {};
+      }
+      ps.dojoDailyScores = ps.dojoDailyScores || {};
+      const prev = ps.dojoDailyScores[n];
+      if (!prev || floor > (prev.floor || 0)) {
+        ps.dojoDailyScores[n] = { floor: floor, at: Date.now() };
+        if (!ps.dojoWonHolder) ps.dojoWonHolder = n;
+        await savePvpSeasonToCloud();
+        updateHud();
+      }
+    } catch (_) {}
   }
 
   async function claimFirstStageClear(roundIdx, nick) {
@@ -5518,6 +5564,7 @@
     state.coins = (state.coins || 0) + reached * 20;
     saveState();
     dojoSubmit(state.dojoBest || 0);
+    if (typeof recordDojoDaily === 'function') recordDojoDaily(reached);
     const el = document.getElementById('dojoBox');
     if (el) el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
       '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 ' + (reached >= DOJO_MAX ? '최종층 돌파!' : '돌파') + '</div>' +
@@ -5563,6 +5610,7 @@
           showToast('🎴 무릉 30층 돌파 — 중급 보조무기 해금카드 지급!');
         }
         dojoSubmit(state.dojoBest || 0);
+        if (typeof recordDojoDaily === 'function') recordDojoDaily(reached);
         state.coins = (state.coins || 0) + reached * 20;   // 층 보상 한 번 더 정산
         saveState();
         el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +

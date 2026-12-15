@@ -3142,9 +3142,8 @@
     showToast('🛡️ ' + (ITEM_DB[id] || {}).name + ' 장착!');
     updateHud();
     const mt = (document.getElementById('menuModalTitle') || {}).textContent || '';
-    if (mt.indexOf('장비 강화') >= 0) openItemWork(id);
-    else if (mt.indexOf('내 장비') >= 0) renderEquipWindow();
-    else renderInventory();
+    if (mt.indexOf('내 장비') >= 0) renderEquipWindow();
+    else openItemWork(id);
   };
 
   window.discardFromBag = function (id) {
@@ -3158,9 +3157,8 @@
     showToast('🔄 ' + (ITEM_DB[id] || {}).name + ' 노작 상태로 초기화됐어요.');
     updateHud();
     const mt = (document.getElementById('menuModalTitle') || {}).textContent || '';
-    if (mt.indexOf('장비 강화') >= 0) openItemWork(id);
-    else if (mt.indexOf('내 장비') >= 0) renderEquipWindow();
-    else renderInventory();
+    if (mt.indexOf('내 장비') >= 0) renderEquipWindow();
+    else openItemWork(id);
   };
 
   function renderInventory() {

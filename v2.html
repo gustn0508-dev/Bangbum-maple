@@ -6010,6 +6010,7 @@
       if (!data || (data.floor || 0) < best) {
         await sb.from('maple_dojo').upsert({ nick: state.nick || '야동', floor: best, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가'), updated_at: new Date().toISOString() }, { onConflict: 'nick' });
       }
+      if (typeof syncRanksToCloud === 'function') syncRanksToCloud();
     } catch (e) { /* 랭킹 실패해도 게임은 진행 */ }
   }
 
@@ -6017,10 +6018,26 @@
     const el = document.getElementById('dojoRankBox');
     if (!el) return;
     if (!sb) { el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">서버에 연결되지 않았어요.</div>'; return; }
-    const { data, error } = await sb.from('maple_dojo').select('nick,floor,job').order('floor', { ascending: false }).limit(8);
-    if (error) { el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">랭킹을 불러오지 못했어요 (SQL 실행 필요)</div>'; return; }
-    el.innerHTML = (data || []).length
-      ? (data || []).map((r, i) =>
+    const [{ data: dRows, error: dErr }, { data: rRows }] = await Promise.all([
+      sb.from('maple_dojo').select('nick,floor,job').order('floor', { ascending: false }).limit(30),
+      sb.from('maple_v2_ranks').select('nick,dojo,job').gt('dojo', 0).order('dojo', { ascending: false }).limit(30)
+    ]);
+    if (dErr && !rRows) { el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">랭킹을 불러오지 못했어요 (SQL 실행 필요)</div>'; return; }
+    const merged = {};
+    (dRows || []).forEach(r => {
+      if (!r || !r.nick) return;
+      merged[r.nick] = { nick: r.nick, floor: Number(r.floor) || 0, job: r.job || '' };
+    });
+    (rRows || []).forEach(r => {
+      if (!r || !r.nick) return;
+      const fl = Number(r.dojo) || 0;
+      if (!merged[r.nick] || fl > merged[r.nick].floor) {
+        merged[r.nick] = { nick: r.nick, floor: fl, job: r.job || (merged[r.nick] && merged[r.nick].job) || '' };
+      }
+    });
+    const list = Object.values(merged).filter(r => r.floor > 0).sort((a, b) => b.floor - a.floor).slice(0, 8);
+    el.innerHTML = list.length
+      ? list.map((r, i) =>
           '<div style="display:flex;justify-content:space-between;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,0.07);font-size:12px;">' +
             '<span>' + ['🥇','🥈','🥉'][i] + (['🥇','🥈','🥉'][i] ? ' ' : (i + 1) + '. ') + '<b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + esc(r.job || '') + '</span></span>' +
             '<span style="color:#fde68a;font-weight:900;">' + r.floor + '층</span></div>').join('')
@@ -6700,7 +6717,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160015';
+  const V2_APP_VER = '202612160020';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -7161,9 +7178,9 @@
         window.setCraftFilter = function (c, s) { craftCls = c; if (s) craftSub = s; else craftSub = 'all'; renderRankTab('craft'); };
         window.renderRankTab = async function (tab) {
           const body = document.getElementById('menuModalBody');
-          const bar = '<div style="display:flex;gap:6px;margin-bottom:12px;">' +
+          const bar = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">' +
             RANK_TABS.map(t =>
-              '<button type="button" onclick="renderRankTab(\'' + t.id + '\')" style="flex:1;padding:9px 4px;border-radius:10px;border:1px solid ' +
+              '<button type="button" onclick="renderRankTab(\'' + t.id + '\')" style="flex:1 1 30%;min-width:86px;padding:8px 6px;border-radius:10px;border:1px solid ' +
               (tab === t.id ? '#fbbf24' : 'rgba(148,163,184,0.3)') + ';background:' +
               (tab === t.id ? 'rgba(251,191,36,0.15)' : 'transparent') + ';color:' +
               (tab === t.id ? '#fde68a' : '#94a3b8') + ';font-weight:900;font-size:11.5px;cursor:pointer;">' + t.label + '</button>'
@@ -7278,6 +7295,36 @@
                     ? '<span style="color:#fde68a;font-weight:900;">나</span>'
                     : '<button type="button" onclick="startPvp(decodeURIComponent(\'' + encodeURIComponent(r.nick) + '\'))" style="padding:6px 10px;border-radius:8px;border:none;background:#f87171;color:#1e293b;font-weight:900;font-size:11px;cursor:pointer;">대결</button>') +
                 '</div>').join('') || '<div style="font-size:12px;color:#94a3b8;">아직 대결 기록이 없어요.</div>');
+            return;
+          }
+
+          if (tab === 'dojo') {
+            const [{ data: rData, error: rErr }, { data: dData }] = await Promise.all([
+              sb.from('maple_v2_ranks').select('nick,job,dojo').limit(50),
+              sb.from('maple_dojo').select('nick,job,floor').limit(50)
+            ]);
+            if (rErr && !dData) {
+              body.innerHTML = bar + '<div style="font-size:12px;color:#f87171;">무릉 랭킹을 불러오지 못했어요.</div>';
+              return;
+            }
+            const merged = {};
+            (rData || []).forEach(r => {
+              if (!r || !r.nick) return;
+              merged[r.nick] = { nick: r.nick, job: r.job || '', dojo: Number(r.dojo) || 0 };
+            });
+            (dData || []).forEach(r => {
+              if (!r || !r.nick) return;
+              const fl = Number(r.floor) || 0;
+              if (!merged[r.nick] || fl > merged[r.nick].dojo) {
+                merged[r.nick] = { nick: r.nick, job: r.job || (merged[r.nick] && merged[r.nick].job) || '', dojo: fl };
+              }
+            });
+            const rows = Object.values(merged).filter(r => r.dojo > 0).sort((a, b) => b.dojo - a.dojo).slice(0, 20);
+            const myLine = '<div style="padding:9px 11px;margin-bottom:8px;border-radius:11px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);font-size:12px;">내 기록 <b style="color:#fde68a;">' + (state.dojoBest || 0) + '층</b></div>';
+            body.innerHTML = bar + myLine + (rows.map((r, i) =>
+              '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px;">' +
+                '<span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + esc(r.job || '') + '</span></span>' +
+                '<span style="color:#fde68a;font-weight:900;">' + r.dojo + '층</span></div>').join('') || '<div style="font-size:12px;color:#94a3b8;">아직 기록이 없어요.</div>');
             return;
           }
 

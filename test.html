@@ -2431,6 +2431,15 @@
     }
     if (state.lv >= LV_CAP) state.exp = 0;
 
+    if (state.wave < 10) {
+      const dropRate = 0.25 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0)) / 100);
+      if (Math.random() < dropRate) {
+        const coinBuff = Date.now() < (state.coinBuffUntil || 0) ? 2 : 1;
+        const mobCoin = Math.max(1, Math.round(diffCoinMul() * (1 + ((state.stage || 1) - 1) * 0.25) * coinBuff));
+        state.coins = (state.coins || 0) + mobCoin;
+      }
+    }
+
     const goal = state.wave === 10 ? 1 : 20;
     if (state.kills >= goal) {
       state.kills = 0;

@@ -191,7 +191,17 @@
   }
 
   /* 430px 폰 모드: 요소가 짜부라져 겹치지 않게 */
-  body.mode-phone .top-hud { padding: 9px 10px; gap: 6px; }
+  /* 폰: 상단을 두 줄로 나눠 지도 버튼·배지가 서로 겹치지 않게 */
+  body.mode-phone .top-hud {
+    padding: 8px 10px 7px; gap: 6px; row-gap: 7px;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "map right" "center center";
+  }
+  body.mode-phone .top-hud > .map-btn { grid-area: map; justify-self: start; }
+  body.mode-phone .top-hud > .top-right-btns { grid-area: right; justify-self: end; }
+  body.mode-phone .top-center { grid-area: center; flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 5px; }
+  body.mode-phone .top-center .patch-btn { font-size: 10.5px; padding: 2px 9px; }
+  body.mode-phone .top-center .wave-box { font-size: 11.5px; padding: 2px 9px; }
   body.mode-phone .map-btn { padding: 6px 12px 6px 8px; gap: 7px; }
   body.mode-phone .map-circle { width: 32px; height: 32px; font-size: 15px; }
   body.mode-phone .map-name { font-size: 11.5px; }
@@ -582,7 +592,8 @@
   .btn-toggle-item.active { background: #f59e0b; color: #451a03; }
 
   .toast-msg {
-    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); left: 50%; transform: translateX(-50%);
+    max-width: calc(100vw - 40px); text-align: center;
     background: rgba(15,23,42,0.95); border: 1.5px solid #34d399; color: #6ee7b7;
     padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 800;
     z-index: 900; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
@@ -1580,7 +1591,7 @@
     mobMaxHp = calcMobMaxHp();
     const host = document.getElementById('arenaField');
 
-    heroPos = { x: 50, y: 12 };
+    heroPos = { x: 50, y: 7 };
     applyHeroPos();
 
     if (isBoss) {
@@ -1596,12 +1607,14 @@
       attachMobImgFallback(el, st.boss, '👹');
       fieldMobs.push({ id: 0, el, x: 70, y: 14, hp: mobMaxHp, maxHp: mobMaxHp, name: st.boss, boss: true });
     } else {
-      const cols = 5;
+      // 필드 실제 폭에 맞춰 칸 수를 정해 몬스터끼리 겹치지 않게 배치
+      const fieldW = host.clientWidth || 380;
+      const cols = fieldW < 320 ? 3 : (fieldW < 440 ? 4 : 5);
       for (let i = 0; i < count; i++) {
         const col = i % cols, row = Math.floor(i / cols);
-        const x = Math.max(8, Math.min(92, 9 + col * 20.5 + (Math.random() - 0.5) * 7));
-        const y = 10 + row * 11 + (Math.random() - 0.5) * 3;
-        const scale = (1.05 - row * 0.06).toFixed(2);
+        const x = Math.max(7, Math.min(93, ((col + 0.5) / cols) * 100 + (Math.random() - 0.5) * 1.4));
+        const y = 16 + row * 13 + (Math.random() - 0.5) * 1.5;
+        const scale = (1.0 - row * 0.05).toFixed(2);
         const name = pool[Math.floor(Math.random() * pool.length)];
         const img = 'mobs/' + name + '.png';
         const el = document.createElement('div');
@@ -6364,10 +6377,10 @@
         '</div>' +
         '<div id="chatToastBody" style="font-size:12.5px;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>' +
       '</div>' +
-      '<button type="button" id="guildChatFab" style="position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:920;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;border:1.5px solid #fbbf24;background:linear-gradient(135deg,#1e293b,#0f172a);color:#fde68a;font-family:inherit;font-size:12.5px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.55);cursor:pointer;">' +
+      '<button type="button" id="guildChatFab" style="position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 92px);z-index:920;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;border:1.5px solid #fbbf24;background:linear-gradient(135deg,#1e293b,#0f172a);color:#fde68a;font-family:inherit;font-size:12.5px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.55);cursor:pointer;">' +
         '💬 채팅 <span id="chatUnreadBadge" style="display:none;background:#ef4444;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;">0</span>' +
       '</button>' +
-      '<div id="guildChatDrawer" style="display:none;position:fixed;left:12px;bottom:58px;z-index:925;width:min(340px,calc(100vw - 24px));background:#0f172a;border:1.5px solid #fbbf24;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.75);overflow:hidden;flex-direction:column;">' +
+      '<div id="guildChatDrawer" style="display:none;position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 140px);z-index:925;width:min(340px,calc(100vw - 24px));background:#0f172a;border:1.5px solid #fbbf24;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.75);overflow:hidden;flex-direction:column;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:linear-gradient(135deg,#1e293b,#0f172a);border-bottom:1px solid rgba(251,191,36,0.28);">' +
           '<span style="font-size:13px;font-weight:900;color:#fbbf24;">💬 떡잎방범대 실시간 채팅</span>' +
           '<div style="display:flex;align-items:center;gap:6px;">' +

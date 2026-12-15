@@ -816,7 +816,6 @@
     <aside class="side-menu-rail">
       <button type="button" class="rail-btn" data-menu="stats"><span class="ico">📈</span><span class="lbl">스탯</span></button>
       <button type="button" class="rail-btn" data-menu="gear"><span class="ico">🛡️</span><span class="lbl">내 장비</span></button>
-      <button type="button" class="rail-btn" data-menu="accshop"><span class="ico">🛍️</span><span class="lbl">장신구 상점</span></button>
       <button type="button" class="rail-btn" data-menu="shop"><span class="ico">🪙</span><span class="lbl">코인 상점</span></button>
       <button type="button" class="rail-btn" data-menu="inv"><span class="ico">🎒</span><span class="lbl">인벤토리</span></button>
       <button type="button" class="rail-btn" data-menu="rank"><span class="ico">🏆</span><span class="lbl">내 랭킹정보</span></button>
@@ -2415,7 +2414,8 @@
     const rIdx = Math.min(state.round || 0, DIFF_EXP.length - 1);
     const expMul = DIFF_EXP[rIdx] + ((state.round || 0) > 3 ? (state.round - 3) * 0.5 : 0);
     const EXP_SCALE = 12.5;   // 전 구간 경험치 배율 — 이지 10스테이지 한 바퀴에 Lv.120 목표
-    const expGain = Math.round((state.wave === 10 ? mobExp() * 30 : mobExp()) * expMul * EXP_SCALE);
+    const expBuff = Date.now() < (state.expBuffUntil || 0) ? 2 : 1;
+    const expGain = Math.round((state.wave === 10 ? mobExp() * 30 : mobExp()) * expMul * EXP_SCALE * expBuff);
     state.exp = (state.exp || 0) + expGain;
     let leveled = false;
     while (state.exp >= expNeed(state.lv) && state.lv < LV_CAP) {
@@ -2436,7 +2436,8 @@
       // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
       const waveCoin = Math.min(14, 2 + 2 * (state.stage - 1));   // 점점 증가, 한 웨이브 최대 14
       const diffMul = diffCoinMul();   // 난이도별 코인 배율
-      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * diffMul * (1 + coinUpPct('coinDrop') / 100));
+      const coinBuff = Date.now() < (state.coinBuffUntil || 0) ? 2 : 1;
+      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * diffMul * (1 + coinUpPct('coinDrop') / 100) * coinBuff);
       state.coins = (state.coins || 0) + coinGain;
 
       const stc = calcStats();
@@ -3442,7 +3443,20 @@
     { id: 'cube_black', name: '블랙 큐브', short: '블랙', price: 150, icon: '⬛', color: '#c084fc',
       desc: '등업 확률 2배 · 이전/새 옵션 선택 유지 가능', maxGrade: 'legendary', upMul: 2, choose: true }
   ];
-  const SCROLL_SHOP = CUBE_SHOP;
+  const STAR_TICKETS = [
+    { id: 'star15', name: '스타포스 15성 강화권', price: 20000, target: 15, icon: '🎫', color: '#38bdf8',
+      desc: '장비에 바르면 즉시 15성 도착 (30제 이상 · 100%)' },
+    { id: 'star17', name: '스타포스 17성 강화권', price: 50000, target: 17, icon: '🌟', color: '#fbbf24',
+      desc: '장비에 바르면 즉시 17성 도착 (30제 이상 · 100%)' }
+  ];
+  const BUFF_COUPONS = [
+    { id: 'coupon_exp2', name: '경험치 2배 쿠폰 (10분)', price: 3000, icon: '📈', color: '#34d399', buffKey: 'expBuffUntil',
+      desc: '사용 즉시 10분간 사냥 경험치 2배 (중복 연장 가능)' },
+    { id: 'coupon_coin2', name: '몬스터코인 드랍 2배 쿠폰 (10분)', price: 5000, icon: '🪙', color: '#f59e0b', buffKey: 'coinBuffUntil',
+      desc: '사용 즉시 10분간 몬스터 코인 드랍 2배 (중복 연장 가능)' }
+  ];
+  const COIN_SHOP_ITEMS = STAR_TICKETS.concat(BUFF_COUPONS);
+  const SCROLL_SHOP = CUBE_SHOP.concat(COIN_SHOP_ITEMS);
   const FREE_SCROLLS = [];
 
   const GRADE_REQ_LV = { '10제': 10, '30제': 30, '60제': 60, '70제': 70, '90제': 90, '드래곤': 100, '4차': 100, '리버스': 110, '중급': 110, '타임리스': 120, '상급': 120, '150제': 150 };
@@ -4056,7 +4070,15 @@
                   '</label>'
                 : '') +
               '<button type="button" onclick="doStarforce(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
-              ((state.coins || 0) >= rule.cost ? 'background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">⭐ 스타포스 강화 (🪙 ' + rule.cost.toLocaleString() + ')</button>')) +
+              ((state.coins || 0) >= rule.cost ? 'background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">⭐ 스타포스 강화 (🪙 ' + rule.cost.toLocaleString() + ')</button>' +
+              (function () {
+                const tBtns = STAR_TICKETS.map(tk => {
+                  const cnt = scrollBag()[tk.id] || 0;
+                  if (cnt <= 0 || maxS < tk.target || star >= tk.target) return '';
+                  return '<button type="button" onclick="useStarTicket(\'' + id + '\',\'' + tk.id + '\')" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid ' + tk.color + '88;background:rgba(15,23,42,0.85);color:' + tk.color + ';font-weight:900;font-size:11.5px;cursor:pointer;">' + tk.icon + ' ' + tk.target + '성 강화권 (' + cnt + '장)</button>';
+                }).filter(Boolean);
+                return tBtns.length ? '<div style="display:flex;gap:6px;margin-top:6px;">' + tBtns.join('') + '</div>' : '';
+              })())) +
       '</div>' +
       potHtml +
       (inlineEl
@@ -4115,6 +4137,30 @@
     }
     saveState();
     openItemWork(id);
+  };
+
+  window.useStarTicket = function (id, ticketId) {
+    const tk = STAR_TICKETS.find(v => v.id === ticketId);
+    const base = ITEM_DB[id] || {};
+    if (!tk || base.kind === 'medal') return;
+    if ((state.itemBoom || {})[id]) { showToast('💥 먼저 파괴된 장비를 복구하세요.'); return; }
+    const maxS = maxStarForItem(id);
+    if (maxS < tk.target) { showToast('이 장비 최대 성수(' + maxS + '성)가 ' + tk.target + '성보다 낮아요.'); return; }
+    const cur = (state.itemStar || {})[id] || 0;
+    if (cur >= tk.target) { showToast('이미 ' + cur + '성이에요.'); return; }
+    const bag = scrollBag();
+    if ((bag[ticketId] || 0) <= 0) { showToast('보유한 강화권이 없어요.'); return; }
+    const beforeSg = calcStats().sgMax;
+    bag[ticketId] -= 1;
+    state.itemStar = state.itemStar || {};
+    state.itemStar[id] = tk.target;
+    if (state.starFailStreak) state.starFailStreak[id] = 0;
+    if (state.starWinStreak) state.starWinStreak[id] = 0;
+    window.__lastRollSg = { id, before: beforeSg };
+    window.__lastScrollMsg = { id, html: '<span style="color:#6ee7b7;">' + tk.icon + ' ' + tk.name + ' 사용 → 즉시 ' + tk.target + '성 도착!</span>' };
+    playUpgradeFx('success', tk.icon + ' ' + tk.target + '성 도착!');
+    showToast(tk.icon + ' ' + (base.name || id) + ' ' + tk.target + '성 도착!');
+    saveState(); updateHud(); openItemWork(id);
   };
 
   window.repairBoomItem = function (id) {
@@ -4665,18 +4711,31 @@
   function renderCoinShop() {
     const bodyEl = document.getElementById('menuModalBody');
     const coins = state.coins || 0;
-    bodyEl.innerHTML = coinHeaderHtml() +
-      CUBE_SHOP.map(sc => {
+    const now = Date.now();
+    const expLeft = Math.max(0, Math.ceil(((state.expBuffUntil || 0) - now) / 1000));
+    const coinLeft = Math.max(0, Math.ceil(((state.coinBuffUntil || 0) - now) / 1000));
+    const fmtLeft = (sec) => Math.floor(sec / 60) + '분 ' + (sec % 60) + '초';
+    const buffBar = (expLeft > 0 || coinLeft > 0)
+      ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
+          (expLeft > 0 ? '<span style="padding:4px 9px;border-radius:999px;background:rgba(52,211,153,0.16);border:1px solid #34d399;color:#6ee7b7;font-size:11px;font-weight:900;">📈 EXP 2배 (' + fmtLeft(expLeft) + ')</span>' : '') +
+          (coinLeft > 0 ? '<span style="padding:4px 9px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid #f59e0b;color:#fde68a;font-size:11px;font-weight:900;">🪙 코인 2배 (' + fmtLeft(coinLeft) + ')</span>' : '') +
+        '</div>'
+      : '';
+    bodyEl.innerHTML = coinHeaderHtml() + buffBar +
+      COIN_SHOP_ITEMS.map(sc => {
         const have = scrollBag()[sc.id] || 0;
         const can = coins >= sc.price;
+        const ownTxt = sc.buffKey
+          ? (Math.max(0, Math.ceil(((state[sc.buffKey] || 0) - now) / 1000)) > 0 ? '적용 중' : '구매 즉시 10분 발동')
+          : ('보유 ' + have + '장');
         return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid ' + sc.color + '55;background:rgba(15,23,42,0.75);margin-bottom:10px;">' +
           '<div style="font-size:26px;width:36px;text-align:center;">' + sc.icon + '</div>' +
           '<div style="flex:1;"><div style="font-weight:900;font-size:13px;color:' + sc.color + ';">' + sc.name + '</div>' +
-          '<div style="font-size:11.5px;color:#94a3b8;">' + sc.desc + ' · 보유 ' + have + '개</div></div>' +
+          '<div style="font-size:11.5px;color:#94a3b8;">' + sc.desc + ' · ' + ownTxt + '</div></div>' +
           '<button type="button" onclick="buyScroll(\'' + sc.id + '\')" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
-          (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">🪙 ' + sc.price + ' 구매</button></div>';
+          (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">🪙 ' + sc.price.toLocaleString() + ' 구매</button></div>';
       }).join('') +
-      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">구매한 큐브는 <b>🛡️ 내 장비</b>에서 장비를 눌러 바로 돌릴 수 있어요. 보유 큐브가 없어도 강화창에서 코인으로 바로 돌릴 수 있습니다!</div>';
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">15성·17성 강화권은 <b>🛡️ 내 장비</b>에서 원하는 장비를 눌러 바로 바를 수 있어요. 큐브는 강화창에서 바로 돌립니다!</div>';
   }
 
   function buyScroll(id) {
@@ -4684,10 +4743,17 @@
     if (!sc) return;
     if ((state.coins || 0) < sc.price) { showToast('🪙 코인이 부족해요.'); return; }
     state.coins -= sc.price;
-    const bag = scrollBag();
-    bag[id] = (bag[id] || 0) + 1;
-    saveState();
-    showToast((sc.mode === 'craft' ? '🌀 제작 완료 — ' : '📜 구매 완료 — ') + sc.name + ' (' + bag[id] + '장)');
+    if (sc.buffKey) {
+      const base = Math.max(Date.now(), state[sc.buffKey] || 0);
+      state[sc.buffKey] = base + 10 * 60 * 1000;
+      saveState();
+      showToast(sc.icon + ' ' + sc.name + ' 발동! (+10분)');
+    } else {
+      const bag = scrollBag();
+      bag[id] = (bag[id] || 0) + 1;
+      saveState();
+      showToast('🎫 구매 완료 — ' + sc.name + ' (' + bag[id] + '장)');
+    }
     renderCoinShop();
   }
 
@@ -4930,9 +4996,6 @@
       '<div class="equip-info">' +
         '<div class="equip-nick">' + (typeof titleBadgesHtml === 'function' ? titleBadgesHtml(state.nick || '모험가') : '') + ' ' + esc(state.nick || '모험가') + '</div>' +
         '<div class="equip-sub">Lv.' + state.lv + ' · ' + jb.name + ' · Stage ' + state.stage + ' 진행 중</div>' +
-      '</div>' +
-      '<div class="equip-actions">' +
-        '<button type="button" onclick="document.querySelector(\'[data-menu=&quot;accshop&quot;]\').click()">🛍️ 장신구 상점</button>' +
       '</div>' +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-top:6px;">' +
         '장착 슬롯을 누르면 레벨별 장비 교체와 ⭐ 스타포스 · 🎲 잠재능력 강화를 바로 할 수 있어요.' +

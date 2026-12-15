@@ -644,30 +644,6 @@
   }
   .fx-spark { position: fixed; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; z-index: 9999; }
 
-    @keyframes sigSpinDice {
-      0%   { transform: translate(-50%, 0) scale(0.7) rotate(0deg); }
-      25%  { transform: translate(-50%, -18px) scale(1.2) rotate(180deg); }
-      50%  { transform: translate(-50%, -26px) scale(1.28) rotate(360deg); }
-      75%  { transform: translate(-50%, -14px) scale(1.15) rotate(540deg); }
-      100% { transform: translate(-50%, -6px) scale(1.05) rotate(720deg); }
-    }
-    @keyframes sigRingOut {
-      0%   { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
-      100% { transform: translate(-50%, -50%) scale(1.75); opacity: 0; }
-    }
-    @keyframes sigMagicSpin {
-      0%   { transform: translate(-50%, -50%) rotate(0deg) scale(0.6); opacity: 0; }
-      25%  { opacity: 0.95; }
-      100% { transform: translate(-50%, -50%) rotate(360deg) scale(1.35); opacity: 0; }
-    }
-    @keyframes sigFlameUp {
-      0%   { transform: translate(-50%, 10px) scale(0.75); opacity: 0.95; }
-      100% { transform: translate(-50%, -44px) scale(1.35); opacity: 0; }
-    }
-    @keyframes sigAfterImg {
-      0%   { transform: translate(-50%, -50%) translateX(0); opacity: 0.75; }
-      100% { transform: translate(-50%, -50%) translateX(var(--dx, 32px)); opacity: 0; }
-    }
 </style>
 </head>
 <body>
@@ -1331,14 +1307,32 @@
     layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:45;overflow:visible;';
     hero.appendChild(layer);
 
+    const mk = (css, html) => {
+      const el = document.createElement('div');
+      el.style.cssText = css;
+      if (html != null) el.textContent = html;
+      layer.appendChild(el);
+      return el;
+    };
+    const ringOut = (color, shadow, size = 84, dur = 750) => {
+      const r = mk('position:absolute;left:50%;top:50%;width:' + size + 'px;height:' + size + 'px;border-radius:50%;border:3px solid ' + color + ';box-shadow:0 0 22px ' + shadow + ';');
+      r.animate([
+        { transform: 'translate(-50%,-50%) scale(0.35)', opacity: 0.95 },
+        { transform: 'translate(-50%,-50%) scale(1.75)', opacity: 0 }
+      ], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+    };
+    const label = (txt, color, bottom = 'calc(100% + 6px)') =>
+      mk('position:absolute;left:50%;bottom:' + bottom + ';transform:translateX(-50%);font-weight:900;font-size:12px;color:' + color + ';text-shadow:0 2px 6px #000;white-space:nowrap;', txt);
+
     if (cls === 'pirate') {
-      const box = document.createElement('div');
-      box.style.cssText = 'position:absolute;left:50%;bottom:calc(100% + 8px);width:36px;height:36px;border-radius:9px;' +
-        'background:linear-gradient(135deg,#fef08a,#f59e0b);border:2px solid #fffbeb;box-shadow:0 0 18px rgba(251,191,36,0.9);' +
-        'display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#451a03;' +
-        'animation:sigSpinDice 1.05s cubic-bezier(.2,.8,.3,1) forwards;';
-      box.textContent = '🎲';
-      layer.appendChild(box);
+      const box = mk('position:absolute;left:50%;bottom:calc(100% + 8px);width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#fef08a,#f59e0b);border:2px solid #fffbeb;box-shadow:0 0 18px rgba(251,191,36,0.9);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#451a03;', '🎲');
+      box.animate([
+        { transform: 'translate(-50%,0) scale(0.7) rotate(0deg)' },
+        { transform: 'translate(-50%,-18px) scale(1.2) rotate(180deg)' },
+        { transform: 'translate(-50%,-26px) scale(1.28) rotate(360deg)' },
+        { transform: 'translate(-50%,-14px) scale(1.15) rotate(540deg)' },
+        { transform: 'translate(-50%,-6px) scale(1.05) rotate(720deg)' }
+      ], { duration: 1050, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
       let ticks = 0;
       const rollIv = setInterval(() => {
         ticks++;
@@ -1348,15 +1342,8 @@
           box.textContent = String(diceNum || 6);
           box.style.background = 'linear-gradient(135deg,#fde047,#ea580c)';
           box.style.color = '#fff';
-          const burst = document.createElement('div');
-          burst.style.cssText = 'position:absolute;left:50%;top:50%;width:72px;height:72px;border-radius:50%;' +
-            'border:3px solid #fde047;box-shadow:0 0 22px #f59e0b;animation:sigRingOut 0.65s ease-out forwards;';
-          layer.appendChild(burst);
-          const tag = document.createElement('div');
-          tag.textContent = '🎲 ' + (diceNum || 6) + '!';
-          tag.style.cssText = 'position:absolute;left:50%;bottom:calc(100% + 50px);transform:translateX(-50%);' +
-            'font-weight:900;font-size:13px;color:#fef08a;text-shadow:0 2px 6px #000;white-space:nowrap;';
-          layer.appendChild(tag);
+          ringOut('#fde047', '#f59e0b', 72, 650);
+          label('🎲 ' + (diceNum || 6) + '!', '#fef08a', 'calc(100% + 50px)');
         }
       }, 80);
       setTimeout(() => layer.remove(), 2600);
@@ -1364,25 +1351,40 @@
     }
 
     if (cls === 'warrior') {
-      layer.innerHTML =
-        '<div style="position:absolute;left:50%;top:50%;width:92px;height:92px;border-radius:50%;border:3px solid #ef4444;box-shadow:0 0 26px #dc2626;animation:sigRingOut 0.75s ease-out forwards;"></div>' +
-        '<div style="position:absolute;left:50%;top:40%;font-size:28px;filter:drop-shadow(0 0 12px #ef4444);animation:sigFlameUp 0.9s ease-out forwards;">🔥</div>' +
-        '<div style="position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);font-weight:900;font-size:12px;color:#fca5a5;text-shadow:0 2px 6px #000;white-space:nowrap;">🔥 RAGE!</div>';
+      ringOut('#ef4444', '#dc2626', 92, 750);
+      const fl = mk('position:absolute;left:50%;top:40%;font-size:28px;filter:drop-shadow(0 0 12px #ef4444);', '🔥');
+      fl.animate([
+        { transform: 'translate(-50%,10px) scale(0.75)', opacity: 0.95 },
+        { transform: 'translate(-50%,-44px) scale(1.35)', opacity: 0 }
+      ], { duration: 900, easing: 'ease-out', fill: 'forwards' });
+      label('🔥 RAGE!', '#fca5a5');
     } else if (cls === 'mage') {
-      layer.innerHTML =
-        '<div style="position:absolute;left:50%;top:72%;width:96px;height:96px;border-radius:50%;border:2px dashed #60a5fa;box-shadow:0 0 24px #818cf8;animation:sigMagicSpin 1.1s linear forwards;"></div>' +
-        '<div style="position:absolute;left:50%;top:50%;width:76px;height:76px;border-radius:50%;border:3px solid #a78bfa;box-shadow:0 0 22px #60a5fa;animation:sigRingOut 0.8s ease-out forwards;"></div>' +
-        '<div style="position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);font-weight:900;font-size:12px;color:#bfdbfe;text-shadow:0 2px 6px #000;white-space:nowrap;">✨ INFINITY!</div>';
+      const circle = mk('position:absolute;left:50%;top:72%;width:96px;height:96px;border-radius:50%;border:2px dashed #60a5fa;box-shadow:0 0 24px #818cf8;');
+      circle.animate([
+        { transform: 'translate(-50%,-50%) rotate(0deg) scale(0.6)', opacity: 0 },
+        { transform: 'translate(-50%,-50%) rotate(90deg) scale(0.95)', opacity: 0.95, offset: 0.25 },
+        { transform: 'translate(-50%,-50%) rotate(360deg) scale(1.35)', opacity: 0 }
+      ], { duration: 1100, easing: 'linear', fill: 'forwards' });
+      ringOut('#a78bfa', '#60a5fa', 76, 800);
+      label('✨ INFINITY!', '#bfdbfe');
     } else if (cls === 'archer') {
-      layer.innerHTML =
-        '<div style="position:absolute;left:50%;bottom:calc(100% + 8px);font-size:24px;filter:drop-shadow(0 0 10px #34d399);animation:sigMagicSpin 0.95s ease-out forwards;">🎯</div>' +
-        '<div style="position:absolute;left:50%;top:50%;width:88px;height:88px;border-radius:50%;border:2px solid #34d399;box-shadow:0 0 20px #10b981;animation:sigRingOut 0.75s ease-out forwards;"></div>' +
-        '<div style="position:absolute;left:50%;bottom:calc(100% + 36px);transform:translateX(-50%);font-weight:900;font-size:12px;color:#6ee7b7;text-shadow:0 2px 6px #000;white-space:nowrap;">🎯 SHARP EYES!</div>';
+      const tg = mk('position:absolute;left:50%;bottom:calc(100% + 8px);font-size:24px;filter:drop-shadow(0 0 10px #34d399);', '🎯');
+      tg.animate([
+        { transform: 'translate(-50%,-50%) rotate(0deg) scale(0.6)', opacity: 0 },
+        { transform: 'translate(-50%,-50%) rotate(90deg) scale(1)', opacity: 0.95, offset: 0.25 },
+        { transform: 'translate(-50%,-50%) rotate(360deg) scale(1.3)', opacity: 0 }
+      ], { duration: 950, easing: 'ease-out', fill: 'forwards' });
+      ringOut('#34d399', '#10b981', 88, 750);
+      label('🎯 SHARP EYES!', '#6ee7b7', 'calc(100% + 36px)');
     } else if (cls === 'thief') {
-      layer.innerHTML =
-        '<div style="position:absolute;left:50%;top:50%;width:78px;height:78px;border-radius:50%;border:2px solid #c084fc;box-shadow:0 0 18px #a855f7;animation:sigAfterImg 0.65s ease-out forwards;--dx:-34px;"></div>' +
-        '<div style="position:absolute;left:50%;top:50%;width:78px;height:78px;border-radius:50%;border:2px solid #38bdf8;box-shadow:0 0 18px #0ea5e9;animation:sigAfterImg 0.65s ease-out forwards;--dx:34px;"></div>' +
-        '<div style="position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);font-weight:900;font-size:12px;color:#d8b4fe;text-shadow:0 2px 6px #000;white-space:nowrap;">💨 HASTE!</div>';
+      [[-34, '#c084fc', '#a855f7'], [34, '#38bdf8', '#0ea5e9']].forEach(([dx, c, sh]) => {
+        const g = mk('position:absolute;left:50%;top:50%;width:78px;height:78px;border-radius:50%;border:2px solid ' + c + ';box-shadow:0 0 18px ' + sh + ';');
+        g.animate([
+          { transform: 'translate(-50%,-50%) translateX(0)', opacity: 0.75 },
+          { transform: 'translate(-50%,-50%) translateX(' + dx + 'px)', opacity: 0 }
+        ], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+      });
+      label('💨 HASTE!', '#d8b4fe');
     }
     setTimeout(() => layer.remove(), 1400);
   }

@@ -6031,6 +6031,9 @@
   const RESET_MODE = (() => {
     try { return new URLSearchParams(location.search).get('reset') === '1'; } catch (_) { return false; }
   })();
+  const NEW_CHAR_MODE = (() => {
+    try { return new URLSearchParams(location.search).get('new') === '1'; } catch (_) { return false; }
+  })();
   if (RESET_MODE) {
     try {
       ['maple_v2_state', 'maple_v2_jobsel', 'maple_v2_auto_cloud', 'maple_v2_jt_hide', 'maple_v2_auto_on_mig']
@@ -6170,7 +6173,7 @@
         const { data: res, error } = await sb.rpc('v2_load', { p_nick: v, p_pin: pin });
         if (error) throw error;
         if (res && res.status === 'ok' && res.data) {
-          if (RESET_MODE && TEST_NICKS.includes(v)) {
+          if ((RESET_MODE && TEST_NICKS.includes(v)) || NEW_CHAR_MODE) {
             state.nick = v;
             window.__pendingPin = pin;
             saveState();

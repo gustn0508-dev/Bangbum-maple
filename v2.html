@@ -1144,7 +1144,7 @@
     potions: 5,
     gearUp: {},
     gearSlots: {},
-    coins: 0,
+    coins: 300,   // 이지 튜토리얼 시작 자금 (10제 무기 + 주문서)
     ap: 0,
     apAlloc: {},
     hyper: {},
@@ -1157,7 +1157,8 @@
     viewMode: 'pc',
     mails: [
       { id: 'm1', title: '👑 운영자 · 새단장 오픈 안내', desc: '떡잎마을 공책메이플 새단장 오픈! 자동 사냥과 자동 등반으로 Stage 1~10을 올라가 보세요.', read: false },
-      { id: 'm2', title: '🍁 떡잎방범대 · 모험 시작 안내', desc: '20마리 처치하면 다음 Wave, 10 Wave는 보스. 자동 등반 ON이면 다음 사냥터로 이어집니다.', read: false }
+      { id: 'm2', title: '🍁 떡잎방범대 · 모험 시작 안내', desc: '20마리 처치하면 다음 Wave, 10 Wave는 보스. 자동 등반 ON이면 다음 사냥터로 이어집니다.', read: false },
+      { id: 'm3', title: '🎁 튜토리얼 지원금 · 코인 300', desc: '이지 난이도는 튜토리얼이에요. 10스테이지 한 바퀴면 Lv.120까지 찍히니, 그동안 상점에서 10제 무기를 사고 주문서로 작을 해보며 시스템을 익혀 보세요.', read: false }
     ]
   };
 
@@ -1266,7 +1267,13 @@
     const nm = r >= DIFFS.length ? ('카오스' + '+'.repeat(r - DIFFS.length + 1)) : DIFFS[i].name;
     return { name: nm, color: DIFFS[i].color, mul: DIFFS[i].mul * extra, round: r };
   }
-  // 스테이지별 기준 HP (0회차 · Lv12~120 실측 데미지에 일반몹 5방 맞춤)
+  // ── 0회차(이지) = 튜토리얼 곡선 ─────────────────────────────
+  // 그 스테이지에 들어설 때의 레벨·장비(10제 → 30제 → 70제)로 일반몹이 4방 안팎에 잡히게 맞춘 값.
+  // 10스테이지 한 바퀴에 Lv.120이 찍히도록 EXP 배율과 함께 계산했다.
+  const EASY_STAGE_HP = [400, 18000, 25000, 60000, 120000, 150000, 175000, 205000, 240000, 405000];
+  // 0회차 보스 HP — 그 스테이지 보스에서 약 60~90초 (제한 180/240/420초)
+  const EASY_BOSS_HP = [150000, 1300000, 1800000, 4300000, 8800000, 10800000, 12500000, 14800000, 17200000, 29000000];
+  // 1회차(노말) 이상 기준 HP (아직 실측 전 — 노말 밸런스는 따로 손본다)
   const STAGE_HP = [24000, 40000, 45000, 60000, 65000, 82000, 89000, 96000, 116000, 140000];
   // 보스 HP — 요구 스공 기준 (1스테이지 700 → 10스테이지 10,000), 270초에 잡히는 값
   const BOSS_HP = [1275000, 2848000, 4301000, 6138000, 8758000, 12092000, 16085000, 35760000, 48034000, 65675000];
@@ -1289,10 +1296,17 @@
 
   function calcMobMaxHp() {
     const st = Math.max(1, Math.min(10, state.stage || 1));
+    const round = state.round || 0;
+    if (round === 0) {
+      // 이지(튜토리얼): 레벨 성장을 따라가는 고정 곡선
+      const byWave = EASY_STAGE_HP[st - 1] * (1 + (state.wave - 1) * 0.02);
+      if (state.wave === 10) return EASY_BOSS_HP[st - 1];
+      return Math.round(byWave);
+    }
     const base = STAGE_HP[st - 1] || STAGE_HP[9];
     const byWave = base * (1 + (state.wave - 1) * 0.02);
     const roundMul = roundInfo().mul;
-    if (state.wave === 10) return Math.round(bossHpFor(st, state.round || 0));
+    if (state.wave === 10) return Math.round(bossHpFor(st, round));
     return Math.round(byWave * roundMul);
   }
 
@@ -2038,7 +2052,7 @@
     const DIFF_EXP = [1, 1.5, 2, 3];
     const rIdx = Math.min(state.round || 0, DIFF_EXP.length - 1);
     const expMul = DIFF_EXP[rIdx] + ((state.round || 0) > 3 ? (state.round - 3) * 0.5 : 0);
-    const EXP_SCALE = 2.25;   // 전 구간 경험치 배율 — 스테이지 10 도달 시 Lv.120 목표
+    const EXP_SCALE = 12.5;   // 전 구간 경험치 배율 — 이지 10스테이지 한 바퀴에 Lv.120 목표
     const expGain = Math.round((state.wave === 10 ? mobExp() * 30 : mobExp()) * expMul * EXP_SCALE);
     state.exp = (state.exp || 0) + expGain;
     let leveled = false;
@@ -2046,7 +2060,7 @@
       state.exp -= expNeed(state.lv);
       state.lv += 1; leveled = true;
       state.ap = (state.ap || 0) + 5;
-      showToast('🎉 Lv.' + state.lv + ' 달성! 포인트 +5');
+      showToast('🎉 Lv.' + state.lv + ' 달성! 포인트 +5' + (state.lv <= 10 ? ' · 📈 스탯 탭에서 찍기' : ''));
     }
     if (leveled) playSfx('levelup');
     if (state.lv >= LV_CAP) state.exp = 0;

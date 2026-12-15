@@ -3494,7 +3494,7 @@
     let succ = 95, down = 0, boom = 0, cost = 10;
     if (cur < 5) { succ = 95 - cur * 5; cost = 10 + cur * 5; }
     else if (cur < 10) { succ = 70 - (cur - 5) * 4; cost = 35 + (cur - 5) * 10; }
-    else if (cur < 15) { succ = 45 - (cur - 10) * 3; down = cur === 10 ? 0 : 1; cost = 80 + (cur - 10) * 20; }
+    else if (cur < 15) { succ = 45; down = cur === 10 ? 0 : 1; cost = 80 + (cur - 10) * 20; }
     else if (cur < 20) { succ = 30; down = cur === 15 ? 0 : 1; boom = 2 + Math.floor((cur - 15) / 2); cost = 200 + (cur - 15) * 40; }
     else if (cur < 25) { succ = 25 - (cur - 20) * 2; down = cur === 20 ? 0 : 1; boom = 7 + (cur - 20); cost = 420 + (cur - 20) * 70; }
     else { succ = Math.max(3, 12 - (cur - 25) * 2); down = 1; boom = 12 + (cur - 25); cost = 800 + (cur - 25) * 150; }

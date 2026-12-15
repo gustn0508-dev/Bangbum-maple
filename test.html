@@ -2438,7 +2438,8 @@
       const waveCoin = Math.min(14, 2 + 2 * (state.stage - 1));   // 점점 증가, 한 웨이브 최대 14
       const diffMul = diffCoinMul();   // 난이도별 코인 배율
       const coinBuff = Date.now() < (state.coinBuffUntil || 0) ? 2 : 1;
-      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * diffMul * (1 + coinUpPct('coinDrop') / 100) * coinBuff);
+      const eqCoinPct = (equipPct().coin || 0);
+      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * diffMul * (1 + (coinUpPct('coinDrop') + eqCoinPct) / 100) * coinBuff);
       state.coins = (state.coins || 0) + coinGain;
 
       const stc = calcStats();
@@ -2470,8 +2471,8 @@
       } else {
         if (!state.clearedStages.includes(state.stage)) {
           state.clearedStages.push(state.stage);
-          // 보스 웨이브 클리어 시 1% 확률로 백의 주문서 1% 드랍
-      if (state.wave === 10 && Math.random() < 0.01) {
+          // 보스 웨이브 클리어 시 1% × (1 + 드랍률%) 확률로 백의 주문서 1% 드랍
+      if (state.wave === 10 && Math.random() < 0.01 * (1 + (equipPct().drop || 0) / 100)) {
         state.scrolls = state.scrolls || {};
         state.scrolls.white = (state.scrolls.white || 0) + 1;
         showToast('⬜ 백의 주문서 1% 를 얻었어요!');
@@ -2882,7 +2883,7 @@
     return { mainKey, subKey, main, sub, ap: state.ap || 0, potMainPct, potAllPct };
   }
   function equipPct() {
-    const out = { atk: 0, matk: 0, crit: 0, critDmg: 0, ignore: 0, boss: 0, dmg: 0, hp: 0, def: 0 };
+    const out = { atk: 0, matk: 0, crit: 0, critDmg: 0, ignore: 0, boss: 0, dmg: 0, hp: 0, def: 0, drop: 0, coin: 0 };
     EQUIP_SLOTS.forEach(sl => {
       if (!isSlotUnlocked(sl)) return;
       const it = ITEM_DB[eqItemId(sl.key)];
@@ -2900,6 +2901,8 @@
         out.dmg += (st.pot.pDmg || 0);
         out.hp += (st.pot.pHp || 0);
         out.def += (st.pot.pDef || 0);
+        out.drop += (st.pot.pDrop || 0);
+        out.coin += (st.pot.pCoin || 0);
       }
     });
     return out;
@@ -3560,13 +3563,19 @@
         { k: 'pHp', v: vHp, t: '최대 HP +' + vHp + '%' }
       ];
     }
-    return [
+    const vDrop = [0, 10, 15, 20][gi];
+    const baseList = [
       { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%' },
       { k: 'pAll', v: vAll, t: '주/부스텟 +' + vAll + '%' },
       { k: 'pHp', v: vHp, t: '최대 HP +' + vHp + '%' },
       { k: 'pDef', v: vHp, t: '방어력 +' + vHp + '%' },
       { k: 'pDmg', v: Math.max(2, Math.floor(vDmg / 2)), t: '데미지 +' + Math.max(2, Math.floor(vDmg / 2)) + '%' }
     ];
+    if (it.kind === 'acc' && vDrop > 0) {
+      baseList.push({ k: 'pDrop', v: vDrop, t: '아이템 드랍률 +' + vDrop + '%' });
+      baseList.push({ k: 'pCoin', v: vDrop, t: '코인 획득량 +' + vDrop + '%' });
+    }
+    return baseList;
   }
   function rollPotLines(id, grade) {
     const gi = Math.max(0, POT_GRADES.indexOf(grade));
@@ -4018,7 +4027,9 @@
       ? [ ['atk3', '공공공'], ['bbg', '보보공'], ['bbb', '보보보'], ['bbf', '보보방'], ['aab', '공공방'] ]
       : (base.slot === 'glove'
           ? [ ['cdmg3', '크뎀×3'], ['main3', '주스텟×3'] ]
-          : [ ['main3', '주스텟×3'], ['all3', '주/부×3'] ]);
+          : (base.kind === 'acc'
+              ? [ ['drop3', '드랍×3'], ['coin3', '메획×3'], ['main3', '주스텟×3'] ]
+              : [ ['main3', '주스텟×3'], ['all3', '주/부×3'] ]));
     const testPotHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(167,139,250,0.35);display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
       '<span style="font-size:10px;color:#c4b5fd;font-weight:900;">🧪 테스트 옵션:</span>' +
       testPotPresets.map(([pk, pl]) =>
@@ -4172,6 +4183,8 @@
     const L_CDMG = { k: 'pCritDmg', v: 16, t: '크리티컬 데미지 +16%' };
     const L_MAIN = { k: 'pMain', v: 12, t: '주스텟 +12%' };
     const L_ALL = { k: 'pAll', v: 9, t: '주/부스텟 +9%' };
+    const L_DROP = { k: 'pDrop', v: 20, t: '아이템 드랍률 +20%' };
+    const L_COIN = { k: 'pCoin', v: 20, t: '코인 획득량 +20%' };
     const map = {
       atk3: [L_ATK, L_ATK, L_ATK],
       bbg: [L_BOSS, L_BOSS, L_ATK],
@@ -4180,7 +4193,9 @@
       aab: [L_ATK, L_ATK, L_IED],
       cdmg3: [L_CDMG, L_CDMG, L_CDMG],
       main3: [L_MAIN, L_MAIN, L_MAIN],
-      all3: [L_ALL, L_ALL, L_ALL]
+      all3: [L_ALL, L_ALL, L_ALL],
+      drop3: [L_DROP, L_DROP, L_DROP],
+      coin3: [L_COIN, L_COIN, L_COIN]
     };
     const lines = map[presetKey];
     if (!lines) return;
@@ -5932,7 +5947,8 @@
     const roomCode = state.coopRoom && state.coopRoom.code;
     if (roomCode) coopBumpSeq(b.id, roomCode);
     const prefix = b.id === 'czakum' ? 'card_cz_' : 'card_zk_';
-    const drops = b.rewards.filter(() => Math.random() < 0.35);
+    const dropMult = 1 + (equipPct().drop || 0) / 100;
+    const drops = b.rewards.filter(() => Math.random() < Math.min(1, 0.35 * dropMult));
     drops.forEach(id => {
       const key = (id === 'sh_zakum') ? 'card_zakum_shoulder' : (prefix + id.replace(b.id === 'czakum' ? 'cz_' : 'zk_', ''));
       if (CARD_DB[key]) grantCard(key, 1);

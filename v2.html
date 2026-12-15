@@ -2729,6 +2729,8 @@
       if (v && v !== 'none' && !ITEM_DB[v] && !DEFAULT_EQUIP[k]) state.equip[k] = 'none';
     });
     if (state.equip.shoulder === 'sh_basic') state.equip.shoulder = 'none';
+    if (state.equip.ring1 && state.equip.ring1 !== 'none' && state.equip.ring1 === state.equip.ring2) state.equip.ring2 = 'none';
+    if (state.equip.neck1 && state.equip.neck1 !== 'none' && state.equip.neck1 === state.equip.neck2) state.equip.neck2 = 'none';
   }
 
   function eqItemId(slotKey) {
@@ -3189,6 +3191,11 @@
     }
     const slotKey = chosenSlot || baseSlot;
     state.equip = state.equip || {};
+    // 같은 아이템(반지/목걸이)을 1·2번 칸에 중복 장착 방지: 다른 칸에 이미 껴 있으면 비우고 이동
+    if (slotKey === 'ring1' && state.equip.ring2 === id) state.equip.ring2 = 'none';
+    if (slotKey === 'ring2' && state.equip.ring1 === id) state.equip.ring1 = 'none';
+    if (slotKey === 'neck1' && state.equip.neck2 === id) state.equip.neck2 = 'none';
+    if (slotKey === 'neck2' && state.equip.neck1 === id) state.equip.neck1 = 'none';
     const prev = state.equip[slotKey];
     state.equip[slotKey] = id;
     delete bagMap()[id];
@@ -6376,7 +6383,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152225';
+  const V2_APP_VER = '202612152233';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

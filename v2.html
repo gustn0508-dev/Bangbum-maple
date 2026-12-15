@@ -1615,7 +1615,7 @@
       for (let i = 0; i < count; i++) {
         const col = i % cols, row = Math.floor(i / cols);
         const x = Math.max(7, Math.min(93, ((col + 0.5) / cols) * 100 + (Math.random() - 0.5) * 1.2));
-        const y = 15 + row * rowGap + (Math.random() - 0.5) * 1.2;
+        const y = 19 + row * rowGap + (Math.random() - 0.5) * 1.2;
         const scale = (1.0 - row * 0.04).toFixed(2);
         const name = pool[Math.floor(Math.random() * pool.length)];
         const img = 'mobs/' + name + '.png';

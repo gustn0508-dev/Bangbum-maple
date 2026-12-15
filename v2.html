@@ -6533,10 +6533,27 @@
             showJobSelect(true);
             return;
           }
-          localStorage.setItem('maple_v2_state', JSON.stringify(res.data));
-          setAuto({ nick: v, pin: pin, gameNick: res.data.nick || v });
+          let useLocal = false;
+          try {
+            const loc = JSON.parse(localStorage.getItem('maple_v2_state') || 'null');
+            if (loc && loc.nick === v) {
+              const locScore = (loc.maxRound || 0) * 10000 + (loc.lv || 1) * 100 + (loc.maxStage || loc.stage || 1);
+              const srvScore = (res.data.maxRound || 0) * 10000 + (res.data.lv || 1) * 100 + (res.data.maxStage || res.data.stage || 1);
+              if (locScore > srvScore || (locScore === srvScore && (loc.exp || 0) > (res.data.exp || 0))) {
+                useLocal = true;
+                state = loc;
+                state.cloudRev = Math.max(loc.cloudRev || 0, res.data.cloudRev || 0);
+                saveState();
+              }
+            }
+          } catch (_) {}
+          if (!useLocal) {
+            localStorage.setItem('maple_v2_state', JSON.stringify(res.data));
+            state = res.data;
+          }
+          setAuto({ nick: v, pin: pin, gameNick: state.nick || v });
           btn.textContent = '✅ 불러오는 중...';
-          state = res.data;
+          if (useLocal) { try { pushCloud({ nick: v, pin: pin }, false); } catch (_) {} }
           if (!state.jobPicked && (state.lv || 1) <= 1 && (state.jobId === 't1_mage' || !state.jobId)) {
             window.__pendingPin = pin;
             document.getElementById('loginScreen').classList.add('hidden');
@@ -6691,7 +6708,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160000';
+  const V2_APP_VER = '202612160005';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -6703,7 +6720,10 @@
       try { saveState(); } catch (_) {}
       try {
         const auto = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null');
-        if (auto && typeof pushCloud === 'function') await pushCloud(auto, true);
+        if (auto && typeof pushCloud === 'function') {
+          for (let i = 0; i < 15 && saving; i++) await new Promise(r => setTimeout(r, 150));
+          await pushCloud(auto, false);
+        }
       } catch (_) {}
       const u = new URL(location.href);
       u.searchParams.set('v', ver);
@@ -6776,6 +6796,9 @@
             lv: Number(g.lv) || 0,
             stage: Number(g.stage) || 0,
             round: g.round != null ? Number(g.round) : null,
+            jobId: g.jobId || null,
+            starterWeapon: g.starterWeapon || null,
+            resetStat: !!g.resetStat,
             claimed: false,
             read: false
           });
@@ -7372,7 +7395,7 @@
   }
   // ☁️ 자동 저장: PIN을 한 번 등록하면 1분마다, 그리고 화면을 벗어날 때 저장
   const AUTO_KEY = 'maple_v2_auto_cloud';
-  const AUTO_MS = 60000;
+  const AUTO_MS = 15000;
   let lastSaved = '';
   let saving = false;
   const offBtn = document.createElement('button');

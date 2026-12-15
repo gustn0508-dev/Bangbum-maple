@@ -4009,6 +4009,7 @@
     state.itemUsed[itemId] = used + 1;
     const b = itemBonusRaw(itemId);
     const cs = charStats();
+    const isMage = ((curJob() || {}).cls === 'mage');
     if (fs.chaos) {
       const dAtk = Math.floor(Math.random() * 11) - 5;     // -5 ~ +5
       const dMain = Math.floor(Math.random() * 11) - 5;
@@ -4020,7 +4021,6 @@
       saveState(); openItemWork(itemId); return;
     }
     // 주문서는 주스텟 · 부스텟 · 공격력(마력)만 올린다 (HP·방어력은 절대 안 오른다)
-    const isMage = ((curJob() || {}).cls === 'mage');
     if (fs.atk) b.atk = (b.atk || 0) + fs.atk;
     if (fs.matk) b.matk = (b.matk || 0) + fs.matk;
     if (fs.main) b.main = (b.main || 0) + fs.main;
@@ -4931,14 +4931,51 @@
   // ── 파티 방 ──
   let coopPoll = null, coopFightTimer = null;
 
+  async function coopActiveCode(bossId) {
+    const base = bossId === 'czakum' ? 'CZAKUM' : 'ZAKUM';
+    try {
+      const sb = getSb();
+      if (sb) {
+        const { data } = await sb.from('maple_guild_event').select('state').eq('id', 196).maybeSingle();
+        const seq = Number(data && data.state && data.state.coopSeq && data.state.coopSeq[bossId]) || 1;
+        if (seq > 1) return base + '_' + seq;
+      }
+    } catch (_) {}
+    return base;
+  }
+
+  async function coopBumpSeq(bossId, curCode) {
+    try {
+      const sb = getSb();
+      if (!sb) return;
+      const { data } = await sb.from('maple_guild_event').select('state').eq('id', 196).maybeSingle();
+      const st = (data && data.state) ? Object.assign({}, data.state) : {};
+      const seqMap = Object.assign({}, st.coopSeq || {});
+      const curSeq = Number(seqMap[bossId]) || 1;
+      const base = bossId === 'czakum' ? 'CZAKUM' : 'ZAKUM';
+      const expectedCode = curSeq > 1 ? (base + '_' + curSeq) : base;
+      if (curCode === expectedCode) {
+        seqMap[bossId] = curSeq + 1;
+        st.coopSeq = seqMap;
+        await sb.from('maple_guild_event').update({ state: st, updated_at: new Date().toISOString() }).eq('id', 196);
+      }
+    } catch (_) {}
+  }
+
   async function coopCreate(bossId) {
     const left = coopCdLeftMs();
     if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
-    const code = bossId === 'czakum' ? 'CZAKUM' : 'ZAKUM';   // 보스별 하나의 대기방
+    let code = await coopActiveCode(bossId);
     const b = COOP_BOSSES.find(v => v.id === bossId);
     const nick = state.nick || '나';
     state.coopRoom = { code: code, boss: bossId, hp: b.phases[0].hp, phase: 0 };
     let r = await coopRpc('v2_coop_create', { p_code: code, p_boss: bossId, p_nick: nick, p_hp: b.phases[0].hp });
+    if (r && r.ok && r.started && r.phase >= 2 && r.hp <= 0) {
+      await coopBumpSeq(bossId, code);
+      code = await coopActiveCode(bossId);
+      state.coopRoom.code = code;
+      r = await coopRpc('v2_coop_create', { p_code: code, p_boss: bossId, p_nick: nick, p_hp: b.phases[0].hp });
+    }
     if (r && r.ok && !(r.players || []).includes(nick)) {
       r = await coopRpc('v2_coop_join', { p_code: code, p_nick: nick });
     }
@@ -5218,12 +5255,16 @@
       if (!coopFightTimer) coopFightTimer = setInterval(coopHit, 1000);
       coopRenderFight(r);
       if (r.phase >= 2 && r.hp <= 0) {
+        if (coopPoll) { clearInterval(coopPoll); coopPoll = null; }
         if (coopFightTimer) { clearInterval(coopFightTimer); coopFightTimer = null; }
         if (!state.coopRewarded) { state.coopRewarded = {}; }
         if (!state.coopRewarded[room.code]) {
           state.coopRewarded[room.code] = true;
+          coopBumpSeq(b.id, room.code);
           coopClear(b);
         }
+        state.coopRoom = null; saveState();
+        return;
       }
     }
   }
@@ -5263,6 +5304,10 @@
   }
 
   function coopClear(b) {
+    if (coopPoll) { clearInterval(coopPoll); coopPoll = null; }
+    if (coopFightTimer) { clearInterval(coopFightTimer); coopFightTimer = null; }
+    const roomCode = state.coopRoom && state.coopRoom.code;
+    if (roomCode) coopBumpSeq(b.id, roomCode);
     const prefix = b.id === 'czakum' ? 'card_cz_' : 'card_zk_';
     const drops = b.rewards.filter(() => Math.random() < 0.35);
     drops.forEach(id => {
@@ -6603,7 +6648,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152330';
+  const V2_APP_VER = '202612152340';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

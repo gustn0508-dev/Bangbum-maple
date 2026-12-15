@@ -4619,6 +4619,7 @@
         wrap.remove();
         if (onboard) {
           try { if (typeof pushCloud === 'function' && window.__pendingPin) pushCloud({ nick: state.nick, pin: window.__pendingPin }, true); } catch (_) {}
+          try { if (typeof syncRanksToCloud === 'function') syncRanksToCloud(); } catch (_) {}
           if (typeof isBeforeOfficialOpen === 'function' && isBeforeOfficialOpen() && state.nick !== '테스트봇') {
             if (typeof showPreOpenModal === 'function') showPreOpenModal(true);
             return;

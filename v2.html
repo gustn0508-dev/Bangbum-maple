@@ -6384,6 +6384,7 @@
     b.id = 'v2PatchBanner';
     b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + 64px);left:50%;transform:translateX(-50%);z-index:10060;width:min(420px,92vw);padding:11px 14px;border-radius:14px;border:1.5px solid #fbbf24;background:rgba(15,23,42,0.96);color:#f8fafc;box-shadow:0 12px 32px rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;';
     const doApply = async () => {
+      try { sessionStorage.setItem('v2_patched_ver', ver); } catch (_) {}
       try { saveState(); } catch (_) {}
       try {
         const auto = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null');
@@ -6423,7 +6424,10 @@
         if (!s) return;
         const { data } = await s.from('maple_guild_event').select('state').eq('id', 196).maybeSingle();
         const st = data && data.state;
-        if (st && st.patchVer && st.patchVer !== V2_APP_VER) {
+        const urlV = new URLSearchParams(location.search).get('v');
+        let doneV = '';
+        try { doneV = sessionStorage.getItem('v2_patched_ver') || ''; } catch (_) {}
+        if (st && st.patchVer && st.patchVer !== V2_APP_VER && urlV !== st.patchVer && doneV !== st.patchVer) {
           const applyAt = Number(st.patchApplyAt) || (Date.now() + 5 * 60 * 1000);
           showV2PatchBanner(st.patchVer, st.patchMsg || '최신 패치가 준비됐어요', applyAt);
         }

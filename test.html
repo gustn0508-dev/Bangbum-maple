@@ -4014,7 +4014,7 @@
       ? '<span style="font-size:10.5px;color:#fde047;font-weight:800;">천장 ' + Math.min(pNow, pMax) + ' / ' + pMax + '</span>'
       : '<span style="font-size:10.5px;color:#94a3b8;">레어 → 에픽 → 유니크 → 레전드리</span>';
     const testPotPresets = (base.kind === 'weapon' || base.kind === 'sub')
-      ? [ ['atk3', '공공공'], ['bbg', '보보공'], ['bbb', '보보보'], ['aab', '공공방'] ]
+      ? [ ['atk3', '공공공'], ['bbg', '보보공'], ['bbb', '보보보'], ['bbf', '보보방'], ['aab', '공공방'] ]
       : (base.slot === 'glove'
           ? [ ['cdmg3', '크뎀×3'], ['main3', '주스텟×3'] ]
           : [ ['main3', '주스텟×3'], ['all3', '주/부×3'] ]);
@@ -4171,6 +4171,7 @@
       atk3: [L_ATK, L_ATK, L_ATK],
       bbg: [L_BOSS, L_BOSS, L_ATK],
       bbb: [L_BOSS, L_BOSS, L_BOSS],
+      bbf: [L_BOSS, L_BOSS, L_IED],
       aab: [L_ATK, L_ATK, L_IED],
       cdmg3: [L_CDMG, L_CDMG, L_CDMG],
       main3: [L_MAIN, L_MAIN, L_MAIN],

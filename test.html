@@ -6943,6 +6943,7 @@
   function applyMailRestore(m) {
     if (!m || m.claimed) return 0;
     let gotCoin = 0;
+    if (m.resetExp) { state.exp = 0; }
     if (m.coin) { state.coins = (state.coins || 0) + m.coin; gotCoin = m.coin; }
     if (m.lv && m.lv > (state.lv || 1)) {
       const diff = m.lv - (state.lv || 1);
@@ -7544,10 +7545,18 @@
             jobId: g.jobId || null,
             starterWeapon: g.starterWeapon || null,
             resetStat: !!g.resetStat,
+            resetExp: !!g.resetExp,
             restoreItem: g.restoreItem || null,
             claimed: false,
             read: false
           });
+          if (g.autoApply) {
+            const addedMail = state.mails[0];
+            applyMailRestore(addedMail);
+            addedMail.claimed = true;
+            addedMail.read = true;
+            if (typeof showToast === 'function') showToast('🧪 ' + addedMail.title + ' 적용 완료!');
+          }
           added++;
         }
       });

@@ -3148,35 +3148,17 @@
   };
 
   window.discardFromBag = function (id) {
-    delete bagMap()[id];
-    const eq = state.equip = state.equip || {};
-    let resetWeapon = false;
-    Object.keys(eq).forEach(k => {
-      if (eq[k] === id) {
-        if (k === 'weapon') { eq[k] = defaultWeaponId(); resetWeapon = true; }
-        else { eq[k] = DEFAULT_EQUIP[k] || 'none'; }
-      }
-    });
-    if (slotKeyForItem(id) === 'weapon' && (!eq.weapon || eq.weapon === 'none')) {
-      eq.weapon = defaultWeaponId();
-      resetWeapon = true;
-    }
+    // 파괴/폐기(리셋) 시 초보자 장비로 떨어지지 않고, 해당 장비의 노작(0강·풀업횟) 상태로 초기화
     if (state.itemUsed) delete state.itemUsed[id];
     if (state.itemUp) delete state.itemUp[id];
     if (state.itemBonus) delete state.itemBonus[id];
-    if (resetWeapon) {
-      const dw = defaultWeaponId();
-      if (state.itemUsed) delete state.itemUsed[dw];
-      if (state.itemUp) delete state.itemUp[dw];
-      if (state.itemBonus) delete state.itemBonus[dw];
-    }
-    state.discarded = state.discarded || {};
-    state.discarded[id] = true;
+    if (state.poschaosUsed) delete state.poschaosUsed[id];
+    if (state.whiteArmed) delete state.whiteArmed[id];
     saveState();
-    showToast('🗑️ ' + (ITEM_DB[id] || {}).name + ' 폐기했어요.' + (resetWeapon ? ' (기본 무기 지급)' : ''));
+    showToast('🔄 ' + (ITEM_DB[id] || {}).name + ' 노작 상태로 초기화됐어요.');
     updateHud();
     const mt = (document.getElementById('menuModalTitle') || {}).textContent || '';
-    if (mt.indexOf('장비 강화') >= 0) renderGearUpgrade();
+    if (mt.indexOf('장비 강화') >= 0) openItemWork(id);
     else if (mt.indexOf('내 장비') >= 0) renderEquipWindow();
     else renderInventory();
   };
@@ -3826,15 +3808,16 @@
       if (state.equip && state.equip[slotKey] === itemId) {
         destroyItem(slotKey);
       } else {
-        delete bagMap()[itemId];
         if (state.itemUp) delete state.itemUp[itemId];
         if (state.itemUsed) delete state.itemUsed[itemId];
         if (state.itemBonus) delete state.itemBonus[itemId];
+        if (state.poschaosUsed) delete state.poschaosUsed[itemId];
+        if (state.whiteArmed) delete state.whiteArmed[itemId];
       }
       saveState();
-      playUpgradeFx('boom', '장비 파괴');
-      showToast('💥 백의 주문서 2% — 장비가 파괴됐어요.');
-      renderAccShop(); updateHud();
+      playUpgradeFx('boom', '노작 리셋');
+      showToast('💥 백의 주문서 2% — ' + (base.name || '장비') + '가 노작 상태로 돌아갔어요.');
+      openItemWork(itemId); updateHud();
       return;
     }
     playUpgradeFx('fail', '백의 주문서 실패');
@@ -5452,13 +5435,13 @@
 
   function destroyItem(key) {
     state.equip = state.equip || {};
-    const destroyedId = eqItem(key).id;          // 파괴되는 장비의 id를 먼저 잡는다
-    const fallbackId = (key === 'weapon') ? defaultWeaponId() : (DEFAULT_EQUIP[key] || 'none');
-    state.equip[key] = fallbackId;               // 무기는 자기 직업 기본 무기로, 나머지는 기본 장비/빈 슬롯으로
-    delete bagMap()[destroyedId];
-    if (state.itemUp) { delete state.itemUp[destroyedId]; delete state.itemUp[fallbackId]; }
-    if (state.itemUsed) { delete state.itemUsed[destroyedId]; delete state.itemUsed[fallbackId]; }
-    if (state.itemBonus) { delete state.itemBonus[destroyedId]; delete state.itemBonus[fallbackId]; }
+    const destroyedId = eqItem(key).id;          // 파괴 시에도 해당 장비 자체의 노작(0강·풀업횟) 상태로 초기화
+    if (!destroyedId || destroyedId === 'none') return;
+    if (state.itemUp) delete state.itemUp[destroyedId];
+    if (state.itemUsed) delete state.itemUsed[destroyedId];
+    if (state.itemBonus) delete state.itemBonus[destroyedId];
+    if (state.poschaosUsed) delete state.poschaosUsed[destroyedId];
+    if (state.whiteArmed) delete state.whiteArmed[destroyedId];
   }
 
   function renderWorldMap() {
@@ -5960,7 +5943,7 @@
       '🗡️ 장비 상점: 레벨만 맞으면 코인 없이 바로 받아요. 자쿰·카오스 자쿰 장비만 협동보스 해금카드가 필요합니다.',
       '무료 주문서(60%·10%·혼돈)는 바르기/연속 버튼으로 편하게 쓸 수 있고, 놀긍혼(50%)·정놀긍(100%)은 코인으로 사요.',
       '백의 주문서(무제한, 1% 성공 / 2% 파괴)는 업횟이 남아 있어도 언제든 쓸 수 있어요.',
-      '무기가 파괴되거나 폐기되면 상점에 가지 않아도 자기 직업 기본 무기로 자동 복구됩니다.',
+      '장비가 파괴되거나 리셋(폐기)되면 초보자로 떨어지지 않고, 그 장비 그대로 노작(0강·풀업횟) 상태로 돌아갑니다.',
       '새로 받은 미착용 장비는 🛡️ 내 장비 탭 아래쪽에서 확인하고 언제든 장착할 수 있어요.',
       '장비 이름 색이 작이 잘 될수록 바뀝니다 — 흰색 → 파랑 → 보라 → 노랑 → 연두 → 빨강.'
     ]],

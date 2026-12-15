@@ -752,6 +752,10 @@
 
       <div id="diffBar" style="display:flex;gap:6px;padding:0 10px 8px;font-size:10.5px;font-weight:900;"></div>
       <div class="arena-quick-bar">
+        <button type="button" class="q-btn" id="sigBtn">
+          <span class="q-main" id="sigName">🔥 고유 스킬</span>
+          <span class="q-sub" id="sigState">사용 가능</span>
+        </button>
         <button type="button" class="q-btn" id="aoeBtn">
           <span class="q-main" id="aoeName">⚡ 광역기</span>
           <span class="q-sub" id="aoeState">2차 전직 후</span>
@@ -1248,10 +1252,79 @@
     }
     return 1;
   }
+  // 🌟 직업별 Lv.1+ 고유 액티브 스킬
+  const SIG_SKILLS = {
+    warrior: { id: 'rage',     name: '🔥 레이지',      dur: 15000, cd: 40000, desc: '15초간 공격력 +30% · 받는 피해 20% 감소' },
+    mage:    { id: 'infinity', name: '✨ 인피니티',    dur: 12000, cd: 40000, desc: '12초간 마력 +30% · 최종 피해 +15%' },
+    archer:  { id: 'sharp',    name: '🎯 샤프 아이즈', dur: 18000, cd: 40000, desc: '18초간 크확 +30% · 크뎀 +35%' },
+    thief:   { id: 'haste',    name: '💨 헤이스트',    dur: 15000, cd: 40000, desc: '15초간 공속 25% 가속 · 회피 +25%' },
+    pirate:  { id: 'dice',     name: '🎲 럭키 다이스', dur: 20000, cd: 40000, desc: '20초간 주사위(1~6) 랜덤 버프' }
+  };
+  let sigReadyAt = 0, sigUntil = 0, sigDice = 0;
+  function sigSpec() { const j = curJob(); return SIG_SKILLS[(j && j.cls) || 'warrior'] || SIG_SKILLS.warrior; }
+  function activeSigBuff() { return Date.now() < sigUntil ? sigSpec().id : null; }
+  function castSigSkill() {
+    const sp = sigSpec();
+    const now = Date.now();
+    if (now < sigReadyAt) { showToast('⏳ ' + sp.name + ' 쿨타임 ' + Math.ceil((sigReadyAt - now) / 1000) + '초 남음'); return; }
+    sigUntil = now + sp.dur;
+    sigReadyAt = now + sp.cd;
+    playSfx('aoe');
+    if (sp.id === 'dice') {
+      sigDice = Math.floor(Math.random() * 6) + 1;
+      const diceMsgs = {
+        1: '🎲 주사위 1 — HP 30% 즉시 회복!',
+        2: '🎲 주사위 2 — 20초간 받는 피해 30% 감소!',
+        3: '🎲 주사위 3 — 20초간 공속 20% 가속!',
+        4: '🎲 주사위 4 — 20초간 크확 +25%!',
+        5: '🎲 주사위 5 — 20초간 공격력 +35%!',
+        6: '🎲 주사위 6 — 20초간 공격력 +35% + 🪙 10코인!'
+      };
+      if (sigDice === 1) {
+        const st = calcStats();
+        state.hp = Math.min(st.hpMax, (state.hp || st.hpMax) + Math.round(st.hpMax * 0.3));
+        updateHud();
+      } else if (sigDice === 6) {
+        state.coins = (state.coins || 0) + 10;
+        saveState(); updateHud();
+      }
+      showToast(diceMsgs[sigDice]);
+    } else {
+      sigDice = 0;
+      showToast(sp.name + ' 발동! (' + sp.desc + ')');
+    }
+    updateSigBtn();
+  }
+  function updateSigBtn() {
+    const nameEl = document.getElementById('sigName');
+    const stateEl = document.getElementById('sigState');
+    const btnEl = document.getElementById('sigBtn');
+    if (!nameEl || !stateEl) return;
+    const sp = sigSpec();
+    const now = Date.now();
+    nameEl.textContent = sp.name;
+    if (now < sigUntil) {
+      stateEl.textContent = '발동 ' + Math.ceil((sigUntil - now) / 1000) + '초';
+      if (btnEl) btnEl.style.borderColor = '#fbbf24';
+    } else if (now < sigReadyAt) {
+      stateEl.textContent = '쿨 ' + Math.ceil((sigReadyAt - now) / 1000) + '초';
+      if (btnEl) btnEl.style.borderColor = '';
+    } else {
+      stateEl.textContent = '준비됨';
+      if (btnEl) btnEl.style.borderColor = '#34d399';
+    }
+  }
+  setInterval(updateSigBtn, 500);
+
   // 한 방 피해 = 21.7 × 스공^0.877 × 직업계수 (초반 백 단위 → 후반 10만)
   function calcAtk() {
     const sg = Math.max(1, calcStats().sgMax || 1);
-    return Math.round(21.7 * Math.pow(sg, 0.877) * jobDmgMult());
+    let mul = 1;
+    const sb = activeSigBuff();
+    if (sb === 'rage') mul *= 1.30;
+    else if (sb === 'infinity') mul *= 1.30 * 1.15;
+    else if (sb === 'dice' && (sigDice === 5 || sigDice === 6)) mul *= 1.35;
+    return Math.round(21.7 * Math.pow(sg, 0.877) * jobDmgMult() * mul);
   }
   // 회차 = 난이도 (이지 → 노말 → 하드 → 카오스 → 카오스+)
   const DIFFS = [
@@ -1679,8 +1752,12 @@
         const cut = Math.min(0.5, st2.def / (st2.def + 400));  // 방어 ÷ (방어+400), 최대 50%
         const base = (4 + 1.2 * Math.pow(state.stage, 1.9)) * diffAtkBuff();   // 스테이지·난이도에 가파르게
         const bossMul = state.wave === 10 ? 2 : 1;
-        const dmg = Math.max(1, Math.round(base * bossMul * (1 - cut)));
-        state.hp -= dmg * hitting.length;
+        const sb = activeSigBuff();
+        const evade = (sb === 'haste') ? 0.25 : 0;
+        const sigCut = (sb === 'rage') ? 0.20 : ((sb === 'dice' && sigDice === 2) ? 0.30 : 0);
+        const hits = hitting.filter(() => Math.random() >= evade).length;
+        const dmg = Math.max(1, Math.round(base * bossMul * (1 - cut) * (1 - sigCut)));
+        state.hp -= dmg * hits;
         if (state.hp <= 0) {
           state.hp = st2.hpMax;
           state.kills = 0;
@@ -1723,7 +1800,13 @@
   }
 
   function weaponProfile() { return WEAPON_PROFILE[jobWeaponKey()] || WEAPON_PROFILE.sword1; }
-  function attackInterval() { return weaponProfile().speed || ATTACK_INTERVAL; }
+  function attackInterval() {
+    let sp = weaponProfile().speed || ATTACK_INTERVAL;
+    const sb = activeSigBuff();
+    if (sb === 'haste') sp = Math.round(sp / 1.25);
+    else if (sb === 'dice' && sigDice === 3) sp = Math.round(sp / 1.20);
+    return sp;
+  }
 
   function attackMob(mob) {
     const heroEl = document.getElementById('heroField');
@@ -3759,9 +3842,12 @@
     const def = Math.max(0, effMobDefPct() - pct.ignore);
     const vs = (isBoss ? coinUpPct('bossDmg') + pct.boss : coinUpPct('mobDmg')) + (pct.dmg || 0);
     let d = raw * (1 + (pct.atk + pct.matk) / 100) * (1 + vs / 100) * (1 - def / 100);
-    const critChance = 5 + coinUpPct('crit') + pct.crit;
+    const sb = activeSigBuff();
+    const sigCrit = (sb === 'sharp') ? 30 : ((sb === 'dice' && sigDice === 4) ? 25 : 0);
+    const sigCritDmg = (sb === 'sharp') ? 35 : 0;
+    const critChance = 5 + coinUpPct('crit') + pct.crit + sigCrit;
     const isCrit = !forceNoCrit && Math.random() * 100 < critChance;
-    if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100 + pct.critDmg / 100);
+    if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100 + (pct.critDmg + sigCritDmg) / 100);
     return { dmg: Math.max(1, Math.round(d)), crit: isCrit };
   }
 
@@ -4054,27 +4140,27 @@
     if (document.getElementById('jobSelectModal')) return;
     const onboard = isOnboarding !== false;
     const cards = [
-      { id: 't1_warrior', name: '전사',   emoji: '⚔️', desc: '근접 · 높은 HP',   color: '#f87171', img: 'avatars/warrior_m.png',
+      { id: 't1_warrior', name: '전사',   emoji: '⚔️', desc: '근접 · 🔥 레이지(15s)',   color: '#f87171', img: 'avatars/warrior_m.png',
         weapons: [
           { key: 'sword1', label: '검', sub: 'STR · 히어로/팔라딘', icon: 'items/beginner_1302077.png' },
           { key: 'spear',  label: '창', sub: 'STR · 다크나이트', icon: 'weapons/warrior/spear/1432000.png' }
         ] },
-      { id: 't1_mage',    name: '마법사', emoji: '🔮', desc: '원거리 · 광역기',  color: '#93c5fd', img: 'avatars/mage_m.png',
+      { id: 't1_mage',    name: '마법사', emoji: '🔮', desc: '원거리 · ✨ 인피니티(12s)',  color: '#93c5fd', img: 'avatars/mage_m.png',
         weapons: [
           { key: 'staff', label: '스태프', sub: 'INT · 높은 마력', icon: 'weapons/mage/staff/1382000.png' },
           { key: 'wand',  label: '완드',   sub: 'INT · 빠른 시전', icon: 'items/beginner_1372043.png' }
         ] },
-      { id: 't1_archer',  name: '궁수',   emoji: '🏹', desc: '원거리 · 단일딜',  color: '#6ee7b7', img: 'avatars/archer_m.png',
+      { id: 't1_archer',  name: '궁수',   emoji: '🏹', desc: '원거리 · 🎯 샤프아이즈(18s)',  color: '#6ee7b7', img: 'avatars/archer_m.png',
         weapons: [
           { key: 'bow',  label: '활',   sub: 'DEX · 보우마스터', icon: 'items/beginner_1452051.png' },
           { key: 'xbow', label: '석궁', sub: 'DEX · 신궁', icon: 'weapons/archer/xbow/1462001.png' }
         ] },
-      { id: 't1_thief',   name: '도적',   emoji: '🗡️', desc: '빠른 공속 · 크리', color: '#c4b5fd', img: 'avatars/thief_m.png',
+      { id: 't1_thief',   name: '도적',   emoji: '🗡️', desc: '공속 · 💨 헤이스트(15s)', color: '#c4b5fd', img: 'avatars/thief_m.png',
         weapons: [
           { key: 'claw',   label: '아대', sub: 'LUK · 나이트로드', icon: 'items/beginner_1472061.png' },
           { key: 'dagger', label: '단검', sub: 'LUK · 섀도어', icon: 'items/beginner_1332063.png' }
         ] },
-      { id: 't1_pirate',  name: '해적',   emoji: '⚓', desc: '근접 · 밸런스',    color: '#fde68a', img: 'avatars/pirate_m.png',
+      { id: 't1_pirate',  name: '해적',   emoji: '⚓', desc: '변칙 · 🎲 럭키다이스(20s)',    color: '#fde68a', img: 'avatars/pirate_m.png',
         weapons: [
           { key: 'knuckle', label: '너클', sub: 'STR 주스텟 · 바이퍼', icon: 'weapons/pirate/knuckle/1482000.png' },
           { key: 'gun',     label: '총',   sub: 'DEX 주스텟 · 캡틴', icon: 'weapons/pirate/gun/1492000.png' }
@@ -5709,7 +5795,9 @@
   });
   renderAutoClimbBtn();
 
-  // ⚡ 광역기 버튼
+  // 🌟 고유 액티브 스킬 & ⚡ 광역기 버튼
+  document.getElementById('sigBtn').addEventListener('click', castSigSkill);
+  updateSigBtn();
   document.getElementById('aoeBtn').addEventListener('click', castAoe);
   updateAoeBtn();
 
@@ -6123,7 +6211,7 @@
       }).join('');
       html += '<div class="jt-class">' +
         '<div class="jt-class-title" style="color:' + meta.color + '">' + meta.emoji + ' ' + meta.name + '</div>' +
-        '<div class="jt-t1">1차 · ' + t1.name + '</div>' + branches +
+        '<div class="jt-t1">1차 · ' + t1.name + ' <span style="color:#fde68a;font-size:10px;">· ' + (SIG_SKILLS[cls] ? SIG_SKILLS[cls].name + ' (' + SIG_SKILLS[cls].desc + ')' : '') + '</span></div>' + branches +
       '</div>';
     });
     html += '<div class="jt-note">전직 조건 · 2차 <b>Stage 3</b> · 3차 <b>Stage 6</b> · 4차 <b>Stage 10</b> 클리어<br>' +

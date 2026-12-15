@@ -6388,6 +6388,19 @@
       }
       try { if (typeof syncRanksToCloud === 'function') syncRanksToCloud(); } catch (_) {}
     }
+    if (m.restoreItem && m.restoreItem.id && ITEM_DB[m.restoreItem.id]) {
+      const ri = m.restoreItem;
+      bagMap()[ri.id] = true;
+      state.equip = state.equip || {};
+      if (ri.slot) state.equip[ri.slot] = ri.id;
+      state.itemBonus = state.itemBonus || {};
+      state.itemBonus[ri.id] = { atk: ri.atk || 0, matk: ri.matk || 0, main: ri.main || 0, sub: ri.sub || 0, all: ri.all || 0 };
+      state.itemUp = state.itemUp || {};
+      state.itemUp[ri.id] = ri.up || 0;
+      state.itemUsed = state.itemUsed || {};
+      state.itemUsed[ri.id] = ri.used || 0;
+      try { if (typeof syncRanksToCloud === 'function') syncRanksToCloud(); } catch (_) {}
+    }
     m.claimed = true;
     m.read = true;
     return gotCoin;
@@ -6759,7 +6772,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160050';
+  const V2_APP_VER = '202612160055';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -6852,6 +6865,7 @@
             jobId: g.jobId || null,
             starterWeapon: g.starterWeapon || null,
             resetStat: !!g.resetStat,
+            restoreItem: g.restoreItem || null,
             claimed: false,
             read: false
           });

@@ -1244,7 +1244,7 @@
   function loadState() {
     const defaultMails = state.mails.slice();
     try {
-      const saved = localStorage.getItem('maple_v2_state');
+      const saved = localStorage.getItem('maple_v2_test_state');
       if (saved) Object.assign(state, JSON.parse(saved));
       if (!state.jobId || !JOB_BY_ID[state.jobId]) state.jobId = 't1_' + (state.job || 'mage');
       if (!JOB_BY_ID[state.jobId]) state.jobId = 't1_mage';
@@ -6955,7 +6955,8 @@
     });
     return Object.values(best);
   }
-  async function syncRanksToCloud() {
+  async function syncRanksToCloud() { return; }
+  async function _unusedSyncRanksToCloud() {
     if (!sb || !state.nick) return;
     try {
       const clears = Object.keys(state.coopCleared || {}).reduce((a, k) => a + (state.coopCleared[k] || 0), 0);
@@ -7065,6 +7066,16 @@
     tick();
   }
   function initPatchWatcher() {
+    if (document.getElementById('testServerChip')) return;
+    const d = document.createElement('div');
+    d.id = 'testServerChip';
+    d.style.cssText = 'position:fixed;bottom:10px;right:10px;z-index:9999;display:flex;gap:6px;align-items:center;background:rgba(15,23,42,0.92);border:1.5px solid #a78bfa;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:900;color:#e9d5ff;box-shadow:0 4px 14px rgba(0,0,0,0.5);';
+    d.innerHTML = '<span>🧪 테스트 서버 (본섭 영향X)</span>' +
+      '<button type="button" onclick="state.coins=(state.coins||0)+100000;state.lv=Math.max(state.lv||1,120);saveState();updateHud();showToast(\'🧪 테스트용 코인 +10만 · Lv.120 적용!\')" style="border:none;background:#a78bfa;color:#0f172a;font-weight:900;font-size:10.5px;padding:4px 8px;border-radius:999px;cursor:pointer;">+10만 코인 & Lv.120</button>';
+    document.body.appendChild(d);
+    return;
+  }
+  function _unusedInitPatchWatcher() {
     if (_patchTimerId) return;
     const check = async () => {
       try {
@@ -7780,7 +7791,8 @@
     return data;
   }
   // manual=true: 유저가 직접 저장 (확인창을 거쳐 덮어씀)
-  async function pushCloud(acc, manual) {
+  async function pushCloud(acc, manual) { return; }
+  async function _unusedPushCloud(acc, manual) {
     if (!sb) { if (manual) showToast('서버에 연결하지 못했어요.'); return false; }
     if (saving) return false;
     saving = true;

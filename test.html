@@ -2437,10 +2437,13 @@
 
     if (state.wave < 10) {
       const dropRate = 0.25 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0)) / 100);
-      if (Math.random() < dropRate) {
+      const procs = Math.floor(dropRate) + (Math.random() < (dropRate - Math.floor(dropRate)) ? 1 : 0);
+      if (procs > 0) {
         const coinBuff = Date.now() < (state.coinBuffUntil || 0) ? 2 : 1;
-        const mobCoin = Math.max(1, Math.round(diffCoinMul() * (1 + ((state.stage || 1) - 1) * 0.25) * coinBuff));
+        const mobCoin = Math.max(1, Math.round(diffCoinMul() * (1 + ((state.stage || 1) - 1) * 0.25) * coinBuff)) * procs;
         state.coins = (state.coins || 0) + mobCoin;
+        if (typeof floatText === 'function') floatText(50, 56, '+🪙 ' + mobCoin, '#fde047');
+        updateHud();
       }
     }
 

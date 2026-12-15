@@ -5976,19 +5976,20 @@
   // ── 무릉도장 (허수아비) ──
   let dojoTimer = null, dojoState = null;
 
-  const DOJO_MAX = 50;
+  const DOJO_MAX = 100;
   function dojoHp(floor) { return Math.round(120000 * Math.pow(1.0773, floor - 1)); }
 
   function renderDojo() {
     const bodyEl = document.getElementById('menuModalBody');
     const best = state.dojoBest || 0;
+    const bestSec = state.dojoBestSec || 0;
     const dps = Math.round(calcAtk() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100));
     bodyEl.innerHTML =
       '<div style="padding:14px;border-radius:14px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.8);margin-bottom:10px;">' +
-        '<div style="font-weight:900;color:#fde68a;font-size:13.5px;">🥋 무릉도장 — 허수아비</div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">15초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 7.7%씩 늘고, 층당 코인 20개를 받아요.</div>' +
+        '<div style="font-weight:900;color:#fde68a;font-size:13.5px;">🥋 무릉도장 — 허수아비 (최대 100층)</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">10초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 7.7%씩 늘고, 층당 코인 20개를 받아요.</div>' +
         '<div style="display:flex;gap:8px;margin-top:9px;">' +
-          '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">최고 기록</div><div style="font-weight:900;color:#fde68a;">' + (best ? best + '층' : '—') + '</div></div>' +
+          '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">최고 기록</div><div style="font-weight:900;color:#fde68a;">' + (best ? best + '층' + (bestSec ? ' · ' + bestSec + '초' : '') : '—') + '</div></div>' +
           '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">내 DPS</div><div style="font-weight:900;color:#86efac;">' + dps.toLocaleString() + '</div></div>' +
         '</div>' +
         '<button type="button" onclick="dojoStart()" style="width:100%;margin-top:10px;padding:11px;border-radius:11px;border:none;background:#fbbf24;color:#1e293b;font-weight:900;font-size:13px;cursor:pointer;">도전 시작 (1층)</button>' +
@@ -6000,13 +6001,25 @@
     setTimeout(renderDojoRank, 50);
   }
 
-  async function dojoSubmit(best) {
+  async function dojoSubmit(best, sec) {
     if (!sb) return;
+    const myNick = state.nick || '야동';
     try {
       const mine = sb.from('maple_dojo');
-      const { data } = await mine.select('floor').eq('nick', state.nick || '야동').maybeSingle();
+      const { data } = await mine.select('floor').eq('nick', myNick).maybeSingle();
       if (!data || (data.floor || 0) < best) {
-        await sb.from('maple_dojo').upsert({ nick: state.nick || '야동', floor: best, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가'), updated_at: new Date().toISOString() }, { onConflict: 'nick' });
+        await sb.from('maple_dojo').upsert({ nick: myNick, floor: best, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가'), updated_at: new Date().toISOString() }, { onConflict: 'nick' });
+      }
+      if (best > 0 && sec > 0) {
+        const { data: row196 } = await sb.from('maple_guild_event').select('state').eq('id', 196).maybeSingle();
+        const st = (row196 && row196.state) ? Object.assign({}, row196.state) : {};
+        const dt = Object.assign({}, st.dojoTimes || {});
+        const prev = dt[myNick];
+        if (!prev || best > (prev.floor || 0) || (best === (prev.floor || 0) && sec < (prev.sec || 999999))) {
+          dt[myNick] = { floor: best, sec: sec };
+          st.dojoTimes = dt;
+          await sb.from('maple_guild_event').update({ state: st, updated_at: new Date().toISOString() }).eq('id', 196);
+        }
       }
       if (typeof syncRanksToCloud === 'function') syncRanksToCloud();
     } catch (e) { /* 랭킹 실패해도 게임은 진행 */ }
@@ -6016,68 +6029,83 @@
     const el = document.getElementById('dojoRankBox');
     if (!el) return;
     if (!sb) { el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">서버에 연결되지 않았어요.</div>'; return; }
-    const [{ data: dRows, error: dErr }, { data: rRows }] = await Promise.all([
+    const [{ data: dRows, error: dErr }, { data: rRows }, { data: row196 }] = await Promise.all([
       sb.from('maple_dojo').select('nick,floor,job').order('floor', { ascending: false }).limit(30),
-      sb.from('maple_v2_ranks').select('nick,dojo,job').gt('dojo', 0).order('dojo', { ascending: false }).limit(30)
+      sb.from('maple_v2_ranks').select('nick,dojo,job').gt('dojo', 0).order('dojo', { ascending: false }).limit(30),
+      sb.from('maple_guild_event').select('state').eq('id', 196).maybeSingle()
     ]);
     if (dErr && !rRows) { el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">랭킹을 불러오지 못했어요 (SQL 실행 필요)</div>'; return; }
+    const dTimes = (row196 && row196.state && row196.state.dojoTimes) || {};
     const merged = {};
     (dRows || []).forEach(r => {
       if (!r || !r.nick) return;
-      merged[r.nick] = { nick: r.nick, floor: Number(r.floor) || 0, job: r.job || '' };
+      merged[r.nick] = { nick: r.nick, floor: Number(r.floor) || 0, job: r.job || '', sec: 0 };
     });
     (rRows || []).forEach(r => {
       if (!r || !r.nick) return;
       const fl = Number(r.dojo) || 0;
       if (!merged[r.nick] || fl > merged[r.nick].floor) {
-        merged[r.nick] = { nick: r.nick, floor: fl, job: r.job || (merged[r.nick] && merged[r.nick].job) || '' };
+        merged[r.nick] = { nick: r.nick, floor: fl, job: r.job || (merged[r.nick] && merged[r.nick].job) || '', sec: 0 };
       }
     });
-    const list = Object.values(merged).filter(r => r.floor > 0).sort((a, b) => b.floor - a.floor).slice(0, 8);
+    Object.keys(merged).forEach(nk => {
+      const tm = dTimes[nk];
+      if (tm && tm.sec && (!tm.floor || tm.floor >= merged[nk].floor)) {
+        merged[nk].floor = Math.max(merged[nk].floor, Number(tm.floor) || 0);
+        merged[nk].sec = Number(tm.sec) || 0;
+      }
+    });
+    const list = Object.values(merged).filter(r => r.floor > 0).sort((a, b) => (b.floor - a.floor) || ((a.sec || 999999) - (b.sec || 999999))).slice(0, 8);
     el.innerHTML = list.length
       ? list.map((r, i) =>
           '<div style="display:flex;justify-content:space-between;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,0.07);font-size:12px;">' +
             '<span>' + ['🥇','🥈','🥉'][i] + (['🥇','🥈','🥉'][i] ? ' ' : (i + 1) + '. ') + '<b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + esc(r.job || '') + '</span></span>' +
-            '<span style="color:#fde68a;font-weight:900;">' + r.floor + '층</span></div>').join('')
+            '<span style="color:#fde68a;font-weight:900;">' + r.floor + '층' + (r.sec ? ' <span style="color:#93c5fd;font-weight:700;font-size:11px;">(' + r.sec + '초)</span>' : '') + '</span></div>').join('')
       : '<div style="font-size:11.5px;color:#94a3b8;">아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요.</div>';
   }
 
-  function finishDojo(reached) {
-    if (!state.dojoBest || reached > state.dojoBest) state.dojoBest = reached;
+  function finishDojo(reached, elapsedSec) {
+    const sec = Math.max(0.1, Number(elapsedSec) || 0);
+    if (!state.dojoBest || reached > state.dojoBest || (reached === state.dojoBest && (!state.dojoBestSec || sec < state.dojoBestSec))) {
+      state.dojoBest = reached;
+      state.dojoBestSec = sec;
+    }
     if (reached >= 30 && !state.subMidGiven) {
       state.subMidGiven = true;
       grantCard('card_sub_mid', 1);
     }
-    if (reached >= DOJO_MAX && !state.subHighGiven) {
+    if (reached >= 50 && !state.subHighGiven) {
       state.subHighGiven = true;
       grantCard('card_sub_high', 1);
     }
     state.coins = (state.coins || 0) + reached * 20;
     saveState();
-    dojoSubmit(state.dojoBest || 0);
+    dojoSubmit(state.dojoBest || 0, state.dojoBestSec || sec);
     if (reached >= 30 && typeof claimDojo30Title === 'function') claimDojo30Title(state.nick || '모험가');
     if (reached >= 50 && typeof claimDojo50Title === 'function') claimDojo50Title(state.nick || '모험가');
     const el = document.getElementById('dojoBox');
     if (el) el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
-      '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 ' + (reached >= DOJO_MAX ? '최종층 돌파!' : '돌파') + '</div>' +
-      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 20).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층</div></div>';
+      '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 ' + (reached >= DOJO_MAX ? '최종층 돌파!' : '돌파') + ' (' + sec + '초)</div>' +
+      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 20).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층' + (state.dojoBestSec ? ' (' + state.dojoBestSec + '초)' : '') + '</div></div>';
     setTimeout(renderDojo, 1500);
   }
 
   function dojoStart() {
     if (dojoTimer) clearInterval(dojoTimer);
-    dojoState = { floor: 1, hp: dojoHp(1), t0: Date.now() };
+    const now0 = Date.now();
+    dojoState = { floor: 1, hp: dojoHp(1), t0: now0, startAt: now0 };
     const box = document.getElementById('dojoBox');
     const dps = calcAtk() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100);
     dojoTimer = setInterval(() => {
       const el = document.getElementById('dojoBox');
       if (!el || !dojoState) { clearInterval(dojoTimer); return; }
       const left = (Date.now() - dojoState.t0) / 1000;
+      const totalSec = Math.round((Date.now() - dojoState.startAt) / 100) / 10;
       dojoState.hp -= dps * 0.15;
       if (dojoState.hp <= 0) {
         if (dojoState.floor >= DOJO_MAX) {
           clearInterval(dojoTimer); dojoTimer = null;
-          finishDojo(DOJO_MAX);
+          finishDojo(DOJO_MAX, totalSec);
           dojoState = null;
           return;
         }
@@ -6088,27 +6116,31 @@
       }
       const ratio = Math.max(0, Math.min(1, dojoState.hp / dojoHp(dojoState.floor)));
       el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);">' +
-        '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:12.5px;color:#fde68a;"><span>' + dojoState.floor + '층 허수아비</span><span>' + (15 - left).toFixed(1) + '초</span></div>' +
+        '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:12.5px;color:#fde68a;"><span>' + dojoState.floor + '층 허수아비</span><span>남은 ' + (10 - left).toFixed(1) + '초 · 누적 ' + totalSec.toFixed(1) + '초</span></div>' +
         '<div style="height:13px;border-radius:99px;background:#0f172a;border:1px solid #334155;overflow:hidden;margin:8px 0;">' +
           '<div style="height:100%;width:' + (ratio * 100) + '%;background:linear-gradient(90deg,#f59e0b,#fde68a);"></div></div>' +
         '<div style="font-size:11px;color:#cbd5e1;">남은 HP ' + Math.max(0, Math.round(dojoState.hp)).toLocaleString() + ' · 획득 코인 ' + ((dojoState.floor - 1) * 20) + '</div></div>';
-      if (left >= 15) {
+      if (left >= 10) {
         clearInterval(dojoTimer); dojoTimer = null;
         const reached = dojoState.floor - 1;
-        if (!state.dojoBest || reached > state.dojoBest) state.dojoBest = reached;
+        const sec = Math.max(0.1, totalSec);
+        if (!state.dojoBest || reached > state.dojoBest || (reached === state.dojoBest && (!state.dojoBestSec || sec < state.dojoBestSec))) {
+          state.dojoBest = reached;
+          state.dojoBestSec = sec;
+        }
         if (reached >= 30 && !state.subMidGiven) {
           state.subMidGiven = true;
           grantCard('card_sub_mid', 1);
           showToast('🎴 무릉 30층 돌파 — 중급 보조무기 해금카드 지급!');
         }
-        dojoSubmit(state.dojoBest || 0);
+        dojoSubmit(state.dojoBest || 0, state.dojoBestSec || sec);
         if (reached >= 30 && typeof claimDojo30Title === 'function') claimDojo30Title(state.nick || '모험가');
         if (reached >= 50 && typeof claimDojo50Title === 'function') claimDojo50Title(state.nick || '모험가');
         state.coins = (state.coins || 0) + reached * 20;   // 층 보상 한 번 더 정산
         saveState();
         el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
-          '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 돌파!</div>' +
-          '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 20).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층</div></div>';
+          '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 돌파! (' + sec + '초)</div>' +
+          '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 20).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층' + (state.dojoBestSec ? ' (' + state.dojoBestSec + '초)' : '') + '</div></div>';
         setTimeout(() => { renderDojo(); }, 1200);
         dojoState = null;
       }
@@ -6715,7 +6747,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160025';
+  const V2_APP_VER = '202612160035';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -7213,10 +7245,11 @@
               return found ? found.cls : '';
             };
             const stText = (n) => {
-              const v = n || 1;
-              const rd = Math.floor(v / 10);
-              const st = v % 10 || 10;
-              return (rd >= 3 ? '카오스 ' : rd >= 2 ? '하드 ' : rd >= 1 ? '노말 ' : '이지 ') + st + '스';
+              const v = Math.max(1, n || 1);
+              const rd = Math.floor((v - 1) / 10);
+              const st = ((v - 1) % 10) + 1;
+              const nm = rd === 0 ? '이지' : rd === 1 ? '노말' : rd === 2 ? '하드' : ('카오스' + (rd > 3 ? '+'.repeat(rd - 3) : ''));
+              return nm + ' ' + st + '스';
             };
             const rows = (data || [])
               .map(r => Object.assign({}, r, { lv: lvMap[r.nick] || 1, cls: clsByJobName(r.job) }))
@@ -7297,32 +7330,41 @@
           }
 
           if (tab === 'dojo') {
-            const [{ data: rData, error: rErr }, { data: dData }] = await Promise.all([
+            const [{ data: rData, error: rErr }, { data: dData }, { data: row196 }] = await Promise.all([
               sb.from('maple_v2_ranks').select('nick,job,dojo').limit(50),
-              sb.from('maple_dojo').select('nick,job,floor').limit(50)
+              sb.from('maple_dojo').select('nick,job,floor').limit(50),
+              sb.from('maple_guild_event').select('state').eq('id', 196).maybeSingle()
             ]);
             if (rErr && !dData) {
               body.innerHTML = bar + '<div style="font-size:12px;color:#f87171;">무릉 랭킹을 불러오지 못했어요.</div>';
               return;
             }
+            const dTimes = (row196 && row196.state && row196.state.dojoTimes) || {};
             const merged = {};
             (rData || []).forEach(r => {
               if (!r || !r.nick) return;
-              merged[r.nick] = { nick: r.nick, job: r.job || '', dojo: Number(r.dojo) || 0 };
+              merged[r.nick] = { nick: r.nick, job: r.job || '', dojo: Number(r.dojo) || 0, sec: 0 };
             });
             (dData || []).forEach(r => {
               if (!r || !r.nick) return;
               const fl = Number(r.floor) || 0;
               if (!merged[r.nick] || fl > merged[r.nick].dojo) {
-                merged[r.nick] = { nick: r.nick, job: r.job || (merged[r.nick] && merged[r.nick].job) || '', dojo: fl };
+                merged[r.nick] = { nick: r.nick, job: r.job || (merged[r.nick] && merged[r.nick].job) || '', dojo: fl, sec: 0 };
               }
             });
-            const rows = Object.values(merged).filter(r => r.dojo > 0).sort((a, b) => b.dojo - a.dojo).slice(0, 20);
-            const myLine = '<div style="padding:9px 11px;margin-bottom:8px;border-radius:11px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);font-size:12px;">내 기록 <b style="color:#fde68a;">' + (state.dojoBest || 0) + '층</b></div>';
+            Object.keys(merged).forEach(nk => {
+              const tm = dTimes[nk];
+              if (tm && tm.sec && (!tm.floor || tm.floor >= merged[nk].dojo)) {
+                merged[nk].dojo = Math.max(merged[nk].dojo, Number(tm.floor) || 0);
+                merged[nk].sec = Number(tm.sec) || 0;
+              }
+            });
+            const rows = Object.values(merged).filter(r => r.dojo > 0).sort((a, b) => (b.dojo - a.dojo) || ((a.sec || 999999) - (b.sec || 999999))).slice(0, 20);
+            const myLine = '<div style="padding:9px 11px;margin-bottom:8px;border-radius:11px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.35);font-size:12px;">내 기록 <b style="color:#fde68a;">' + (state.dojoBest || 0) + '층' + (state.dojoBestSec ? ' (' + state.dojoBestSec + '초)' : '') + '</b></div>';
             body.innerHTML = bar + myLine + (rows.map((r, i) =>
               '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px;">' +
                 '<span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(r.nick) + '</b> <span style="color:#94a3b8;">' + esc(r.job || '') + '</span></span>' +
-                '<span style="color:#fde68a;font-weight:900;">' + r.dojo + '층</span></div>').join('') || '<div style="font-size:12px;color:#94a3b8;">아직 기록이 없어요.</div>');
+                '<span style="color:#fde68a;font-weight:900;">' + r.dojo + '층' + (r.sec ? ' <span style="color:#93c5fd;font-weight:700;font-size:11px;">(' + r.sec + '초)</span>' : '') + '</span></div>').join('') || '<div style="font-size:12px;color:#94a3b8;">아직 기록이 없어요.</div>');
             return;
           }
 
@@ -7337,7 +7379,13 @@
 
           const valOf = (r) => {
             if (tab === 'sg') return (r.atk || 0).toLocaleString();
-            if (tab === 'stage') { const n = r.stage || 0; const rd = Math.floor(n / 10); const st = n % 10 || 10; return (rd ? (rd >= 2 ? '하드' : '노말') + ' ' : '이지 ') + st + '스'; }
+            if (tab === 'stage') {
+              const n = Math.max(1, r.stage || 1);
+              const rd = Math.floor((n - 1) / 10);
+              const st = ((n - 1) % 10) + 1;
+              const nm = rd === 0 ? '이지' : rd === 1 ? '노말' : rd === 2 ? '하드' : ('카오스' + (rd > 3 ? '+'.repeat(rd - 3) : ''));
+              return nm + ' ' + st + '스';
+            }
             if (tab === 'dojo') return (r.dojo || 0) + '층';
             return (r.arena || 0) + '회';
           };

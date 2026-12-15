@@ -4086,6 +4086,26 @@
         '<button type="button" onclick="applyTestPotPreset(\'' + id + '\',\'' + pk + '\')" style="padding:3px 7px;border-radius:7px;border:1px solid rgba(167,139,250,0.55);background:rgba(167,139,250,0.16);color:#e9d5ff;font-size:10.5px;font-weight:900;cursor:pointer;">' + pl + '</button>'
       ).join('') +
     '</div>';
+    const sniperTargets = (base.kind === 'weapon' || base.kind === 'sub')
+      ? [ ['atk2', '공/마% 2줄↑'], ['atk3', '공/마% 3줄'], ['boss2', '보공+공/마 2줄↑'], ['boss3', '보공+공/마 3줄'], ['ied2', '공/보/방 유효 3줄'] ]
+      : (base.slot === 'glove'
+          ? [ ['cdmg1', '크뎀 1줄↑'], ['cdmg2', '크뎀 2줄↑'], ['main2', '주스텟% 2줄↑'] ]
+          : (base.kind === 'acc'
+              ? [ ['coin1', '코인드랍 1줄↑'], ['coin2', '코인드랍 2줄↑'], ['main2', '주스텟% 2줄↑'], ['main3', '주스텟% 3줄'] ]
+              : [ ['main2', '주스텟% 2줄↑'], ['main3', '주스텟% 3줄'] ]));
+    const curSniperT = window._cubeSniperTarget || sniperTargets[0][0];
+    const sniperRun = !!window._cubeSniperTimer;
+    const sniperHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(56,189,248,0.35);">' +
+      '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+        '<span style="font-size:10.5px;color:#7dd3fc;font-weight:900;">🎯 옵션 저격:</span>' +
+        '<select id="cubeSniperSel" onchange="window._cubeSniperTarget=this.value" style="flex:1;min-width:110px;padding:4px 6px;border-radius:7px;border:1px solid rgba(56,189,248,0.45);background:#0f172a;color:#e0f2fe;font-size:11px;font-weight:800;">' +
+          sniperTargets.map(([k, lbl]) => '<option value="' + k + '"' + (curSniperT === k ? ' selected' : '') + '>' + lbl + '</option>').join('') +
+        '</select>' +
+        (sniperRun
+          ? '<button type="button" onclick="stopCubeSniper(\'' + id + '\')" style="padding:5px 10px;border-radius:7px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:900;cursor:pointer;">⏹️ 중지 (' + (window._cubeSniperTries || 0) + '회)</button>'
+          : '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_red\')" style="padding:5px 8px;border-radius:7px;border:none;background:#f87171;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🟥 레드 저격</button>' +
+            '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_sus\')" style="padding:5px 8px;border-radius:7px;border:none;background:#38bdf8;color:#0f172a;font-size:10.5px;font-weight:900;cursor:pointer;">🟦 수상 저격</button>') +
+      '</div></div>';
     const potHtml = '<div style="padding:12px;border-radius:13px;border:1px solid ' + (pm ? pm.color + '66' : 'rgba(148,163,184,0.3)') + ';background:' + (pm ? pm.bg : 'rgba(15,23,42,0.75)') + ';margin-bottom:10px;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
         '<span style="font-size:12.5px;font-weight:900;color:' + (pm ? pm.color : '#cbd5e1') + ';">🎲 잠재능력 · ' + (pm ? pm.name : '미감정') + '</span>' +
@@ -4109,7 +4129,7 @@
               '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">' + (have > 0 ? '보유 ' + have + '개' : '🪙 ' + cb.price) + '</div>' +
             '</button>' + x10Btn + '</div>';
         }).join('') +
-      '</div>' + testPotHtml + '</div>';
+      '</div>' + sniperHtml + testPotHtml + '</div>';
 
     bodyEl.innerHTML = coinHeaderHtml() +
       '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:10px;">' +
@@ -4310,6 +4330,63 @@
     document.addEventListener('pointerup', window._stopHold);
     document.addEventListener('pointercancel', window._stopHold);
   }
+
+  window._cubeSniperTimer = null;
+  window._cubeSniperTries = 0;
+  function matchSniperTarget(id, targetKey) {
+    const pot = itemPot(id);
+    if (!pot || !Array.isArray(pot.lines)) return false;
+    const isMage = ((curJob() || {}).cls === 'mage');
+    const atkK = isMage ? 'pMatk' : 'pAtk';
+    const cnt = (fn) => pot.lines.filter(fn).length;
+    if (targetKey === 'atk2') return cnt(l => l.k === atkK) >= 2;
+    if (targetKey === 'atk3') return cnt(l => l.k === atkK) >= 3;
+    if (targetKey === 'boss2') return cnt(l => l.k === 'pBoss' || l.k === atkK) >= 2 && cnt(l => l.k === 'pBoss') >= 1;
+    if (targetKey === 'boss3') return cnt(l => l.k === 'pBoss' || l.k === atkK) >= 3;
+    if (targetKey === 'ied2') return cnt(l => l.k === 'pBoss' || l.k === atkK || l.k === 'pIed') >= 3;
+    if (targetKey === 'cdmg1') return cnt(l => l.k === 'pCritDmg') >= 1;
+    if (targetKey === 'cdmg2') return cnt(l => l.k === 'pCritDmg') >= 2;
+    if (targetKey === 'coin1') return cnt(l => l.k === 'pCoin') >= 1;
+    if (targetKey === 'coin2') return cnt(l => l.k === 'pCoin') >= 2;
+    if (targetKey === 'main2') return cnt(l => l.k === 'pMain' || l.k === 'pAll') >= 2;
+    if (targetKey === 'main3') return cnt(l => l.k === 'pMain' || l.k === 'pAll') >= 3;
+    return false;
+  }
+  window.stopCubeSniper = function (id) {
+    if (window._cubeSniperTimer) { clearInterval(window._cubeSniperTimer); window._cubeSniperTimer = null; }
+    if (id && document.getElementById('menuModal')?.classList.contains('open')) openItemWork(id);
+  };
+  window.startCubeSniper = function (id, cubeId) {
+    window._stopHold();
+    if (window._cubeSniperTimer) { clearInterval(window._cubeSniperTimer); window._cubeSniperTimer = null; }
+    const sel = document.getElementById('cubeSniperSel');
+    const targetKey = (sel && sel.value) || window._cubeSniperTarget || 'atk2';
+    window._cubeSniperTarget = targetKey;
+    window._cubeSniperTries = 0;
+    if (matchSniperTarget(id, targetKey)) {
+      showToast('🎯 이미 목표 옵션이 떠 있어요!');
+      return;
+    }
+    window._cubeSniperTimer = setInterval(() => {
+      if (!document.getElementById('menuModal')?.classList.contains('open')) {
+        window.stopCubeSniper();
+        return;
+      }
+      window._cubeSniperTries++;
+      const ok = window.useCube(id, cubeId, true);
+      if (!ok) {
+        window.stopCubeSniper(id);
+        showToast('🪙 코인이 부족해 저격을 멈췄어요 (' + window._cubeSniperTries + '회)');
+        return;
+      }
+      if (matchSniperTarget(id, targetKey)) {
+        const tries = window._cubeSniperTries;
+        window.stopCubeSniper(id);
+        showToast('🎯 ' + tries + '회 만에 목표 옵션 저격 성공!');
+      }
+    }, 55);
+    openItemWork(id);
+  };
 
   window.useCubeMulti = function (id, cubeId, times) {
     window._stopHold();

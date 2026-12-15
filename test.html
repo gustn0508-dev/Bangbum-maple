@@ -3464,7 +3464,7 @@
   function starBonusForItem(id, star) {
     const s = Math.max(0, star || 0);
     const it = ITEM_DB[id] || {};
-    if (!s || it.kind === 'medal') return { atk: 0, main: 0, sub: 0, def: 0, hp: 0 };
+    if (!s || it.kind === 'medal' || ((state.itemBoom || {})[id])) return { atk: 0, main: 0, sub: 0, def: 0, hp: 0 };
     const s1 = Math.min(s, 15);
     const s2 = Math.max(0, Math.min(s, 22) - 15);
     const s3 = Math.max(0, s - 22);
@@ -3489,10 +3489,15 @@
     const winSt = (state.starWinStreak || {})[itemKey] || 0;
     const chance = failSt >= 5;
     const winFever = !chance && winSt >= 5;
+    const canProtect = cur >= 15 && cur < 20 && !chance;
+    const protectOn = !!(canProtect && window._starProtect);
     if (chance) { succ = 100; boom = 0; down = 0; }
-    else if (winFever) { succ = Math.min(100, succ + 15); cost = 0; }
+    else {
+      if (protectOn) { boom = 0; cost = cost * 2; }
+      if (winFever) { succ = Math.min(100, succ + 15); cost = 0; }
+    }
     const keep = Math.max(0, 100 - succ - boom);
-    return { succ, keep, down, boom, cost, chance, winFever, failSt, winSt };
+    return { succ, keep, down, boom, cost, chance, winFever, failSt, winSt, canProtect, protectOn };
   }
 
   const POT_GRADES = ['rare', 'epic', 'unique', 'legendary'];
@@ -4028,15 +4033,27 @@
                 ? '<span style="font-size:10.5px;font-weight:900;color:#fb923c;background:rgba(251,146,60,0.2);padding:2px 7px;border-radius:999px;">🔥 5연속 성공 피버 (무료·+15%)</span>'
                 : '<span style="font-size:10px;color:#94a3b8;font-weight:800;">🔥 연승 ' + rule.winSt + '/5 · 💔 하락 ' + rule.failSt + '/5</span>')) +
         '</div>' +
-        (star >= maxS
-          ? '<div style="font-size:12px;font-weight:900;color:#6ee7b7;">🏆 최대 성수(' + maxS + '성) 달성 완료!</div>'
-          : '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;margin-bottom:8px;">' +
-              '<div>성공 <b style="color:#6ee7b7;">' + rule.succ + '%</b> · ' + (rule.down ? '실패(하락) ' : '실패(유지) ') + '<b style="color:#94a3b8;">' + rule.keep + '%</b>' +
-              (rule.boom ? ' · 파괴 <b style="color:#f87171;">' + rule.boom + '%</b> (12성 복구)' : '') + '</div>' +
-              '<div>다음 성 효과: <b style="color:#fde68a;">' + (nxtParts.join(' · ') || '없음') + '</b></div>' +
-            '</div>' +
-            '<button type="button" onclick="doStarforce(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
-            ((state.coins || 0) >= rule.cost ? 'background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">⭐ 스타포스 강화 (🪙 ' + rule.cost.toLocaleString() + ')</button>') +
+        ((state.itemBoom || {})[id]
+          ? '<div style="padding:10px;border-radius:10px;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.45);margin-bottom:8px;">' +
+              '<div style="font-size:12.5px;font-weight:900;color:#fca5a5;margin-bottom:4px;">💥 장비가 파괴되어 흔적만 남았어요</div>' +
+              '<div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">잠재능력은 그대로 유지돼요! 코인으로 복구하면 <b>12성</b>으로 돌아옵니다.</div>' +
+              '<button type="button" onclick="repairBoomItem(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;background:linear-gradient(90deg,#f87171,#ef4444);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer;">🔧 장비 흔적 복구 → 12성 (🪙 150)</button>' +
+            '</div>'
+          : (star >= maxS
+            ? '<div style="font-size:12px;font-weight:900;color:#6ee7b7;">🏆 최대 성수(' + maxS + '성) 달성 완료!</div>'
+            : '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;margin-bottom:8px;">' +
+                '<div>성공 <b style="color:#6ee7b7;">' + rule.succ + '%</b> · ' + (rule.down ? '실패(하락) ' : '실패(유지) ') + '<b style="color:#94a3b8;">' + rule.keep + '%</b>' +
+                (rule.boom ? ' · 파괴 <b style="color:#f87171;">' + rule.boom + '%</b> (흔적)' : (rule.protectOn ? ' · <b style="color:#38bdf8;">🛡️ 파괴 방지 ON</b>' : '')) + '</div>' +
+                '<div>다음 성 효과: <b style="color:#fde68a;">' + (nxtParts.join(' · ') || '없음') + '</b></div>' +
+              '</div>' +
+              (rule.canProtect
+                ? '<label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#bae6fd;font-weight:800;margin-bottom:8px;cursor:pointer;">' +
+                    '<input type="checkbox" ' + (rule.protectOn ? 'checked ' : '') + 'onchange="window._starProtect=this.checked;openItemWork(\'' + id + '\')">' +
+                    '<span>🛡️ 파괴 방지 적용 (15~19성 · 강화비 2배)</span>' +
+                  '</label>'
+                : '') +
+              '<button type="button" onclick="doStarforce(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
+              ((state.coins || 0) >= rule.cost ? 'background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">⭐ 스타포스 강화 (🪙 ' + rule.cost.toLocaleString() + ')</button>')) +
       '</div>' +
       potHtml +
       (inlineEl
@@ -4071,14 +4088,15 @@
       playUpgradeFx('success', feverReady ? '🔥 5연승 피버!' : ('⭐ ' + (cur + 1) + '성 성공!'));
       showToast('⭐ ' + (base.name || id) + ' ' + (cur + 1) + '성 성공!' + (feverReady ? ' 🔥 다음 1회 무료+15%!' : ''));
     } else if (r < rule.succ + rule.boom) {
-      const rec = Math.min(cur, 12);
-      state.itemStar[id] = rec;
+      state.itemBoom = state.itemBoom || {};
+      state.itemBoom[id] = true;
+      state.itemStar[id] = 0;
       state.starFailStreak[id] = 0;
       state.starWinStreak[id] = 0;
       window.__lastRollSg = { id, before: beforeSg };
-      window.__lastScrollMsg = { id, html: '<span style="color:#f87171;">💥 장비 파괴! ' + rec + '성으로 복구됐어요.</span>' };
-      playUpgradeFx('fail', '💥 파괴 (' + rec + '성 복구)');
-      showToast('💥 파괴... ' + rec + '성으로 복구됐어요.');
+      window.__lastScrollMsg = { id, html: '<span style="color:#f87171;">💥 장비 파괴! 흔적 복구(150코인) 시 12성으로 돌아옵니다.</span>' };
+      playUpgradeFx('fail', '💥 장비 파괴 (흔적)');
+      showToast('💥 장비 파괴... 흔적 복구 버튼으로 12성 복구 가능!');
     } else if (rule.down) {
       state.itemStar[id] = Math.max(0, cur - 1);
       state.starFailStreak[id] = (state.starFailStreak[id] || 0) + 1;
@@ -4093,6 +4111,18 @@
     }
     saveState();
     openItemWork(id);
+  };
+
+  window.repairBoomItem = function (id) {
+    const cost = 150;
+    if ((state.coins || 0) < cost) { showToast('🪙 복구 코인이 부족해요. (' + cost + ' 필요)'); return; }
+    state.coins -= cost;
+    if (state.itemBoom) delete state.itemBoom[id];
+    state.itemStar = state.itemStar || {};
+    state.itemStar[id] = 12;
+    window.__lastScrollMsg = { id, html: '<span style="color:#6ee7b7;">🔧 장비 흔적 복구 완료! 12성 + 잠재능력 복원!</span>' };
+    playUpgradeFx('success', '🔧 12성 복구 완료!');
+    saveState(); updateHud(); openItemWork(id);
   };
 
   window.useCube = function (id, cubeId) {
@@ -4702,7 +4732,7 @@
     return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + borderCol + ';box-shadow:inset 0 0 12px ' + borderCol + '40, 0 2px 8px rgba(0,0,0,0.4);" onclick="window._activeEquipSlot=\'' + s.key + '\';openItemWork(\'' + curId + '\')">' +
       '<div class="eq-ico">' + icoHtml + '</div>' +
       '<div class="eq-name" style="color:#f8fafc;">' + nameHtml + '</div>' +
-      '<div class="eq-cond" style="color:#cbd5e1;">' + (eqTitleMeta ? '칭호 장착 중' : ('⭐ ' + (st.star || 0) + '성' + (st.pot && Object.keys(st.pot).length ? ' · 🎲' : ''))) + '</div>' +
+      '<div class="eq-cond" style="color:' + ((state.itemBoom || {})[curId] ? '#f87171' : '#cbd5e1') + ';">' + (eqTitleMeta ? '칭호 장착 중' : ((state.itemBoom || {})[curId] ? '💥 파괴 흔적' : ('⭐ ' + (st.star || 0) + '성' + (st.pot && Object.keys(st.pot).length ? ' · 🎲' : '')))) + '</div>' +
     '</div>';
   }
 

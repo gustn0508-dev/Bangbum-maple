@@ -1585,7 +1585,9 @@
     state.potionCountUp = (state.potionCountUp || 0) + 1;
     saveState();
     showToast('🧪 웨이브당 물약 ' + nx.cap + '개로 늘렸어요!');
-    if (typeof renderGearUpgrade === 'function') renderGearUpgrade();
+    const mt = (document.getElementById('menuModalTitle') || {}).textContent || '';
+    if (mt.indexOf('내 장비') >= 0 && typeof renderEquipWindow === 'function') renderEquipWindow();
+    else if (typeof renderGearUpgrade === 'function') renderGearUpgrade();
     updateHud();
   };
   function potionLv() { return Math.max(0, Math.min(POTION_MAX_LV, state.potionLv || 0)); }
@@ -1606,7 +1608,11 @@
     if ((state.coins || 0) < nx.cost) { showToast('🪙 코인이 부족해요 (' + nx.cost.toLocaleString() + ' 필요)'); return; }
     state.coins -= nx.cost;
     state.potionLv = potionLv() + 1;
-    saveState(); renderGearUpgrade(); updateHud();
+    saveState();
+    const mt = (document.getElementById('menuModalTitle') || {}).textContent || '';
+    if (mt.indexOf('내 장비') >= 0 && typeof renderEquipWindow === 'function') renderEquipWindow();
+    else if (typeof renderGearUpgrade === 'function') renderGearUpgrade();
+    updateHud();
     showToast('🧪 ' + nx.name + ' ' + Math.round(nx.pct * 100) + '% 강화!');
   };
 
@@ -4347,7 +4353,25 @@
       '</div>' +
       (bagIds().length
         ? '<div style="font-size:12.5px;font-weight:900;color:#fde68a;margin:14px 0 8px;">🛡️ 미착용 장비 (' + bagIds().length + ')</div>' + bagIds().map(bagRowHtml).join('')
-        : '');
+        : '') +
+      (function () {
+        const t = potionTier(), nx = potionNext();
+        const step = (potionLv() % 3);
+        const cn = potionCountNext();
+        return '<div style="margin-top:14px;padding:11px 13px;border:1px solid #334155;border-radius:12px;background:#0f172a;">' +
+          '<div style="font-size:13px;color:#e2e8f0;">🧪 물약 <b>' + t.name + '</b> (' + Math.round(t.pct * 100) + '%)</div>' +
+          '<div style="font-size:12px;color:#94a3b8;">이 단계 ' + step + '/3 — 3회 채우면 다음 포션으로</div>' +
+          (nx ? '<div style="font-size:12px;color:#fbbf24;margin-top:4px;">다음: ' + nx.name + ' ' + Math.round(nx.pct * 100) + '% · ' + nx.cost.toLocaleString() + '🪙</div>' +
+                '<button onclick="tryPotionUp()" style="margin-top:7px;padding:7px 12px;border-radius:9px;border:none;background:#0ea5e9;color:#fff;font-size:12.5px;cursor:pointer;">회복량 강화</button>'
+              : '<div style="font-size:12px;color:#6ee7b7;margin-top:4px;">회복량 최종 단계</div>') +
+          '</div>' +
+          '<div style="margin-top:10px;padding:11px 13px;border:1px solid #334155;border-radius:12px;background:#0f172a;">' +
+          '<div style="font-size:13px;color:#e2e8f0;">🧪 웨이브당 물약 <b>' + potionCap() + '개</b> <span style="color:#94a3b8;">(웨이브마다 새로 지급)</span></div>' +
+          (cn ? '<div style="font-size:12px;color:#fbbf24;margin-top:4px;">다음: ' + cn.cap + '개 · ' + cn.cost.toLocaleString() + '🪙</div>' +
+                '<button onclick="tryPotionCountUp()" style="margin-top:7px;padding:7px 12px;border-radius:9px;border:none;background:#0ea5e9;color:#fff;font-size:12.5px;cursor:pointer;">개수 강화</button>'
+              : '<div style="font-size:12px;color:#6ee7b7;margin-top:4px;">최대 개수 (6개)</div>') +
+          '</div>';
+      })();
   }
 
   // 스테이지 진입 시 해금 조건 안내
@@ -5950,7 +5974,7 @@
     ]],
     ['6. 몬스터 코인', [
       '웨이브를 깰 때마다 코인을 받아요. 뒤 스테이지일수록 많이 줍니다.',
-      '🪙 코인 상점에서는 놀긍혼(50%)·정놀긍(100%)을 사고, 물약 개수·회복량 강화는 📜 장비 강화 탭 아래에서 코인으로 올릴 수 있어요.'
+      '🪙 코인 상점에서는 놀긍혼(50%)·정놀긍(100%)을 사고, 물약 개수·회복량 강화는 🛡️ 내 장비 탭 아래에서 코인으로 올릴 수 있어요.'
     ]],
     ['7. 난이도', [
       '이지 = 튜토리얼. 10스테이지 한 바퀴면 Lv.120이 찍히고, 그동안 장비·작·전직을 다 만져보는 구간이에요.',

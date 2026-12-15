@@ -219,10 +219,10 @@
   body.mode-phone #hudJob, body.mode-phone .auto-chip { display: none; }
   body.mode-phone .arena-topbar { padding: 9px 11px; gap: 6px; }
   body.mode-phone .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
-  body.mode-phone .arena-quick-bar { padding: 8px 9px; gap: 6px; }
-  body.mode-phone .q-btn { padding: 9px 10px; }
-  body.mode-phone .q-btn .q-main { font-size: 12.5px; }
-  body.mode-phone .q-btn .q-sub { font-size: 11.5px; }
+  body.mode-phone .arena-quick-bar { padding: 7px 8px; gap: 5px; }
+  body.mode-phone .q-btn { flex-direction: column; gap: 2px; padding: 7px 4px; overflow: hidden; }
+  body.mode-phone .q-btn .q-main { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  body.mode-phone .q-btn .q-sub { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
   .top-hud > *, .arena-topbar > *, .top-center, .top-right-btns,
   .char-pill, .currency-pills, .map-meta, .q-btn { min-width: 0; }
@@ -636,10 +636,10 @@
     #hudJob, .auto-chip { display: none; }
     .arena-topbar { padding: 9px 11px; gap: 6px; }
     .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
-    .arena-quick-bar { padding: 8px 9px; gap: 6px; }
-    .q-btn { padding: 9px 10px; }
-    .q-btn .q-main { font-size: 12.5px; }
-    .q-btn .q-sub { font-size: 11.5px; }
+    .arena-quick-bar { padding: 7px 8px; gap: 5px; }
+    .q-btn { flex-direction: column; gap: 2px; padding: 7px 4px; overflow: hidden; }
+    .q-btn .q-main { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .q-btn .q-sub { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   }
 
   /* 강화 연출 */

@@ -816,6 +816,10 @@
           <span class="q-main">⏩ 배속</span>
           <span class="q-sub" id="huntSpeedState">1×</span>
         </button>
+        <button type="button" class="q-btn" id="buffHudBtn" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.12);">
+          <span class="q-main" id="buffExpTxt" style="font-size:11px;">📈 경쿠 OFF</span>
+          <span class="q-sub" id="buffCoinTxt" style="font-size:11px;">🪙 드랍 OFF</span>
+        </button>
       </div>
     </section>
 
@@ -1961,6 +1965,7 @@
       if (state.expBuffUntil && state.expBuffUntil > Date.now()) state.expBuffUntil = Math.max(Date.now(), state.expBuffUntil - extraMs);
       if (state.coinBuffUntil && state.coinBuffUntil > Date.now()) state.coinBuffUntil = Math.max(Date.now(), state.coinBuffUntil - extraMs);
     }
+    if (typeof updateBuffHud === 'function') updateBuffHud();
     updateStageTimer();
 
     // 제한시간 초과 → 한 단계 아래 웨이브로 내려가서 계속 사냥
@@ -7914,6 +7919,25 @@
       : '🧗 자동 등반 OFF — 지금 웨이브에서 계속 사냥해요.');
   });
   renderAutoClimbBtn();
+
+  function updateBuffHud() {
+    const expEl = document.getElementById('buffExpTxt');
+    const coinEl = document.getElementById('buffCoinTxt');
+    const btn = document.getElementById('buffHudBtn');
+    if (!expEl || !coinEl || !btn) return;
+    const now = Date.now();
+    const eSec = Math.max(0, Math.ceil(((state.expBuffUntil || 0) - now) / 1000));
+    const cSec = Math.max(0, Math.ceil(((state.coinBuffUntil || 0) - now) / 1000));
+    expEl.textContent = eSec > 0 ? ('📈 ' + fmtSec(eSec)) : '📈 경쿠 OFF';
+    expEl.style.color = eSec > 0 ? '#6ee7b7' : '#94a3b8';
+    coinEl.textContent = cSec > 0 ? ('🪙 ' + fmtSec(cSec)) : '🪙 드랍 OFF';
+    coinEl.style.color = cSec > 0 ? '#fde047' : '#94a3b8';
+    btn.classList.toggle('active', eSec > 0 || cSec > 0);
+  }
+  document.getElementById('buffHudBtn').addEventListener('click', () => {
+    openMenu('🪙 코인 상점', renderCoinShop);
+  });
+  updateBuffHud();
 
   // 🌟 고유 액티브 스킬 & ⚡ 광역기 버튼
   document.getElementById('sigBtn').addEventListener('click', castSigSkill);

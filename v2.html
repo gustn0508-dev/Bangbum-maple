@@ -4457,8 +4457,7 @@
     if ((state.lv || 1) < reqLv) { showToast('Lv.' + reqLv + ' 부터 받을 수 있어요.'); return; }
     if (it.cardOnly && !(state.unlockedItems || {})[id]) { showToast('🎴 해금카드가 필요해요.'); return; }
     if (!bagMap()[id]) {
-      state.bag = state.bag || [];
-      state.bag.push(id);
+      bagMap()[id] = true;
       saveState();
       showToast('🎁 ' + (it.name || id) + ' 획득!');
     }
@@ -4467,8 +4466,7 @@
 
   window.equipSlotItem = function (id, key) {
     if (!bagMap()[id]) {
-      state.bag = state.bag || [];
-      state.bag.push(id);
+      bagMap()[id] = true;
     }
     equipFromBag(id, key);
     renderEquipWindow();
@@ -4785,8 +4783,7 @@
           if (ITEM_DB[swId]) {
             state.equip = state.equip || {};
             state.equip.weapon = swId;
-            state.bag = state.bag || {};
-            state.bag[swId] = 1;
+            bagMap()[swId] = true;
           }
         }
         state.jobPicked = true;
@@ -6648,7 +6645,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152340';
+  const V2_APP_VER = '202612152345';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

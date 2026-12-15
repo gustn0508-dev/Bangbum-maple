@@ -3436,7 +3436,7 @@
 
   const CUBE_SHOP = [
     { id: 'cube_sus', name: '수상한 큐브', short: '수상한', price: 30, icon: '🟦', color: '#38bdf8',
-      desc: '레어 ~ 에픽 잠재옵션 재설정 (에픽 등업 5%)', maxGrade: 'epic', upMul: 1 },
+      desc: '레어 ~ 에픽 잠재옵션 재설정 (에픽 등업 10%)', maxGrade: 'epic', upMul: 1 },
     { id: 'cube_red', name: '레드 큐브', short: '레드', price: 80, icon: '🟥', color: '#f87171',
       desc: '레전드리까지 등업 가능 · 옵션 즉시 변경', maxGrade: 'legendary', upMul: 1 },
     { id: 'cube_black', name: '블랙 큐브', short: '블랙', price: 150, icon: '⬛', color: '#c084fc',
@@ -3975,7 +3975,7 @@
 
     const pot = itemPot(id);
     const pm = pot ? (POT_META[pot.grade] || POT_META.rare) : null;
-    const potPityMax = { rare: 15, epic: 25, unique: 40 };
+    const potPityMax = { rare: 12, epic: 25, unique: 45 };
     const curGrade = pot ? pot.grade : 'rare';
     const pMax = potPityMax[curGrade] || 0;
     const pNow = (state.itemPotPity || {})[id] || 0;
@@ -4094,7 +4094,7 @@
     const beforeSg = calcStats().sgMax;
     state.itemPot = state.itemPot || {};
     state.itemPotPity = state.itemPotPity || {};
-    const POT_PITY_MAX = { rare: 15, epic: 25, unique: 40 };
+    const POT_PITY_MAX = { rare: 12, epic: 25, unique: 45 };
     const cur = state.itemPot[id] || null;
     const oldGrade = cur ? cur.grade : 'rare';
     let newGrade = oldGrade;
@@ -4105,7 +4105,7 @@
       if (gi < maxGi) {
         const nextCnt = (state.itemPotPity[id] || 0) + 1;
         const pLimit = POT_PITY_MAX[oldGrade] || 999;
-        const baseRate = oldGrade === 'rare' ? 0.08 : (oldGrade === 'epic' ? 0.05 : 0.025);
+        const baseRate = oldGrade === 'rare' ? 0.10 : (oldGrade === 'epic' ? 0.05 : 0.02);
         if (nextCnt >= pLimit) {
           newGrade = POT_GRADES[gi + 1];
           pityHit = true;

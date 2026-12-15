@@ -996,10 +996,11 @@
     if (!d) {
       d = document.createElement('div');
       d.id = '__errbox';
-      d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;max-width:70%;background:#7f1d1d;color:#fff;font:11px/1.4 monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;';
+      d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;max-width:70%;background:#7f1d1d;color:#fff;font:11px/1.4 monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;cursor:pointer;';
+      d.onclick = function () { d.remove(); };
       document.body.appendChild(d);
     }
-    d.textContent = 'JS 오류 ' + window.__errs.length + '\n' + window.__errs.slice(-3).join('\n');
+    d.textContent = 'JS 오류 ' + window.__errs.length + ' (터치하면 닫힘)\n' + window.__errs.slice(-3).join('\n');
   });
 </script>
 <script>
@@ -3723,6 +3724,48 @@
     openItemWork(id);
   }
 
+  function itemStatChipsHtml(id) {
+    const base = ITEM_DB[id] || {};
+    const bRaw = itemBonusRaw(id);
+    const up = itemUp(id);
+    const cs = charStats();
+    const isMage = ((curJob() || {}).cls === 'mage');
+    const chips = [];
+    const baseAtk = base.kind === 'weapon'
+      ? (base.atk != null ? base.atk : (GRADE_ATK[base.grade] || 0))
+      : (base.kind === 'sub' ? (GRADE_SUB[base.grade] || 0) : (base.atk || 0));
+    const upAtk = (base.kind === 'weapon' || base.kind === 'sub') ? up * 3 : 0;
+    const addAtk = (bRaw.atk || 0) + upAtk;
+    const totAtk = baseAtk + addAtk;
+    const baseMatk = base.matk || 0;
+    const totMatk = baseMatk + (bRaw.matk || 0);
+    const totAll = (base.allStat || 0) + (bRaw.all || 0);
+    const totMain = (base.main || 0) + (bRaw.main || 0);
+    const totSub = (base.sub || 0) + (bRaw.sub || 0);
+    const baseDef = base.kind === 'armor' ? (base.slot ? (base.def || 0) : (GRADE_DEF[base.grade] || 0)) : (base.def || 0);
+    const baseHp = base.kind === 'armor'
+      ? ((base.slot ? (base.hp || 0) : (GRADE_HP[base.grade] || 0)) + (base.slot === 'helmet' ? up * 4 : 0))
+      : (base.hp || 0);
+    if (totAtk || addAtk) {
+      const lbl = (isMage ? '마력 ' : '공격력 ') + (totAtk >= 0 ? '+' : '') + totAtk;
+      chips.push(addAtk ? lbl + ' <span style="color:#6ee7b7;">(기본 ' + baseAtk + (addAtk >= 0 ? '+' : '') + addAtk + ')</span>' : lbl);
+    }
+    if (totMatk || bRaw.matk) {
+      chips.push('마력 ' + (totMatk >= 0 ? '+' : '') + totMatk + (bRaw.matk ? ' <span style="color:#6ee7b7;">(기본 ' + baseMatk + (bRaw.matk >= 0 ? '+' : '') + bRaw.matk + ')</span>' : ''));
+    }
+    if (totAll || bRaw.all) chips.push('올스텟 +' + totAll + (bRaw.all ? ' <span style="color:#6ee7b7;">(+' + bRaw.all + ')</span>' : ''));
+    if (totMain || bRaw.main) chips.push(cs.mainKey + ' <span style="color:#fde68a;">' + (totMain >= 0 ? '+' : '') + totMain + '</span>');
+    if (totSub || bRaw.sub) chips.push(cs.subKey + ' <span style="color:#93c5fd;">' + (totSub >= 0 ? '+' : '') + totSub + '</span>');
+    if (baseDef) chips.push('방어 +' + baseDef);
+    if (baseHp) chips.push('HP +' + baseHp);
+    if (base.pDmg) chips.push('뎀증 +' + base.pDmg + '%');
+    if (base.pBoss) chips.push('보공 +' + base.pBoss + '%');
+    if (base.pIed) chips.push('방무 +' + base.pIed + '%');
+    if (base.pCrit) chips.push('크확 +' + base.pCrit + '%');
+    if (base.pCritDmg) chips.push('크뎀 +' + base.pCritDmg + '%');
+    return chips;
+  }
+
   // ── 작(주문서) 화면 ──
   function openItemWork(id) {
     state.lastWorkItem = id;
@@ -3731,24 +3774,7 @@
     const base = ITEM_DB[id] || {};
     const used = (state.itemUsed || {})[id] || 0;
     const left = Math.max(0, (base.slots || 0) - used);
-    const bonus = itemBonus(id);
-    const bRaw = itemBonusRaw(id);
-    const cs = charStats();
-    const isMage = ((curJob() || {}).cls === 'mage');
-    const statChips = [];
-    const totAtk = (base.atk || 0) + (bRaw.atk || 0);
-    const totMatk = (base.matk || 0) + (bRaw.matk || 0);
-    const totAll = (base.allStat || 0) + (bRaw.all || 0);
-    const totDef = (base.def || 0);
-    if (totAtk || bRaw.atk) statChips.push((isMage ? '마력 ' : '공격력 ') + (totAtk >= 0 ? '+' : '') + totAtk + (bRaw.atk ? ' <span style="color:#6ee7b7;">(' + (bRaw.atk > 0 ? '+' : '') + bRaw.atk + ')</span>' : ''));
-    if (totMatk || bRaw.matk) statChips.push('마력 ' + (totMatk >= 0 ? '+' : '') + totMatk + (bRaw.matk ? ' <span style="color:#6ee7b7;">(' + (bRaw.matk > 0 ? '+' : '') + bRaw.matk + ')</span>' : ''));
-    if (totAll || bRaw.all) statChips.push('올스텟 +' + totAll + (bRaw.all ? ' <span style="color:#6ee7b7;">(+' + bRaw.all + ')</span>' : ''));
-    if (bRaw.main) statChips.push(cs.mainKey + ' <span style="color:#fde68a;">' + (bRaw.main > 0 ? '+' : '') + bRaw.main + '</span>');
-    if (bRaw.sub) statChips.push(cs.subKey + ' <span style="color:#93c5fd;">' + (bRaw.sub > 0 ? '+' : '') + bRaw.sub + '</span>');
-    if (totDef) statChips.push('방어 +' + totDef);
-    if (base.pDmg) statChips.push('뎀증 +' + base.pDmg + '%');
-    if (base.pIed) statChips.push('방무 +' + base.pIed + '%');
-    if (base.pCrit) statChips.push('크확 +' + base.pCrit + '%');
+    const statChips = itemStatChipsHtml(id);
     const lastLog = window.__lastScrollMsg && window.__lastScrollMsg.id === id ? window.__lastScrollMsg.html : '';
     bodyEl.innerHTML = coinHeaderHtml() +
       '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:12px;">' +
@@ -4520,11 +4546,13 @@
       } else {
         btns = '<button type="button" onclick="claimGearInSlot(\'' + id + '\',\'' + key + '\')" style="padding:6px 10px;border-radius:8px;border:none;background:#38bdf8;color:#082f49;font-weight:900;font-size:11.5px;cursor:pointer;">받기</button>';
       }
+      const chips = itemStatChipsHtml(id);
       return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid ' + (equipped ? 'rgba(52,211,153,0.55)' : 'rgba(148,163,184,0.22)') + ';background:rgba(15,23,42,0.72);margin-bottom:6px;">' +
         (ic ? '<img src="' + ic + '" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:0 0 auto;">' : '<span style="font-size:18px;">' + s.icon + '</span>') +
         '<div style="flex:1;min-width:0;">' +
           '<div style="font-weight:900;font-size:12px;color:' + col + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (it.name || id) + (up ? ' <span style="color:#fde68a;">+' + up + '</span>' : '') + '</div>' +
           '<div style="font-size:10.5px;color:#94a3b8;">Lv.' + reqLv + ' · ' + (it.grade || '') + ' · 업횟 ' + left + '/' + (it.slots || 0) + '</div>' +
+          (chips.length ? '<div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;line-height:1.35;">' + chips.join(' · ') + '</div>' : '') +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:5px;flex:0 0 auto;">' + btns + '</div>' +
       '</div>';
@@ -6663,7 +6691,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612152355';
+  const V2_APP_VER = '202612160000';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

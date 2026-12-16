@@ -4070,7 +4070,8 @@
     if (baseHp) chips.push('HP +' + baseHp);
     if (base.pDmg) chips.push('뎀증 +' + base.pDmg + '%');
     if (base.pBoss) chips.push('보공 +' + base.pBoss + '%');
-    if (base.pIed) chips.push('방무 +' + base.pIed + '%');
+    const iedV = base.pIed || base.pIgnore || 0;
+    if (iedV) chips.push('방무 +' + iedV + '%');
     if (base.pCrit) chips.push('크확 +' + base.pCrit + '%');
     if (base.pCritDmg) chips.push('크뎀 +' + base.pCritDmg + '%');
     return chips;

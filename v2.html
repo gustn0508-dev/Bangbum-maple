@@ -1837,6 +1837,15 @@
     const st = STAGES[state.stage - 1];
     const pool = getWaveMobs(st, state.wave);
     const isBoss = state.wave === 10;
+    if (isBoss) {
+      // 🐉 WAVE 10 보스 진입 시(웨이브 진행·맵 이동·접속 복귀 등) 자동 등반 자동 OFF
+      state.autoClimb = false;
+      try { renderAutoClimbBtn(); } catch (_) {}
+      const bossMsg = '🐉 보스 등장! 자동 등반 OFF · 처치 시 다음 스테이지로 이동합니다';
+      const toastEl = document.getElementById('toastMsg');
+      if (!(toastEl && toastEl.style.display === 'block' && toastEl.textContent === bossMsg)) showToast(bossMsg);
+      try { saveState(); } catch (_) {}
+    }
     const count = isBoss ? 1 : 20;
     mobMaxHp = calcMobMaxHp();
     const host = document.getElementById('arenaField');
@@ -2620,8 +2629,8 @@
       const stc = calcStats();
       state.hp = Math.min(stc.hpMax, (state.hp || stc.hpMax) + Math.round(stc.hpMax * 0.15));
 
-      if (!state.autoClimb) {
-        // 자동 등반 OFF: 지금 웨이브를 그대로 반복 사냥
+      if (state.wave < 10 && !state.autoClimb) {
+        // 자동 등반 OFF: 지금 웨이브를 그대로 반복 사냥 (WAVE 10 보스는 OFF여도 처치 시 다음 스테이지로 이동)
         saveState();
         updateHud();
         setTimeout(() => spawnFieldWave(), 280);
@@ -2642,7 +2651,14 @@
 
       if (state.wave < 10) {
         state.wave += 1;
-        showToast('🌊 WAVE ' + state.wave + ' 진입!');
+        if (state.wave === 10) {
+          // 🐉 보스 웨이브 진입 시 자동 등반 자동 OFF (보스 무한 반복 차단)
+          state.autoClimb = false;
+          try { renderAutoClimbBtn(); } catch (_) {}
+          showToast('🐉 보스 등장! 자동 등반 OFF · 처치 시 다음 스테이지로 이동합니다');
+        } else {
+          showToast('🌊 WAVE ' + state.wave + ' 진입!');
+        }
       } else {
         if (!state.clearedStages.includes(state.stage)) {
           state.clearedStages.push(state.stage);
@@ -7079,30 +7095,82 @@
   }
 
   // ── 무릉도장 (허수아비) ──
-  let dojoTimer = null, dojoState = null;
+  let dojoTimer = null, dojoState = null, dojoCdTimer = null;
 
   const DOJO_MAX = 100;
+  const DOJO_COOLDOWN_MS = 10 * 60 * 1000;   // 무릉도장 재도전 쿨타임 10분
   function dojoHp(floor) { return Math.round(120000 * Math.pow(1.12, floor - 1)); }
+  function dojoCooldownRem() {
+    const last = Number(state.dojoLastAt) || 0;
+    return Math.max(0, last + DOJO_COOLDOWN_MS - Date.now());
+  }
+  function dojoCooldownLabel(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function dojoApplyCooldownUi(rem) {
+    const statusEl = document.getElementById('dojoStatus');
+    const btnEl = document.getElementById('dojoStartBtn');
+    if (!statusEl || !btnEl) return;
+    if (rem > 0) {
+      const label = '⏳ 재도전 대기 ' + dojoCooldownLabel(rem);
+      statusEl.textContent = label;
+      statusEl.style.borderColor = 'rgba(148,163,184,0.55)';
+      statusEl.style.background = 'rgba(100,116,139,0.22)';
+      statusEl.style.color = '#e2e8f0';
+      btnEl.disabled = true;
+      btnEl.removeAttribute('onclick');
+      btnEl.textContent = label;
+      btnEl.style.background = '#475569';
+      btnEl.style.color = '#cbd5e1';
+      btnEl.style.cursor = 'not-allowed';
+    } else {
+      statusEl.textContent = '🥋 지금 도전 가능! (도전 후 10분 쿨타임)';
+      statusEl.style.borderColor = 'rgba(251,191,36,0.55)';
+      statusEl.style.background = 'rgba(251,191,36,0.16)';
+      statusEl.style.color = '#fde68a';
+      btnEl.disabled = false;
+      btnEl.setAttribute('onclick', 'dojoStart()');
+      btnEl.textContent = '도전 시작 (1층)';
+      btnEl.style.background = '#fbbf24';
+      btnEl.style.color = '#1e293b';
+      btnEl.style.cursor = 'pointer';
+    }
+  }
+  function dojoStartCooldownTicker() {
+    if (dojoCdTimer) { clearInterval(dojoCdTimer); dojoCdTimer = null; }
+    if (dojoCooldownRem() <= 0) return;
+    dojoCdTimer = setInterval(() => {
+      if (!document.getElementById('dojoStatus')) { clearInterval(dojoCdTimer); dojoCdTimer = null; return; }
+      const rem = dojoCooldownRem();
+      dojoApplyCooldownUi(rem);
+      if (rem <= 0) { clearInterval(dojoCdTimer); dojoCdTimer = null; }
+    }, 1000);
+  }
 
   function renderDojo() {
     const bodyEl = document.getElementById('menuModalBody');
     const best = state.dojoBest || 0;
     const bestSec = state.dojoBestSec || 0;
     const dps = Math.round(calcAtk() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100));
+    const cdRem = dojoCooldownRem();
     bodyEl.innerHTML =
       '<div style="padding:14px;border-radius:14px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.8);margin-bottom:10px;">' +
         '<div style="font-weight:900;color:#fde68a;font-size:13.5px;">🥋 무릉도장 — 허수아비 (최대 100층)</div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">10초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 12%씩 늘고, 층당 코인 20개를 받아요.</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">10초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 12%씩 늘고, 층당 코인 20개를 받아요. (도전 후 10분 쿨타임)</div>' +
         '<div style="display:flex;gap:8px;margin-top:9px;">' +
           '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">최고 기록</div><div style="font-weight:900;color:#fde68a;">' + (best ? best + '층' + (bestSec ? ' · ' + bestSec + '초' : '') : '—') + '</div></div>' +
           '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">내 DPS</div><div style="font-weight:900;color:#86efac;">' + dps.toLocaleString() + '</div></div>' +
         '</div>' +
-        '<button type="button" onclick="dojoStart()" style="width:100%;margin-top:10px;padding:11px;border-radius:11px;border:none;background:#fbbf24;color:#1e293b;font-weight:900;font-size:13px;cursor:pointer;">도전 시작 (1층)</button>' +
+        '<div id="dojoStatus" style="margin-top:9px;padding:8px 10px;border-radius:10px;text-align:center;font-weight:900;font-size:12.5px;border:1px solid rgba(251,191,36,0.55);background:rgba(251,191,36,0.16);color:#fde68a;">' + (cdRem > 0 ? '⏳ 재도전 대기 ' + dojoCooldownLabel(cdRem) : '🥋 지금 도전 가능! (도전 후 10분 쿨타임)') + '</div>' +
+        '<button type="button" id="dojoStartBtn" onclick="dojoStart()" style="width:100%;margin-top:10px;padding:11px;border-radius:11px;border:none;background:#fbbf24;color:#1e293b;font-weight:900;font-size:13px;cursor:pointer;">도전 시작 (1층)</button>' +
       '</div>' +
       '<div id="dojoBox"></div>' +
       '<div style="margin-top:12px;padding:12px;border-radius:13px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);">' +
         '<div style="font-weight:900;font-size:12.5px;color:#fde68a;margin-bottom:6px;">🏅 무릉 랭킹 TOP 8</div>' +
         '<div id="dojoRankBox"><div style="font-size:11.5px;color:#94a3b8;">불러오는 중…</div></div></div>';
+    dojoApplyCooldownUi(cdRem);
+    dojoStartCooldownTicker();
     setTimeout(renderDojoRank, 50);
   }
 
@@ -7183,7 +7251,7 @@
       state.subHighGiven = true;
       grantCard('card_sub_high', 1);
     }
-    state.coins = (state.coins || 0) + reached * 20;
+    // 층당 코인 20개는 도전 중 층을 돌파할 때마다(최종층 포함) 이미 지급됨 — 여기서 중복 지급하지 않음
     saveState();
     dojoSubmit(state.dojoBest || 0, state.dojoBestSec || sec);
     if (reached >= 30 && typeof claimDojo30Title === 'function') claimDojo30Title(state.nick || '모험가');
@@ -7197,8 +7265,17 @@
   }
 
   function dojoStart() {
+    const cdRem = dojoCooldownRem();
+    if (cdRem > 0) {
+      showToast('⏳ 무릉도장 재도전까지 ' + dojoCooldownLabel(cdRem) + ' 남았어요! (10분 쿨타임)');
+      return;
+    }
     if (dojoTimer) clearInterval(dojoTimer);
     const now0 = Date.now();
+    state.dojoLastAt = now0;   // 무릉 도전 시각 기록 (10분 쿨타임)
+    saveState();
+    dojoApplyCooldownUi(dojoCooldownRem());
+    dojoStartCooldownTicker();
     dojoState = { floor: 1, hp: dojoHp(1), t0: now0, startAt: now0 };
     const box = document.getElementById('dojoBox');
     const dps = calcAtk() * 2.9 * hitRate() * (1 + (equipPct().atk + equipPct().matk) / 100);
@@ -7209,6 +7286,7 @@
       const totalSec = Math.round((Date.now() - dojoState.startAt) / 100) / 10;
       dojoState.hp -= dps * 0.15;
       if (dojoState.hp <= 0) {
+        state.coins = (state.coins || 0) + 20;   // 층 돌파 보상(층당 20 · 여기서만 지급)
         if (dojoState.floor >= DOJO_MAX) {
           clearInterval(dojoTimer); dojoTimer = null;
           finishDojo(DOJO_MAX, totalSec);
@@ -7218,7 +7296,6 @@
         dojoState.floor += 1;
         dojoState.hp = dojoHp(dojoState.floor);
         dojoState.t0 = Date.now();
-        state.coins = (state.coins || 0) + 20;
       }
       const ratio = Math.max(0, Math.min(1, dojoState.hp / dojoHp(dojoState.floor)));
       el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);">' +
@@ -7243,7 +7320,7 @@
         if (reached >= 30 && typeof claimDojo30Title === 'function') claimDojo30Title(state.nick || '모험가');
         if (reached >= 50 && typeof claimDojo50Title === 'function') claimDojo50Title(state.nick || '모험가');
         if (reached >= 100 && typeof claimDojo100Title === 'function') claimDojo100Title(state.nick || '모험가');
-        state.coins = (state.coins || 0) + reached * 20;   // 층 보상 한 번 더 정산
+        // 층당 코인 20개는 층 돌파 시 이미 지급됨 — 여기서 중복 가산하지 않음
         saveState();
         el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
           '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 돌파! (' + sec + '초)</div>' +
@@ -7429,7 +7506,8 @@
     saveState();
     spawnFieldWave();
     document.getElementById('mapModal').classList.remove('open');
-    showToast('🗺️ ' + stId + '단계 Wave ' + w + ' 이동 완료!');
+    if (w === 10) showToast('🐉 보스 등장! 자동 등반 OFF · 처치 시 다음 스테이지로 이동합니다');
+    else showToast('🗺️ ' + stId + '단계 Wave ' + w + ' 이동 완료!');
     notifyStageEntry(stId);
   };
 
@@ -7776,9 +7854,106 @@
     return true;
   }
 
+  // 🛠️ [2026-12-16 1회성] 아이유 밸런스 조정 — Lv.80(AP 재지급)으로 조정 (닉네임 '아이유' · Lv.80 초과 시 1회만)
+  // - PIN을 아직 모르면 1회 플래그를 소진하지 않고, 로그인(v2_load) 시점 가드에서 처리한다.
+  const IU_LV80_KEY = 'maple_v2_iu_lv80_20261216';
+  function itemReqLvForRecall(id) {
+    const it = ITEM_DB[id] || {};
+    const ar = ARMOR_DB[id] || {};
+    const grade = it.grade || ar.grade || '';
+    return (it.reqLv || ar.reqLv || GRADE_REQ_LV[grade] || 0);
+  }
+  function adjustIuLv80OnceIfNeeded(pinOverride) {
+    let pin = '';
+    try { pin = (pinOverride || window.__pendingPin || '').toString().trim(); } catch (_) {}
+    if (!pin) {
+      try {
+        const acc = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null');
+        if (acc && acc.pin) pin = String(acc.pin).trim();
+      } catch (_) {}
+    }
+    if (!pin) return false;
+    let nick = '';
+    try {
+      if (!state) return false;
+      nick = state.nick;
+      if (nick !== '아이유') return false;
+      if (localStorage.getItem(IU_LV80_KEY) === '1') return false;
+      if (!((state.lv || 1) > 80)) return false;
+      localStorage.setItem(IU_LV80_KEY, '1');
+    } catch (_) { return false; }
+    state.lv = 80;
+    state.exp = 0;
+    state.apAlloc = {};
+    state.ap = 79 * 5;   // Lv.1 → 80 기준 395 AP
+    // 🧰 상위 장비(reqLv > 80) 회수: 착용 슬롯·보관함에서 제거 + 해당 장비 작 데이터 정리
+    try {
+      state.equip = state.equip || {};
+      const recalled = {};
+      Object.keys(state.equip).forEach(slot => {
+        const id = state.equip[slot];
+        if (!id || id === 'none') return;
+        if (itemReqLvForRecall(id) > 80) {
+          delete state.equip[slot];
+          recalled[id] = true;
+        }
+      });
+      const bags = [bagMap()];
+      if (state.bag && typeof state.bag === 'object') bags.push(state.bag);
+      bags.forEach(bag => {
+        Object.keys(bag).forEach(id => {
+          if (itemReqLvForRecall(id) > 80) {
+            delete bag[id];
+            recalled[id] = true;
+          }
+        });
+      });
+      Object.keys(recalled).forEach(id => {
+        ['itemStar', 'itemPot', 'itemBoom', 'itemFailStreak', 'itemWinStreak',
+         'itemPotPity', 'itemUp', 'itemUsed', 'itemBonus', 'poschaosUsed', 'whiteArmed', 'itemStat'].forEach(k => {
+          if (state[k] && typeof state[k] === 'object') delete state[k][id];
+        });
+      });
+      // 무기 칸이 비면 보관함에 남은 reqLv <= 80 무기 중 가장 높은 reqLv 무기 자동 장착 (없으면 초보자 활/기본 검)
+      if (!state.equip.weapon || state.equip.weapon === 'none') {
+        let bestId = '', bestLv = -1;
+        const bag = bagMap();
+        Object.keys(bag).forEach(id => {
+          if (!bag[id]) return;
+          const it = ITEM_DB[id];
+          if (!it || it.kind !== 'weapon') return;
+          const lv = itemReqLvForRecall(id);
+          if (lv > 80) return;
+          if (lv > bestLv) { bestLv = lv; bestId = id; }
+        });
+        if (!bestId) {
+          const starter = (typeof defaultWeaponId === 'function') ? defaultWeaponId() : '';
+          if (starter && ITEM_DB[starter]) bestId = starter;
+          else if (ITEM_DB['w_bow_초보자']) bestId = 'w_bow_초보자';
+          else if (ITEM_DB['w_basic']) bestId = 'w_basic';
+        }
+        if (bestId) {
+          state.equip.weapon = bestId;
+          delete bag[bestId];
+        }
+      }
+    } catch (_) {}
+    saveState();
+    window.__pendingPin = pin;
+    setTimeout(() => {
+      try { pushCloud({ nick: nick, pin: pin }, true); } catch (_) {}
+      try { syncRanksToCloud(); } catch (_) {}
+      try { updateHud(); } catch (_) {}
+      setTimeout(() => { try { showToast('🛠️ 밸런스 조정으로 Lv.80(AP 재지급)으로 조정되었어요!'); } catch (_) {} }, 700);
+    }, 0);
+    return true;
+  }
+
   loadState();
   // 🧹 아이유·마요 1회성 강제 초기화 (로컬 로드 직후)
   const __forcedResetOnLoad = resetForcedOnceIfNeeded();
+  // 🛠️ 아이유 1회성 Lv.80 조정 (로컬 로드 직후)
+  const __iuLv80OnLoad = adjustIuLv80OnceIfNeeded();
   // ☁️ 이미 이 기기에 저장본과 계정이 있으면 로그인 화면을 건너뛴다 (단, 정식 오픈 전에는 건너뛰지 않음)
   try {
     const _auto = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null');
@@ -7898,6 +8073,8 @@
             showJobSelect(true);
             return;
           }
+          // 🛠️ 아이유 1회성 Lv.80 조정 (v2_load 성공 직후 · PIN 확보 상태)
+          adjustIuLv80OnceIfNeeded(pin);
           setAuto({ nick: v, pin: pin, gameNick: state.nick || v });
           btn.textContent = '✅ 불러오는 중...';
           if (useLocal) { try { pushCloud({ nick: v, pin: pin }, false); } catch (_) {} }
@@ -8110,7 +8287,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162150';
+  const V2_APP_VER = '202612162210';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -8552,6 +8729,7 @@
   function renderAutoClimbBtn() {
     const btn = document.getElementById('autoClimbBtn');
     const txt = document.getElementById('autoClimbState');
+    if (!btn || !txt) return;
     btn.classList.toggle('active', !!state.autoClimb);
     txt.textContent = state.autoClimb ? 'ON' : 'OFF';
   }

@@ -241,10 +241,11 @@
   body.mode-phone #hudJob, body.mode-phone .auto-chip { display: none; }
   body.mode-phone .arena-topbar { padding: 9px 11px; gap: 6px; }
   body.mode-phone .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
-  body.mode-phone .arena-quick-bar { padding: 7px 8px; gap: 5px; }
-  body.mode-phone .q-btn { flex-direction: column; gap: 2px; padding: 7px 4px; overflow: hidden; }
-  body.mode-phone .q-btn .q-main { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  body.mode-phone .q-btn .q-sub { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  body.mode-phone .arena-field { min-height: 210px; }
+  body.mode-phone .arena-quick-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; gap: 4px; }
+  body.mode-phone .q-btn { flex: none; width: 100%; flex-direction: column; gap: 1px; padding: 6px 2px; overflow: hidden; }
+  body.mode-phone .q-btn .q-main { font-size: 9.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  body.mode-phone .q-btn .q-sub { font-size: 8.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
   .top-hud > *, .arena-topbar > *, .top-center, .top-right-btns,
   .char-pill, .currency-pills, .map-meta, .q-btn { min-width: 0; }
@@ -669,10 +670,11 @@
     #hudJob, .auto-chip { display: none; }
     .arena-topbar { padding: 9px 11px; gap: 6px; }
     .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
-    .arena-quick-bar { padding: 7px 8px; gap: 5px; }
-    .q-btn { flex-direction: column; gap: 2px; padding: 7px 4px; overflow: hidden; }
-    .q-btn .q-main { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-    .q-btn .q-sub { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .arena-field { min-height: 210px; }
+    .arena-quick-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; gap: 4px; }
+    .q-btn { flex: none; width: 100%; flex-direction: column; gap: 1px; padding: 6px 2px; overflow: hidden; }
+    .q-btn .q-main { font-size: 9.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .q-btn .q-sub { font-size: 8.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   }
 
   /* 강화 연출 */

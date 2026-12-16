@@ -7879,7 +7879,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612160220';
+  const V2_APP_VER = '202612161640';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -7902,13 +7902,12 @@
       u.searchParams.delete('new');
       location.replace(u.toString());
     };
-    const isOp = (state && state.nick === '야동');
     b.innerHTML =
       '<div style="min-width:0;flex:1;">' +
-        '<div style="font-weight:900;color:#fde68a;">🔄 새 패치 적용 예정 <span id="v2PatchCd" style="color:#6ee7b7;">05:00</span></div>' +
+        '<div style="font-weight:900;color:#fde68a;">🔄 테스트 서버 패치 적용 예정 <span id="v2PatchCd" style="color:#6ee7b7;">05:00</span></div>' +
         '<div style="color:#cbd5e1;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(msg || '게임 업데이트가 있어요') + '</div>' +
       '</div>' +
-      (isOp ? '<button type="button" id="v2PatchNowBtn" style="padding:7px 11px;border-radius:9px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;white-space:nowrap;">지금 적용하기</button>' : '');
+      '<button type="button" id="v2PatchNowBtn" style="padding:7px 11px;border-radius:9px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;white-space:nowrap;">지금 적용하기</button>';
     document.body.appendChild(b);
     const nowBtn = document.getElementById('v2PatchNowBtn');
     if (nowBtn) nowBtn.onclick = doApply;
@@ -7948,27 +7947,27 @@
     d.innerHTML = '<span>🧪 테스트 서버 (본섭 영향X)</span>' +
       '<button type="button" onclick="state.coins=(state.coins||0)+100000;state.lv=Math.max(state.lv||1,120);saveState();updateHud();showToast(\'🧪 테스트용 코인 +10만 · Lv.120 적용!\')" style="border:none;background:#a78bfa;color:#0f172a;font-weight:900;font-size:10.5px;padding:4px 8px;border-radius:999px;cursor:pointer;">+10만 코인 & Lv.120</button>';
     document.body.appendChild(d);
-    return;
+    startTestPatchWatcher();
   }
-  function _unusedInitPatchWatcher() {
+  function startTestPatchWatcher() {
     if (_patchTimerId) return;
     const check = async () => {
       try {
         const s = getSb();
         if (!s) return;
-        const { data } = await s.from('maple_guild_event').select('state').eq('id', 196).maybeSingle();
+        const { data } = await s.from('maple_guild_event').select('state').eq('id', 198).maybeSingle();
         const st = data && data.state;
         const urlV = new URLSearchParams(location.search).get('v');
         let doneV = '';
         try { doneV = sessionStorage.getItem('v2_patched_ver') || ''; } catch (_) {}
         if (st && st.patchVer && st.patchVer !== V2_APP_VER && urlV !== st.patchVer && doneV !== st.patchVer) {
           const applyAt = Number(st.patchApplyAt) || (Date.now() + 5 * 60 * 1000);
-          showV2PatchBanner(st.patchVer, st.patchMsg || '최신 패치가 준비됐어요', applyAt);
+          showV2PatchBanner(st.patchVer, st.patchMsg || '최신 테스트 서버 패치가 준비됐어요', applyAt);
         }
       } catch (_) {}
     };
     setTimeout(check, 5000);
-    _patchTimerId = setInterval(check, 30000);
+    _patchTimerId = setInterval(check, 20000);
   }
 
   // 🎁 특정 닉네임 선물 우편 동기화 (maple_guild_event id=197)

@@ -4010,8 +4010,8 @@
     const inlineEl = document.getElementById('inlineWorkBox');
     const bodyEl = inlineEl || document.getElementById('menuModalBody');
     const base = ITEM_DB[id] || {};
-    if (base.kind === 'medal') {
-      bodyEl.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(15,23,42,0.8);font-size:12px;color:#fde68a;">🏅 <b>' + esc(base.name || '훈장') + '</b>은(는) 훈장 전용 슬롯 아이템이라 강화할 수 없어요.</div>';
+    if (base.kind === 'medal' || !id || id === 'none' || id === 'undefined' || window._activeEquipSlot === 'medal') {
+      bodyEl.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(15,23,42,0.8);font-size:12px;color:#fde68a;">🏅 <b>' + esc(base.name || '칭호·훈장') + '</b>은(는) 칭호·훈장 전용 슬롯이라 강화·큐브를 쓸 수 없어요.</div>';
       return;
     }
     const star = itemStar(id);
@@ -4202,7 +4202,7 @@
 
   window.doStarforce = function (id) {
     const base = ITEM_DB[id] || {};
-    if (base.kind === 'medal') return;
+    if (base.kind === 'medal' || !id || id === 'none' || id === 'undefined') return;
     const maxS = maxStarForItem(id);
     state.itemStar = state.itemStar || {};
     state.starFailStreak = state.starFailStreak || {};
@@ -4285,7 +4285,7 @@
   window.useStarTicket = function (id, ticketId) {
     const tk = STAR_TICKETS.find(v => v.id === ticketId);
     const base = ITEM_DB[id] || {};
-    if (!tk || base.kind === 'medal') return;
+    if (!tk || base.kind === 'medal' || !id || id === 'none' || id === 'undefined') return;
     if ((state.itemBoom || {})[id]) { showToast('💥 먼저 파괴된 장비를 복구하세요.'); return; }
     const maxS = maxStarForItem(id);
     if (maxS < tk.target) { showToast('이 장비 최대 성수(' + maxS + '성)가 ' + tk.target + '성보다 낮아요.'); return; }
@@ -5152,7 +5152,10 @@
     const nameHtml = eqTitleMeta
       ? '<span style="color:' + eqTitleMeta.fg + ';">[' + eqTitleMeta.name + ']</span>'
       : (hasMedal ? '[정점]' : s.name);
-    return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + borderCol + ';box-shadow:inset 0 0 12px ' + borderCol + '40, 0 2px 8px rgba(0,0,0,0.4);" onclick="window._activeEquipSlot=\'' + s.key + '\';openItemWork(\'' + curId + '\')">' +
+    const clickAct = s.key === 'medal'
+      ? 'showEquipDetail(\'medal\')'
+      : ('window._activeEquipSlot=\'' + s.key + '\';openItemWork(\'' + curId + '\')');
+    return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + borderCol + ';box-shadow:inset 0 0 12px ' + borderCol + '40, 0 2px 8px rgba(0,0,0,0.4);" onclick="' + clickAct + '">' +
       '<div class="eq-ico">' + icoHtml + '</div>' +
       '<div class="eq-name" style="color:#f8fafc;">' + nameHtml + '</div>' +
       '<div class="eq-cond" style="color:' + ((state.itemBoom || {})[curId] ? '#f87171' : '#cbd5e1') + ';">' + (eqTitleMeta ? '칭호 장착 중' : ((state.itemBoom || {})[curId] ? '💥 파괴 흔적' : ('⭐ ' + (st.star || 0) + '성' + (st.pot && Object.keys(st.pot).length ? ' · 🎲' : '')))) + '</div>' +

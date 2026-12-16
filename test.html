@@ -3662,8 +3662,8 @@
       const primeRate = (i === 1 ? 0.10 : (i === 2 ? 0.03 : 1));
       const useG = (i === 0 || gi === 0 || Math.random() < primeRate) ? grade : POT_GRADES[gi - 1];
       const useGi = Math.max(0, POT_GRADES.indexOf(useG));
-      // 등급 내 수치 분할: 아래 수치 80% : 현재 수치 20% (레어 제외)
-      const valG = (useGi > 0 && Math.random() < 0.80) ? POT_GRADES[useGi - 1] : useG;
+      // 1번째 줄은 해당 등급 정옵 고정, 2·3번째 줄만 아래 수치 80% : 현재 수치 20% 분할
+      const valG = (i > 0 && useGi > 0 && Math.random() < 0.80) ? POT_GRADES[useGi - 1] : useG;
       const picked = pickWeightedPot(potPoolForItem(id, useG));
       const valPool = potPoolForItem(id, valG);
       const matched = valPool.find(x => x.k === picked.k) || picked;

@@ -456,6 +456,7 @@
   }
   .wave-chip.boss-chip { border-color: rgba(245,158,11,0.5); color: #fde68a; }
   .wave-chip.boss-locked { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
+  .wave-chip.wave-locked { opacity: 0.45; cursor: not-allowed; border-style: dashed; color: #94a3b8; }
 
   .aoe-ring {
     position: absolute; width: 210px; height: 120px; margin-left: -105px; margin-bottom: -50px;
@@ -1322,6 +1323,7 @@
     kills: 0,
     maxStage: 1,
     clearedStages: [],
+    maxWaveByStage: {},   // 🗺️ 스테이지별 실제로 밟은 최고 웨이브 (미클리어 스테이지 이동 제한용)
     soundOn: true,
     autoClimb: true,
     potions: 5,
@@ -2652,6 +2654,8 @@
 
       if (state.wave < 10) {
         state.wave += 1;
+        // 🗺️ 밟은 최고 웨이브 기록 (보스 Wave 10은 9로 기록)
+        noteReachedWave(state.stage, state.wave);
         if (state.wave === 10) {
           // 🐉 보스 웨이브 진입 시 자동 등반 자동 OFF (보스 무한 반복 차단)
           state.autoClimb = false;
@@ -2677,6 +2681,7 @@
           state.stage += 1;
           state.wave = 1;
           state.maxStage = Math.max(state.maxStage, state.stage);
+          noteReachedWave(state.stage, 1);
           showToast('🧗 Stage ' + state.stage + ' 자동 등반!');
           notifyStageEntry(state.stage);
         } else {
@@ -2685,6 +2690,10 @@
           state.stage = 1;
           state.wave = 1;
           state.maxStage = Math.max(state.maxStage || 1, 10);
+          // 🗺️ 난이도가 올라가면 클리어·도달 기록은 새 난이도 기준으로 새로 시작
+          state.clearedStages = [];
+          state.maxWaveByStage = {};
+          noteReachedWave(1, 1);
           saveState();
           setTimeout(() => showToast('🏁 Stage 10 완주! [' + roundInfo().name + '] 난이도 클리어 — 몬스터가 더 강해집니다'), 260);
         }
@@ -7463,6 +7472,23 @@
     if (state.whiteArmed) delete state.whiteArmed[destroyedId];
   }
 
+  // 🗺️ 이 스테이지에서 이동 가능한 최고 웨이브 — 클리어한 스테이지(또는 이미 지나온 스테이지)는 9
+  function reachedWaveForStage(stId) {
+    const id = Number(stId);
+    if (state.clearedStages.includes(id) || id < (state.maxStage || 1)) return 9;
+    const rec = Number((state.maxWaveByStage || {})[id]) || 1;
+    const cur = (state.stage === id) ? Math.min(9, state.wave || 1) : 1;
+    return Math.min(9, Math.max(1, rec, cur));
+  }
+  // 밟은 웨이브를 기록 (보스 Wave 10은 9로 기록)
+  function noteReachedWave(stId, w) {
+    const id = Number(stId);
+    if (!(id >= 1)) return;
+    const v = Math.min(9, Math.max(1, Number(w) || 1));
+    state.maxWaveByStage = state.maxWaveByStage || {};
+    state.maxWaveByStage[id] = Math.max(Number(state.maxWaveByStage[id]) || 1, v);
+  }
+
   function renderWorldMap() {
     const list = document.getElementById('worldMapList');
     list.innerHTML = STAGES.map(st => {
@@ -7473,6 +7499,8 @@
       const statusBadge = isCurrent ? '<span style="font-size:11px;background:#059669;color:#fff;padding:2px 8px;border-radius:6px;margin-left:6px;">현재 위치</span>'
         : (isCleared ? '<span style="font-size:11px;background:#475569;color:#e2e8f0;padding:2px 8px;border-radius:6px;margin-left:6px;">클리어</span>' : '');
       const icon = isCleared ? '✅ ' : (isCurrent ? '📍 ' : (!isUnlocked ? '🔒 ' : ''));
+      // 🗺️ 미클리어 스테이지는 실제로 밟은 최고 웨이브까지만 이동 가능
+      const maxW = isCleared ? 9 : reachedWaveForStage(st.id);
 
       const wavesHtml = Array.from({ length: 10 }, (_, idx) => {
         const w = idx + 1;
@@ -7480,13 +7508,16 @@
         const curWave = isCurrent && (state.wave || 1) === w;
         // 🐉 보스방(Wave 10)은 월드맵 직접 이동 금지 — Wave 1~9 사냥으로만 진입
         const isBossWave = w === 10;
-        const canEnter = isUnlocked && !isBossWave;
+        const isUnreached = !isBossWave && isUnlocked && w > maxW;
+        const canEnter = isUnlocked && !isBossWave && w <= maxW;
         const curStyle = curWave ? ' style="border:2px solid #34d399;background:rgba(16,185,129,0.22);box-shadow:0 0 12px rgba(52,211,153,0.45);color:#f8fafc;"' : '';
-        const lockNote = (isBossWave && !curWave) ? '<br><span style="font-size:10px;font-weight:800;color:#fca5a5;">🔒 사냥으로만 진입</span>' : '';
-        return '<button type="button" class="wave-chip' + (isBossWave ? ' boss-chip' : '') + (curWave ? ' current-wave' : '') + (isBossWave && !curWave ? ' boss-locked' : '') + '"' + curStyle + ' ' +
+        const lockNote = (isBossWave && !curWave)
+          ? '<br><span style="font-size:10px;font-weight:800;color:#fca5a5;">🔒 사냥으로만 진입</span>'
+          : (isUnreached ? '<br><span style="font-size:10px;font-weight:800;color:#94a3b8;">🔒 미도달</span>' : '');
+        return '<button type="button" class="wave-chip' + (isBossWave ? ' boss-chip' : '') + (curWave ? ' current-wave' : '') + (isBossWave && !curWave ? ' boss-locked' : '') + (isUnreached ? ' wave-locked' : '') + '"' + curStyle + ' ' +
           (canEnter
             ? 'onclick="goStageWave(' + st.id + ',' + w + ')"'
-            : 'disabled' + (isBossWave ? ' title="보스방은 Wave 1~9 사냥으로만 진입할 수 있어요"' : '')) + '>' +
+            : 'disabled' + (isBossWave ? ' title="보스방은 Wave 1~9 사냥으로만 진입할 수 있어요"' : (isUnreached ? ' title="사냥으로 도달한 웨이브까지만 이동할 수 있어요"' : ''))) + '>' +
           '<strong>' + (curWave ? '📍 ' : (isBossWave ? '🐉 ' : '')) + 'Wave ' + w + (isBossWave ? ' (보스)' : '') + '</strong><br>' + mobs + lockNote +
         '</button>';
       }).join('');
@@ -7495,7 +7526,7 @@
         '<div class="map-node-head" onclick="this.parentElement.classList.toggle(\'expanded\')">' +
           '<div>' +
             '<div style="font-size:15px;font-weight:900;">' + icon + st.id + '단계 · ' + st.name + statusBadge + '</div>' +
-            '<div style="font-size:12px;margin-top:3px;">보스: ' + st.boss + ' · (눌러서 Wave 1~10 보기)</div>' +
+            '<div style="font-size:12px;margin-top:3px;">보스: ' + st.boss + (isUnlocked && !isCleared ? ' · 최고 도달 <b style="color:#6ee7b7;">Wave ' + maxW + '</b>' : '') + ' · (눌러서 Wave 1~10 보기)</div>' +
           '</div>' +
           (isUnlocked
             ? '<button type="button" style="padding:7px 12px;border-radius:9px;border:none;background:' + (isCurrent ? '#10b981;color:#022c22' : '#475569;color:#fff') + ';font-weight:900;font-size:12px;cursor:pointer;" onclick="event.stopPropagation();goStageWave(' + st.id + ',1)">' + (isCurrent ? '사냥 중' : '돌아가기') + '</button>'
@@ -7513,8 +7544,22 @@
       showToast('🐉 보스방은 Wave 9 사냥 완료 후에만 진입할 수 있어요!');
       return;
     }
+    stId = Number(stId) || 1;
+    w = Number(w) || 1;
+    const stCleared = state.clearedStages.includes(stId);
+    // 🔒 미해금 스테이지 차단
+    if (!stCleared && stId > (state.maxStage || 1)) {
+      showToast('🔒 아직 해금되지 않은 스테이지예요!');
+      return;
+    }
+    // 🔒 미클리어 스테이지의 미도달 웨이브 차단
+    if (!stCleared && w > reachedWaveForStage(stId)) {
+      showToast('🔒 아직 도달하지 않은 웨이브예요! 사냥으로 진행해 주세요.');
+      return;
+    }
     state.stage = stId;
     state.wave = w;
+    noteReachedWave(stId, w);
     state.kills = 0;
     saveState();
     spawnFieldWave();
@@ -8001,6 +8046,8 @@
       state.stage = js; state.wave = jw; state.kills = 0;
       state.maxStage = Math.max(state.maxStage || 1, js);
       state.clearedStages = Array.from({ length: js - 1 }, (_, i) => i + 1);
+      state.maxWaveByStage = {};
+      noteReachedWave(js, jw);
       saveState();
     }
   } catch (_) {}
@@ -8300,7 +8347,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162225';
+  const V2_APP_VER = '202612162235';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

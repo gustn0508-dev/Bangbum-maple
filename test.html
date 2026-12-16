@@ -4262,6 +4262,7 @@
       window.__lastScrollMsg = { id, html: '<span style="color:#6ee7b7;">⭐ ' + (cur + 1) + '성 강화 성공!' + (feverReady ? ' (🔥 5연승 피버 발동!)' : '') + '</span>' };
       playUpgradeFx('success', feverReady ? '🔥 5연승 피버!' : ('⭐ ' + (cur + 1) + '성 성공!'));
       showToast('⭐ ' + (base.name || id) + ' ' + (cur + 1) + '성 성공!' + (feverReady ? ' 🔥 다음 1회 무료+15%!' : ''));
+      if (typeof claimStarTitle === 'function' && (cur + 1) >= 20) claimStarTitle(cur + 1, state.nick || '모험가');
     } else if (r < rule.succ + rule.boom) {
       state.itemBoom = state.itemBoom || {};
       state.itemBoom[id] = true;
@@ -6406,33 +6407,36 @@
     return !!n && window.__v2PvpState && window.__v2PvpState.tushinHolder === n;
   }
   const TITLE_META = {
-    tushin:   { name: '투신',        img: 'titles/tushin.png',   col: '#ef4444', bg: 'rgba(239,68,68,0.22)',   fg: '#fca5a5' },
-    easy:     { name: '식은죽',      img: 'titles/easy.png',     col: '#3b82f6', bg: 'rgba(59,130,246,0.22)',  fg: '#93c5fd' },
-    normal:   { name: '강해진',      img: 'titles/normal.png',   col: '#eab308', bg: 'rgba(234,179,8,0.22)',   fg: '#fde047' },
-    hard:     { name: '깨달은',      img: 'titles/hard.png',     col: '#a855f7', bg: 'rgba(168,85,247,0.22)',  fg: '#d8b4fe' },
-    chaos:    { name: '정점에 선',   img: 'titles/chaos.png',    col: '#fde047', bg: 'rgba(15,23,42,0.88)',    fg: '#fde047', rainbow: true },
-    dojo:     { name: '무릉도원',    img: 'titles/dojo.png',     col: '#14b8a6', bg: 'rgba(20,184,166,0.22)',  fg: '#5eead4' },
-    shaolin:  { name: '소림사',      img: 'titles/shaolin.png',  col: '#d97706', bg: 'rgba(217,119,6,0.22)',   fg: '#fcd34d' },
-    white100: { name: '백줌의 기적', img: 'titles/white100.png', col: '#10b981', bg: 'rgba(16,185,129,0.22)',  fg: '#6ee7b7' },
-    lv200:    { name: '궁극의 길',   img: 'titles/lv200.png',    col: '#38bdf8', bg: 'rgba(56,189,248,0.22)',  fg: '#7dd3fc' },
-    anvil:    { name: '달궈진 모루', img: 'titles/anvil.png',    col: '#f97316', bg: 'rgba(249,115,22,0.22)',  fg: '#fdba74' }
+    tushin:   { name: '투신',        img: 'titles/tushin.png',     col: '#ef4444', bg: 'rgba(239,68,68,0.22)',   fg: '#fca5a5' },
+    easy:     { name: '식은죽',      img: 'titles/easy.png',       col: '#3b82f6', bg: 'rgba(59,130,246,0.22)',  fg: '#93c5fd' },
+    normal:   { name: '강해진',      img: 'titles/normal.png',     col: '#eab308', bg: 'rgba(234,179,8,0.22)',   fg: '#fde047' },
+    hard:     { name: '깨달은',      img: 'titles/hard.png',       col: '#a855f7', bg: 'rgba(168,85,247,0.22)',  fg: '#d8b4fe' },
+    chaos:    { name: '정점에 선',   img: 'titles/chaos.png',      col: '#fde047', bg: 'rgba(15,23,42,0.88)',    fg: '#fde047', rainbow: true },
+    dojo30:   { name: '일류의 경지', img: 'titles/first_rate.png', col: '#38bdf8', bg: 'rgba(15,23,42,0.88)',    fg: '#7dd3fc', colors: ['#fef08a','#38bdf8','#f8fafc','#7dd3fc','#fde047'] },
+    dojo50:   { name: '화경의 경지', img: 'titles/hwagyeong.png',  col: '#a855f7', bg: 'rgba(15,23,42,0.88)',    fg: '#e9d5ff', colors: ['#f97316','#fde047','#f8fafc','#e879f9','#c084fc'] },
+    dojo100:  { name: '무릉 등선',   img: 'titles/ascend.png',     col: '#fbbf24', bg: 'rgba(15,23,42,0.90)',    fg: '#fde68a', colors: ['#ef4444','#fbbf24','#f8fafc','#34d399'] },
+    star20:   { name: '별의',        img: 'titles/star20.png',     col: '#facc15', bg: 'rgba(250,204,21,0.16)',  fg: '#fde047', colors: ['#fde047','#f8fafc'] },
+    star25:   { name: '은하의',      img: 'titles/galaxy25.png',   col: '#38bdf8', bg: 'rgba(56,189,248,0.18)',  fg: '#bae6fd', colors: ['#60a5fa','#c084fc','#f8fafc'] },
+    star30:   { name: '우주의',      img: 'titles/universe30.png', col: '#f472b6', bg: 'rgba(15,23,42,0.92)',    fg: '#f9a8d4', colors: ['#f472b6','#c084fc','#38bdf8'] },
+    lv200:    { name: '궁극의 길',   img: 'titles/lv200.png',      col: '#38bdf8', bg: 'rgba(56,189,248,0.22)',  fg: '#7dd3fc' }
   };
 
   function getOwnedTitleMap(nick) {
     const n = String(nick || '').trim();
     const ps = window.__v2PvpState || {};
-    const myNick = String((window.state && window.state.nick) || '').trim();
     const owned = {};
     if (n && ps.tushinHolder === n) owned.tushin = true;
     if (n && ps.firstEasyClear === n) owned.easy = true;
     if (n && ps.firstNormalClear === n) owned.normal = true;
     if (n && ps.firstHardClear === n) owned.hard = true;
     if (n && ps.firstChaosClear === n) owned.chaos = true;
-    if (n && ps.firstDojo50 === n) owned.dojo = true;
-    if (n && ps.firstDojo30 === n) owned.shaolin = true;
-    if ((n && Array.isArray(ps.whiteMiracleHolders) && ps.whiteMiracleHolders.includes(n)) || (n && n === myNick && window.state && state.titleWhiteMiracle)) owned.white100 = true;
+    if (n && ps.firstDojo30 === n) owned.dojo30 = true;
+    if (n && ps.firstDojo50 === n) owned.dojo50 = true;
+    if (n && ps.firstDojo100 === n) owned.dojo100 = true;
+    if (n && ps.firstStar20 === n) owned.star20 = true;
+    if (n && ps.firstStar25 === n) owned.star25 = true;
+    if (n && ps.firstStar30 === n) owned.star30 = true;
     if (n && ps.firstLv200 === n) owned.lv200 = true;
-    if (n && ps.firstYellowCraft === n) owned.anvil = true;
     return owned;
   }
 
@@ -6453,9 +6457,13 @@
     const tm = TITLE_META[id];
     if (!tm) return '';
     const ico = '<img src="' + tm.img + '" alt="" style="width:' + (large ? 16 : 13) + 'px;height:' + (large ? 16 : 13) + 'px;image-rendering:pixelated;vertical-align:middle;">';
-    const label = tm.rainbow
-      ? '<span style="color:#ef4444;">정</span><span style="color:#f97316;">점</span><span style="color:#fde047;">에</span>&nbsp;<span style="color:#22c55e;">선</span>'
-      : tm.name;
+    let label = tm.name;
+    if (tm.rainbow) {
+      label = '<span style="color:#ef4444;">정</span><span style="color:#f97316;">점</span><span style="color:#fde047;">에</span>&nbsp;<span style="color:#22c55e;">선</span>';
+    } else if (Array.isArray(tm.colors) && tm.colors.length) {
+      let ci = 0;
+      label = Array.from(tm.name).map(ch => ch === ' ' ? '&nbsp;' : ('<span style="color:' + tm.colors[(ci++) % tm.colors.length] + ';">' + ch + '</span>')).join('');
+    }
     return '<span style="display:inline-flex;align-items:center;gap:4px;background:' + tm.bg + ';color:' + tm.fg + ';border:1.5px solid ' + tm.col + ';font-weight:900;font-size:' + (large ? 11.5 : 10) + 'px;padding:' + (large ? '2px 8px' : '1px 6px') + ';border-radius:' + (large ? 7 : 6) + 'px;white-space:nowrap;">' + ico + '<span>' + label + '</span></span>';
   }
 
@@ -6610,7 +6618,7 @@
       if (!window.__v2PvpState.firstDojo30) {
         window.__v2PvpState.firstDojo30 = n;
         await savePvpSeasonToCloud();
-        showToast('🏯 서버 최초 무릉도장 30층 돌파! [소림사] 칭호를 획득했어요!');
+        showToast('🏯 서버 최초 무릉도장 30층 돌파! [일류의 경지] 칭호를 획득했어요!');
         updateHud();
       }
     } catch (_) {}
@@ -6624,9 +6632,45 @@
       if (!window.__v2PvpState.firstDojo50) {
         window.__v2PvpState.firstDojo50 = n;
         await savePvpSeasonToCloud();
-        showToast('🥋 서버 최초 무릉도장 50층 돌파! [무릉도원] 칭호를 획득했어요!');
+        showToast('🥋 서버 최초 무릉도장 50층 돌파! [화경의 경지] 칭호를 획득했어요!');
         updateHud();
       }
+    } catch (_) {}
+  }
+
+  async function claimDojo100Title(nick) {
+    const n = String(nick || '').trim();
+    if (!n || !sb) return;
+    try {
+      await syncPvpSeasonFromCloud();
+      if (!window.__v2PvpState.firstDojo100) {
+        window.__v2PvpState.firstDojo100 = n;
+        await savePvpSeasonToCloud();
+        showToast('🏔️ 서버 최초 무릉도장 100층 돌파! [무릉 등선] 칭호를 획득했어요!');
+        updateHud();
+      }
+    } catch (_) {}
+  }
+
+  async function claimStarTitle(star, nick) {
+    const n = String(nick || '').trim();
+    if (!n || !sb) return;
+    const checks = [
+      { min: 20, key: 'firstStar20', msg: '⭐ 서버 최초 20성 장비 제작! [별의] 칭호를 획득했어요!' },
+      { min: 25, key: 'firstStar25', msg: '🌌 서버 최초 25성 장비 제작! [은하의] 칭호를 획득했어요!' },
+      { min: 30, key: 'firstStar30', msg: '🪐 서버 최초 30성 장비 제작! [우주의] 칭호를 획득했어요!' }
+    ];
+    try {
+      await syncPvpSeasonFromCloud();
+      let dirty = false;
+      checks.forEach(c => {
+        if (star >= c.min && !window.__v2PvpState[c.key]) {
+          window.__v2PvpState[c.key] = n;
+          dirty = true;
+          showToast(c.msg);
+        }
+      });
+      if (dirty) { await savePvpSeasonToCloud(); updateHud(); }
     } catch (_) {}
   }
 
@@ -6757,11 +6801,13 @@
       { id: 'normal',   cond: '노말 난이도 Stage 10 서버 최초 클리어',       holder: ps.firstNormalClear || '', owned: ps.firstNormalClear === myNick },
       { id: 'hard',     cond: '하드 난이도 Stage 10 서버 최초 클리어',       holder: ps.firstHardClear || '', owned: ps.firstHardClear === myNick },
       { id: 'chaos',    cond: '카오스 난이도 Stage 10 서버 최초 클리어',     holder: ps.firstChaosClear || '', owned: ps.firstChaosClear === myNick },
-      { id: 'dojo',     cond: '서버 최초 무릉도장 50층 클리어',               holder: ps.firstDojo50 || '', owned: ps.firstDojo50 === myNick },
-      { id: 'shaolin',  cond: '서버 최초 무릉도장 30층 클리어',               holder: ps.firstDojo30 || '', owned: ps.firstDojo30 === myNick },
-      { id: 'white100', cond: '1% 백의 주문서 100회 성공 (현재 ' + whiteCnt + '/100회)', holder: (ps.whiteMiracleHolders || []).join(', '), owned: !!(state.titleWhiteMiracle || (ps.whiteMiracleHolders || []).includes(myNick)) },
-      { id: 'lv200',    cond: '서버 최초 Lv.200 달성',                       holder: ps.firstLv200 || '', owned: ps.firstLv200 === myNick },
-      { id: 'anvil',    cond: '서버 최초 노란색 장비 제작',                  holder: ps.firstYellowCraft || '', owned: ps.firstYellowCraft === myNick }
+      { id: 'dojo30',   cond: '서버 최초 무릉도장 30층 클리어',               holder: ps.firstDojo30 || '', owned: ps.firstDojo30 === myNick },
+      { id: 'dojo50',   cond: '서버 최초 무릉도장 50층 클리어',               holder: ps.firstDojo50 || '', owned: ps.firstDojo50 === myNick },
+      { id: 'dojo100',  cond: '서버 최초 무릉도장 100층 클리어',              holder: ps.firstDojo100 || '', owned: ps.firstDojo100 === myNick },
+      { id: 'star20',   cond: '서버 최초 20성 장비 제작',                     holder: ps.firstStar20 || '', owned: ps.firstStar20 === myNick },
+      { id: 'star25',   cond: '서버 최초 25성 장비 제작',                     holder: ps.firstStar25 || '', owned: ps.firstStar25 === myNick },
+      { id: 'star30',   cond: '서버 최초 30성 장비 제작',                     holder: ps.firstStar30 || '', owned: ps.firstStar30 === myNick },
+      { id: 'lv200',    cond: '서버 최초 Lv.200 달성',                       holder: ps.firstLv200 || '', owned: ps.firstLv200 === myNick }
     ];
     const ownedList = list.filter(x => x.owned);
     const activeId = getEquippedTitleId(myNick);
@@ -6985,6 +7031,7 @@
     dojoSubmit(state.dojoBest || 0, state.dojoBestSec || sec);
     if (reached >= 30 && typeof claimDojo30Title === 'function') claimDojo30Title(state.nick || '모험가');
     if (reached >= 50 && typeof claimDojo50Title === 'function') claimDojo50Title(state.nick || '모험가');
+    if (reached >= 100 && typeof claimDojo100Title === 'function') claimDojo100Title(state.nick || '모험가');
     const el = document.getElementById('dojoBox');
     if (el) el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
       '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 ' + (reached >= DOJO_MAX ? '최종층 돌파!' : '돌파') + ' (' + sec + '초)</div>' +
@@ -7038,6 +7085,7 @@
         dojoSubmit(state.dojoBest || 0, state.dojoBestSec || sec);
         if (reached >= 30 && typeof claimDojo30Title === 'function') claimDojo30Title(state.nick || '모험가');
         if (reached >= 50 && typeof claimDojo50Title === 'function') claimDojo50Title(state.nick || '모험가');
+        if (reached >= 100 && typeof claimDojo100Title === 'function') claimDojo100Title(state.nick || '모험가');
         state.coins = (state.coins || 0) + reached * 20;   // 층 보상 한 번 더 정산
         saveState();
         el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +

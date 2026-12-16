@@ -834,6 +834,7 @@
     </section>
 
     <aside class="side-menu-rail">
+      <button type="button" class="rail-btn" data-menu="myinfo"><span class="ico">📋</span><span class="lbl">내 정보</span></button>
       <button type="button" class="rail-btn" data-menu="stats"><span class="ico">📈</span><span class="lbl">스탯</span></button>
       <button type="button" class="rail-btn" data-menu="gear"><span class="ico">🛡️</span><span class="lbl">내 장비</span></button>
       <button type="button" class="rail-btn" data-menu="shop"><span class="ico">🪙</span><span class="lbl">코인 상점</span></button>
@@ -5012,6 +5013,85 @@
     document.getElementById('menuModalBody').innerHTML = html;
   }
 
+  function renderMyInfo() {
+    const bodyEl = document.getElementById('menuModalBody');
+    if (!bodyEl) return;
+    const stc = calcStats();
+    const cs = charStats();
+    const pct = equipPct();
+    const isMage = ((curJob() || {}).cls === 'mage');
+    const sb = activeSigBuff();
+    const sigCrit = (sb === 'sharp') ? 30 : ((sb === 'dice' && sigDice === 4) ? 25 : 0);
+    const sigCritDmg = (sb === 'sharp') ? 35 : 0;
+
+    const critRate = +(coinUpPct('crit') + (pct.crit || 0) + sigCrit).toFixed(1);
+    const critDmg = +(150 + coinUpPct('critDmg') + (pct.critDmg || 0) + sigCritDmg).toFixed(1);
+    const bossDmg = +(coinUpPct('bossDmg') + (pct.boss || 0)).toFixed(1);
+    const ied = +(coinUpPct('ignoreDef') + (pct.ignore || 0)).toFixed(1);
+    const dmgPct = +(pct.dmg || 0).toFixed(1);
+    const mobDmg = +(coinUpPct('mobDmg')).toFixed(1);
+    const atkPct = isMage ? ((pct.matk || 0) + (pct.atk || 0)) : (pct.atk || 0);
+
+    const now = Date.now();
+    const coinBuffOn = now < (state.coinBuffUntil || 0);
+    const expBuffOn = now < (state.expBuffUntil || 0);
+    const couponCoinPct = coinBuffOn ? 50 : 0;
+    const gearCoinPct = pct.coin || 0;
+    const totalCoinPct = gearCoinPct + couponCoinPct;
+    const realMobDropRate = +(10 * (1 + totalCoinPct / 100)).toFixed(1);
+
+    const eqTitleId = (typeof getEquippedTitleId === 'function') ? getEquippedTitleId(state.nick) : '';
+    const eqTitleMeta = eqTitleId ? TITLE_META[eqTitleId] : null;
+    const titleBadge = eqTitleMeta
+      ? '<span style="color:' + eqTitleMeta.fg + ';font-weight:900;">[' + eqTitleMeta.name + ']</span> '
+      : '';
+
+    const row = (lbl, val, sub) =>
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(148,163,184,0.14);font-size:12px;">' +
+        '<span style="color:#cbd5e1;font-weight:700;">' + lbl + '</span>' +
+        '<span style="text-align:right;"><b style="color:#fde68a;">' + val + '</b>' +
+          (sub ? '<div style="font-size:10px;color:#94a3b8;">' + sub + '</div>' : '') +
+        '</span>' +
+      '</div>';
+
+    const sgStr = (typeof fmtKo === 'function')
+      ? (fmtKo(stc.sgMin) + ' ~ ' + fmtKo(stc.sgMax))
+      : (stc.sgMin.toLocaleString() + ' ~ ' + stc.sgMax.toLocaleString());
+
+    bodyEl.innerHTML =
+      '<div style="padding:13px;border-radius:14px;border:1.5px solid rgba(251,191,36,0.5);background:linear-gradient(135deg,rgba(251,191,36,0.14),rgba(15,23,42,0.9));margin-bottom:12px;">' +
+        '<div style="font-size:13px;font-weight:900;color:#f8fafc;">' + titleBadge + esc(state.nick || '모험가') + ' · Lv.' + (state.lv || 1) + ' <span style="color:#93c5fd;">(' + ((curJob() || {}).name || '초보자') + ')</span></div>' +
+        '<div style="margin-top:6px;font-size:11px;color:#94a3b8;">현재 스공</div>' +
+        '<div style="font-size:18px;font-weight:900;color:#fde047;">⚔️ ' + sgStr + '</div>' +
+      '</div>' +
+
+      '<div style="font-size:11.5px;font-weight:900;color:#93c5fd;margin:6px 0;">📊 기본 스탯</div>' +
+      '<div style="border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.75);margin-bottom:12px;">' +
+        row(cs.mainKey + ' (주스탯)', cs.main.toLocaleString(), (cs.potMainPct + cs.potAllPct) ? ('잠재 +' + (cs.potMainPct + cs.potAllPct) + '%') : '') +
+        row(cs.subKey + ' (부스탯)', cs.sub.toLocaleString(), cs.potAllPct ? ('잠재 +' + cs.potAllPct + '%') : '') +
+        row(isMage ? '마력 % (잠재)' : '공격력 % (잠재)', '+' + atkPct + '%', '장비 총 ' + (isMage ? '마력' : '공격력') + ' ' + Math.round(stc.weaponAtk).toLocaleString()) +
+        row('최대 HP / 방어력', stc.hpMax.toLocaleString() + ' / ' + stc.def.toLocaleString(), '명중률 ' + Math.round(hitRate() * 100) + '%') +
+      '</div>' +
+
+      '<div style="font-size:11.5px;font-weight:900;color:#fca5a5;margin:6px 0;">🔥 적용 중인 전투 옵션 (%)</div>' +
+      '<div style="border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.75);margin-bottom:12px;">' +
+        row('🎯 크리티컬 확률', critRate + '%', '하이퍼 ' + coinUpPct('crit') + '% · 장비 ' + (pct.crit || 0) + '%' + (sigCrit ? (' · 버프 +' + sigCrit + '%') : '')) +
+        row('💥 크리티컬 데미지', critDmg + '%', '기본 150% + 하이퍼 ' + coinUpPct('critDmg') + '% + 장비 ' + (pct.critDmg || 0) + '%' + (sigCritDmg ? (' + 버프 ' + sigCritDmg + '%') : '')) +
+        row('👑 보스 공격력', '+' + bossDmg + '%', '하이퍼 ' + coinUpPct('bossDmg') + '% · 장비 ' + (pct.boss || 0) + '%') +
+        row('🛡️ 방어력 무시', '+' + ied + '%', '하이퍼 ' + coinUpPct('ignoreDef') + '% · 장비 ' + (pct.ignore || 0) + '%') +
+        row('⚡ 데미지 %', '+' + dmgPct + '%', '장비/잠재 합산') +
+        row('⚔️ 일반몹 데미지', '+' + mobDmg + '%', '하이퍼 스탯') +
+      '</div>' +
+
+      '<div style="font-size:11.5px;font-weight:900;color:#6ee7b7;margin:6px 0;">🪙 파밍 · 버프 현황</div>' +
+      '<div style="border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.75);margin-bottom:10px;">' +
+        row('🪙 코인 드랍률%', '+' + totalCoinPct + '%', '잠재 ' + gearCoinPct + '% (상한 200%)' + (coinBuffOn ? ' + 쿠폰 +50%' : '') + ' → 몹 드랍 ' + realMobDropRate + '%') +
+        row('📈 경험치 버프', expBuffOn ? '2배 ON' : 'OFF', '') +
+        row('⏩ 사냥 배속', ((typeof curHuntSpeed === 'function') ? curHuntSpeed() : 1) + '×', '') +
+      '</div>';
+  }
+  window.renderMyInfo = renderMyInfo;
+
   function openStats() {
     openMenu('📈 스탯', renderStats);
   }
@@ -5034,11 +5114,11 @@
     if (!bodyEl) return;
     const st = calcStats();
     const ep = equipPct();
-    const bossPct = (ep.boss || 0) + (typeof coinUpPct === 'function' ? coinUpPct('boss') : 0);
-    const dmgPct = (ep.dmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('mob') : 0);
-    const iedPct = Math.min(99, (ep.ied || 0) + (typeof coinUpPct === 'function' ? coinUpPct('ied') : 0));
-    const critPct = Math.min(100, 5 + (ep.crit || 0) + (typeof coinUpPct === 'function' ? coinUpPct('crit') : 0));
-    const cdmgPct = 135 + (ep.critDmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('critDmg') : 0);
+    const bossPct = (ep.boss || 0) + (typeof coinUpPct === 'function' ? coinUpPct('bossDmg') : 0);
+    const dmgPct = (ep.dmg || 0);
+    const iedPct = Math.min(99, (ep.ignore || 0) + (typeof coinUpPct === 'function' ? coinUpPct('ignoreDef') : 0));
+    const critPct = Math.min(100, (ep.crit || 0) + (typeof coinUpPct === 'function' ? coinUpPct('crit') : 0));
+    const cdmgPct = 150 + (ep.critDmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('critDmg') : 0);
     const def = window._dummyDef || 100;
     bodyEl.innerHTML =
       '<div style="padding:12px;border-radius:14px;border:1px solid rgba(167,139,250,0.45);background:rgba(15,23,42,0.85);margin-bottom:10px;">' +
@@ -5072,11 +5152,11 @@
     if (btn) { btn.disabled = true; btn.style.opacity = '0.55'; btn.textContent = '⚔️ 측정 중...'; }
     const st = calcStats();
     const ep = equipPct();
-    const bossPct = (ep.boss || 0) + (typeof coinUpPct === 'function' ? coinUpPct('boss') : 0);
-    const dmgPct = (ep.dmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('mob') : 0);
-    const iedPct = Math.min(99, (ep.ied || 0) + (typeof coinUpPct === 'function' ? coinUpPct('ied') : 0));
-    const critPct = Math.min(100, 5 + (ep.crit || 0) + (typeof coinUpPct === 'function' ? coinUpPct('crit') : 0));
-    const cdmgPct = 135 + (ep.critDmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('critDmg') : 0);
+    const bossPct = (ep.boss || 0) + (typeof coinUpPct === 'function' ? coinUpPct('bossDmg') : 0);
+    const dmgPct = (ep.dmg || 0);
+    const iedPct = Math.min(99, (ep.ignore || 0) + (typeof coinUpPct === 'function' ? coinUpPct('ignoreDef') : 0));
+    const critPct = Math.min(100, (ep.crit || 0) + (typeof coinUpPct === 'function' ? coinUpPct('crit') : 0));
+    const cdmgPct = 150 + (ep.critDmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('critDmg') : 0);
     const def = window._dummyDef || 100;
     const defMult = Math.max(0.05, 1 - (def / 100) * (1 - iedPct / 100));
     const bossMult = 1 + (bossPct + dmgPct) / 100;
@@ -6110,8 +6190,9 @@
 
   function coopMyDps() {
     const pct = equipPct();
-    const critAvg = 1 + (5 + coinUpPct('crit') + pct.crit) / 100 * (0.5 + coinUpPct('critDmg') / 100 + pct.critDmg / 100);
-    return Math.round(calcAtk() * 2.9 * hitRate() * critAvg * (1 + (pct.atk + pct.matk) / 100));
+    const critAvg = 1 + (coinUpPct('crit') + pct.crit) / 100 * (0.5 + coinUpPct('critDmg') / 100 + pct.critDmg / 100);
+    const bossBonus = 1 + (coinUpPct('bossDmg') + (pct.boss || 0) + (pct.dmg || 0)) / 100;
+    return Math.round(calcAtk() * 2.9 * hitRate() * critAvg * (1 + (pct.atk + pct.matk) / 100) * bossBonus);
   }
 
   async function coopHit() {
@@ -8171,7 +8252,11 @@
       const m = btn.dataset.menu;
       const titleEl = document.getElementById('menuModalTitle');
       const bodyEl = document.getElementById('menuModalBody');
-      if (m === 'stats') {
+      if (m === 'myinfo') {
+        titleEl.textContent = '📋 내 정보';
+        document.getElementById('menuModal').classList.add('open');
+        renderMyInfo();
+      } else if (m === 'stats') {
         titleEl.textContent = '📈 스탯 (AP 분배)';
         document.getElementById('menuModal').classList.add('open');
         renderStats();

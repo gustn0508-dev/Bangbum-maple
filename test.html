@@ -8344,8 +8344,15 @@
     coinEl.style.color = cSec > 0 ? '#fde047' : '#94a3b8';
     btn.classList.toggle('active', eSec > 0 || cSec > 0);
   }
+  function openMenu(title, renderFn) {
+    const titleEl = document.getElementById('menuModalTitle');
+    if (titleEl) titleEl.textContent = title;
+    const mm = document.getElementById('menuModal');
+    if (mm) mm.classList.add('open');
+    if (typeof renderFn === 'function') renderFn();
+  }
   document.getElementById('buffHudBtn').addEventListener('click', () => {
-    openMenu('🪙 코인 상점', renderCoinShop);
+    openMenu('🪙 몬스터 코인 상점', renderCoinShop);
   });
   updateBuffHud();
 

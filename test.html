@@ -3627,12 +3627,13 @@
     const vDmg = [3, 6, 9, 12][gi];
     const vHp = [4, 7, 10, 14][gi];
     if (it.kind === 'weapon' || it.kind === 'sub') {
-      const wAtk  = [10, 8, 5, 3][gi];
-      const wBoss = [12, 10, 7, 5][gi];
-      const wIed  = [14, 12, 10, 8][gi];
-      const wDmg  = [18, 16, 15, 14][gi];
-      const wCrit = [22, 24, 28, 32][gi];
-      const wMain = [24, 30, 35, 38][gi];
+      const isSub = (it.kind === 'sub');
+      const wAtk  = isSub ? [5, 3, 2, 1][gi]    : [10, 8, 5, 3][gi];
+      const wBoss = isSub ? [7, 5, 3, 2][gi]    : [12, 10, 7, 5][gi];
+      const wIed  = isSub ? [10, 8, 6, 4][gi]   : [14, 12, 10, 8][gi];
+      const wDmg  = isSub ? [12, 9, 7, 5][gi]   : [18, 16, 15, 14][gi];
+      const wCrit = isSub ? [28, 33, 37, 40][gi]: [22, 24, 28, 32][gi];
+      const wMain = isSub ? [38, 42, 45, 48][gi]: [24, 30, 35, 38][gi];
       return [
         { k: atkKey, v: vAtk, t: atkLbl + ' +' + vAtk + '%', w: wAtk },
         { k: 'pBoss', v: vBoss, t: '보스 공격력 +' + vBoss + '%', w: wBoss },

@@ -2957,6 +2957,7 @@
         out.coin += (st.pot.pCoin || 0);
       }
     });
+    out.coin = Math.min(200, out.coin);
     return out;
   }
 

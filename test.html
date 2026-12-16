@@ -5348,9 +5348,16 @@
       list.push({ id, it: ITEM_DB[id], reqLv: reqLv != null ? reqLv : gradeReqLv((ITEM_DB[id] || {}).grade) });
     };
     if (key === 'weapon') {
+      const wk0 = jobWeaponKey();
+      const begList = (cls === 'mage') ? (wk0 === 'wand' ? ['w_wand_초보자', 'w_staff_초보자'] : ['w_staff_초보자', 'w_wand_초보자']) : ['w_' + wk0 + '_초보자'];
+      begList.forEach(bid => add(bid, 1));
       equipShopList().forEach(x => add(x.id, gradeReqLv(x.grade)));
     } else if (key === 'helmet' || key === 'overall' || key === 'glove' || key === 'shoes') {
       armorShopList().filter(a => a.slot === key).forEach(a => add(a.id, gradeReqLv(a.grade)));
+      if (key === 'helmet') {
+        add('zk_helmet', 110);
+        add('cz_helmet', 180);
+      }
       if (key === 'glove') {
         add('goddess_bracelet', 10);
         add('friends_bracelet', 60);

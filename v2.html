@@ -1055,6 +1055,12 @@
   </div>
 </div>
 
+<!-- ⏹ 자동 강화 / 자동 큐브 실행 중 고정 정지 바 (bodyEl.innerHTML 교체에 절대 휩쓸리지 않는 고정 DOM) -->
+<div id="autoRunStickyBar" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);z-index:660;width:min(440px,calc(100vw - 20px));box-sizing:border-box;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px;border-radius:14px;border:1.5px solid #ef4444;background:rgba(15,23,42,0.97);box-shadow:0 10px 28px rgba(0,0,0,0.65);">
+  <div id="autoRunStickyInfo" style="flex:1;min-width:0;font-size:12px;font-weight:900;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">자동 실행 중</div>
+  <button type="button" id="autoRunStickyStop" style="flex:0 0 auto;padding:11px 16px;border-radius:10px;border:none;background:#ef4444;color:#fff;font-weight:900;font-size:13px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;">⏹ 즉시 정지</button>
+</div>
+
 <div class="toast-msg" id="toastMsg"></div>
 
 <!-- 🌳 전직 트리 팝업 -->
@@ -4281,9 +4287,19 @@
     if (window._starGoalItem !== id) { window._starGoalItem = id; window._starGoalTarget = 0; }
     const inlineEl = document.getElementById('inlineWorkBox');
     const bodyEl = inlineEl || document.getElementById('menuModalBody');
+    // 📜 재렌더 중 스크롤 위치 보존 — 180ms마다 bodyEl.innerHTML가 교체되어도 화면이 위로 튀지 않게
+    const workScrollHost = (bodyEl.closest && bodyEl.closest('.modal-card')) || bodyEl;
+    const workSavedScrollTop = workScrollHost.scrollTop || 0;
+    const workSavedBodyScrollTop = bodyEl.scrollTop || 0;
+    const setWorkHtml = function (html) {
+      bodyEl.innerHTML = html;
+      if (workScrollHost && workScrollHost !== bodyEl) workScrollHost.scrollTop = workSavedScrollTop;
+      if (bodyEl.scrollTop !== workSavedBodyScrollTop) bodyEl.scrollTop = workSavedBodyScrollTop;
+    };
     const base = ITEM_DB[id] || {};
     if (base.kind === 'medal' || !id || id === 'none' || id === 'undefined' || window._activeEquipSlot === 'medal') {
-      bodyEl.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(15,23,42,0.8);font-size:12px;color:#fde68a;">🏅 <b>' + esc(base.name || '칭호·훈장') + '</b>은(는) 칭호·훈장 전용 슬롯이라 강화·큐브를 쓸 수 없어요.</div>';
+      setWorkHtml('<div style="padding:12px;border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(15,23,42,0.8);font-size:12px;color:#fde68a;">🏅 <b>' + esc(base.name || '칭호·훈장') + '</b>은(는) 칭호·훈장 전용 슬롯이라 강화·큐브를 쓸 수 없어요.</div>');
+      if (window._updateAutoRunBar) window._updateAutoRunBar();
       return;
     }
     const star = itemStar(id);
@@ -4374,7 +4390,7 @@
         (workLocked
           ? '<button type="button" disabled style="padding:5px 8px;border-radius:7px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-size:10.5px;font-weight:900;cursor:not-allowed;">🔒 자동큐브 (Lv.' + workReqLv + ' 필요)</button>'
           : (sniperRun
-            ? '<button type="button" onclick="stopCubeSniper(\'' + id + '\')" style="padding:5px 10px;border-radius:7px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:900;cursor:pointer;">⏹️ 중지 (' + (window._cubeSniperTries || 0) + '회)</button>'
+            ? '<button type="button" onpointerdown="window._autoStopRunNow(\'cube\',\'' + id + '\',event)" onclick="window._autoStopRunNow(\'cube\',\'' + id + '\',event)" style="padding:5px 10px;border-radius:7px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:900;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;">⏹️ 중지 (' + (window._cubeSniperTries || 0) + '회)</button>'
             : '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_red\')" style="padding:5px 8px;border-radius:7px;border:none;background:#f87171;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🟥 레드 자동</button>' +
               '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_sus\')" style="padding:5px 8px;border-radius:7px;border:none;background:#38bdf8;color:#0f172a;font-size:10.5px;font-weight:900;cursor:pointer;">🟦 수상 자동</button>')) +
       '</div>' +
@@ -4431,7 +4447,7 @@
     const autoBtnHtml = workLocked
       ? '<button type="button" disabled style="width:100%;padding:9px;border-radius:9px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12px;cursor:not-allowed;">🔒 자동 강화 (Lv.' + workReqLv + ' 필요)</button>'
       : (autoRunning
-        ? '<button type="button" onclick="stopAutoStarforce(\'' + id + '\')" style="width:100%;padding:9px;border-radius:9px;border:none;background:#ef4444;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">⏹ 자동 강화 중지 (목표 ' + window._autoStarTarget + '★) · ' + (window._autoStarTries || 0) + '회</button>'
+        ? '<button type="button" onpointerdown="window._autoStopRunNow(\'star\',\'' + id + '\',event)" onclick="window._autoStopRunNow(\'star\',\'' + id + '\',event)" style="width:100%;padding:9px;border-radius:9px;border:none;background:#ef4444;color:#fff;font-weight:900;font-size:12px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;">⏹ 자동 강화 중지 (목표 ' + window._autoStarTarget + '★) · ' + (window._autoStarTries || 0) + '회</button>'
         : '<button type="button" onclick="startAutoStarforce(\'' + id + '\')" style="width:100%;padding:9px;border-radius:9px;border:none;background:' + (autoGoal ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : '#334155') + ';color:' + (autoGoal ? '#1e293b' : '#94a3b8') + ';font-weight:900;font-size:12px;cursor:pointer;">⚡ 자동 강화 시작' + (autoGoal ? ' (목표 ' + autoGoal + '★)' : '') + '</button>');
     const autoHtml = '<div id="starAutoPanel" style="margin:8px 0;padding:9px;border-radius:10px;border:1px dashed rgba(251,191,36,0.5);background:rgba(15,23,42,0.6);">' +
       '<div style="font-size:11px;font-weight:900;color:#fde68a;margin-bottom:6px;">⚡ 목표 성급 자동 강화 <span style="font-weight:700;color:#94a3b8;">(이 장비 최대 ' + maxS + '성)</span></div>' +
@@ -4440,7 +4456,7 @@
       (autoRunning ? '<div style="margin-top:5px;font-size:10.5px;font-weight:800;color:#fbbf24;">🔄 자동 강화 실행 중 · 목표 ' + window._autoStarTarget + '★ · ' + (window._autoStarTries || 0) + '회</div>' : '') +
       '<div style="margin-top:6px;">' + autoBtnHtml + '</div>' +
       '</div>';
-    bodyEl.innerHTML = coinHeaderHtml() +
+    setWorkHtml(coinHeaderHtml() +
       (workLocked
         ? '<div style="padding:10px 12px;border-radius:11px;border:1.5px solid rgba(248,113,113,0.65);background:rgba(127,29,29,0.35);color:#fecaca;font-size:12px;font-weight:900;margin-bottom:10px;line-height:1.5;">🔒 Lv.' + workReqLv + ' 미만은 장착·강화할 수 없어요 (현재 Lv.' + (state.lv || 1) + ')</div>'
         : '') +
@@ -4509,7 +4525,8 @@
         : '<div style="display:flex;gap:8px;margin-top:6px;">' +
             '<button type="button" onclick="renderEquipWindow()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 내 장비</button>' +
             '<button type="button" onclick="const sl=window._activeEquipSlot||slotKeyForItem(\'' + id + '\');openSlotSwapView(sl,\'' + id + '\')" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#7dd3fc;font-weight:800;font-size:12px;cursor:pointer;">🔄 레벨별 장비 교체</button>' +
-          '</div>');
+          '</div>'));
+    if (window._updateAutoRunBar) window._updateAutoRunBar();
   }
 
   window.doStarforce = function (id) {
@@ -4572,6 +4589,58 @@
   window._starGoalItem = null;
   window._starGoalTarget = 0;
 
+  // ── ⏹ 자동 실행 고정 정지 바 (bodyEl.innerHTML 교체에 절대 휩쓸리지 않는 고정 DOM) ──
+  window._cubeSniperItemId = null;
+  window._autoStopGuard = { key: '', at: 0 };
+  window._updateAutoRunBar = function () {
+    const bar = document.getElementById('autoRunStickyBar');
+    if (!bar) return;
+    const starOn = !!window._autoStarTimer;
+    const cubeOn = !!window._cubeSniperTimer;
+    if (!starOn && !cubeOn) {
+      if (bar.style.display !== 'none') bar.style.display = 'none';
+      return;
+    }
+    const parts = [];
+    if (starOn) parts.push('⚡ 자동 강화 · 목표 ' + (window._autoStarTarget || 0) + '★ · ' + (window._autoStarTries || 0) + '회');
+    if (cubeOn) parts.push('🎯 자동 큐브 · ' + (window._cubeSniperTries || 0) + '회');
+    const info = document.getElementById('autoRunStickyInfo');
+    if (info) {
+      const txt = '자동 실행 중 — ' + parts.join(' | ');
+      if (info.textContent !== txt) info.textContent = txt;   // 카운트 텍스트만 갱신, 정지 버튼 DOM은 재생성하지 않음
+    }
+    if (bar.style.display !== 'flex') bar.style.display = 'flex';
+  };
+  window._autoStopRunNow = function (kind, id, ev) {
+    if (ev) {
+      if (ev.cancelable) { try { ev.preventDefault(); } catch (_) {} }
+      try { ev.stopPropagation(); } catch (_) {}
+    }
+    const g = window._autoStopGuard || (window._autoStopGuard = { key: '', at: 0 });
+    const key = kind + '|' + (id || '');
+    const now = Date.now();
+    if (g.key === key && now - g.at < 450) return;   // pointerdown 직후 click 중복 실행 가드
+    g.key = key; g.at = now;
+    if (kind === 'star') {
+      if (window._autoStarTimer) window.stopAutoStarforce(id || window._autoStarItemId);
+      else window._updateAutoRunBar();
+    } else if (kind === 'cube') {
+      if (window._cubeSniperTimer) window.stopCubeSniper(id || window._cubeSniperItemId);
+      else window._updateAutoRunBar();
+    } else {
+      if (window._autoStarTimer) window.stopAutoStarforce(window._autoStarItemId || null);
+      if (window._cubeSniperTimer) window.stopCubeSniper(window._cubeSniperItemId || null);
+      window._updateAutoRunBar();
+    }
+  };
+  (function bindAutoRunStickyStop() {
+    const btn = document.getElementById('autoRunStickyStop');
+    if (!btn) return;
+    const onStop = function (ev) { window._autoStopRunNow('all', null, ev); };
+    btn.addEventListener('pointerdown', onStop);
+    btn.addEventListener('click', onStop);
+  })();
+
   window.selectStarGoal = function (id, t) {
     if (window._autoStarTimer) return;
     t = Number(t) || 0;
@@ -4586,6 +4655,7 @@
     if (window._autoStarTimer) { clearInterval(window._autoStarTimer); window._autoStarTimer = null; }
     window._autoStarItemId = null;
     window._autoStarTries = 0;
+    if (window._updateAutoRunBar) window._updateAutoRunBar();
     if (!noRender && id && document.getElementById('menuModal')?.classList.contains('open')) {
       const anchor = document.getElementById('starWorkAnchor');
       if (anchor && anchor.getAttribute('data-item') === id) openItemWork(id);
@@ -4617,6 +4687,7 @@
     window._autoStarTarget = target;
     window._autoStarTries = 0;
     window._autoStarTimer = setInterval(window._autoStarTick, 180);
+    window._updateAutoRunBar();
     openItemWork(id);
     window._autoStarTick();
   };
@@ -4643,6 +4714,7 @@
     if (cur >= maxS) { finish('🏆 최대 성수(' + maxS + '성) 달성! 자동 강화 종료'); return; }
     if ((state.coins || 0) < starRuleFor(cur, id).cost) { finish('🪙 몬스터 코인이 부족해 자동 강화를 멈췄어요!'); return; }
     window._autoStarTries = (window._autoStarTries || 0) + 1;
+    window._updateAutoRunBar();
     doStarforce(id);
     if (!window._autoStarTimer || window._autoStarItemId !== id) return;   // 실행 중 외부에서 정지됨
     cur = itemStar(id);
@@ -4774,6 +4846,8 @@
   }
   window.stopCubeSniper = function (id) {
     if (window._cubeSniperTimer) { clearInterval(window._cubeSniperTimer); window._cubeSniperTimer = null; }
+    window._cubeSniperItemId = null;
+    window._updateAutoRunBar();
     if (id && document.getElementById('menuModal')?.classList.contains('open')) openItemWork(id);
   };
   window.startCubeSniper = function (id, cubeId) {
@@ -4795,6 +4869,7 @@
         return;
       }
       window._cubeSniperTries++;
+      window._updateAutoRunBar();
       const ok = window.useCube(id, cubeId, true);
       if (!ok) {
         window.stopCubeSniper(id);
@@ -4814,6 +4889,8 @@
           : ('🎯 ' + tries + '회 만에 저격 성공! (환산 🪙 ' + est.toLocaleString() + ')'));
       }
     }, 45);
+    window._cubeSniperItemId = id;
+    window._updateAutoRunBar();
     openItemWork(id);
   };
 
@@ -8645,7 +8722,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612170005';
+  const V2_APP_VER = '202612170015';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

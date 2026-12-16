@@ -1633,7 +1633,12 @@
   const LV_CAP = 250;
   function expNeed(lv) {
     const base = 40 + 12 * lv;
-    return lv >= 200 ? base * 10 : base * 3;
+    if (lv >= 240) return base * 100;
+    if (lv >= 230) return base * 80;
+    if (lv >= 220) return base * 60;
+    if (lv >= 210) return base * 40;
+    if (lv >= 200) return base * 20;
+    return base * 3;
   }
   function stageExpPerRun(stage) { return 210 * Math.pow(1.26, stage - 1); }
   function mobExp() { return Math.max(1, Math.round(stageExpPerRun(state.stage) / 420)); }
@@ -2449,7 +2454,7 @@
     const expMul = DIFF_EXP[rIdx] + ((state.round || 0) > 3 ? (state.round - 3) * 0.5 : 0);
     const EXP_SCALE = 12.5;   // 전 구간 경험치 배율 — 이지 10스테이지 한 바퀴에 Lv.120 목표
     const expBuff = Date.now() < (state.expBuffUntil || 0) ? 2 : 1;
-    const expGain = Math.round((state.wave === 10 ? mobExp() * 30 : mobExp()) * expMul * EXP_SCALE * expBuff);
+    const expGain = Math.round((state.wave === 10 ? mobExp() * 10 : mobExp()) * expMul * EXP_SCALE * expBuff);
     state.exp = (state.exp || 0) + expGain;
     let leveled = false;
     while (state.exp >= expNeed(state.lv) && state.lv < LV_CAP) {

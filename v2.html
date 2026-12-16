@@ -4273,6 +4273,12 @@
   // ── ⭐ 스타포스 + 🎲 잠재능력 화면 ──
   function openItemWork(id) {
     state.lastWorkItem = id;
+    // ⚡ 자동 스타포스: 다른 장비로 이동하면 즉시 정지, 목표 성급 선택값은 장비별로 유지
+    if (window._autoStarTimer && window._autoStarItemId && window._autoStarItemId !== id) {
+      clearInterval(window._autoStarTimer); window._autoStarTimer = null;
+      window._autoStarItemId = null; window._autoStarTries = 0;
+    }
+    if (window._starGoalItem !== id) { window._starGoalItem = id; window._starGoalTarget = 0; }
     const inlineEl = document.getElementById('inlineWorkBox');
     const bodyEl = inlineEl || document.getElementById('menuModalBody');
     const base = ITEM_DB[id] || {};
@@ -4412,6 +4418,28 @@
         }).join('') +
       '</div>' + sniperHtml + '</div>';
 
+    const autoGoal = (window._starGoalItem === id) ? Number(window._starGoalTarget || 0) : 0;
+    const autoRunning = !!(window._autoStarTimer && window._autoStarItemId === id);
+    const autoReached = autoGoal > 0 && star >= autoGoal;
+    const autoChips = [15, 20, 25, 30].map(function (t) {
+      const tooHigh = t > maxS;
+      const dis = workLocked || tooHigh || autoRunning;
+      const sel = autoGoal === t;
+      const tip = tooHigh ? ('최대 ' + maxS + '성 장비') : (t + '성 목표');
+      return '<button type="button" data-star-goal="' + t + '" title="' + tip + '" ' + (dis ? 'disabled ' : '') + 'onclick="selectStarGoal(\'' + id + '\',' + t + ')" style="flex:1;padding:7px 0;border-radius:8px;border:1px solid ' + (sel ? '#fbbf24' : (dis ? 'rgba(100,116,139,0.45)' : 'rgba(251,191,36,0.45)')) + ';background:' + (sel ? 'linear-gradient(90deg,#fbbf24,#f59e0b)' : (dis ? 'rgba(51,65,85,0.55)' : 'rgba(15,23,42,0.85)')) + ';color:' + (sel ? '#1e293b' : (dis ? '#64748b' : '#fde68a')) + ';font-size:11.5px;font-weight:900;cursor:' + (dis ? 'not-allowed' : 'pointer') + ';">' + t + '★</button>';
+    }).join('');
+    const autoBtnHtml = workLocked
+      ? '<button type="button" disabled style="width:100%;padding:9px;border-radius:9px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12px;cursor:not-allowed;">🔒 자동 강화 (Lv.' + workReqLv + ' 필요)</button>'
+      : (autoRunning
+        ? '<button type="button" onclick="stopAutoStarforce(\'' + id + '\')" style="width:100%;padding:9px;border-radius:9px;border:none;background:#ef4444;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">⏹ 자동 강화 중지 (목표 ' + window._autoStarTarget + '★) · ' + (window._autoStarTries || 0) + '회</button>'
+        : '<button type="button" onclick="startAutoStarforce(\'' + id + '\')" style="width:100%;padding:9px;border-radius:9px;border:none;background:' + (autoGoal ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : '#334155') + ';color:' + (autoGoal ? '#1e293b' : '#94a3b8') + ';font-weight:900;font-size:12px;cursor:pointer;">⚡ 자동 강화 시작' + (autoGoal ? ' (목표 ' + autoGoal + '★)' : '') + '</button>');
+    const autoHtml = '<div id="starAutoPanel" style="margin:8px 0;padding:9px;border-radius:10px;border:1px dashed rgba(251,191,36,0.5);background:rgba(15,23,42,0.6);">' +
+      '<div style="font-size:11px;font-weight:900;color:#fde68a;margin-bottom:6px;">⚡ 목표 성급 자동 강화 <span style="font-weight:700;color:#94a3b8;">(이 장비 최대 ' + maxS + '성)</span></div>' +
+      '<div style="display:flex;gap:5px;">' + autoChips + '</div>' +
+      (autoReached ? '<div style="margin-top:5px;font-size:10.5px;font-weight:900;color:#6ee7b7;">✅ 이미 목표 성급(' + autoGoal + '★)에 도달했어요!</div>' : '') +
+      (autoRunning ? '<div style="margin-top:5px;font-size:10.5px;font-weight:800;color:#fbbf24;">🔄 자동 강화 실행 중 · 목표 ' + window._autoStarTarget + '★ · ' + (window._autoStarTries || 0) + '회</div>' : '') +
+      '<div style="margin-top:6px;">' + autoBtnHtml + '</div>' +
+      '</div>';
     bodyEl.innerHTML = coinHeaderHtml() +
       (workLocked
         ? '<div style="padding:10px 12px;border-radius:11px;border:1.5px solid rgba(248,113,113,0.65);background:rgba(127,29,29,0.35);color:#fecaca;font-size:12px;font-weight:900;margin-bottom:10px;line-height:1.5;">🔒 Lv.' + workReqLv + ' 미만은 장착·강화할 수 없어요 (현재 Lv.' + (state.lv || 1) + ')</div>'
@@ -4427,6 +4455,7 @@
         (lastLog ? '<div style="margin-top:7px;padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.75);font-size:11.5px;font-weight:800;">' + lastLog + '</div>' : '') +
       '</div>' +
       '<div style="padding:12px;border-radius:13px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);margin-bottom:10px;">' +
+        '<div id="starWorkAnchor" data-item="' + id + '" style="display:none;"></div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">' +
           '<span style="font-size:12.5px;font-weight:900;color:#fde68a;">⭐ 스타포스 강화 (' + star + ' → ' + Math.min(maxS, star + 1) + '성)</span>' +
           (rule.chance
@@ -4472,10 +4501,11 @@
                 }).filter(Boolean);
                 return tBtns.length ? '<div style="display:flex;gap:6px;margin-top:6px;">' + tBtns.join('') + '</div>' : '';
               })())) +
+        autoHtml +
       '</div>' +
       potHtml +
       (inlineEl
-        ? '<button type="button" onclick="document.getElementById(\'inlineWorkBox\').innerHTML=\'\'" style="width:100%;margin-top:6px;padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">▲ 강화창 접기</button>'
+        ? '<button type="button" onclick="collapseInlineWork()" style="width:100%;margin-top:6px;padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">▲ 강화창 접기</button>'
         : '<div style="display:flex;gap:8px;margin-top:6px;">' +
             '<button type="button" onclick="renderEquipWindow()" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">← 내 장비</button>' +
             '<button type="button" onclick="const sl=window._activeEquipSlot||slotKeyForItem(\'' + id + '\');openSlotSwapView(sl,\'' + id + '\')" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#7dd3fc;font-weight:800;font-size:12px;cursor:pointer;">🔄 레벨별 장비 교체</button>' +
@@ -4532,6 +4562,95 @@
     }
     saveState();
     openItemWork(id);
+  };
+
+  // ── ⚡ 스타포스 목표 성급(15/20/25/30) 자동 강화 ──
+  window._autoStarTimer = null;
+  window._autoStarItemId = null;
+  window._autoStarTarget = 0;
+  window._autoStarTries = 0;
+  window._starGoalItem = null;
+  window._starGoalTarget = 0;
+
+  window.selectStarGoal = function (id, t) {
+    if (window._autoStarTimer) return;
+    t = Number(t) || 0;
+    if (!id || id === 'none' || id === 'undefined') return;
+    if (window._starGoalItem !== id) { window._starGoalItem = id; window._starGoalTarget = 0; }
+    if (t > maxStarForItem(id)) return;
+    window._starGoalTarget = (window._starGoalTarget === t) ? 0 : t;   // 같은 칩 한 번 더 누르면 선택 해제
+    openItemWork(id);
+  };
+
+  window.stopAutoStarforce = function (id, noRender) {
+    if (window._autoStarTimer) { clearInterval(window._autoStarTimer); window._autoStarTimer = null; }
+    window._autoStarItemId = null;
+    window._autoStarTries = 0;
+    if (!noRender && id && document.getElementById('menuModal')?.classList.contains('open')) {
+      const anchor = document.getElementById('starWorkAnchor');
+      if (anchor && anchor.getAttribute('data-item') === id) openItemWork(id);
+    }
+  };
+
+  window.collapseInlineWork = function () {
+    window.stopAutoStarforce();
+    const box = document.getElementById('inlineWorkBox');
+    if (box) box.innerHTML = '';
+  };
+
+  window.startAutoStarforce = function (id) {
+    window._stopHold();
+    if (enhanceLvGuard(id)) return;   // 🔒 Lv.미달 장비는 자동 스타포스 불가
+    const base = ITEM_DB[id] || {};
+    if (base.kind === 'medal' || !id || id === 'none' || id === 'undefined') return;
+    if (window._autoStarTimer) { clearInterval(window._autoStarTimer); window._autoStarTimer = null; }
+    window._autoStarItemId = null;
+    const maxS = maxStarForItem(id);
+    if (window._starGoalItem !== id) { window._starGoalItem = id; window._starGoalTarget = 0; }
+    const target = Number(window._starGoalTarget || 0);
+    if (!target || target > maxS) { showToast('🎯 목표 성급을 먼저 선택하세요.'); return; }
+    if ((state.itemBoom || {})[id]) { showToast('💥 먼저 파괴된 장비를 복구하세요.'); return; }
+    const cur = itemStar(id);
+    if (cur >= maxS) { showToast('🏆 이미 최대 성수(' + maxS + '성)예요.'); return; }
+    if (cur >= target) { showToast('이미 목표 성급에 도달했어요!'); return; }
+    window._autoStarItemId = id;
+    window._autoStarTarget = target;
+    window._autoStarTries = 0;
+    window._autoStarTimer = setInterval(window._autoStarTick, 180);
+    openItemWork(id);
+    window._autoStarTick();
+  };
+
+  window._autoStarTick = function () {
+    const id = window._autoStarItemId;
+    if (!window._autoStarTimer || !id) return;
+    const finish = function (msg) {
+      window.stopAutoStarforce(id, true);
+      const modalNow = !!document.getElementById('menuModal')?.classList.contains('open');
+      const anchorNow = document.getElementById('starWorkAnchor');
+      if (modalNow && anchorNow && anchorNow.getAttribute('data-item') === id) openItemWork(id);
+      if (msg) showToast(msg);
+    };
+    const modalOpen = !!document.getElementById('menuModal')?.classList.contains('open');
+    const anchor = document.getElementById('starWorkAnchor');
+    if (!modalOpen || !anchor || anchor.getAttribute('data-item') !== id) { finish(''); return; }
+    const target = window._autoStarTarget;
+    const maxS = maxStarForItem(id);
+    if ((state.itemBoom || {})[id]) { finish('💥 장비가 파괴되어 자동 강화를 멈췄어요!'); return; }
+    if (!itemLvOk(id)) { finish('🔒 Lv.' + itemReqLv(id) + ' 이상부터 강화할 수 있어요!'); return; }
+    let cur = itemStar(id);
+    if (cur >= target) { finish('🎉 목표 ' + target + '성 달성! 자동 강화 종료'); return; }
+    if (cur >= maxS) { finish('🏆 최대 성수(' + maxS + '성) 달성! 자동 강화 종료'); return; }
+    if ((state.coins || 0) < starRuleFor(cur, id).cost) { finish('🪙 몬스터 코인이 부족해 자동 강화를 멈췄어요!'); return; }
+    window._autoStarTries = (window._autoStarTries || 0) + 1;
+    doStarforce(id);
+    if (!window._autoStarTimer || window._autoStarItemId !== id) return;   // 실행 중 외부에서 정지됨
+    cur = itemStar(id);
+    if ((state.itemBoom || {})[id]) { finish('💥 장비가 파괴되어 자동 강화를 멈췄어요!'); return; }
+    if (!itemLvOk(id)) { finish('🔒 Lv.' + itemReqLv(id) + ' 이상부터 강화할 수 있어요!'); return; }
+    if (cur >= target) { finish('🎉 목표 ' + target + '성 달성! 자동 강화 종료'); return; }
+    if (cur >= maxS) { finish('🏆 최대 성수(' + maxS + '성) 달성! 자동 강화 종료'); return; }
+    if ((state.coins || 0) < starRuleFor(cur, id).cost) { finish('🪙 몬스터 코인이 부족해 자동 강화를 멈췄어요!'); return; }
   };
 
   function applyStarTicketCore(id, ticketId) {
@@ -5677,6 +5796,7 @@
   };
 
   window.openSlotSwapView = function (key, backItemId) {
+    if (window._autoStarTimer && window.stopAutoStarforce) window.stopAutoStarforce(null, true);
     window._activeEquipSlot = key;
     const s = EQUIP_SLOTS.find(v => v.key === key);
     const bodyEl = document.getElementById('menuModalBody');
@@ -8525,7 +8645,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162350';
+  const V2_APP_VER = '202612170005';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -9016,6 +9136,7 @@
   document.querySelectorAll('.rail-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       if (btn.disabled || btn.classList.contains('locked')) return;
+      if (window._autoStarTimer && window.stopAutoStarforce) window.stopAutoStarforce(null, true);
       const m = btn.dataset.menu;
       const titleEl = document.getElementById('menuModalTitle');
       const bodyEl = document.getElementById('menuModalBody');
@@ -9595,10 +9716,18 @@
   });
 
   document.querySelectorAll('[data-close]').forEach(btn => {
-    btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.close).classList.remove('open');
+      if (btn.dataset.close === 'menuModal' && window.stopAutoStarforce) window.stopAutoStarforce(null, true);
+    });
   });
   document.querySelectorAll('.modal-backdrop').forEach(bg => {
-    bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+    bg.addEventListener('click', e => {
+      if (e.target === bg) {
+        bg.classList.remove('open');
+        if (bg.id === 'menuModal' && window.stopAutoStarforce) window.stopAutoStarforce(null, true);
+      }
+    });
   });
 
   // ── 💬 실시간 길드 채팅 (v2) ──

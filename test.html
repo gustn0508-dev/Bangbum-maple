@@ -2640,7 +2640,7 @@
     g_basic:    { name: '초보자 장갑',      grade: '10제', kind: 'armor',  slots: 7 },
     s_basic:    { name: '초보자 신발',      grade: '10제', kind: 'armor',  slots: 7 },
     c_basic:    { name: '초보자 망토',      grade: '10제', kind: 'armor',  slots: 7 },
-    sub_basic:  { name: '초보자 보조무기',  grade: '10제', kind: 'sub',    slots: 7 },
+    sub_basic:  { name: '우드 방패',  grade: '10제', kind: 'sub',    slots: 7, img: 'items/sub_basic_warrior.png' },
     ifia_ring:   { name: '이피아의 반지', grade: '30제', kind: 'acc', slots: 2, allStat: 3, img: 'items/ifia_ring.png' },
     ifia_ear:    { name: '이피아의 귀걸이', grade: '10제', kind: 'acc', slots: 2, allStat: 1, def: 4, img: 'items/ifia_ear.png' },
     spiegel_neck:{ name: '슈피겔만의 목걸이', grade: '30제', kind: 'acc', slots: 2, allStat: 2, def: 6, img: 'items/spiegel_neck.png' },
@@ -2830,7 +2830,23 @@
     if (state.equip.neck1 && state.equip.neck1 !== 'none' && state.equip.neck1 === state.equip.neck2) state.equip.neck2 = 'none';
   }
 
+  const WOOD_SUB_BY_CLS = {
+    warrior: { name: '우드 방패',   img: 'items/sub_basic_warrior.png' },
+    mage:    { name: '우드 마법서', img: 'items/sub_basic_mage.png' },
+    archer:  { name: '우드 화살통', img: 'items/sub_basic_archer.png' },
+    thief:   { name: '우드 단검',   img: 'items/sub_basic_thief.png' },
+    pirate:  { name: '우드 총',     img: 'items/sub_basic_pirate.png' }
+  };
+  function syncWoodSubMeta() {
+    const cls = (curJob() || {}).cls || 'mage';
+    const meta = WOOD_SUB_BY_CLS[cls] || WOOD_SUB_BY_CLS.warrior;
+    if (ITEM_DB.sub_basic) {
+      ITEM_DB.sub_basic.name = meta.name;
+      ITEM_DB.sub_basic.img = meta.img;
+    }
+  }
   function eqItemId(slotKey) {
+    if (slotKey === 'sub') syncWoodSubMeta();
     const eq = (state.equip || {})[slotKey];
     if (eq) return eq;
     if (slotKey === 'weapon') return defaultWeaponId();
@@ -5253,6 +5269,7 @@
   }
 
   function itemIconSrc(id) {
+    if (id === 'sub_basic') syncWoodSubMeta();
     const it = ITEM_DB[id];
     if (it && (it.icon || it.img)) return it.icon || it.img;
     const ar = ARMOR_DB[id];
@@ -5338,9 +5355,11 @@
         add('friends_bracelet', 60);
       }
     } else if (key === 'sub') {
+      syncWoodSubMeta();
+      add('sub_basic', 1);
       Object.keys(ITEM_DB).forEach(id => {
         const it = ITEM_DB[id];
-        if (it && it.kind === 'sub' && (!it.cls || it.cls === cls)) add(id, gradeReqLv(it.grade));
+        if (it && it.kind === 'sub' && id !== 'sub_basic' && (!it.cls || it.cls === cls)) add(id, gradeReqLv(it.grade));
       });
     } else {
       const targetGroup = (key === 'ring1' || key === 'ring2') ? 'ring1'

@@ -2657,10 +2657,10 @@
     ear_altair:  { name: '알타이르 귀걸이', grade: '90제', kind: 'acc', slots: 3, allStat: 3, def: 10, img: 'items/altair_ear.png' },
     face_ice:   { name: '얼음 얼굴장식', grade: '70제', kind: 'acc', slots: 3, allStat: 3, def: 8, img: 'items/face_ice.png' },
     eye_bean:    { name: '검은콩 눈장식', grade: '70제', kind: 'acc', slots: 3, allStat: 4, def: 10, img: 'items/eye_blackbean.png' },
-    zk_helmet:  { name: '자쿰의 투구', grade: '110제', kind: 'acc', bossSlot: 'helmet', slots: 5, allStat: 15, def: 20, img: 'boss_items/zakum_helmet_real.png' , cardOnly: true },
-    zk_neck:    { name: '자쿰의 목걸이', grade: '110제', kind: 'acc', bossSlot: 'neck1', slots: 3, allStat: 15, def: 0, img: 'boss_items/zakum_neck_real.png' , cardOnly: true },
-    zk_cape:    { name: '자쿰의 망토', grade: '110제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 10, def: 10, img: 'boss_items/zakum_cape_real.png' , cardOnly: true },
-    zk_belt:    { name: '자쿰의 벨트', grade: '110제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 10, def: 10, img: 'boss_items/zakum_belt_real.png' , cardOnly: true },
+    zk_helmet:  { name: '자쿰의 투구', grade: '110제', kind: 'acc', bossSlot: 'helmet', slots: 5, allStat: 30, def: 35, img: 'boss_items/zakum_helmet_real.png' , cardOnly: true },
+    zk_neck:    { name: '자쿰의 목걸이', grade: '110제', kind: 'acc', bossSlot: 'neck1', slots: 3, allStat: 28, def: 20, img: 'boss_items/zakum_neck_real.png' , cardOnly: true },
+    zk_cape:    { name: '자쿰의 망토', grade: '110제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 20, def: 22, img: 'boss_items/zakum_cape_real.png' , cardOnly: true },
+    zk_belt:    { name: '자쿰의 벨트', grade: '110제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 20, def: 22, img: 'boss_items/zakum_belt_real.png' , cardOnly: true },
     cz_helmet:  { name: '카오스 자쿰의 투구', grade: '180제', kind: 'acc', bossSlot: 'helmet', slots: 5, allStat: 50, def: 60, atk: 10, img: 'boss_items/czakum_helmet_real.png', chaos: true , cardOnly: true },
     cz_neck:    { name: '카오스 자쿰의 목걸이', grade: '180제', kind: 'acc', bossSlot: 'neck1', slots: 3, allStat: 50, def: 40, img: 'boss_items/czakum_neck_real.png', chaos: true , cardOnly: true },
     cz_cape:    { name: '카오스 자쿰의 망토', grade: '180제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 35, def: 40, pCrit: 5, pCritDmg: 3, img: 'boss_items/czakum_cape_real.png', chaos: true , cardOnly: true },
@@ -2695,7 +2695,7 @@
     neck_basic: { name: '초보자 목걸이',    grade: '10제', kind: 'acc',    slots: 7 },
     sh_shuriken:{ name: '수리검 견장',      grade: '30제', kind: 'acc', slots: 3, allStat: 2, def: 5,  img: 'items/shoulder_shuriken.png' },
     sh_blacktiger:{ name: '흑호 견장',      grade: '30제', kind: 'acc', slots: 3, allStat: 3, def: 6,  img: 'items/shoulder_black_tiger.png' },
-    sh_zakum:   { name: '자쿰의 견장',      grade: '110제', kind: 'acc', bossSlot: 'shoulder', slots: 3, allStat: 6, def: 12, img: 'items/shoulder_zakum.png' , cardOnly: true },
+    sh_zakum:   { name: '자쿰의 견장',      grade: '110제', kind: 'acc', bossSlot: 'shoulder', slots: 3, allStat: 16, def: 22, img: 'items/shoulder_zakum.png' , cardOnly: true },
     cz_shoulder:{ name: '카오스 자쿰의 견장', grade: '180제', kind: 'acc', bossSlot: 'shoulder', slots: 3, allStat: 30, def: 40, atk: 5, img: 'boss_items/czakum_shoulder.png', chaos: true , cardOnly: true },
     goddess_bracelet: { name: '여신의 팔찌', grade: '10제', kind: 'armor', slot: 'glove', slots: 5, def: 20, hp: 0, main: 0, sub: 0, allStat: 0, atk: 1, matk: 1, noPoschaos: true, reqLv: 10, img: 'items/goddess.png' },
     friends_bracelet: { name: '판타스틱 프렌즈 팔찌', grade: '60제', kind: 'armor', slot: 'glove', slots: 5, def: 45, hp: 0, main: 0, sub: 0, allStat: 6, atk: 1, matk: 1, reqLv: 60, img: 'items/friends.png' },
@@ -3493,7 +3493,7 @@
     { id: 'eye_pap', name: '파풀라투스 눈장식', price: 2450, desc: '올스텟 +7 · 방어 16 · 업횟 3 · 110제', icon: '👁️', img: 'items/eye_pap.png', reqLv: 110, max: 1, slotKeys: ['eye'] },
     // 🎖️ 견장
     { id: 'sh_blacktiger', name: '흑호 견장', price: 490, desc: '올스텟 +3 · 방어 6 · 업횟 3 · 30제', icon: '🎖️', img: 'items/shoulder_black_tiger.png', reqLv: 30, max: 1, slotKeys: ['shoulder'] },
-    { id: 'sh_zakum', name: '자쿰의 견장', price: 60, cardOnly: true, desc: '올스텟 +6 · 방어 12 · 업횟 3 · 110제', icon: '🎖️', img: 'items/shoulder_zakum.png', reqLv: 110, max: 1, slotKeys: ['shoulder'] },
+    { id: 'sh_zakum', name: '자쿰의 견장', price: 60, cardOnly: true, desc: '올스텟 +16 · 방어 22 · 업횟 3 · 110제', icon: '🎖️', img: 'items/shoulder_zakum.png', reqLv: 110, max: 1, slotKeys: ['shoulder'] },
     // 🧤 팔찌 (장갑 슬롯)
     { id: 'goddess_bracelet', name: '여신의 팔찌', price: 40, desc: '공/마 +1 · 방어 20 · 업횟 5 · 10제 · 놀긍혼 X', icon: '🧤', img: 'items/goddess.png', reqLv: 10, max: 1, slotKeys: ['glove'] },
     { id: 'friends_bracelet', name: '판타스틱 프렌즈 팔찌', price: 100, desc: '올스텟 +6 · 공/마 +1 · 방어 45 · 업횟 5 · 60제', icon: '🧤', img: 'items/friends.png', reqLv: 60, max: 1, slotKeys: ['glove'] }

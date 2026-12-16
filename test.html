@@ -1576,10 +1576,9 @@
   const EASY_STAGE_HP = [250, 18000, 25000, 60000, 120000, 145000, 150000, 205000, 240000, 330000];
   // 0회차 보스 HP — 그 스테이지 보스에서 약 60~90초 (제한 180/240/420초)
   const EASY_BOSS_HP = [150000, 1050000, 1800000, 4300000, 7200000, 8500000, 12500000, 14800000, 17200000, 29000000];
-  // ── 1회차(노말) 이상 = Lv.120 기준 ────────────────────────
-  // 스공 10,000(노말) · 80,000(하드) · 240,000(카오스)이면 일반몹 4~5방, 보스 100초 안팎
-  const ROUND_MOB_HP  = [0, 820000, 6000000, 18000000];
-  const ROUND_BOSS_HP = [0, 48000000, 356000000, 1068000000];
+  // ── 1회차(노말) 이상 = 큐브·스타포스 기준 상향 (노말×2 · 하드×4 · 카오스×8) ──
+  const ROUND_MOB_HP  = [0, 1640000, 24000000, 144000000];
+  const ROUND_BOSS_HP = [0, 96000000, 1424000000, 8544000000];
   const ROUND_STEP = 1.08;   // 스테이지마다 +8%
   // 보스 HP — 요구 스공 기준 (1스테이지 700 → 10스테이지 10,000), 270초에 잡히는 값
   const BOSS_HP = [1275000, 2848000, 4301000, 6138000, 8758000, 12092000, 16085000, 35760000, 48034000, 65675000];
@@ -4893,19 +4892,25 @@
     renderCoinShop();
   }
 
-  // 몹 방어력 (방어력 무시가 깎는 대상)
-  function mobDefPct() { return Math.min(40, 12 + 3 * (state.stage - 1) + (state.wave === 10 ? 8 : 0)); }
-  function effMobDefPct() { return Math.max(0, mobDefPct() - coinUpPct('ignoreDef')); }
+  // 몹 방어력 (15~150%, 하이퍼+장비+잠재 방무 곱적용 연동)
+  function mobDefPct() {
+    return Math.min(150, 15 + 4 * ((state.stage || 1) - 1) + (state.round || 0) * 20 + (state.wave === 10 ? 25 : 0));
+  }
+  function effMobDefPct() {
+    const ep = equipPct();
+    const totalIed = Math.min(99, (coinUpPct('ignoreDef') || 0) + (ep.ignore || 0));
+    return Math.min(95, Math.max(0, +(mobDefPct() * (1 - totalIed / 100)).toFixed(1)));
+  }
 
   // 최종 피해 계산: 일반뎀 · 최종뎀 · 방어 관통 · 크리
   // ── 명중/회피 ──
   function myAccuracy() {
     const cs = charStats();
-    return Math.round(20 + (state.lv || 1) * 1.5 + cs.sub * 2.2 + coinUpPct('crit') * 0);
+    return Math.round(30 + (state.lv || 1) * 2.0 + cs.sub * 2.2);
   }
   function mobEvasion() {
     const st = state.stage || 1;
-    return Math.round(40 + st * 28 + (state.round || 0) * 12);
+    return Math.round(30 + st * 26 + (state.round || 0) * 140);
   }
   function hitRate() {
     const acc = myAccuracy(), eva = mobEvasion();
@@ -4928,7 +4933,7 @@
   function rollDamage(raw, forceNoCrit, isBoss) {
     if (Math.random() > hitRate()) return { dmg: 0, crit: false, miss: true };
     const pct = equipPct();
-    const def = Math.max(0, effMobDefPct() - pct.ignore);
+    const def = effMobDefPct();
     const vs = (isBoss ? coinUpPct('bossDmg') + pct.boss : coinUpPct('mobDmg')) + (pct.dmg || 0);
     let d = raw * (1 + (pct.atk + pct.matk) / 100) * (1 + vs / 100) * (1 - def / 100);
     const sb = activeSigBuff();
@@ -5806,10 +5811,10 @@
   // ── 협동보스 (자쿰 · 카오스 자쿰) ──
   const COOP_BOSSES = [
     { id: 'zakum', name: '자쿰', emoji: '🦁', img: 'bosses/zakum.png', reqLv: 50, color: '#fbbf24',
-      phases: [ { name: '팔', hp: 100000000 }, { name: '몸통', hp: 150000000 }, { name: '머리', hp: 250000000 } ],
+      phases: [ { name: '팔', hp: 300000000 }, { name: '몸통', hp: 450000000 }, { name: '머리', hp: 750000000 } ],
       limit: 180, rewards: ['zk_helmet', 'zk_neck', 'zk_cape', 'zk_belt', 'sh_zakum'] },
     { id: 'czakum', name: '카오스 자쿰', emoji: '👹', img: 'bosses/czakum.png', reqLv: 180, color: '#c084fc',
-      phases: [ { name: '팔', hp: 400000000 }, { name: '몸통', hp: 600000000 }, { name: '머리', hp: 1000000000 } ],
+      phases: [ { name: '팔', hp: 2000000000 }, { name: '몸통', hp: 3000000000 }, { name: '머리', hp: 5000000000 } ],
       limit: 240, rewards: ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt', 'cz_shoulder'] }
   ];
   let coopTimer = null;

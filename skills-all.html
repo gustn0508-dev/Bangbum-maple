@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>⚔️ 공책 메이플 — 1~4차 전직업 스킬 &amp; 코드 도감</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 14px 56px;
+    background: radial-gradient(circle at 50% 0%, #1e1b4b, #020617 70%);
+    color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 18px; }
+  h1 { margin: 0 0 6px; font-size: clamp(20px, 4vw, 28px); color: #fde68a; }
+  .sub { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .btn {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.35);
+    background: rgba(15,23,42,0.85); color: #e2e8f0; font-weight: 800; font-size: 12.5px; cursor: pointer;
+  }
+  .btn.active { background: #fbbf24; color: #0f172a; border-color: #fbbf24; }
+  .btn.playall { background: linear-gradient(135deg, #ef4444, #f59e0b); color: #fff; border: none; }
+  .btn.copyall { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; border: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card {
+    border-radius: 16px; border: 1px solid rgba(148,163,184,0.25);
+    background: rgba(15,23,42,0.9); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .job-title { font-weight: 900; font-size: 14px; }
+  .tier-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+    margin-right: 5px; background: rgba(251,191,36,0.18); color: #fde68a; border: 1px solid rgba(251,191,36,0.4);
+  }
+  .skill-name { font-size: 11.5px; font-weight: 800; color: #93c5fd; margin-top: 3px; }
+  .cast-btn {
+    padding: 7px 12px; border-radius: 10px; border: none; flex-shrink: 0;
+    background: #38bdf8; color: #0f172a; font-weight: 900; font-size: 12px; cursor: pointer;
+  }
+  .stage {
+    position: relative; height: 195px; overflow: hidden; cursor: pointer;
+    background: radial-gradient(circle at 50% 60%, #1e293b, #090d16 80%);
+  }
+  .stage.bigshake { animation: bigshake .36s ease-out; }
+  @keyframes bigshake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-5px, 3px); }
+    40% { transform: translate(5px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  .fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+  .hero {
+    position: absolute; left: 18%; bottom: 18%; transform: translate(-50%, 50%); z-index: 4; text-align: center;
+  }
+  .hero img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 1.5px solid #fbbf24; }
+  .mob {
+    position: absolute; transform: translate(-50%, 50%); z-index: 3; font-size: 26px;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+  }
+  .aoe-mark {
+    position: absolute; transform: translate(-50%, 50%); font-size: 40px; pointer-events: none; z-index: 8;
+    filter: drop-shadow(0 0 18px currentColor);
+    animation: markPop 1.4s ease-out forwards;
+  }
+  @keyframes markPop {
+    0% { opacity: 0; transform: translate(-50%, 50%) scale(.4); }
+    20% { opacity: 1; transform: translate(-50%, 10%) scale(1.2); }
+    100% { opacity: 0; transform: translate(-50%, -40%) scale(1.35); }
+  }
+  .code-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 12px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(2,6,23,0.65);
+  }
+  .code-toggle {
+    background: transparent; border: 1px solid rgba(148,163,184,0.3); color: #cbd5e1;
+    border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .code-copy {
+    background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #7dd3fc;
+    border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  pre.code-box {
+    display: none; margin: 0; padding: 10px 12px; background: #020617; color: #a5f3fc;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.5;
+    overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  pre.code-box.open { display: block; }
+  .sig-section {
+    margin-top: 26px; padding: 16px; border-radius: 16px;
+    border: 1px solid rgba(167,139,250,0.35); background: rgba(15,23,42,0.85);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⚔️ 공책 메이플 — 1차~4차 전직업 스킬 &amp; 코드 도감</h1>
+    <div class="sub">전직업(41종) 스킬 애니메이션 시전 + 실제 게임 소스 코드(JOB_LIST · AOE_SIG · SIG_SKILLS) 한눈에 확인 · 복사</div>
+    <div class="toolbar" id="filters">
+      <button class="btn active" data-tier="all">전체 (41)</button>
+      <button class="btn" data-tier="1">1차 (5)</button>
+      <button class="btn" data-tier="2">2차 (12)</button>
+      <button class="btn" data-tier="3">3차 (12)</button>
+      <button class="btn" data-tier="4">4차 (12)</button>
+      <button class="btn playall" onclick="playAll()">⚡ 화면 전체 동시 시전</button>
+      <button class="btn copyall" onclick="copyAllCode()">📦 전체 스킬 코드 복사</button>
+    </div>
+  </header>
+  <div class="grid" id="grid"></div>
+
+  <div class="sig-section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <b style="color:#e9d5ff;font-size:14px;">🌟 직업군별 Lv.1+ 고유 액티브 버프 (SIG_SKILLS)</b>
+      <button class="code-copy" onclick="copySigCode()">📋 코드 복사</button>
+    </div>
+    <pre class="code-box open" id="sigCodeBox"></pre>
+  </div>
+</div>
+
+<script>
+const JOB_CLASS = {
+  warrior: { img: 'avatars/warrior_m.png', fx: '⚔️' },
+  mage:    { img: 'avatars/mage_m.png',    fx: '❄️' },
+  archer:  { img: 'avatars/archer_m.png',  fx: '🏹' },
+  thief:   { img: 'avatars/thief_m.png',   fx: '🌟' },
+  pirate:  { img: 'avatars/pirate_m.png',  fx: '💥' }
+};
+
+const JOB_LIST = [
+  { id: 't1_warrior', tier: 1, cls: 'warrior', name: '전사', parent: null, basic: '베기', aoe: '' },
+  { id: 't1_mage', tier: 1, cls: 'mage', name: '마법사', parent: null, basic: '매직 클로', aoe: '' },
+  { id: 't1_archer', tier: 1, cls: 'archer', name: '궁수', parent: null, basic: '애로우 블로우', aoe: '' },
+  { id: 't1_thief', tier: 1, cls: 'thief', name: '도적', parent: null, basic: '럭키 세븐', aoe: '' },
+  { id: 't1_pirate', tier: 1, cls: 'pirate', name: '해적', parent: null, basic: '스트레이트', aoe: '' },
+
+  { id: 'fighter', tier: 2, cls: 'warrior', name: '파이터', parent: 't1_warrior', basic: '파워 스트라이크', aoe: '', mark: '⚔️', fx: 'slash', markColor: '#fca5a5' },
+  { id: 'page', tier: 2, cls: 'warrior', name: '페이지', parent: 't1_warrior', basic: '슬래시 블래스트', aoe: '', mark: '🛡️', fx: 'slash', markColor: '#cbd5e1' },
+  { id: 'spearman', tier: 2, cls: 'warrior', name: '스피어맨', parent: 't1_warrior', basic: '스피어 버스터', aoe: '', mark: '🔱', fx: 'slash', markColor: '#93c5fd' },
+  { id: 'fpmage', tier: 2, cls: 'mage', name: '위자드 (불,독)', parent: 't1_mage', basic: '파이어 볼', aoe: '파이어 애로우', mark: '🔥', fx: 'fire', markColor: '#ff8a00' },
+  { id: 'cleric', tier: 2, cls: 'mage', name: '클레릭', parent: 't1_mage', basic: '홀리 애로우', aoe: '힐링 버스트', mark: '✨', fx: 'holy', markColor: '#ffe066' },
+  { id: 'ilmage', tier: 2, cls: 'mage', name: '위자드 (얼음,번개)', parent: 't1_mage', basic: '콜드 빔', aoe: '썬더 볼트', mark: '⚡', fx: 'thunder', markColor: '#ffe000' },
+  { id: 'hunter', tier: 2, cls: 'archer', name: '헌터', parent: 't1_archer', basic: '애로우 블로우', aoe: '', mark: '🏹', fx: 'arrow', markColor: '#fde68a' },
+  { id: 'crossbow', tier: 2, cls: 'archer', name: '사수', parent: 't1_archer', basic: '아이언 애로우', aoe: '', mark: '🎯', fx: 'arrow', markColor: '#fdba74' },
+  { id: 'assassin', tier: 2, cls: 'thief', name: '어쌔신', parent: 't1_thief', basic: '럭키 세븐', aoe: '', mark: '🌑', fx: 'dark', markColor: '#a78bfa' },
+  { id: 'bandit', tier: 2, cls: 'thief', name: '시프', parent: 't1_thief', basic: '더블 스탭', aoe: '', mark: '🔪', fx: 'slash', markColor: '#e2e8f0' },
+  { id: 'infighter', tier: 2, cls: 'pirate', name: '인파이터', parent: 't1_pirate', basic: '스트레이트', aoe: '', mark: '👊', fx: 'fist', markColor: '#fca5a5' },
+  { id: 'gunslinger', tier: 2, cls: 'pirate', name: '건슬링거', parent: 't1_pirate', basic: '더블 배럴', aoe: '', mark: '🔫', fx: 'arrow', markColor: '#fde68a' },
+
+  { id: 'crusader', tier: 3, cls: 'warrior', name: '크루세이더', parent: 'fighter', basic: '브레이브 슬래시', aoe: '아머 브레이크', mark: '🗡️', fx: 'slash', markColor: '#fca5a5' },
+  { id: 'knight', tier: 3, cls: 'warrior', name: '나이트', parent: 'page', basic: '파이어 차지', aoe: '파일 버스터', mark: '🛡️', fx: 'slash', markColor: '#fde68a' },
+  { id: 'dragonknight', tier: 3, cls: 'warrior', name: '드래곤나이트', parent: 'spearman', basic: '드래곤 버스터', aoe: '드래곤 스러스트', mark: '🐉', fx: 'dragon', markColor: '#c4b5fd' },
+  { id: 'fpmage3', tier: 3, cls: 'mage', name: '파이어·포이즌 매지션', parent: 'fpmage', basic: '파이어 볼', aoe: '파이슨 미스트', mark: '☠️', fx: 'poison', markColor: '#a3e635' },
+  { id: 'priest', tier: 3, cls: 'mage', name: '프리스트', parent: 'cleric', basic: '홀리 애로우', aoe: '샤이닝 레이', mark: '✨', fx: 'holy', markColor: '#ffe066' },
+  { id: 'ilmage3', tier: 3, cls: 'mage', name: '아이스·라이트닝 매지션', parent: 'ilmage', basic: '라이트닝 볼트', aoe: '아이스 스트라이크', mark: '❄️', fx: 'ice', markColor: '#7dd3fc' },
+  { id: 'ranger', tier: 3, cls: 'archer', name: '레인저', parent: 'hunter', basic: '애로우 이럽트', aoe: '스트레이프', mark: '🏹', fx: 'arrow', markColor: '#fde68a' },
+  { id: 'sniper', tier: 3, cls: 'archer', name: '저격수', parent: 'crossbow', basic: '파이어 샷', aoe: '블리자드', mark: '❄️', fx: 'ice', markColor: '#bae6fd' },
+  { id: 'hermit', tier: 3, cls: 'thief', name: '허밋', parent: 'assassin', basic: '아보크', aoe: '트리플 스로우', mark: '🗡️', fx: 'dark', markColor: '#a78bfa' },
+  { id: 'chiefbandit', tier: 3, cls: 'thief', name: '섀도어(3차)', parent: 'bandit', basic: '메소 익스플로전', aoe: '어썰터', mark: '💰', fx: 'money', markColor: '#fbbf24' },
+  { id: 'buccaneer', tier: 3, cls: 'pirate', name: '버커니어', parent: 'infighter', basic: '더블 파이어', aoe: '에너지 블래스트', mark: '👊', fx: 'fist', markColor: '#fca5a5' },
+  { id: 'valkyrie', tier: 3, cls: 'pirate', name: '발키리', parent: 'gunslinger', basic: '플레임 샷', aoe: '아이언 웨이브', mark: '💥', fx: 'fist', markColor: '#fdba74' },
+
+  { id: 'hero', tier: 4, cls: 'warrior', name: '히어로', parent: 'crusader', basic: '브레이브 슬래시', aoe: '레이징 블로우', mark: '🔥', fx: 'fire', markColor: '#ff8a00' },
+  { id: 'paladin', tier: 4, cls: 'warrior', name: '팔라딘', parent: 'knight', basic: '디바인 차지', aoe: '헤븐즈 해머', mark: '🔨', fx: 'holy', markColor: '#fef08a' },
+  { id: 'darkknight', tier: 4, cls: 'warrior', name: '다크나이트', parent: 'dragonknight', basic: '다크 포스', aoe: '베히모스', mark: '🐉', fx: 'dragon', markColor: '#a78bfa' },
+  { id: 'archfpmage', tier: 4, cls: 'mage', name: '아크메이지 (불,독)', parent: 'fpmage3', basic: '파이어 오라', aoe: '메테오', mark: '☄️', fx: 'fire', markColor: '#ff6a00' },
+  { id: 'bishop', tier: 4, cls: 'mage', name: '비숍', parent: 'priest', basic: '엔젤레이', aoe: '제네시스', mark: '👼', fx: 'holy', markColor: '#fff3a0' },
+  { id: 'archilmage', tier: 4, cls: 'mage', name: '아크메이지 (썬,콜)', parent: 'ilmage3', basic: '체인 라이트닝', aoe: '블리자드', mark: '❄️', fx: 'ice', markColor: '#7dd3fc' },
+  { id: 'bowmaster', tier: 4, cls: 'archer', name: '보우마스터', parent: 'ranger', basic: '허리케인', aoe: '애로우 레인', mark: '🏹', fx: 'arrow', markColor: '#fde68a' },
+  { id: 'marksman', tier: 4, cls: 'archer', name: '신궁', parent: 'sniper', basic: '스나이핑', aoe: '피어싱 애로우', mark: '🎯', fx: 'arrow', markColor: '#fdba74' },
+  { id: 'nightlord', tier: 4, cls: 'thief', name: '나이트로드', parent: 'hermit', basic: '쇼다운', aoe: '트리플 스로우', mark: '🌑', fx: 'dark', markColor: '#a78bfa' },
+  { id: 'shadower', tier: 4, cls: 'thief', name: '섀도어', parent: 'chiefbandit', basic: '부메랑 스텝', aoe: '메소 익스플로전', mark: '💰', fx: 'money', markColor: '#fbbf24' },
+  { id: 'viper', tier: 4, cls: 'pirate', name: '바이퍼', parent: 'buccaneer', basic: '피스트 오브 퓨리', aoe: '드래곤 스트라이크', mark: '👊', fx: 'fist', markColor: '#fca5a5' },
+  { id: 'captain', tier: 4, cls: 'pirate', name: '캡틴', parent: 'valkyrie', basic: '배틀쉽', aoe: '에어 스트라이크', mark: '🚢', fx: 'cannon', markColor: '#93c5fd' }
+];
+
+const AOE_SIG = {
+  archfpmage: { t: 'rain',   e: '☄️', per: 2, sx: 160, sy: 440, rot: '0deg',   size: 64, dur: .55 },
+  archilmage: { t: 'rain',   e: '❄️', per: 4, sx: 50,  sy: 420, rot: '180deg', size: 34, dur: .7 },
+  bowmaster:  { t: 'rain',   arrow: true, per: 5, sx: 30, sy: 400, rot: '6deg', dur: .35 },
+  marksman:   { t: 'rain',   arrow: true, per: 4, sx: 20, sy: 400, rot: '0deg', dur: .3 },
+  paladin:    { t: 'rain',   e: '🔨', per: 1, sx: 0,   sy: 380, rot: '0deg',   size: 72, dur: .45, pillar: 70 },
+  bishop:     { t: 'pillar', w: 90, dur: .3, rings: true },
+  hero:       { t: 'pillar', w: 80, dur: .3 },
+  nightlord:  { t: 'fly',    e: '✴️', size: 30, dur: .4 },
+  shadower:   { t: 'fly',    e: '🪙', size: 26, dur: .4 },
+  darkknight: { t: 'fly',    e: '🐉', size: 80, spin: 0, dur: .4 }
+};
+
+const SIG_SKILLS = {
+  warrior: { id: 'rage',     name: '🔥 레이지',      dur: 15000, cd: 40000, desc: '15초간 공격력 +30% · 받는 피해 20% 감소' },
+  mage:    { id: 'infinity', name: '✨ 인피니티',    dur: 12000, cd: 40000, desc: '12초간 마력 +30% · 최종 피해 +15%' },
+  archer:  { id: 'sharp',    name: '🎯 샤프 아이즈', dur: 18000, cd: 40000, desc: '18초간 크확 +30% · 크뎀 +35%' },
+  thief:   { id: 'haste',    name: '💨 헤이스트',    dur: 15000, cd: 40000, desc: '15초간 공속 25% 가속 · 회피 +25%' },
+  pirate:  { id: 'dice',     name: '🎲 럭키 다이스', dur: 20000, cd: 40000, desc: '20초간 주사위(1~6) 랜덤 버프' }
+};
+
+document.getElementById('sigCodeBox').textContent = 'const SIG_SKILLS = ' + JSON.stringify(SIG_SKILLS, null, 2) + ';';
+
+const MOBS = [
+  { x: 52, y: 30, e: '🍄' },
+  { x: 66, y: 48, e: '🐉' },
+  { x: 78, y: 24, e: '💀' },
+  { x: 86, y: 52, e: '🗿' }
+];
+const HERO = { x: 18, y: 18 };
+
+function fxEl(layer, x, y, o) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:absolute;left:' + x + '%;bottom:' + y + '%;pointer-events:none;' + (o.css || '');
+  if (o.text) el.textContent = o.text;
+  layer.appendChild(el);
+  const a = el.animate(o.kf, { duration: o.dur || 600, delay: o.delay || 0, fill: 'both', easing: o.ease || 'ease-out' });
+  a.onfinish = () => el.remove();
+}
+function fxImpact(layer, m, c, s) {
+  const sz = Math.round(52 * (s || 1));
+  fxEl(layer, m.x, m.y, {
+    css: 'width:' + sz + 'px;height:' + sz + 'px;margin-left:' + (-sz / 2) + 'px;margin-bottom:' + (-sz / 2) + 'px;' +
+         'border-radius:50%;background:radial-gradient(circle,#fff,' + c + ' 45%,transparent 75%);box-shadow:0 0 24px ' + c + ';',
+    kf: [{ opacity: 0, transform: 'scale(.25)' }, { opacity: 1, transform: 'scale(1.25)', offset: .3 }, { opacity: 0, transform: 'scale(1.6)' }],
+    dur: 420
+  });
+}
+function fxSparks(layer, x, y, c, n, spread) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + Math.random() * .4;
+    const d = spread * (.55 + Math.random() * .6);
+    fxEl(layer, x, y, {
+      css: 'width:8px;height:8px;margin:-4px;border-radius:50%;background:' + c + ';box-shadow:0 0 12px ' + c + ';',
+      kf: [{ opacity: 1, transform: 'translate(0,0) scale(1)' },
+           { opacity: 0, transform: 'translate(' + Math.round(Math.cos(a) * d) + 'px,' + Math.round(-Math.sin(a) * d) + 'px) scale(.2)' }],
+      dur: 420 + Math.random() * 200
+    });
+  }
+}
+function fxPillar(layer, m, c, w, delay) {
+  fxEl(layer, m.x, m.y, {
+    css: 'width:' + w + 'px;height:280px;margin-left:' + (-w / 2) + 'px;border-radius:999px 999px 14px 14px;' +
+         'background:linear-gradient(180deg,transparent,#fff 22%,' + c + ' 55%,transparent);filter:drop-shadow(0 0 18px ' + c + ');',
+    kf: [{ opacity: 0, transform: 'scaleY(.2) scaleX(.5)', transformOrigin: 'bottom' },
+         { opacity: 1, transform: 'scaleY(1.1) scaleX(1.1)', offset: .25 },
+         { opacity: 0, transform: 'scaleY(1.25) scaleX(.3)' }],
+    dur: 650, delay: delay
+  });
+}
+function fxFly(layer, hero, m, sp, c, delay) {
+  const dx = (m.x - hero.x) * 3.0, dy = (hero.y - m.y) * 1.9;
+  const ang = sp.spin === 0 ? 0 : Math.atan2(dy, dx) * 180 / Math.PI;
+  fxEl(layer, hero.x, hero.y, {
+    text: sp.e,
+    css: 'font-size:' + (sp.size || 28) + 'px;filter:drop-shadow(0 0 12px ' + c + ');',
+    kf: [{ opacity: 1, transform: 'translate(-50%,50%) scale(.7) rotate(' + ang + 'deg)' },
+         { opacity: 1, transform: 'translate(calc(-50% + ' + dx + 'px),calc(50% + ' + dy + 'px)) scale(1.25) rotate(' + (ang + (sp.spin || 540)) + 'deg)' }],
+    dur: (sp.dur || .4) * 1000, delay: delay, ease: 'linear'
+  });
+  setTimeout(() => fxImpact(layer, m, c, 1.3), delay + (sp.dur || .4) * 1000);
+}
+function fxRain(layer, m, sp, c, delay) {
+  for (let k = 0; k < (sp.per || 1); k++) {
+    const d = delay + k * 70;
+    const sx = (sp.sx || 0) + (Math.random() - .5) * 40;
+    const look = sp.arrow
+      ? { css: 'width:3px;height:36px;border-radius:2px;background:linear-gradient(180deg,transparent,' + c + ' 40%,#fff);box-shadow:0 0 8px ' + c + ';' }
+      : { text: sp.e, css: 'font-size:' + (sp.size || 32) + 'px;filter:drop-shadow(0 0 12px ' + c + ');' };
+    fxEl(layer, m.x, m.y, {
+      css: look.css || '', text: look.text || '',
+      kf: [{ opacity: 0, transform: 'translate(calc(-50% + ' + sx + 'px), calc(50% - ' + (sp.sy || 280) + 'px)) rotate(' + (sp.rot || '0deg') + ')' },
+           { opacity: 1, offset: .15 }, { opacity: 1, offset: .9 },
+           { opacity: 0, transform: 'translate(-50%,50%) rotate(' + (sp.rot || '0deg') + ')' }],
+      dur: (sp.dur || .45) * 1000, delay: d, ease: 'cubic-bezier(.5,0,1,1)'
+    });
+    setTimeout(() => fxImpact(layer, m, c, 1.3), d + (sp.dur || .45) * 1000);
+  }
+}
+
+function buildJobCode(j) {
+  const out = { job: j };
+  if (AOE_SIG[j.id]) out.aoeSig = AOE_SIG[j.id];
+  if (j.tier === 1 && SIG_SKILLS[j.cls]) out.sigBuff = SIG_SKILLS[j.cls];
+  return JSON.stringify(out, null, 2);
+}
+
+function castCard(id) {
+  const j = JOB_LIST.find(x => x.id === id);
+  const st = document.getElementById('stage-' + id);
+  const layer = document.getElementById('fx-' + id);
+  if (!j || !st || !layer) return;
+  const c = j.markColor || '#fde68a';
+  const P = j.tier === 4 ? 1.6 : j.tier === 3 ? 1.25 : j.tier === 2 ? 1.0 : 0.8;
+  st.classList.remove('bigshake'); void st.offsetWidth; st.classList.add('bigshake');
+
+  const markText = j.mark || (JOB_CLASS[j.cls] || {}).fx || '⚡';
+  const mk = document.createElement('div');
+  mk.className = 'aoe-mark';
+  mk.style.left = HERO.x + '%'; mk.style.bottom = (HERO.y + 8) + '%';
+  mk.style.color = c; mk.textContent = markText;
+  layer.appendChild(mk);
+  setTimeout(() => mk.remove(), 1400);
+
+  if (j.tier >= 3) {
+    fxEl(layer, HERO.x, HERO.y, {
+      css: 'width:130px;height:130px;margin-left:-65px;margin-bottom:-65px;border-radius:50%;border:3px solid ' + c + ';box-shadow:0 0 30px ' + c + ';',
+      kf: [{ opacity: 0, transform: 'scale(.3)' }, { opacity: .9, offset: .2 }, { opacity: 0, transform: 'scale(2.0)' }],
+      dur: 600, delay: 80
+    });
+  }
+  fxSparks(layer, HERO.x, HERO.y, c, Math.round(9 * P), 75);
+
+  const sig = AOE_SIG[j.id];
+  MOBS.forEach((m, i) => {
+    const delay = i * 80;
+    if (!sig) {
+      if (j.aoe) {
+        fxFly(layer, HERO, m, { e: markText, size: 26, dur: .32, spin: 0 }, c, delay);
+      } else {
+        fxFly(layer, HERO, m, { e: markText, size: 22, dur: .28, spin: 0 }, c, delay);
+      }
+      return;
+    }
+    if (sig.t === 'rain') fxRain(layer, m, sig, c, delay);
+    if (sig.t === 'fly') fxFly(layer, HERO, m, sig, c, delay);
+    if (sig.t === 'pillar') { fxPillar(layer, m, c, sig.w, delay); setTimeout(() => fxImpact(layer, m, c, 1.4), delay + 200); }
+    if (sig.pillar) setTimeout(() => fxPillar(layer, m, c, sig.pillar, 0), delay + (sig.dur || .4) * 1000);
+  });
+}
+
+function toggleCode(id) {
+  const el = document.getElementById('code-' + id);
+  if (el) el.classList.toggle('open');
+}
+function copyText(txt, btn) {
+  navigator.clipboard.writeText(txt).then(() => {
+    if (btn) { const old = btn.textContent; btn.textContent = '✅ 복사됨!'; setTimeout(() => btn.textContent = old, 1200); }
+  });
+}
+function copyOne(id, btn) {
+  const el = document.getElementById('code-' + id);
+  if (el) copyText(el.textContent, btn);
+}
+function copySigCode() {
+  copyText(document.getElementById('sigCodeBox').textContent);
+  alert('SIG_SKILLS 코드를 복사했어요!');
+}
+function copyAllCode() {
+  const all = 'const JOB_LIST = ' + JSON.stringify(JOB_LIST, null, 2) + ';\n\n' +
+    'const AOE_SIG = ' + JSON.stringify(AOE_SIG, null, 2) + ';\n\n' +
+    'const SIG_SKILLS = ' + JSON.stringify(SIG_SKILLS, null, 2) + ';';
+  copyText(all);
+  alert('1~4차 전직업 전체 스킬 코드(JOB_LIST + AOE_SIG + SIG_SKILLS)를 복사했어요!');
+}
+
+let curTier = 'all';
+function render() {
+  const list = curTier === 'all' ? JOB_LIST : JOB_LIST.filter(j => String(j.tier) === curTier);
+  const grid = document.getElementById('grid');
+  grid.innerHTML = list.map(j => {
+    const img = (JOB_CLASS[j.cls] || JOB_CLASS.mage).img;
+    const mobsHtml = MOBS.map(m => '<div class="mob" style="left:' + m.x + '%;bottom:' + m.y + '%;">' + m.e + '</div>').join('');
+    const skTxt = '기본: ' + j.basic + (j.aoe ? (' · 광역: ' + j.aoe) : '');
+    return '<div class="card">' +
+      '<div class="card-head">' +
+        '<div>' +
+          '<div class="job-title"><span class="tier-badge">' + j.tier + '차</span>' + j.name + '</div>' +
+          '<div class="skill-name">' + (j.mark || (JOB_CLASS[j.cls] || {}).fx || '⚡') + ' ' + skTxt + '</div>' +
+        '</div>' +
+        '<button class="cast-btn" onclick="castCard(\'' + j.id + '\')">▶ 시전</button>' +
+      '</div>' +
+      '<div class="stage" id="stage-' + j.id + '" onclick="castCard(\'' + j.id + '\')">' +
+        '<div class="fx-layer" id="fx-' + j.id + '"></div>' +
+        '<div class="hero"><img src="' + img + '" alt=""></div>' +
+        mobsHtml +
+      '</div>' +
+      '<div class="code-bar">' +
+        '<button class="code-toggle" onclick="toggleCode(\'' + j.id + '\')">📋 스킬 코드 보기</button>' +
+        '<button class="code-copy" onclick="copyOne(\'' + j.id + '\', this)">복사</button>' +
+      '</div>' +
+      '<pre class="code-box" id="code-' + j.id + '">' + buildJobCode(j) + '</pre>' +
+    '</div>';
+  }).join('');
+}
+
+function playAll() {
+  const list = curTier === 'all' ? JOB_LIST : JOB_LIST.filter(j => String(j.tier) === curTier);
+  list.forEach((j, idx) => setTimeout(() => castCard(j.id), idx * 90));
+}
+
+document.getElementById('filters').addEventListener('click', e => {
+  const b = e.target.closest('.btn[data-tier]');
+  if (!b) return;
+  document.querySelectorAll('.btn[data-tier]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  curTier = b.dataset.tier;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

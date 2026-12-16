@@ -4746,41 +4746,54 @@
 
   // ── 몬스터 코인 상점 (주문서) ──
 
-  // ── 몬스터 코인 강화 7종 (각 50레벨) ──
+  // ── 하이퍼 스탯 5종 (각 최대 10레벨 · Lv.10당 하이퍼 포인트 1p 별도 지급) ──
   const COIN_UP = [
-    { key: 'ignoreDef', icon: '🛡️', name: '방어력 무시',   per: 0.4, unit: '%', desc: '몬스터 방어력 관통' },
-    { key: 'crit',      icon: '🎯', name: '크리티컬 확률', per: 0.3, unit: '%', desc: '크리티컬이 터질 확률' },
-    { key: 'critDmg',   icon: '💥', name: '크리티컬 데미지', per: 1.0, unit: '%', desc: '크리티컬 시 추가 피해' },
-    { key: 'bossDmg',   icon: '👑', name: '보스 공격력',   per: 1.0, unit: '%', desc: '보스에게 주는 피해' },
-    { key: 'mobDmg',    icon: '⚔️', name: '일반몹 데미지',  per: 0.6, unit: '%', desc: '일반 몬스터에게 주는 피해' }
+    { key: 'ignoreDef', icon: '🛡️', name: '방어력 무시',   per: 3.0, unit: '%', desc: '몬스터 방어력 관통' },
+    { key: 'crit',      icon: '🎯', name: '크리티컬 확률', per: 2.0, unit: '%', desc: '크리티컬이 터질 확률' },
+    { key: 'critDmg',   icon: '💥', name: '크리티컬 데미지', per: 4.0, unit: '%', desc: '크리티컬 시 추가 피해' },
+    { key: 'bossDmg',   icon: '👑', name: '보스 공격력',   per: 4.0, unit: '%', desc: '보스에게 주는 피해' },
+    { key: 'mobDmg',    icon: '⚔️', name: '일반몹 데미지',  per: 4.0, unit: '%', desc: '일반 몬스터에게 주는 피해' }
   ];
 
-  const HYPER_MAX = 50;
-  function coinUpLv(key) { state.hyper = state.hyper || {}; return state.hyper[key] || 0; }
-  function hyperPts() { return state.ap || 0; }   // AP와 하이퍼는 같은 포인트 풀
+  const HYPER_MAX = 10;
+  function coinUpLv(key) {
+    state.hyper = state.hyper || {};
+    return Math.min(HYPER_MAX, state.hyper[key] || 0);
+  }
+  function hyperTotalPts() { return Math.floor((state.lv || 1) / 10); }
+  function hyperUsedPts() {
+    return COIN_UP.reduce((sum, u) => sum + coinUpLv(u.key), 0);
+  }
+  function hyperPts() { return Math.max(0, hyperTotalPts() - hyperUsedPts()); }   // AP와 완전 분리 (Lv.10당 +1, Lv.250 최대 25p)
   function allocHyper(key, cnt) {
     const lv = coinUpLv(key);
     const pts = hyperPts();
     const n = Math.min(cnt || 1, HYPER_MAX - lv, pts);
-    if (lv >= HYPER_MAX) { window._stopHold(); showToast('이미 50레벨이에요.'); return false; }
-    if (pts <= 0 || n <= 0) { window._stopHold(); showToast('하이퍼 포인트가 없어요. 레벨업하면 1씩 들어와요.'); return false; }
+    if (lv >= HYPER_MAX) { window._stopHold(); showToast('이미 ' + HYPER_MAX + '레벨이에요.'); return false; }
+    if (pts <= 0 || n <= 0) { window._stopHold(); showToast('하이퍼 포인트가 없어요. 레벨 10마다 1씩 들어와요.'); return false; }
     state.hyper[key] = lv + n;
-    state.ap = pts - n;
     saveState(); renderStats(); updateHud();
-    return (state.hyper[key] < HYPER_MAX && (state.ap || 0) > 0);
+    return (state.hyper[key] < HYPER_MAX && hyperPts() > 0);
   }
   const HYPER_RESET_COST = 50;
   function resetHyper() {
     if ((state.coins || 0) < HYPER_RESET_COST) { showToast('🪙 코인이 부족해요 (초기화 50 필요)'); return; }
+    const back = hyperUsedPts();
+    if (back <= 0) { showToast('초기화할 하이퍼 스탯이 없어요.'); return; }
     state.coins -= HYPER_RESET_COST;
-    const back = Object.values(state.hyper || {}).reduce((a, b) => a + b, 0)
-               + Object.values(state.apAlloc || {}).reduce((a, b) => a + b, 0);
-    const apBack = state.ap || 0;
     state.hyper = {};
-    state.apAlloc = {};
-    state.ap = apBack + back;
     saveState(); renderStats(); updateHud();
-    showToast('🔄 전체 초기화 — 포인트 ' + back + 'p 돌려받았어요 (코인 50 소모)');
+    showToast('⚡ 하이퍼 스탯 초기화 — 하이퍼 포인트 ' + back + 'p 돌려받았어요 (코인 50 소모)');
+  }
+  function resetAp() {
+    if ((state.coins || 0) < HYPER_RESET_COST) { showToast('🪙 코인이 부족해요 (초기화 50 필요)'); return; }
+    const back = Object.values(state.apAlloc || {}).reduce((a, b) => a + b, 0);
+    if (back <= 0) { showToast('초기화할 AP가 없어요.'); return; }
+    state.coins -= HYPER_RESET_COST;
+    state.apAlloc = {};
+    state.ap = (state.ap || 0) + back;
+    saveState(); renderStats(); updateHud();
+    showToast('🔄 일반 AP 초기화 — ' + back + ' AP 돌려받았어요 (코인 50 소모)');
   }
   function coinUpCost(key) {
     const lv = coinUpLv(key);
@@ -4939,28 +4952,31 @@
         '<div style="font-size:10.5px;color:#94a3b8;">명중률</div>' +
         '<div style="font-weight:900;font-size:13px;color:#fde68a;">' + Math.round(hitRate() * 100) + '%</div></div>' +
       '</div>';
-    html += '<div style="font-size:12px;font-weight:900;color:#fde68a;margin:14px 0 8px;">⚡ 하이퍼 스탯 <span style="color:#94a3b8;font-weight:700;">(남은 ' + hyperPts() + 'p)</span></div>';
+    html += '<div style="font-size:12px;font-weight:900;color:#fde68a;margin:14px 0 8px;">⚡ 하이퍼 스탯 <span style="color:#94a3b8;font-weight:700;">(남은 ' + hyperPts() + 'p / 총 ' + hyperTotalPts() + 'p · Lv.10당 +1)</span></div>';
     html += COIN_UP.map(u => {
       const lv = coinUpLv(u.key), maxed = lv >= HYPER_MAX, can = !maxed && hyperPts() > 0;
       return '<div style="padding:10px;border-radius:11px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.72);margin-bottom:7px;">' +
         '<div style="display:flex;align-items:center;gap:9px;">' +
           '<div style="font-size:17px;">' + u.icon + '</div>' +
           '<div style="flex:1;"><div style="font-weight:900;font-size:12px;">' + u.name +
-            ' <span style="color:#fde68a;">Lv.' + lv + '</span><span style="color:#64748b;font-size:10.5px;"> /50</span></div>' +
+            ' <span style="color:#fde68a;">Lv.' + lv + '</span><span style="color:#64748b;font-size:10.5px;"> /' + HYPER_MAX + '</span></div>' +
             '<div style="font-size:10.5px;color:#94a3b8;">' + (lv * u.per).toFixed(1) + u.unit + '</div></div>' +
           (maxed ? '<div style="padding:7px 10px;border-radius:9px;background:#334155;color:#94a3b8;font-weight:900;font-size:11px;">MAX</div>'
                  : '<div style="display:flex;gap:4px;">' +
                      '<button type="button" onpointerdown="window._startHold(() => allocHyper(\'' + u.key + '\',1))" onclick="allocHyper(\'' + u.key + '\',1)" style="touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:7px 10px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
                        (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+1</button>' +
-                     '<button type="button" onclick="allocHyper(\'' + u.key + '\',10)" style="padding:7px 9px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
-                       (can ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+10</button>' +
-                     '<button type="button" onclick="allocHyper(\'' + u.key + '\',50)" style="padding:7px 8px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
+                     '<button type="button" onclick="allocHyper(\'' + u.key + '\',5)" style="padding:7px 9px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
+                       (can ? 'background:#60a5fa;color:#0f172a;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">+5</button>' +
+                     '<button type="button" onclick="allocHyper(\'' + u.key + '\',10)" style="padding:7px 8px;border-radius:9px;border:none;font-weight:900;font-size:11px;' +
                        (can ? 'background:#10b981;color:#022c22;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">MAX</button>' +
                    '</div>') +
         '</div></div>';
     }).join('');
-    html += '<button type="button" onclick="resetHyper()" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(248,113,113,0.5);background:transparent;color:#f87171;font-weight:900;font-size:11.5px;cursor:pointer;margin-bottom:10px;">하이퍼 초기화</button>';
-    html += '<div style="font-size:11px;color:#94a3b8;line-height:1.6;">레벨업마다 5포인트. 주스텟과 하이퍼 5종이 <b>같은 포인트</b>를 나눠 써요 — Lv200이면 총 1,000포인트. 1AP = 주스텟 1 = 스공 약 +' + Math.round(cs.main * 0 + 1 * ((calcStats().wp || {}).wconst || 4) * (calcStats().weaponAtk || 1) / 100 * (1 + (state.lv || 1) / 300) * 10) / 10 + '.</div>';
+    html += '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
+      '<button type="button" onclick="resetAp()" style="flex:1;padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,0.45);background:transparent;color:#cbd5e1;font-weight:900;font-size:11.5px;cursor:pointer;">일반 AP 초기화 (50🪙)</button>' +
+      '<button type="button" onclick="resetHyper()" style="flex:1;padding:9px;border-radius:10px;border:1px solid rgba(248,113,113,0.5);background:transparent;color:#f87171;font-weight:900;font-size:11.5px;cursor:pointer;">하이퍼 초기화 (50🪙)</button>' +
+    '</div>';
+    html += '<div style="font-size:11px;color:#94a3b8;line-height:1.6;">일반 AP는 레벨업마다 +5, <b>하이퍼 포인트는 Lv.10마다 +1 (Lv.250 기준 총 25p)</b>씩 별도 지급돼요. 1AP = 주스텟 1 = 스공 약 +' + Math.round(cs.main * 0 + 1 * ((calcStats().wp || {}).wconst || 4) * (calcStats().weaponAtk || 1) / 100 * (1 + (state.lv || 1) / 300) * 10) / 10 + '.</div>';
     document.getElementById('menuModalBody').innerHTML = html;
   }
 
@@ -7932,9 +7948,9 @@
       'Lv.1부터 직업별 고유 액티브 스킬(레이지·인피니티·샤프아이즈·헤이스트·럭키다이스, 쿨 40초)을 버튼으로 직접 쓸 수 있어요.'
     ]],
     ['3. 레벨과 스탯', [
-      '레벨업마다 AP 5를 받아요. 📈 스탯 탭에서 +1/+5/전부 버튼으로 주스탯과 하이퍼 스탯 5종(방무·크확·크뎀·보공·일몹뎀)에 나눠 찍어요.',
-      '스탯 전체 초기화에는 몬스터 코인 50개가 필요하며, 부스텟에 찍으면 명중이 올라서 MISS가 줄어요.',
-      '스공 = (주스탯 × 4 + 부스텟) × 무기공격력 ÷ 100 × 레벨 보정. 마법사는 무기공격력 자리에 마력이 들어가요.'
+      '레벨업마다 일반 AP 5를 받고, Lv.10마다 하이퍼 포인트 1(Lv.250 기준 총 25p)이 별도로 지급돼요.',
+      '📈 스탯 탭에서 AP는 주/부스탯에, 하이퍼 포인트는 하이퍼 스탯 5종(최대 Lv.10 · 총 50p 중 선택 투자)에 나눠 찍어요. 각 초기화는 코인 50개가 필요해요.',
+      '스공 = (주스탯 × 무기상수 + 부스탯) × 총 장비 공격력 ÷ 100 × 레벨 보정. 마법사는 공격력 자리에 마력이 들어가요.'
     ]],
     ['4. 전직', [
       '2차 = Stage 3 도달 + Lv.30 / 3차 = Stage 6 + Lv.70 / 4차 = Stage 10 + Lv.120.',

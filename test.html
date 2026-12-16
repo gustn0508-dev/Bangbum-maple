@@ -2464,7 +2464,8 @@
     if (state.lv >= LV_CAP) state.exp = 0;
 
     if (state.wave < 10) {
-      const dropRate = 0.10 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0)) / 100);
+      const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 100 : 0;
+      const dropRate = 0.10 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0) + couponDropBonus) / 100);
       const procs = Math.floor(dropRate) + (Math.random() < (dropRate - Math.floor(dropRate)) ? 1 : 0);
       if (procs > 0) {
         const coinBuff = Date.now() < (state.coinBuffUntil || 0) ? 2 : 1;
@@ -3505,10 +3506,10 @@
       desc: '장비에 바르면 즉시 17성 도착 (30제 이상 · 100%)' }
   ];
   const BUFF_COUPONS = [
-    { id: 'coupon_exp2', name: '경험치 2배 쿠폰 (10분)', price: 3000, icon: '📈', color: '#34d399', buffKey: 'expBuffUntil',
+    { id: 'coupon_exp2', name: '경험치 2배 쿠폰 (10분)', price: 1500, icon: '📈', color: '#34d399', buffKey: 'expBuffUntil',
       desc: '사용 즉시 10분간 사냥 경험치 2배 (중복 연장 가능)' },
-    { id: 'coupon_coin2', name: '몬스터코인 드랍 2배 쿠폰 (10분)', price: 5000, icon: '🪙', color: '#f59e0b', buffKey: 'coinBuffUntil',
-      desc: '사용 즉시 10분간 몬스터 코인 드랍 2배 (중복 연장 가능)' }
+    { id: 'coupon_coin2', name: '몬스터코인 드랍 2배 쿠폰 (10분)', price: 1500, icon: '🪙', color: '#f59e0b', buffKey: 'coinBuffUntil',
+      desc: '사용 즉시 10분간 코인 획득 2배 + 몹 드랍확률 +100% 합적용 (중복 연장 가능)' }
   ];
   const COIN_SHOP_ITEMS = STAR_TICKETS.concat(BUFF_COUPONS);
   const SCROLL_SHOP = CUBE_SHOP.concat(COIN_SHOP_ITEMS);

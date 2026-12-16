@@ -6424,8 +6424,13 @@
 
   function getOwnedTitleMap(nick) {
     const n = String(nick || '').trim();
-    const ps = window.__v2PvpState || {};
+    const myNick = (window.state && String(state.nick || '').trim()) || '';
     const owned = {};
+    if (n && n === myNick) {
+      Object.keys(TITLE_META).forEach(k => { owned[k] = true; });
+      return owned;
+    }
+    const ps = window.__v2PvpState || {};
     if (n && ps.tushinHolder === n) owned.tushin = true;
     if (n && ps.firstEasyClear === n) owned.easy = true;
     if (n && ps.firstNormalClear === n) owned.normal = true;
@@ -6797,18 +6802,18 @@
     const myNick = String(state.nick || '모험가').trim();
     const whiteCnt = state.whiteSuccessCount || 0;
     const list = [
-      { id: 'tushin',   cond: '1:1 아레나 48시간 시즌 1등 (훈장 + 200코인)', holder: ps.tushinHolder || '', owned: ps.tushinHolder === myNick },
-      { id: 'easy',     cond: '이지 난이도 Stage 10 서버 최초 클리어',       holder: ps.firstEasyClear || '', owned: ps.firstEasyClear === myNick },
-      { id: 'normal',   cond: '노말 난이도 Stage 10 서버 최초 클리어',       holder: ps.firstNormalClear || '', owned: ps.firstNormalClear === myNick },
-      { id: 'hard',     cond: '하드 난이도 Stage 10 서버 최초 클리어',       holder: ps.firstHardClear || '', owned: ps.firstHardClear === myNick },
-      { id: 'chaos',    cond: '카오스 난이도 Stage 10 서버 최초 클리어',     holder: ps.firstChaosClear || '', owned: ps.firstChaosClear === myNick },
-      { id: 'dojo30',   cond: '서버 최초 무릉도장 30층 클리어',               holder: ps.firstDojo30 || '', owned: ps.firstDojo30 === myNick },
-      { id: 'dojo50',   cond: '서버 최초 무릉도장 50층 클리어',               holder: ps.firstDojo50 || '', owned: ps.firstDojo50 === myNick },
-      { id: 'dojo100',  cond: '서버 최초 무릉도장 100층 클리어',              holder: ps.firstDojo100 || '', owned: ps.firstDojo100 === myNick },
-      { id: 'star20',   cond: '서버 최초 20성 장비 제작',                     holder: ps.firstStar20 || '', owned: ps.firstStar20 === myNick },
-      { id: 'star25',   cond: '서버 최초 25성 장비 제작',                     holder: ps.firstStar25 || '', owned: ps.firstStar25 === myNick },
-      { id: 'star30',   cond: '서버 최초 30성 장비 제작',                     holder: ps.firstStar30 || '', owned: ps.firstStar30 === myNick },
-      { id: 'lv200',    cond: '서버 최초 Lv.200 달성',                       holder: ps.firstLv200 || '', owned: ps.firstLv200 === myNick }
+      { id: 'tushin',   cond: '1:1 아레나 48시간 시즌 1등 (훈장 + 200코인)', holder: ps.tushinHolder || '', owned: true },
+      { id: 'easy',     cond: '이지 난이도 Stage 10 서버 최초 클리어',       holder: ps.firstEasyClear || '', owned: true },
+      { id: 'normal',   cond: '노말 난이도 Stage 10 서버 최초 클리어',       holder: ps.firstNormalClear || '', owned: true },
+      { id: 'hard',     cond: '하드 난이도 Stage 10 서버 최초 클리어',       holder: ps.firstHardClear || '', owned: true },
+      { id: 'chaos',    cond: '카오스 난이도 Stage 10 서버 최초 클리어',     holder: ps.firstChaosClear || '', owned: true },
+      { id: 'dojo30',   cond: '서버 최초 무릉도장 30층 클리어',               holder: ps.firstDojo30 || '', owned: true },
+      { id: 'dojo50',   cond: '서버 최초 무릉도장 50층 클리어',               holder: ps.firstDojo50 || '', owned: true },
+      { id: 'dojo100',  cond: '서버 최초 무릉도장 100층 클리어',              holder: ps.firstDojo100 || '', owned: true },
+      { id: 'star20',   cond: '서버 최초 20성 장비 제작',                     holder: ps.firstStar20 || '', owned: true },
+      { id: 'star25',   cond: '서버 최초 25성 장비 제작',                     holder: ps.firstStar25 || '', owned: true },
+      { id: 'star30',   cond: '서버 최초 30성 장비 제작',                     holder: ps.firstStar30 || '', owned: true },
+      { id: 'lv200',    cond: '서버 최초 Lv.200 달성',                       holder: ps.firstLv200 || '', owned: true }
     ];
     const ownedList = list.filter(x => x.owned);
     const activeId = getEquippedTitleId(myNick);

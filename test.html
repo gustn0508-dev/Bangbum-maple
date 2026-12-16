@@ -1632,7 +1632,7 @@
   const LV_CAP = 250;
   function expNeed(lv) {
     const base = 40 + 12 * lv;
-    return lv >= 201 ? base * 2 : base;
+    return lv >= 200 ? base * 10 : base * 3;
   }
   function stageExpPerRun(stage) { return 210 * Math.pow(1.26, stage - 1); }
   function mobExp() { return Math.max(1, Math.round(stageExpPerRun(state.stage) / 420)); }

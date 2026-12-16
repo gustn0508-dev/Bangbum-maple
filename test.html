@@ -3611,10 +3611,20 @@
     state.itemPot = state.itemPot || {};
     return state.itemPot[id] || null;
   }
+  function fmtPotLine(ln) {
+    if (!ln) return '';
+    const cs = charStats();
+    if (ln.k === 'pMain') return cs.mainKey + ' +' + ln.v + '%';
+    if (ln.k === 'pAll') return cs.mainKey + '/' + cs.subKey + ' +' + ln.v + '%';
+    return ln.t || '';
+  }
   function potPoolForItem(id, grade) {
     const it = ITEM_DB[id] || {};
     const gi = Math.max(0, POT_GRADES.indexOf(grade || 'rare'));
     const isMage = ((curJob() || {}).cls === 'mage');
+    const cs = charStats();
+    const mainLbl = cs.mainKey;
+    const bothLbl = cs.mainKey + '/' + cs.subKey;
     const atkKey = isMage ? 'pMatk' : 'pAtk';
     const atkLbl = isMage ? '마력' : '공격력';
     const vAtk = [3, 6, 9, 12][gi];
@@ -3640,7 +3650,7 @@
         { k: 'pIed', v: vIed, t: '방어력 무시 +' + vIed + '%', w: wIed },
         { k: 'pCrit', v: vCrit, t: '크리티컬 확률 +' + vCrit + '%', w: wCrit },
         { k: 'pDmg', v: vDmg, t: '데미지 +' + vDmg + '%', w: wDmg },
-        { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%', w: wMain }
+        { k: 'pMain', v: vMain, t: mainLbl + ' +' + vMain + '%', w: wMain }
       ];
     }
     if (it.slot === 'glove') {
@@ -3651,8 +3661,8 @@
       const wHp   = [30, 35, 40, 45][gi];
       return [
         { k: 'pCritDmg', v: vCdmg, t: '크리티컬 데미지 +' + vCdmg + '%', w: wCdmg },
-        { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%', w: wMain },
-        { k: 'pAll', v: vAll, t: '주/부스텟 +' + vAll + '%', w: wAll },
+        { k: 'pMain', v: vMain, t: mainLbl + ' +' + vMain + '%', w: wMain },
+        { k: 'pAll', v: vAll, t: bothLbl + ' +' + vAll + '%', w: wAll },
         { k: atkKey, v: vAtk, t: atkLbl + ' +' + vAtk + '%', w: wAtk },
         { k: 'pHp', v: vHp, t: '최대 HP +' + vHp + '%', w: wHp }
       ];
@@ -3665,8 +3675,8 @@
     const wDef  = hasCoin ? [24, 24, 28, 31][gi] : [24, 27, 30, 32][gi];
     const wDmg  = hasCoin ? [12, 9, 6, 4][gi]    : [12, 10, 6, 4][gi];
     const baseList = [
-      { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%', w: wMain },
-      { k: 'pAll', v: vAll, t: '주/부스텟 +' + vAll + '%', w: wAll },
+      { k: 'pMain', v: vMain, t: mainLbl + ' +' + vMain + '%', w: wMain },
+      { k: 'pAll', v: vAll, t: bothLbl + ' +' + vAll + '%', w: wAll },
       { k: 'pHp', v: vHp, t: '최대 HP +' + vHp + '%', w: wHp },
       { k: 'pDef', v: vHp, t: '방어력 +' + vHp + '%', w: wDef },
       { k: 'pDmg', v: Math.max(2, Math.floor(vDmg / 2)), t: '데미지 +' + Math.max(2, Math.floor(vDmg / 2)) + '%', w: wDmg }
@@ -3929,7 +3939,7 @@
           const can = lvOk && !owned && !equipped;   // 장비는 레벨만 되면 공짜로 받는다
           const statParts = ['방어 ' + it.def];
           if (it.hp) statParts.push('HP ' + it.hp);
-          if (it.allStat) statParts.push('주/부스텟 +' + it.allStat);
+          if (it.allStat) statParts.push((charStats().mainKey + '/' + charStats().subKey) + ' +' + it.allStat);
           if (it.main) statParts.push((charStats().mainKey) + ' +' + it.main);
           if (it.atk || it.matk) statParts.push((((curJob() || {}).cls === 'mage') ? '마력 +' : '공격력 +') + (it.atk || it.matk));
           statParts.push('최대 ' + maxStarForItem(it.id) + '성');
@@ -3993,7 +4003,7 @@
             icon: '<img src="' + (it.img || '') + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">',
             name: it.name,
             sub: cardLocked ? '해금카드 필요' : (own ? '미착용' : '받기 가능'),
-            stat: String(it.desc || '').replace(/올스텟/g, '주/부스텟'),
+            stat: String(it.desc || '').replace(/올스텟/g, charStats().mainKey + '/' + charStats().subKey),
             reqLv: reqLv, lvOk: lvOk, score: itemScoreWithUp(it.id), nameColor: nameColor(it.id),
             btnLabel: cardLocked ? '🎴 자쿰 카드 필요' : (own ? '📜 작 하기' : '받기'),
             btnOnclick: cardLocked ? 'noop()' : (own ? "openItemWork('" + it.id + "')" : "buyAcc('" + it.id + "')"),
@@ -4055,8 +4065,8 @@
     if (totMatk || addMatk) {
       chips.push('마력 ' + (totMatk >= 0 ? '+' : '') + totMatk + (addMatk ? ' <span style="color:#6ee7b7;">(기본 ' + baseMatk + '+' + addMatk + ')</span>' : ''));
     }
-    if (totMain) chips.push('주스텟 <span style="color:#fde68a;">' + (totMain >= 0 ? '+' : '') + totMain + '</span>');
-    if (totSub) chips.push('부스텟 <span style="color:#93c5fd;">' + (totSub >= 0 ? '+' : '') + totSub + '</span>');
+    if (totMain) chips.push(charStats().mainKey + ' <span style="color:#fde68a;">' + (totMain >= 0 ? '+' : '') + totMain + '</span>');
+    if (totSub) chips.push(charStats().subKey + ' <span style="color:#93c5fd;">' + (totSub >= 0 ? '+' : '') + totSub + '</span>');
     if (baseDef) chips.push('방어 +' + baseDef);
     if (baseHp) chips.push('HP +' + baseHp);
     if (base.pDmg) chips.push('뎀증 +' + base.pDmg + '%');
@@ -4123,7 +4133,7 @@
 
     const nxtParts = [];
     if (nxtSb.atk - curSb.atk > 0) nxtParts.push((((curJob() || {}).cls === 'mage') && (base.kind === 'weapon' || base.kind === 'sub' || base.slot === 'glove') ? '마력 ' : '공격력 ') + '+' + (nxtSb.atk - curSb.atk));
-    if (nxtSb.main - curSb.main > 0) nxtParts.push('주/부스텟 +' + (nxtSb.main - curSb.main));
+    if (nxtSb.main - curSb.main > 0) nxtParts.push((charStats().mainKey + '/' + charStats().subKey) + ' +' + (nxtSb.main - curSb.main));
     if (nxtSb.def - curSb.def > 0) nxtParts.push('방어 +' + (nxtSb.def - curSb.def));
     if (nxtSb.hp - curSb.hp > 0) nxtParts.push('HP +' + (nxtSb.hp - curSb.hp));
 
@@ -4136,13 +4146,16 @@
     const pityBadge = (pot && pMax)
       ? '<span style="font-size:10.5px;color:#fde047;font-weight:800;">천장 ' + Math.min(pNow, pMax) + ' / ' + pMax + '</span>'
       : '<span style="font-size:10.5px;color:#94a3b8;">레어 → 에픽 → 유니크 → 레전드리</span>';
+    const csLbl = charStats();
+    const mainTag = csLbl.mainKey;
+    const bothTag = csLbl.mainKey + '/' + csLbl.subKey;
     const testPotPresets = (base.kind === 'weapon' || base.kind === 'sub')
       ? [ ['atk3', '공공공'], ['bbg', '보보공'], ['bbb', '보보보'], ['bbf', '보보방'], ['aab', '공공방'] ]
       : (base.slot === 'glove'
-          ? [ ['cdmg3', '크뎀×3'], ['main3', '주스텟×3'] ]
+          ? [ ['cdmg3', '크뎀×3'], ['main3', mainTag + '×3'] ]
           : (base.kind === 'acc'
-              ? [ ['coin3', '코획×3'], ['main3', '주스텟×3'] ]
-              : [ ['main3', '주스텟×3'], ['all3', '주/부×3'] ]));
+              ? [ ['coin3', '코획×3'], ['main3', mainTag + '×3'] ]
+              : [ ['main3', mainTag + '×3'], ['all3', bothTag + '×3'] ]));
     const testPotHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(167,139,250,0.35);display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
       '<span style="font-size:10px;color:#c4b5fd;font-weight:900;">🧪 테스트 옵션:</span>' +
       testPotPresets.map(([pk, pl]) =>
@@ -4153,10 +4166,10 @@
       (base.kind === 'weapon' || base.kind === 'sub')
         ? [ ['atk2', '공/마% 2줄↑'], ['atk3', '공/마% 3줄'], ['boss2', '보공+공/마 2줄↑'], ['boss3', '보공+공/마 3줄'], ['ied2', '공/보/방 유효 3줄'] ]
         : (base.slot === 'glove'
-            ? [ ['cdmg1', '크뎀 1줄↑'], ['cdmg2', '크뎀 2줄↑'], ['main2', '주스텟% 2줄↑'] ]
+            ? [ ['cdmg1', '크뎀 1줄↑'], ['cdmg2', '크뎀 2줄↑'], ['main2', mainTag + '% 2줄↑'] ]
             : (base.kind === 'acc'
-                ? [ ['coin1', '코인드랍 1줄↑'], ['coin2', '코인드랍 2줄↑'], ['main2', '주스텟% 2줄↑'], ['main3', '주스텟% 3줄'] ]
-                : [ ['main2', '주스텟% 2줄↑'], ['main3', '주스텟% 3줄'] ]))
+                ? [ ['coin1', '코인드랍 1줄↑'], ['coin2', '코인드랍 2줄↑'], ['main2', mainTag + '% 2줄↑'], ['main3', mainTag + '% 3줄'] ]
+                : [ ['main2', mainTag + '% 2줄↑'], ['main3', mainTag + '% 3줄'] ]))
     );
     const curSniperT = window._cubeSniperTarget || sniperTargets[0][0];
     if (window._cubeSniperStopOnSgUp === undefined) window._cubeSniperStopOnSgUp = true;
@@ -4183,7 +4196,7 @@
       '</div>' +
       (pot && pot.lines
         ? '<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:12px;font-weight:800;color:#f8fafc;">' +
-            pot.lines.map(ln => '<div style="padding:5px 8px;border-radius:7px;background:rgba(2,6,23,0.45);">• ' + esc(ln.t) + '</div>').join('') +
+            pot.lines.map(ln => '<div style="padding:5px 8px;border-radius:7px;background:rgba(2,6,23,0.45);">• ' + esc(fmtPotLine(ln)) + '</div>').join('') +
           '</div>'
         : '<div style="font-size:11.5px;color:#94a3b8;margin-bottom:10px;">아래 큐브를 돌리면 잠재능력 3줄이 바로 열려요!</div>') +
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' +
@@ -4322,8 +4335,9 @@
     const L_BOSS = { k: 'pBoss', v: 30, t: '보스 공격력 +30%' };
     const L_IED = { k: 'pIed', v: 40, t: '방어력 무시 +40%' };
     const L_CDMG = { k: 'pCritDmg', v: 16, t: '크리티컬 데미지 +16%' };
-    const L_MAIN = { k: 'pMain', v: 12, t: '주스텟 +12%' };
-    const L_ALL = { k: 'pAll', v: 9, t: '주/부스텟 +9%' };
+    const csP = charStats();
+    const L_MAIN = { k: 'pMain', v: 12, t: csP.mainKey + ' +12%' };
+    const L_ALL = { k: 'pAll', v: 9, t: csP.mainKey + '/' + csP.subKey + ' +9%' };
     const L_COIN = { k: 'pCoin', v: 20, t: '몬스터 코인 드랍률 +20%' };
     const map = {
       atk3: [L_ATK, L_ATK, L_ATK],
@@ -4547,11 +4561,11 @@
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">' +
           '<div style="padding:10px;border-radius:10px;border:1px solid ' + pmOld.color + '66;background:' + pmOld.bg + ';font-size:11px;">' +
             '<div style="font-weight:900;color:' + pmOld.color + ';margin-bottom:4px;">기존 (' + pmOld.name + ')</div>' +
-            cur.lines.map(l => '<div>• ' + esc(l.t) + '</div>').join('') +
+            cur.lines.map(l => '<div>• ' + esc(fmtPotLine(l)) + '</div>').join('') +
           '</div>' +
           '<div style="padding:10px;border-radius:10px;border:1px solid ' + pmNew.color + '66;background:' + pmNew.bg + ';font-size:11px;">' +
             '<div style="font-weight:900;color:' + pmNew.color + ';margin-bottom:4px;">새 옵션 (' + pmNew.name + ')</div>' +
-            newLines.map(l => '<div>• ' + esc(l.t) + '</div>').join('') +
+            newLines.map(l => '<div>• ' + esc(fmtPotLine(l)) + '</div>').join('') +
           '</div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;">' +
@@ -7166,7 +7180,7 @@
           return '<div style="display:flex;align-items:center;gap:11px;padding:11px;border-radius:12px;border:1px solid ' + col + '44;background:rgba(15,23,42,0.75);margin-bottom:8px;' + (open ? '' : 'opacity:.45;') + '">' +
             '<img src="' + (it.img || '') + '" alt="" style="width:36px;height:36px;image-rendering:pixelated;">' +
             '<div style="flex:1;"><div style="font-weight:900;font-size:12.5px;color:' + col + ';">' + (it.name || id) + '</div>' +
-            '<div style="font-size:10.5px;color:#94a3b8;">' + it.grade + ' · 주/부스텟 +' + (it.allStat || 0) + ' · 최대 ' + maxStarForItem(id) + '성' +
+            '<div style="font-size:10.5px;color:#94a3b8;">' + it.grade + ' · ' + charStats().mainKey + '/' + charStats().subKey + ' +' + (it.allStat || 0) + ' · 최대 ' + maxStarForItem(id) + '성' +
               (it.pAtk ? ' · 공마 +' + it.pAtk + '%' : '') + (it.pCrit ? ' · 크확 +' + it.pCrit + '%' : '') +
               (it.pCritDmg ? ' · 크뎀 +' + it.pCritDmg + '%' : '') + (it.pBoss ? ' · 보공 +' + it.pBoss + '%' : '') +
               (it.pIgnore ? ' · 방무 +' + it.pIgnore + '%' : '') +

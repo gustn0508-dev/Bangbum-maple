@@ -2610,11 +2610,11 @@
     if (state.kills >= goal) {
       state.kills = 0;
       // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
-      const waveCoin = Math.min(14, 2 + 2 * (state.stage - 1));   // 점점 증가, 한 웨이브 최대 14
+      const waveCoin = 4 + 3 * ((state.stage || 1) - 1);   // Stage 1=4 ~ Stage 10=31
       const diffMul = diffCoinMul();   // 난이도별 코인 배율
       const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 50 : 0;
       const eqCoinPct = (equipPct().coin || 0);
-      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * diffMul * (1 + (coinUpPct('coinDrop') + eqCoinPct + couponDropBonus) / 100));
+      const coinGain = Math.round((state.wave === 10 ? waveCoin * 3 : waveCoin) * diffMul * (1 + (coinUpPct('coinDrop') + eqCoinPct + couponDropBonus) / 100));
       state.coins = (state.coins || 0) + coinGain;
 
       const stc = calcStats();
@@ -6303,11 +6303,14 @@
       const key = (id === 'sh_zakum') ? 'card_zakum_shoulder' : (prefix + id.replace(b.id === 'czakum' ? 'cz_' : 'zk_', ''));
       if (CARD_DB[key]) grantCard(key, 1);
     });
-    const coinReward = b.id === 'czakum' ? 700 : 100;
+    const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 50 : 0;
+    const dropMul = 1 + ((typeof coinUpPct === 'function' ? coinUpPct('coinDrop') : 0) + ((typeof equipPct === 'function' ? equipPct().coin : 0) || 0) + couponDropBonus) / 100;
+    const coinReward = Math.round((b.id === 'czakum' ? 2000 : 500) * dropMul);
     state.coins = (state.coins || 0) + coinReward;
     state.coopCleared = state.coopCleared || {};
     state.coopCleared[b.id] = (state.coopCleared[b.id] || 0) + 1;
     saveState();
+    if (typeof updateHud === 'function') updateHud();
     const box = document.getElementById('coopFightBox');
     if (box) box.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
       '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🏆 ' + b.name + ' 클리어!</div>' +
@@ -7906,7 +7909,7 @@
     const mins = Math.floor(elapsedMs / 60000);
     if (mins < 5) { state.lastSeenAt = now; return; }
     const stg = state.stage || 1;
-    const waveCoin = Math.min(14, 2 + 2 * (stg - 1));
+    const waveCoin = 4 + 3 * (stg - 1);
     const coinDropPct = (typeof coinUpPct === 'function' ? coinUpPct('coinDrop') : 0) + ((typeof equipPct === 'function' ? equipPct().coin : 0) || 0);
     const coinPerMin = waveCoin * 1.1 * (typeof diffCoinMul === 'function' ? diffCoinMul() : 1) * (1 + coinDropPct / 100);
     const rewardCoin = Math.max(1, Math.round(coinPerMin * mins));
@@ -7986,7 +7989,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162040';
+  const V2_APP_VER = '202612162055';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

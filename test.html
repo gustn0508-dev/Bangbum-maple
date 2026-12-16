@@ -3521,7 +3521,7 @@
   const SCROLL_SHOP = CUBE_SHOP.concat(COIN_SHOP_ITEMS);
   const FREE_SCROLLS = [];
 
-  const GRADE_REQ_LV = { '10제': 10, '30제': 30, '60제': 60, '70제': 70, '90제': 90, '드래곤': 100, '4차': 100, '리버스': 110, '중급': 110, '타임리스': 120, '상급': 120, '150제': 150 };
+  const GRADE_REQ_LV = { '10제': 10, '20제': 20, '30제': 30, '60제': 60, '70제': 70, '90제': 90, '100제': 100, '드래곤': 100, '4차': 100, '110제': 110, '리버스': 110, '중급': 110, '120제': 120, '타임리스': 120, '상급': 120, '150제': 150 };
   function gradeReqLv(g) { return GRADE_REQ_LV[g] || 10; }
 
   const GEO_PRICE = { '10제': 40, '30제': 80, '60제': 100, '70제': 120, '드래곤': 1200, '리버스': 1800, '타임리스': 2500 };
@@ -3532,9 +3532,8 @@
     const it = ITEM_DB[id];
     if (!it || id === 'none' || it.kind === 'medal') return 0;
     const lv = it.reqLv || gradeReqLv(it.grade) || 10;
-    if (lv >= 120) return 30;
-    if (lv >= 70) return 25;
-    if (lv >= 30) return 20;
+    if (lv >= 100) return 30;
+    if (lv > 50) return 15;
     return 10;
   }
   function starBonusForItem(id, star) {

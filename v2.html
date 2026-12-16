@@ -3726,6 +3726,13 @@
     return it.reqLv || GRADE_REQ_LV[it.grade] || 1;
   }
   function itemLvOk(id) { return (state.lv || 1) >= itemReqLv(id); }
+  // 🔒 레벨 미달 장비는 강화 계열(스타포스·강화권·주문서·큐브·자동큐브) 전부 차단 — 실행 함수 공통 가드
+  function enhanceLvGuard(id, silent) {
+    if (itemLvOk(id)) return false;
+    try { if (typeof window._stopHold === 'function') window._stopHold(); } catch (_) {}
+    if (!silent) showToast('🔒 Lv.' + itemReqLv(id) + ' 이상부터 강화할 수 있어요!');
+    return true;
+  }
 
   const GEO_PRICE = { '10제': 40, '30제': 80, '60제': 100, '70제': 120, '드래곤': 1200, '리버스': 1800, '타임리스': 2500 };
 
@@ -4307,6 +4314,7 @@
         '</div>');
     const workReqLv = itemReqLv(id);
     const workLvOk = (state.lv || 1) >= workReqLv;
+    const workLocked = !workLvOk;   // 🔒 레벨 미달 → 스펙 조회만, 강화 액션 전부 잠금
     const equipBtnHtml = (!isEquippedNow && base.kind !== 'medal')
       ? (workLvOk
           ? '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + activeSlot + '\')" style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11px;cursor:pointer;">🛡️ 장착하기</button>'
@@ -4357,10 +4365,12 @@
         '<select id="cubeSniperSel" onchange="window._cubeSniperTarget=this.value" style="flex:1;min-width:110px;padding:4px 6px;border-radius:7px;border:1px solid rgba(56,189,248,0.45);background:#0f172a;color:#e0f2fe;font-size:11px;font-weight:800;">' +
           sniperTargets.map(([k, lbl]) => '<option value="' + k + '"' + (curSniperT === k ? ' selected' : '') + '>' + lbl + '</option>').join('') +
         '</select>' +
-        (sniperRun
-          ? '<button type="button" onclick="stopCubeSniper(\'' + id + '\')" style="padding:5px 10px;border-radius:7px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:900;cursor:pointer;">⏹️ 중지 (' + (window._cubeSniperTries || 0) + '회)</button>'
-          : '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_red\')" style="padding:5px 8px;border-radius:7px;border:none;background:#f87171;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🟥 레드 자동</button>' +
-            '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_sus\')" style="padding:5px 8px;border-radius:7px;border:none;background:#38bdf8;color:#0f172a;font-size:10.5px;font-weight:900;cursor:pointer;">🟦 수상 자동</button>') +
+        (workLocked
+          ? '<button type="button" disabled style="padding:5px 8px;border-radius:7px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-size:10.5px;font-weight:900;cursor:not-allowed;">🔒 자동큐브 (Lv.' + workReqLv + ' 필요)</button>'
+          : (sniperRun
+            ? '<button type="button" onclick="stopCubeSniper(\'' + id + '\')" style="padding:5px 10px;border-radius:7px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:900;cursor:pointer;">⏹️ 중지 (' + (window._cubeSniperTries || 0) + '회)</button>'
+            : '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_red\')" style="padding:5px 8px;border-radius:7px;border:none;background:#f87171;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🟥 레드 자동</button>' +
+              '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_sus\')" style="padding:5px 8px;border-radius:7px;border:none;background:#38bdf8;color:#0f172a;font-size:10.5px;font-weight:900;cursor:pointer;">🟦 수상 자동</button>')) +
       '</div>' +
       '<label style="display:flex;align-items:center;gap:5px;margin-top:5px;font-size:10.5px;color:#a7f3d0;font-weight:800;cursor:pointer;">' +
         '<input type="checkbox" ' + (window._cubeSniperStopOnSgUp ? 'checked' : '') + ' onchange="window._cubeSniperStopOnSgUp=this.checked">' +
@@ -4380,6 +4390,17 @@
         CUBE_SHOP.map(cb => {
           const have = scrollBag()[cb.id] || 0;
           const canUse = have > 0 || (state.coins || 0) >= cb.price;
+          if (workLocked) {
+            return '<div style="display:flex;flex-direction:column;">' +
+              '<button type="button" disabled style="padding:8px 6px;border-radius:10px;border:1px solid rgba(100,116,139,0.55);background:rgba(51,65,85,0.7);color:#94a3b8;cursor:not-allowed;text-align:center;">' +
+                '<div style="font-size:12px;font-weight:900;">🔒 ' + cb.icon + ' ' + cb.short + '</div>' +
+                '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">Lv.' + workReqLv + ' 필요</div>' +
+              '</button>' +
+              (cb.choose
+                ? '<div style="margin-top:4px;font-size:9.5px;color:#64748b;padding:4px 0;text-align:center;">전후 선택</div>'
+                : '<button type="button" disabled style="margin-top:4px;width:100%;padding:4px 0;border-radius:7px;border:1px solid rgba(100,116,139,0.4);background:rgba(2,6,23,0.65);color:#64748b;font-size:10px;font-weight:900;cursor:not-allowed;">×10연속</button>') +
+            '</div>';
+          }
           const x10Btn = !cb.choose
             ? '<button type="button" onclick="useCubeMulti(\'' + id + '\',\'' + cb.id + '\',10)" style="margin-top:4px;width:100%;padding:4px 0;border-radius:7px;border:1px solid ' + cb.color + '55;background:rgba(2,6,23,0.65);color:#e2e8f0;font-size:10px;font-weight:900;cursor:pointer;">×10연속</button>'
             : '<div style="margin-top:4px;font-size:9.5px;color:#94a3b8;padding:4px 0;text-align:center;">전후 선택</div>';
@@ -4392,6 +4413,9 @@
       '</div>' + sniperHtml + '</div>';
 
     bodyEl.innerHTML = coinHeaderHtml() +
+      (workLocked
+        ? '<div style="padding:10px 12px;border-radius:11px;border:1.5px solid rgba(248,113,113,0.65);background:rgba(127,29,29,0.35);color:#fecaca;font-size:12px;font-weight:900;margin-bottom:10px;line-height:1.5;">🔒 Lv.' + workReqLv + ' 미만은 장착·강화할 수 없어요 (현재 Lv.' + (state.lv || 1) + ')</div>'
+        : '') +
       '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:10px;">' +
         '<div style="display:flex;align-items:center;gap:10px;">' +
           (base.icon || base.img ? '<img src="' + (base.icon || base.img) + '" alt="" style="width:40px;height:40px;object-fit:contain;image-rendering:pixelated;">' : '') +
@@ -4417,7 +4441,9 @@
               return '<div style="padding:10px;border-radius:10px;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.45);margin-bottom:8px;">' +
                 '<div style="font-size:12.5px;font-weight:900;color:#fca5a5;margin-bottom:4px;">💥 장비가 파괴되어 흔적만 남았어요</div>' +
                 '<div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">잠재능력은 그대로 유지돼요. 복구 코인을 내면 <b>12성</b>으로 복구됩니다.</div>' +
-                '<button type="button" onclick="repairBoomItem(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;background:linear-gradient(90deg,#f87171,#ef4444);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer;">🔧 장비 복구 → 12성 (🪙 ' + rCost.toLocaleString() + ')</button>' +
+                (workLocked
+                  ? '<button type="button" disabled style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12.5px;cursor:not-allowed;">🔒 장비 복구 → 12성 (Lv.' + workReqLv + ' 필요)</button>'
+                  : '<button type="button" onclick="repairBoomItem(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;background:linear-gradient(90deg,#f87171,#ef4444);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer;">🔧 장비 복구 → 12성 (🪙 ' + rCost.toLocaleString() + ')</button>') +
               '</div>';
             })()
           : (star >= maxS
@@ -4433,12 +4459,15 @@
                     '<span>🛡️ 파괴 방지 적용 (15~19성 · 강화비 2배)</span>' +
                   '</label>'
                 : '') +
-              '<button type="button" onclick="doStarforce(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
-              ((state.coins || 0) >= rule.cost ? 'background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">⭐ 스타포스 강화 (🪙 ' + rule.cost.toLocaleString() + ')</button>' +
+              (workLocked
+                ? '<button type="button" disabled style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12.5px;cursor:not-allowed;">🔒 스타포스 강화 (Lv.' + workReqLv + ' 필요)</button>'
+                : '<button type="button" onclick="doStarforce(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
+                  ((state.coins || 0) >= rule.cost ? 'background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">⭐ 스타포스 강화 (🪙 ' + rule.cost.toLocaleString() + ')</button>') +
               (function () {
                 const tBtns = STAR_TICKETS.map(tk => {
                   const cnt = scrollBag()[tk.id] || 0;
                   if (cnt <= 0 || maxS < tk.target || star >= tk.target) return '';
+                  if (workLocked) return '<button type="button" disabled style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:11.5px;cursor:not-allowed;">🔒 ' + tk.target + '성 강화권 (' + cnt + '장)</button>';
                   return '<button type="button" onclick="useStarTicket(\'' + id + '\',\'' + tk.id + '\')" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid ' + tk.color + '88;background:rgba(15,23,42,0.85);color:' + tk.color + ';font-weight:900;font-size:11.5px;cursor:pointer;">' + tk.icon + ' ' + tk.target + '성 강화권 (' + cnt + '장)</button>';
                 }).filter(Boolean);
                 return tBtns.length ? '<div style="display:flex;gap:6px;margin-top:6px;">' + tBtns.join('') + '</div>' : '';
@@ -4454,6 +4483,7 @@
   }
 
   window.doStarforce = function (id) {
+    if (enhanceLvGuard(id)) return;   // 🔒 Lv.미달 장비는 스타포스 불가
     const base = ITEM_DB[id] || {};
     if (base.kind === 'medal' || !id || id === 'none' || id === 'undefined') return;
     const maxS = maxStarForItem(id);
@@ -4505,6 +4535,7 @@
   };
 
   function applyStarTicketCore(id, ticketId) {
+    if (enhanceLvGuard(id)) return false;   // 🔒 Lv.미달 장비는 강화권 사용 불가
     const tk = STAR_TICKETS.find(v => v.id === ticketId);
     const base = ITEM_DB[id] || {};
     if (!tk || base.kind === 'medal' || !id || id === 'none' || id === 'undefined') return false;
@@ -4568,6 +4599,7 @@
   };
 
   window.repairBoomItem = function (id) {
+    if (enhanceLvGuard(id)) return;   // 🔒 Lv.미달 장비는 복구(12성) 불가
     const cost = rebuyPriceForItem(id);
     if ((state.coins || 0) < cost) { showToast('🪙 복구 코인이 부족해요. (' + cost.toLocaleString() + ' 필요)'); return; }
     state.coins -= cost;
@@ -4626,6 +4658,7 @@
     if (id && document.getElementById('menuModal')?.classList.contains('open')) openItemWork(id);
   };
   window.startCubeSniper = function (id, cubeId) {
+    if (enhanceLvGuard(id)) return;   // 🔒 Lv.미달 장비는 자동큐브 불가
     window._stopHold();
     if (window._cubeSniperTimer) { clearInterval(window._cubeSniperTimer); window._cubeSniperTimer = null; }
     const sel = document.getElementById('cubeSniperSel');
@@ -4666,6 +4699,7 @@
   };
 
   window.useCubeMulti = function (id, cubeId, times) {
+    if (enhanceLvGuard(id)) return;   // 🔒 Lv.미달 장비는 큐브 ×10 불가
     window._stopHold();
     let ran = 0, uppedGrade = null;
     for (let i = 0; i < (times || 10); i++) {
@@ -4683,6 +4717,7 @@
   };
 
   window.useCube = function (id, cubeId, silent) {
+    if (enhanceLvGuard(id, silent)) return false;   // 🔒 Lv.미달 장비는 큐브 불가
     const cb = CUBE_SHOP.find(v => v.id === cubeId);
     if (!cb) return false;
     const bag = scrollBag();
@@ -4799,6 +4834,7 @@
   };
 
   window.useWhiteScroll = function (itemId, mode) {
+    if (enhanceLvGuard(itemId)) return;   // 🔒 Lv.미달 장비는 주문서 불가
     // 백의 주문서 1%: 1% 성공(업횟 +1) · 2% 장비 파괴(노작 리셋) · 97% 실패 (횟수 제한 없음)
     const base = ITEM_DB[itemId] || {};
     const slotKey = slotKeyForItem(itemId);
@@ -4853,6 +4889,7 @@
   }
 
   function applyFreeScrollAll(itemId, fsId) {
+    if (enhanceLvGuard(itemId)) return;   // 🔒 Lv.미달 장비는 주문서 불가
     const fs = FREE_SCROLLS.find(v => v.id === fsId);
     const base = ITEM_DB[itemId] || {};
     if (!fs) return;
@@ -4897,6 +4934,7 @@
   window.applyFreeScrollAll = applyFreeScrollAll;
 
   function applyFreeScroll(itemId, fsId) {
+    if (enhanceLvGuard(itemId)) return;   // 🔒 Lv.미달 장비는 주문서 불가
     const fs = FREE_SCROLLS.find(v => v.id === fsId);
     const base = ITEM_DB[itemId] || {};
     if (!fs) return;
@@ -4950,6 +4988,7 @@
   }
 
   function applyScroll(itemId, scId) {
+    if (enhanceLvGuard(itemId)) return;   // 🔒 Lv.미달 장비는 주문서 불가
     const sc = SCROLL_SHOP.find(v => v.id === scId);
     const base = ITEM_DB[itemId] || {};
     const used = (state.itemUsed || {})[itemId] || 0;
@@ -7570,6 +7609,7 @@
   window.tryGearUp = function (key) { return window.openWorkFor(key); };
 
   window.tryGearUpLegacy = function (key) {
+    if (enhanceLvGuard(eqItemId(key))) return;   // 🔒 Lv.미달 장비는 강화 불가
     const slot = EQUIP_SLOTS.find(s => s.key === key);
     if (!slot || !isSlotUnlocked(slot)) { showToast('먼저 슬롯을 해금해 주세요.'); return; }
     const st = equipStats(key);
@@ -8485,7 +8525,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162335';
+  const V2_APP_VER = '202612162350';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

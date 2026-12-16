@@ -3597,36 +3597,63 @@
     const vDmg = [3, 6, 9, 12][gi];
     const vHp = [4, 7, 10, 14][gi];
     if (it.kind === 'weapon' || it.kind === 'sub') {
+      const wAtk  = [10, 8, 5, 3][gi];
+      const wBoss = [12, 10, 7, 5][gi];
+      const wIed  = [14, 12, 10, 8][gi];
+      const wDmg  = [18, 16, 15, 14][gi];
+      const wCrit = [22, 24, 28, 32][gi];
+      const wMain = [24, 30, 35, 38][gi];
       return [
-        { k: atkKey, v: vAtk, t: atkLbl + ' +' + vAtk + '%' },
-        { k: 'pBoss', v: vBoss, t: '보스 공격력 +' + vBoss + '%' },
-        { k: 'pIed', v: vIed, t: '방어력 무시 +' + vIed + '%' },
-        { k: 'pCrit', v: vCrit, t: '크리티컬 확률 +' + vCrit + '%' },
-        { k: 'pDmg', v: vDmg, t: '데미지 +' + vDmg + '%' },
-        { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%' }
+        { k: atkKey, v: vAtk, t: atkLbl + ' +' + vAtk + '%', w: wAtk },
+        { k: 'pBoss', v: vBoss, t: '보스 공격력 +' + vBoss + '%', w: wBoss },
+        { k: 'pIed', v: vIed, t: '방어력 무시 +' + vIed + '%', w: wIed },
+        { k: 'pCrit', v: vCrit, t: '크리티컬 확률 +' + vCrit + '%', w: wCrit },
+        { k: 'pDmg', v: vDmg, t: '데미지 +' + vDmg + '%', w: wDmg },
+        { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%', w: wMain }
       ];
     }
     if (it.slot === 'glove') {
+      const wCdmg = [10, 8, 5, 3][gi];
+      const wAtk  = [15, 12, 10, 8][gi];
+      const wMain = [22, 20, 20, 19][gi];
+      const wAll  = [23, 25, 25, 25][gi];
+      const wHp   = [30, 35, 40, 45][gi];
       return [
-        { k: 'pCritDmg', v: vCdmg, t: '크리티컬 데미지 +' + vCdmg + '%' },
-        { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%' },
-        { k: 'pAll', v: vAll, t: '주/부스텟 +' + vAll + '%' },
-        { k: atkKey, v: vAtk, t: atkLbl + ' +' + vAtk + '%' },
-        { k: 'pHp', v: vHp, t: '최대 HP +' + vHp + '%' }
+        { k: 'pCritDmg', v: vCdmg, t: '크리티컬 데미지 +' + vCdmg + '%', w: wCdmg },
+        { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%', w: wMain },
+        { k: 'pAll', v: vAll, t: '주/부스텟 +' + vAll + '%', w: wAll },
+        { k: atkKey, v: vAtk, t: atkLbl + ' +' + vAtk + '%', w: wAtk },
+        { k: 'pHp', v: vHp, t: '최대 HP +' + vHp + '%', w: wHp }
       ];
     }
     const vDrop = [0, 10, 15, 20][gi];
+    const hasCoin = (it.kind === 'acc' && vDrop > 0);
+    const wMain = hasCoin ? [18, 15, 13, 11][gi] : [18, 16, 14, 12][gi];
+    const wAll  = [22, 20, 20, 20][gi];
+    const wHp   = hasCoin ? [24, 24, 28, 31][gi] : [24, 27, 30, 32][gi];
+    const wDef  = hasCoin ? [24, 24, 28, 31][gi] : [24, 27, 30, 32][gi];
+    const wDmg  = hasCoin ? [12, 9, 6, 4][gi]    : [12, 10, 6, 4][gi];
     const baseList = [
-      { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%' },
-      { k: 'pAll', v: vAll, t: '주/부스텟 +' + vAll + '%' },
-      { k: 'pHp', v: vHp, t: '최대 HP +' + vHp + '%' },
-      { k: 'pDef', v: vHp, t: '방어력 +' + vHp + '%' },
-      { k: 'pDmg', v: Math.max(2, Math.floor(vDmg / 2)), t: '데미지 +' + Math.max(2, Math.floor(vDmg / 2)) + '%' }
+      { k: 'pMain', v: vMain, t: '주스텟 +' + vMain + '%', w: wMain },
+      { k: 'pAll', v: vAll, t: '주/부스텟 +' + vAll + '%', w: wAll },
+      { k: 'pHp', v: vHp, t: '최대 HP +' + vHp + '%', w: wHp },
+      { k: 'pDef', v: vHp, t: '방어력 +' + vHp + '%', w: wDef },
+      { k: 'pDmg', v: Math.max(2, Math.floor(vDmg / 2)), t: '데미지 +' + Math.max(2, Math.floor(vDmg / 2)) + '%', w: wDmg }
     ];
-    if (it.kind === 'acc' && vDrop > 0) {
-      baseList.push({ k: 'pCoin', v: vDrop, t: '몬스터 코인 드랍률 +' + vDrop + '%' });
+    if (hasCoin) {
+      const wCoin = [0, 8, 5, 3][gi];
+      baseList.push({ k: 'pCoin', v: vDrop, t: '몬스터 코인 드랍률 +' + vDrop + '%', w: wCoin });
     }
     return baseList;
+  }
+  function pickWeightedPot(pool) {
+    const total = pool.reduce((s, x) => s + (x.w || 1), 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < pool.length; i++) {
+      r -= (pool[i].w || 1);
+      if (r <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
   }
   function rollPotLines(id, grade) {
     const gi = Math.max(0, POT_GRADES.indexOf(grade));
@@ -3634,8 +3661,13 @@
     for (let i = 0; i < 3; i++) {
       const primeRate = (i === 1 ? 0.10 : (i === 2 ? 0.03 : 1));
       const useG = (i === 0 || gi === 0 || Math.random() < primeRate) ? grade : POT_GRADES[gi - 1];
-      const p = potPoolForItem(id, useG);
-      lines.push(Object.assign({}, p[Math.floor(Math.random() * p.length)]));
+      const useGi = Math.max(0, POT_GRADES.indexOf(useG));
+      // 등급 내 수치 분할: 아래 수치 80% : 현재 수치 20% (레어 제외)
+      const valG = (useGi > 0 && Math.random() < 0.80) ? POT_GRADES[useGi - 1] : useG;
+      const picked = pickWeightedPot(potPoolForItem(id, useG));
+      const valPool = potPoolForItem(id, valG);
+      const matched = valPool.find(x => x.k === picked.k) || picked;
+      lines.push(Object.assign({}, matched));
     }
     return lines;
   }

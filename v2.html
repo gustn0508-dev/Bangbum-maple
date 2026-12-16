@@ -8110,7 +8110,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162145';
+  const V2_APP_VER = '202612162150';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -8170,10 +8170,42 @@
           const applyAt = Number(st.patchApplyAt) || (Date.now() + 5 * 60 * 1000);
           showV2PatchBanner(st.patchVer, st.patchMsg || '최신 패치가 준비됐어요', applyAt);
         }
+        if (st && st.noticeId && st.noticeMsg) {
+          let seenNotice = '';
+          try { seenNotice = localStorage.getItem('v2_seen_notice') || ''; } catch (_) {}
+          if (seenNotice !== st.noticeId && !document.getElementById('v2NoticeModal')) {
+            showV2NoticeModal(st.noticeId, st.noticeTitle, st.noticeMsg);
+          }
+        }
       } catch (_) {}
     };
-    setTimeout(check, 5000);
+    setTimeout(check, 1000);
     _patchTimerId = setInterval(check, 30000);
+  }
+  function showV2NoticeModal(noticeId, noticeTitle, noticeMsg) {
+    if (document.getElementById('v2NoticeModal')) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'v2NoticeModal';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:10075;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,23,0.78);backdrop-filter:blur(6px);';
+    wrap.innerHTML =
+      '<div style="width:100%;max-width:420px;background:#1e293b;border:2px solid rgba(245,185,53,0.45);border-radius:22px;padding:24px 22px;box-shadow:0 24px 60px rgba(0,0,0,0.85);color:#fff;">' +
+        '<div style="font-size:20px;font-weight:900;color:#fde68a;line-height:1.35;margin-bottom:14px;">' + esc(noticeTitle || '📢 운영자 공지') + '</div>' +
+        '<div style="font-size:14px;line-height:1.75;color:#e2e8f0;word-break:keep-all;margin-bottom:20px;">' + esc(noticeMsg).replace(/\n/g, '<br>') + '</div>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button type="button" id="v2NoticeCloseBtn" style="flex:1;padding:12px 10px;border-radius:12px;border:1.5px solid rgba(255,255,255,0.16);background:rgba(30,41,59,0.92);color:#cbd5e1;font-weight:800;font-size:13.5px;cursor:pointer;">닫기</button>' +
+          '<button type="button" id="v2NoticeMailBtn" style="flex:1.5;padding:12px 10px;border-radius:12px;border:1.5px solid rgba(52,211,153,0.6);background:rgba(16,185,129,0.2);color:#6ee7b7;font-weight:900;font-size:13.5px;cursor:pointer;">📬 우편함 열기</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    const markSeen = () => { try { localStorage.setItem('v2_seen_notice', noticeId); } catch (_) {} };
+    document.getElementById('v2NoticeCloseBtn').onclick = () => { markSeen(); wrap.remove(); };
+    document.getElementById('v2NoticeMailBtn').onclick = () => {
+      markSeen();
+      wrap.remove();
+      renderMails();
+      document.getElementById('mailModal').classList.add('open');
+      syncGiftsFromCloud();
+    };
   }
 
   // 🎁 특정 닉네임 선물 우편 동기화 (maple_guild_event id=197)

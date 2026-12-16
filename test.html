@@ -4889,7 +4889,7 @@
     const sb = activeSigBuff();
     const sigCrit = (sb === 'sharp') ? 30 : ((sb === 'dice' && sigDice === 4) ? 25 : 0);
     const sigCritDmg = (sb === 'sharp') ? 35 : 0;
-    const critChance = 5 + coinUpPct('crit') + pct.crit + sigCrit;
+    const critChance = coinUpPct('crit') + pct.crit + sigCrit;
     const isCrit = !forceNoCrit && Math.random() * 100 < critChance;
     if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100 + (pct.critDmg + sigCritDmg) / 100);
     return { dmg: Math.max(1, Math.round(d)), crit: isCrit };

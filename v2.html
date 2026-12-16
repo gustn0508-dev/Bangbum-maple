@@ -4377,17 +4377,17 @@
     openItemWork(id);
   };
 
-  window.useStarTicket = function (id, ticketId) {
+  function applyStarTicketCore(id, ticketId) {
     const tk = STAR_TICKETS.find(v => v.id === ticketId);
     const base = ITEM_DB[id] || {};
-    if (!tk || base.kind === 'medal' || !id || id === 'none' || id === 'undefined') return;
-    if ((state.itemBoom || {})[id]) { showToast('💥 먼저 파괴된 장비를 복구하세요.'); return; }
+    if (!tk || base.kind === 'medal' || !id || id === 'none' || id === 'undefined') return false;
+    if ((state.itemBoom || {})[id]) { showToast('💥 먼저 파괴된 장비를 복구하세요.'); return false; }
     const maxS = maxStarForItem(id);
-    if (maxS < tk.target) { showToast('이 장비 최대 성수(' + maxS + '성)가 ' + tk.target + '성보다 낮아요.'); return; }
+    if (maxS < tk.target) { showToast('이 장비 최대 성수(' + maxS + '성)가 ' + tk.target + '성보다 낮아요.'); return false; }
     const cur = (state.itemStar || {})[id] || 0;
-    if (cur >= tk.target) { showToast('이미 ' + cur + '성이에요.'); return; }
+    if (cur >= tk.target) { showToast('이미 ' + cur + '성이에요.'); return false; }
     const bag = scrollBag();
-    if ((bag[ticketId] || 0) <= 0) { showToast('보유한 강화권이 없어요.'); return; }
+    if ((bag[ticketId] || 0) <= 0) { showToast('보유한 강화권이 없어요.'); return false; }
     const beforeSg = calcStats().sgMax;
     bag[ticketId] -= 1;
     state.itemStar = state.itemStar || {};
@@ -4398,7 +4398,46 @@
     window.__lastScrollMsg = { id, html: '<span style="color:#6ee7b7;">' + tk.icon + ' ' + tk.name + ' 사용 → 즉시 ' + tk.target + '성 도착!</span>' };
     playUpgradeFx('success', tk.icon + ' ' + tk.target + '성 도착!');
     showToast(tk.icon + ' ' + (base.name || id) + ' ' + tk.target + '성 도착!');
-    saveState(); updateHud(); openItemWork(id);
+    saveState(); updateHud();
+    return true;
+  }
+
+  window.useStarTicket = function (id, ticketId) {
+    if (applyStarTicketCore(id, ticketId)) openItemWork(id);
+  };
+
+  // 🛡️ 내 장비 창 — 보유 강화권 사용 토글
+  window._equipTicketUse = false;
+  window._equipTicketSel = null;
+  function equipTicketSelected() {
+    const bag = scrollBag();
+    const owned = STAR_TICKETS.filter(tk => (bag[tk.id] || 0) > 0);
+    if (!owned.length) return null;
+    if (window._equipTicketSel) {
+      const s = owned.find(tk => tk.id === window._equipTicketSel);
+      if (s) return s;
+    }
+    return owned[0];
+  }
+  window.toggleEquipTicketUse = function () {
+    const bag = scrollBag();
+    const owned = STAR_TICKETS.filter(tk => (bag[tk.id] || 0) > 0);
+    window._equipTicketUse = !window._equipTicketUse;
+    if (window._equipTicketUse && !owned.length) {
+      window._equipTicketUse = false;
+      showToast('🎫 보유 중인 강화권이 없어요. 코인 상점에서 구매할 수 있어요.');
+    } else if (window._equipTicketUse) {
+      if (!window._equipTicketSel || !owned.some(tk => tk.id === window._equipTicketSel)) window._equipTicketSel = owned[0].id;
+    }
+    renderEquipWindow();
+  };
+  window.selectEquipTicket = function (tkId) {
+    window._equipTicketSel = tkId;
+    window._equipTicketUse = true;
+    renderEquipWindow();
+  };
+  window.applyStarTicketFromEquip = function (id, ticketId) {
+    if (applyStarTicketCore(id, ticketId)) renderEquipWindow();
   };
 
   window.repairBoomItem = function (id) {
@@ -5274,14 +5313,18 @@
       COIN_SHOP_ITEMS.map(sc => {
         const have = scrollBag()[sc.id] || 0;
         const can = coins >= sc.price;
-        const ownTxt = sc.buffKey
+        const isTicket = !sc.buffKey;
+        const buffTxt = sc.buffKey
           ? (Math.max(0, Math.ceil(((state[sc.buffKey] || 0) - now) / 1000)) > 0 ? '적용 중' : '구매 즉시 10분 발동')
-          : ('보유 ' + have + '장');
+          : '';
+        const ownBadge = isTicket
+          ? '<span style="display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid ' + (have > 0 ? sc.color : 'rgba(148,163,184,0.4)') + ';background:' + (have > 0 ? 'rgba(15,23,42,0.95)' : 'rgba(148,163,184,0.14)') + ';color:' + (have > 0 ? sc.color : '#94a3b8') + ';font-size:11px;font-weight:900;white-space:nowrap;">보유 ' + have + '장</span>'
+          : '';
         return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid ' + sc.color + '55;background:rgba(15,23,42,0.75);margin-bottom:10px;">' +
           '<div style="font-size:26px;width:36px;text-align:center;">' + sc.icon + '</div>' +
-          '<div style="flex:1;"><div style="font-weight:900;font-size:13px;color:' + sc.color + ';">' + sc.name + '</div>' +
-          '<div style="font-size:11.5px;color:#94a3b8;">' + sc.desc + ' · ' + ownTxt + '</div></div>' +
-          '<button type="button" onclick="buyScroll(\'' + sc.id + '\')" style="padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
+          '<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-weight:900;font-size:13px;color:' + sc.color + ';">' + sc.name + '</span>' + ownBadge + '</div>' +
+          '<div style="font-size:11.5px;color:#94a3b8;margin-top:3px;">' + sc.desc + (buffTxt ? ' · ' + buffTxt : '') + '</div></div>' +
+          '<button type="button" onclick="buyScroll(\'' + sc.id + '\')" style="flex:0 0 auto;padding:8px 12px;border-radius:10px;border:none;font-weight:900;font-size:12px;' +
           (can ? 'background:#fbbf24;color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">🪙 ' + sc.price.toLocaleString() + ' 구매</button></div>';
       }).join('') +
       '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;">15성·17성 강화권은 <b>🛡️ 내 장비</b>에서 원하는 장비를 눌러 바로 바를 수 있어요. 큐브는 강화창에서 바로 돌립니다!</div>';
@@ -5352,10 +5395,16 @@
     const clickAct = s.key === 'medal'
       ? 'showEquipDetail(\'medal\')'
       : ('window._activeEquipSlot=\'' + s.key + '\';openItemWork(\'' + curId + '\')');
-    return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + borderCol + ';box-shadow:inset 0 0 12px ' + borderCol + '40, 0 2px 8px rgba(0,0,0,0.4);" onclick="' + clickAct + '">' +
+    const tkSel = window._equipTicketUse ? equipTicketSelected() : null;
+    const canTicket = !!(tkSel && !eqTitleMeta && !hasMedal && curId && curId !== 'none' && ITEM_DB[curId] && ITEM_DB[curId].kind !== 'medal' && !(state.itemBoom || {})[curId] && maxStarForItem(curId) >= tkSel.target && (st.star || 0) < tkSel.target);
+    const cellBorder = canTicket ? tkSel.color : borderCol;
+    return '<div class="eq-cell eq-slot unlocked equipped" style="background:rgba(15,23,42,0.92);border:2px solid ' + cellBorder + ';box-shadow:inset 0 0 12px ' + cellBorder + '40, 0 2px 8px rgba(0,0,0,0.4);' + (canTicket ? 'padding-bottom:1px;' : '') + '" onclick="' + clickAct + '">' +
       '<div class="eq-ico">' + icoHtml + '</div>' +
       '<div class="eq-name" style="color:#f8fafc;">' + nameHtml + '</div>' +
       '<div class="eq-cond" style="color:' + ((state.itemBoom || {})[curId] ? '#f87171' : '#cbd5e1') + ';">' + (eqTitleMeta ? '칭호 장착 중' : ((state.itemBoom || {})[curId] ? '💥 파괴 흔적' : ('⭐ ' + (st.star || 0) + '성' + (st.pot && Object.keys(st.pot).length ? ' · 🎲' : '')))) + '</div>' +
+      (canTicket
+        ? '<button type="button" onclick="event.stopPropagation();applyStarTicketFromEquip(\'' + curId + '\',\'' + tkSel.id + '\')" style="margin-top:1px;padding:1px 3px;border-radius:5px;border:1px solid ' + tkSel.color + ';background:rgba(8,47,73,0.95);color:' + tkSel.color + ';font-size:6.8px;font-weight:900;line-height:1.25;white-space:nowrap;cursor:pointer;">' + tkSel.icon + ' ' + tkSel.target + '성 바르기</button>'
+        : '') +
     '</div>';
   }
 
@@ -5550,6 +5599,40 @@
         '<div><span>스공</span><b id="equipSummarySg" style="color:#fde68a;">' + st.sgMin.toLocaleString() + ' ~ ' + st.sgMax.toLocaleString() + '</b> <span style="font-size:9.5px;color:#93c5fd;">Lv+' + Math.round((1 + (state.lv || 1) / 300 - 1) * 100) + '%</span></div>' +
         '<div><span>코인</span><b style="color:#fbbf24;">🪙 ' + (state.coins || 0).toLocaleString() + '</b></div>' +
       '</div>' +
+      (function () {
+        const bag = scrollBag();
+        const owned = STAR_TICKETS.filter(tk => (bag[tk.id] || 0) > 0);
+        if (window._equipTicketUse && !owned.length) window._equipTicketUse = false;
+        const useOn = !!window._equipTicketUse && owned.length > 0;
+        const sel = useOn ? equipTicketSelected() : null;
+        const chips = STAR_TICKETS.map(tk => {
+          const n = bag[tk.id] || 0;
+          const isSel = !!(useOn && sel && sel.id === tk.id);
+          const stl = 'padding:4px 9px;border-radius:999px;font-size:11px;font-weight:900;white-space:nowrap;border:1px solid ' + (isSel ? tk.color : (n > 0 ? tk.color + '77' : 'rgba(148,163,184,0.32)')) + ';background:' + (isSel ? 'rgba(15,23,42,0.98)' : 'rgba(15,23,42,0.55)') + ';color:' + (n > 0 ? tk.color : '#64748b') + ';' + (n > 0 ? 'cursor:pointer;' : '') + (isSel ? 'box-shadow:0 0 0 2px ' + tk.color + '55;' : '');
+          return (n > 0)
+            ? '<button type="button" onclick="selectEquipTicket(\'' + tk.id + '\')" style="' + stl + '">' + tk.icon + ' ' + tk.target + '성 ' + n + '장</button>'
+            : '<span style="' + stl + '">' + tk.icon + ' ' + tk.target + '성 ' + n + '장</span>';
+        }).join('');
+        const applicable = (useOn && sel) ? EQUIP_SLOTS.filter(sl => {
+          const id = eqItemId(sl.key);
+          return !!(id && id !== 'none' && ITEM_DB[id] && ITEM_DB[id].kind !== 'medal' && !(state.itemBoom || {})[id] && maxStarForItem(id) >= sel.target && itemStar(id) < sel.target);
+        }).length : 0;
+        const help = (useOn && sel)
+          ? (applicable > 0
+              ? '<div style="margin-top:7px;font-size:11px;color:#bae6fd;line-height:1.5;">' + sel.icon + ' <b>' + sel.target + '성 강화권</b> 사용 중 — 적용 가능한 장착 슬롯 ' + applicable + '곳에 <b>' + sel.icon + ' ' + sel.target + '성 바르기</b> 버튼이 표시돼요.</div>'
+              : '<div style="margin-top:7px;font-size:11px;color:#fcd34d;line-height:1.5;">' + sel.icon + ' <b>' + sel.target + '성 강화권</b> 사용 중 — 지금은 바로 바를 수 있는 장착 장비가 없어요. (최대 ' + sel.target + '성 이상·현재 ' + sel.target + '성 미만 장비가 대상)</div>')
+          : (owned.length
+              ? '<div style="margin-top:7px;font-size:11px;color:#94a3b8;line-height:1.5;">토글을 켜면 장착 중인 장비에 강화권을 바로 바를 수 있어요.</div>'
+              : '<div style="margin-top:7px;font-size:11px;color:#94a3b8;line-height:1.5;">보유 중인 강화권이 없어요. 🪙 코인 상점에서 15성·17성 강화권을 구매할 수 있어요.</div>');
+        return '<div style="margin-bottom:10px;padding:10px 12px;border-radius:13px;border:1px solid ' + (useOn ? '#38bdf8' : 'rgba(56,189,248,0.35)') + ';background:rgba(15,23,42,0.82);">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<div style="font-size:12.5px;font-weight:900;color:#7dd3fc;">🎫 보유 강화권</div>' +
+            '<button type="button" onclick="toggleEquipTicketUse()" style="padding:6px 11px;border-radius:9px;border:1px solid ' + (useOn ? '#22c55e' : 'rgba(148,163,184,0.45)') + ';background:' + (useOn ? 'linear-gradient(90deg,#22c55e,#16a34a)' : 'rgba(15,23,42,0.85)') + ';color:' + (useOn ? '#052e16' : '#cbd5e1') + ';font-weight:900;font-size:11.5px;cursor:pointer;">🎫 보유 강화권 사용 ' + (useOn ? 'ON' : 'OFF') + '</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">' + chips + '</div>' +
+          help +
+        '</div>';
+      })() +
       '<div class="equip-stage">' +
         '<img src="' + jobImg(jb) + '" alt="내 캐릭터" class="equip-mannequin">' +
         '<div class="equip-grid">' + EQUIP_GRID.map(k => eqCellHtml(k)).join('') + '</div>' +
@@ -7350,11 +7433,29 @@
     notifyStageEntry(stId);
   };
 
+  function hasMailScrolls(m) {
+    return !!(m && m.scrolls && typeof m.scrolls === 'object' && Object.keys(m.scrolls).some(k => Number(m.scrolls[k]) > 0));
+  }
+  function mailScrollsLabel(scrolls) {
+    if (!scrolls || typeof scrolls !== 'object') return '';
+    return Object.keys(scrolls).filter(k => Number(scrolls[k]) > 0).map(k => {
+      const tk = STAR_TICKETS.find(v => v.id === k);
+      return (tk ? (tk.target + '성 강화권') : k) + ' ' + Number(scrolls[k]) + '장';
+    }).join(' · ');
+  }
+
   function applyMailRestore(m) {
     if (!m || m.claimed) return 0;
     let gotCoin = 0;
     if (m.resetExp) { state.exp = 0; }
     if (m.coin) { state.coins = (state.coins || 0) + m.coin; gotCoin = m.coin; }
+    if (m.scrolls && typeof m.scrolls === 'object') {
+      const bag = scrollBag();
+      Object.keys(m.scrolls).forEach(k => {
+        const n = Number(m.scrolls[k]) || 0;
+        if (n > 0) bag[k] = (bag[k] || 0) + n;
+      });
+    }
     if (m.lv && m.lv > (state.lv || 1)) {
       const diff = m.lv - (state.lv || 1);
       state.lv = m.lv;
@@ -7470,11 +7571,14 @@
   function claimOneMail(id) {
     const m = (state.mails || []).find(x => x.id === id);
     if (!m) return;
+    const gotScrolls = hasMailScrolls(m);
+    const scrollTxt = gotScrolls ? mailScrollsLabel(m.scrolls) : '';
     const gotCoin = applyMailRestore(m);
     m.read = true;
     saveState(); updateHud(); renderMails();
     if (typeof syncRanksToCloud === 'function') syncRanksToCloud();
-    if (m.lv || m.stage) showToast('🎁 복구 완료! Lv.' + (state.lv || 1) + ' · Stage ' + (state.stage || 1) + (gotCoin > 0 ? (' · 코인 +' + gotCoin) : ''));
+    if (gotScrolls) showToast('🎁 ' + scrollTxt + ' 받았어요!' + (gotCoin > 0 ? (' · 코인 +' + gotCoin + '개') : ''));
+    else if (m.lv || m.stage) showToast('🎁 복구 완료! Lv.' + (state.lv || 1) + ' · Stage ' + (state.stage || 1) + (gotCoin > 0 ? (' · 코인 +' + gotCoin) : ''));
     else if (gotCoin > 0) showToast('🎁 몬스터 코인 ' + gotCoin + '개를 받았어요!');
   }
   window.claimOneMail = claimOneMail;
@@ -7486,14 +7590,18 @@
       return;
     }
     body.innerHTML = state.mails.map(m => {
-      const hasGift = !!((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem) && !m.claimed);
+      const hasScrolls = hasMailScrolls(m);
+      const hasGift = !!((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) && !m.claimed);
       const rName = (m.round != null && m.round > 0 && DIFFS[m.round]) ? (DIFFS[m.round].name + ' ') : '';
-      const giftLabel = (m.lv || m.stage || (m.round != null && m.round > 0))
-        ? ('🎁 복구 받기 (' + (m.lv ? 'Lv.' + m.lv + ' ' : '') + rName + (m.stage ? 'Stage ' + m.stage + ' ' : '') + (m.coin ? '코인 ' + m.coin : '') + ')').trim()
-        : (m.restoreItem ? '🎁 아이템 받기' : ('🎁 코인 ' + m.coin + '개 받기'));
+      const scrollTxt = hasScrolls ? mailScrollsLabel(m.scrolls) : '';
+      const giftLabel = hasScrolls
+        ? ('🎁 ' + scrollTxt + ' 받기')
+        : ((m.lv || m.stage || (m.round != null && m.round > 0))
+            ? ('🎁 복구 받기 (' + (m.lv ? 'Lv.' + m.lv + ' ' : '') + rName + (m.stage ? 'Stage ' + m.stage + ' ' : '') + (m.coin ? '코인 ' + m.coin : '') + ')').trim()
+            : (m.restoreItem ? '🎁 아이템 받기' : ('🎁 코인 ' + m.coin + '개 받기')));
       const btn = hasGift
-        ? '<button type="button" onclick="claimOneMail(\'' + m.id + '\')" style="margin-top:8px;padding:7px 14px;border-radius:8px;border:none;background:#f59e0b;color:#1f2937;font-weight:900;font-size:12px;cursor:pointer;">' + giftLabel + '</button>'
-        : ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem) ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료</div>' : '');
+        ? '<button type="button" onclick="claimOneMail(\'' + m.id + '\')" style="margin-top:8px;padding:7px 14px;border-radius:8px;border:none;background:' + (hasScrolls ? '#38bdf8' : '#f59e0b') + ';color:' + (hasScrolls ? '#082f49' : '#1f2937') + ';font-weight:900;font-size:12px;cursor:pointer;">' + giftLabel + '</button>'
+        : ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료</div>' : '');
       return '<div style="background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;margin-bottom:8px;">' +
         '<div style="font-size:13.5px;font-weight:800;color:' + (m.read ? '#94a3b8' : '#fde68a') + ';">' + (m.read ? '[읽음] ' : '') + m.title + '</div>' +
         '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">' + m.desc + '</div>' +
@@ -8002,7 +8110,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162115';
+  const V2_APP_VER = '202612162145';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -8080,7 +8188,8 @@
       state.mails = state.mails || [];
       let added = 0;
       data.state.gifts.forEach(g => {
-        if (!g || !g.id || g.to !== state.nick) return;
+        // to === '*' 는 전체 유저 대상 선물(우편함에 1회만 도착, deliveredGiftIds로 중복 방지)
+        if (!g || !g.id || (g.to !== '*' && g.to !== state.nick)) return;
         if (state.deliveredGiftIds.includes(g.id)) return;
         state.deliveredGiftIds.push(g.id);
         if (!state.mails.some(m => m.id === g.id)) {
@@ -8097,6 +8206,7 @@
             resetStat: !!g.resetStat,
             resetExp: !!g.resetExp,
             restoreItem: g.restoreItem || null,
+            scrolls: g.scrolls || null,
             claimed: false,
             read: false
           });
@@ -8343,9 +8453,10 @@
   });
 
   document.getElementById('mailClaimAllBtn').addEventListener('click', () => {
-    let cnt = 0, gotCoin = 0;
+    let cnt = 0, gotCoin = 0, gotScrolls = [];
     state.mails.forEach(m => {
-      if ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem) && !m.claimed) {
+      if ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasMailScrolls(m)) && !m.claimed) {
+        if (hasMailScrolls(m)) gotScrolls.push(mailScrollsLabel(m.scrolls));
         gotCoin += applyMailRestore(m);
         cnt++;
       } else if (!m.read) {
@@ -8354,7 +8465,10 @@
       }
     });
     saveState(); updateHud(); renderMails();
-    if (gotCoin > 0) showToast('🎁 우편 ' + cnt + '건 수령 · 코인 ' + gotCoin + '개 획득!');
+    if (gotCoin > 0 || gotScrolls.length) {
+      const parts = gotScrolls.concat(gotCoin > 0 ? ['코인 ' + gotCoin + '개'] : []).join(' · ');
+      showToast('🎁 우편 ' + cnt + '건 수령 · ' + parts + ' 획득!');
+    }
     else showToast(cnt > 0 ? '📥 우편 ' + cnt + '건 수령 완료!' : '받을 새 우편이 없어요.');
   });
   document.getElementById('mailDelReadBtn').addEventListener('click', () => {

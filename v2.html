@@ -1430,6 +1430,8 @@
     });
     // 🔇 기기 음소거 설정(maple_v2_sound_off)을 state.soundOn과 동기화
     syncSoundFromLocal();
+    // 🧹 이미 해금한 자쿰·카자쿰 장비의 해금카드 정리
+    purgeZakumCards();
   }
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -3206,6 +3208,33 @@
     return !!(state.unlockedItems && state.unlockedItems[id]);
   }
 
+  // 🃏 자쿰·카오스 자쿰 해금카드 — 한 번 해금했거나 이미 1장 보유 중이면 다시 드랍하지 않는다
+  const ZAKUM_CARD_KEYS = ['card_zk_helmet', 'card_zk_neck', 'card_zk_cape', 'card_zk_belt', 'card_zakum_shoulder',
+                           'card_cz_helmet', 'card_cz_neck', 'card_cz_cape', 'card_cz_belt', 'card_cz_shoulder'];
+  function isZakumCardKey(k) { return ZAKUM_CARD_KEYS.indexOf(k) >= 0; }
+  function isZakumCardRedundant(k) {
+    if (!isZakumCardKey(k)) return false;
+    const c = CARD_DB[k];
+    if (!c) return true;
+    if ((cardBag()[k] || 0) >= 1) return true;              // 이미 1장 보유 → 중복
+    if (c.target && isItemUnlocked(c.target)) return true;  // 이미 장비 해금 완료 → 중복
+    return false;
+  }
+  // 🧹 이미 해금한 자쿰·카자쿰 장비의 해금카드는 인벤토리에서 정리한다 (중복 카드 청소)
+  function purgeZakumCards() {
+    let removed = 0;
+    try {
+      if (!state || !state.cards) return 0;
+      ZAKUM_CARD_KEYS.forEach(k => {
+        const c = CARD_DB[k];
+        if (!c || !c.target) return;
+        if ((state.cards[k] || 0) > 0 && isItemUnlocked(c.target)) { delete state.cards[k]; removed++; }
+      });
+      if (removed > 0) saveState();
+    } catch (_) {}
+    return removed;
+  }
+
   // 🔊 Web Audio 사운드 엔진 (강화 성공/실패/파괴 · 몬스터 처치 · 광역기 스킬 · 레벨업)
   const SOUND_OFF_KEY = 'maple_v2_sound_off';
   let _sfxCtx = null, _lastKillSfx = 0;
@@ -3407,6 +3436,8 @@
   function bagRowHtml(id) {
     const base = ITEM_DB[id] || {};
     const slotKey = slotKeyForItem(id);
+    const rowReqLv = itemReqLv(id);
+    const rowLvOk = (state.lv || 1) >= rowReqLv;
     const used = (state.itemUsed || {})[id] || 0;
     const left = Math.max(0, (base.slots || 0) - used);
     const before = calcStats().sgMax;
@@ -3422,16 +3453,24 @@
     return '<div style="display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:13px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);margin-bottom:9px;">' +
       '<img src="' + (base.img || '') + '" alt="" style="width:30px;height:30px;image-rendering:pixelated;">' +
       '<div style="flex:1;">' +
-        '<div style="font-weight:900;font-size:13px;">' + base.name + ' <span style="color:#94a3b8;font-size:11px;">' + (base.grade || '') + ' · 업횟 ' + left + '/' + (base.slots || 0) + '</span></div>' +
+        '<div style="font-weight:900;font-size:13px;">' + base.name + ' <span style="color:#94a3b8;font-size:11px;">' + (base.grade || '') + ' · 업횟 ' + left + '/' + (base.slots || 0) + (rowLvOk ? '' : ' · 🔒 Lv.' + rowReqLv + ' 필요') + '</span></div>' +
         '<div style="font-size:11.5px;color:#94a3b8;">' + compareLine + '</div>' +
       '</div>' +
       '<button type="button" onclick="openItemWork(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">📜 작</button>' +
-      '<button type="button" onclick="equipFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:none;background:' + (!done ? '#475569' : (diff >= 0 ? '#34d399' : '#fbbf24')) + ';color:' + (!done ? '#cbd5e1' : '#0f172a') + ';font-weight:900;font-size:11.5px;cursor:pointer;">장착</button>' +
+      (rowLvOk
+        ? '<button type="button" onclick="equipFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:none;background:' + (!done ? '#475569' : (diff >= 0 ? '#34d399' : '#fbbf24')) + ';color:' + (!done ? '#cbd5e1' : '#0f172a') + ';font-weight:900;font-size:11.5px;cursor:pointer;">장착</button>'
+        : '<button type="button" disabled style="padding:7px 10px;border-radius:9px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.6);color:#94a3b8;font-weight:900;font-size:11.5px;cursor:not-allowed;">🔒 Lv.' + rowReqLv + '</button>') +
       '<button type="button" onclick="discardFromBag(\'' + id + '\')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(248,113,113,0.6);background:transparent;color:#f87171;font-weight:900;font-size:11.5px;cursor:pointer;">리셋</button>' +
     '</div>';
   }
 
   window.equipFromBag = function (id, chosenSlot) {
+    // 🔒 장비 레벨 제한: reqLv(또는 등급 기준 레벨) 미만이면 장착 불가
+    const reqLv = itemReqLv(id);
+    if ((state.lv || 1) < reqLv) {
+      showToast('🔒 Lv.' + reqLv + ' 이상부터 장착할 수 있어요!');
+      return;
+    }
     const baseSlot = slotKeyForItem(id);
     if (!chosenSlot && window._activeEquipSlot && ((baseSlot.startsWith('ring') && window._activeEquipSlot.startsWith('ring')) || (baseSlot.startsWith('neck') && window._activeEquipSlot.startsWith('neck')))) {
       chosenSlot = window._activeEquipSlot;
@@ -3560,6 +3599,14 @@
     const bag = cardBag();
     if (!(bag[k] > 0)) { showToast('카드가 없어요.'); return; }
     const c = CARD_DB[k];
+    // 🃏 이미 해금한 자쿰·카자쿰 장비의 카드는 쓸 필요가 없다 (카드만 사라지는 낭비 방지)
+    if (isZakumCardKey(k) && c && c.target && isItemUnlocked(c.target)) {
+      delete bag[k];
+      saveState();
+      renderInventory();
+      showToast('🃏 이미 해금된 장비예요! 남아 있던 카드를 정리했어요.');
+      return;
+    }
     bag[k] -= 1;
     if (Math.random() >= 0.60) {
       saveState();
@@ -3599,9 +3646,12 @@
   }
 
   function grantCard(k, n) {
+    // 🃏 자쿰·카자쿰 해금카드는 이미 해금/보유 중이면 더 주지 않는다 (중복 드랍 차단)
+    if (isZakumCardRedundant(k)) return false;
     const bag = cardBag();
     bag[k] = (bag[k] || 0) + (n || 1);
     saveState();
+    return true;
   }
 
   // ───────────────────────── 상점 3종 ─────────────────────────
@@ -3670,6 +3720,12 @@
 
   const GRADE_REQ_LV = { '1제': 1, '10제': 10, '20제': 20, '30제': 30, '60제': 60, '70제': 70, '90제': 90, '100제': 100, '드래곤': 100, '골드': 100, '110제': 110, '리버스': 110, '플래티넘': 110, '120제': 120, '타임리스': 120, '저주받은': 120, '150제': 150, '180제': 180 };
   function gradeReqLv(g) { return GRADE_REQ_LV[g] || 10; }
+  // 🔒 장비 레벨 제한: 아이템에 명시된 reqLv → 없으면 등급 기준 레벨 → 1
+  function itemReqLv(id) {
+    const it = ITEM_DB[id] || ARMOR_DB[id] || {};
+    return it.reqLv || GRADE_REQ_LV[it.grade] || 1;
+  }
+  function itemLvOk(id) { return (state.lv || 1) >= itemReqLv(id); }
 
   const GEO_PRICE = { '10제': 40, '30제': 80, '60제': 100, '70제': 120, '드래곤': 1200, '리버스': 1800, '타임리스': 2500 };
 
@@ -4035,7 +4091,7 @@
         return shopSection(g[1], rows.map(function (it) {
           const price = GEO_PRICE[it.grade] || 100;
           const equipped = (state.equip || {}).weapon === it.id;
-          const reqLv = gradeReqLv(it.grade);
+          const reqLv = ITEM_DB[it.id].reqLv || gradeReqLv(it.grade);
           const lvOk = (state.lv || 1) >= reqLv;
           const owned = !!bagMap()[it.id];
           const can = !equipped && lvOk && !owned;   // 장비는 레벨만 되면 공짜로 받는다
@@ -4061,7 +4117,7 @@
         const gLv = gradeReqLv(g);
         return shopSection('Lv.' + gLv + ' · ' + g, rows.map(function (it) {
           const price = ((GEO_PRICE[it.grade] || 100) * (it.slot === 'overall' ? 1.4 : 1)) | 0;
-          const reqLv = gLv;
+          const reqLv = it.reqLv || gLv;
           const lvOk = (state.lv || 1) >= reqLv;
           const owned = !!bagMap()[it.id];
           const equipped = (state.equip || {})[it.slot] === it.id;
@@ -4094,8 +4150,8 @@
   // 장비는 해금·코인 없이 레벨만 되면 바로 받는다 (협동보스 장비만 해금카드 필요)
   function buyGear(id, kind, price) {
     const base = ITEM_DB[id] || {};
-    const reqLv = gradeReqLv(base.grade);
-    if ((state.lv || 1) < reqLv) { showToast('Lv.' + reqLv + ' 부터 받을 수 있어요.'); return; }
+    const reqLv = itemReqLv(id);
+    if ((state.lv || 1) < reqLv) { showToast('🔒 Lv.' + reqLv + ' 이상부터 장착할 수 있어요!'); return; }
     if (base.cardOnly && !isItemUnlocked(id)) { showToast('🎴 협동보스 해금카드가 필요해요.'); return; }
     if (bagMap()[id]) { showToast('이미 미착용 장비에 있어요.'); return; }
     bagMap()[id] = true;
@@ -4249,8 +4305,12 @@
           '<span style="color:#94a3b8;">장착 시 스공</span>' +
           '<span><b style="color:#cbd5e1;">' + curBeforeSg.toLocaleString() + '</b> → <b style="color:' + sgCol + ';">' + afterSg.toLocaleString() + '</b> <span style="color:' + sgCol + ';font-weight:900;">(' + sgDeltaTxt + ')</span></span>' +
         '</div>');
+    const workReqLv = itemReqLv(id);
+    const workLvOk = (state.lv || 1) >= workReqLv;
     const equipBtnHtml = (!isEquippedNow && base.kind !== 'medal')
-      ? '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + activeSlot + '\')" style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11px;cursor:pointer;">🛡️ 장착하기</button>'
+      ? (workLvOk
+          ? '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + activeSlot + '\')" style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11px;cursor:pointer;">🛡️ 장착하기</button>'
+          : '<button type="button" disabled style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.6);color:#94a3b8;font-weight:900;font-size:11px;cursor:not-allowed;">🔒 Lv.' + workReqLv + ' 필요</button>')
       : '';
     updateHud();
     const eqSgEl = document.getElementById('equipSummarySg');
@@ -5498,15 +5558,15 @@
     const add = (id, reqLv) => {
       if (!id || seen.has(id) || !ITEM_DB[id]) return;
       seen.add(id);
-      list.push({ id, it: ITEM_DB[id], reqLv: reqLv != null ? reqLv : gradeReqLv((ITEM_DB[id] || {}).grade) });
+      list.push({ id, it: ITEM_DB[id], reqLv: reqLv != null ? reqLv : itemReqLv(id) });
     };
     if (key === 'weapon') {
       const wk0 = jobWeaponKey();
       const begList = (cls === 'mage') ? (wk0 === 'wand' ? ['w_wand_초보자', 'w_staff_초보자'] : ['w_staff_초보자', 'w_wand_초보자']) : ['w_' + wk0 + '_초보자'];
       begList.forEach(bid => add(bid, 1));
-      equipShopList().forEach(x => add(x.id, gradeReqLv(x.grade)));
+      equipShopList().forEach(x => add(x.id));
     } else if (key === 'helmet' || key === 'overall' || key === 'glove' || key === 'shoes') {
-      armorShopList().filter(a => a.slot === key).forEach(a => add(a.id, gradeReqLv(a.grade)));
+      armorShopList().filter(a => a.slot === key).forEach(a => add(a.id));
       if (key === 'helmet') {
         add('zk_helmet', 110);
         add('cz_helmet', 180);
@@ -5520,7 +5580,7 @@
       add('sub_basic', 1);
       Object.keys(ITEM_DB).forEach(id => {
         const it = ITEM_DB[id];
-        if (it && it.kind === 'sub' && id !== 'sub_basic' && (!it.cls || it.cls === cls)) add(id, gradeReqLv(it.grade));
+        if (it && it.kind === 'sub' && id !== 'sub_basic' && (!it.cls || it.cls === cls)) add(id);
       });
     } else {
       const targetGroup = (key === 'ring1' || key === 'ring2') ? 'ring1'
@@ -5531,7 +5591,7 @@
         const sk = slotKeyForItem(id);
         const norm = (sk === 'ring2') ? 'ring1' : ((sk === 'neck2') ? 'neck1' : sk);
         if (norm === targetGroup && !id.endsWith('_basic') && id !== 'o_10') {
-          add(id, gradeReqLv(it.grade));
+          add(id);
         }
       });
     }
@@ -5554,8 +5614,8 @@
 
   window.claimGearInSlot = function (id, key) {
     const it = ITEM_DB[id] || {};
-    const reqLv = gradeReqLv(it.grade);
-    if ((state.lv || 1) < reqLv) { showToast('Lv.' + reqLv + ' 부터 받을 수 있어요.'); return; }
+    const reqLv = itemReqLv(id);
+    if ((state.lv || 1) < reqLv) { showToast('🔒 Lv.' + reqLv + ' 이상부터 장착할 수 있어요!'); return; }
     if (it.cardOnly && !(state.unlockedItems || {})[id]) { showToast('🎴 해금카드가 필요해요.'); return; }
     showToast('🎁 ' + (it.name || id) + ' 장착 완료!');
     equipSlotItem(id, key);
@@ -5623,7 +5683,9 @@
         btns = '<span style="font-size:10.5px;color:#34d399;font-weight:900;padding:4px 7px;border-radius:7px;background:rgba(52,211,153,0.14);">착용중</span>' +
           '<button type="button" onclick="openInlineWork(\'' + id + '\',\'' + key + '\')" style="padding:6px 10px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">⭐ 강화</button>';
       } else if (owned) {
-        btns = '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11.5px;cursor:pointer;">장착</button>' +
+        btns = (lvOk
+          ? '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11.5px;cursor:pointer;">장착</button>'
+          : '<button type="button" disabled style="padding:6px 9px;border-radius:8px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.6);color:#94a3b8;font-weight:900;font-size:11.5px;cursor:not-allowed;">🔒 Lv.' + reqLv + ' 필요</button>') +
           '<button type="button" onclick="openInlineWork(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">⭐ 강화</button>';
       } else if (lockedCard) {
         btns = '<span style="font-size:10.5px;color:#94a3b8;font-weight:800;">🎴 해금필요</span>';
@@ -6448,10 +6510,15 @@
     const roomCode = state.coopRoom && state.coopRoom.code;
     if (roomCode) coopBumpSeq(b.id, roomCode);
     const prefix = b.id === 'czakum' ? 'card_cz_' : 'card_zk_';
-    const drops = b.rewards.filter(() => Math.random() < 0.35);
-    drops.forEach(id => {
+    // 🃏 아직 해금 안 됐고 인벤토리에도 없는 카드만 35% 확률로 드랍 (중복 카드 차단)
+    const drops = [];
+    b.rewards.forEach(id => {
       const key = (id === 'sh_zakum') ? 'card_zakum_shoulder' : (prefix + id.replace(b.id === 'czakum' ? 'cz_' : 'zk_', ''));
-      if (CARD_DB[key]) grantCard(key, 1);
+      if (!CARD_DB[key]) return;
+      if (isItemUnlocked(id)) return;           // 이미 해금한 장비는 카드가 필요 없다
+      if (isZakumCardRedundant(key)) return;    // 이미 1장 보유 중이면 중복 드랍 없음
+      if (Math.random() >= 0.35) return;
+      if (grantCard(key, 1)) drops.push(id);
     });
     const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 50 : 0;
     const dropMul = 1 + ((typeof coinUpPct === 'function' ? coinUpPct('coinDrop') : 0) + ((typeof equipPct === 'function' ? equipPct().coin : 0) || 0) + couponDropBonus) / 100;
@@ -6464,7 +6531,7 @@
     const box = document.getElementById('coopFightBox');
     if (box) box.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
       '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🏆 ' + b.name + ' 클리어!</div>' +
-      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상: ' + (drops.length ? drops.map(id => '🎴 ' + ITEM_DB[id].name).join(' · ') : '카드 없음 (35%)') + ' · 🪙 ' + coinReward + '</div></div>';
+      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상: ' + (drops.length ? drops.map(id => '🎴 ' + ((ITEM_DB[id] || {}).name || id)).join(' · ') : '🎴 해금카드 없음 (이미 해금·보유)') + ' · 🪙 ' + coinReward + '</div></div>';
     if (coopFightTimer) { clearInterval(coopFightTimer); coopFightTimer = null; }
   }
 
@@ -6974,7 +7041,7 @@
   window.matchRandomPvp = async function () {
     if (_pvpMatching) return;
     const tSt = getPvpTickets();
-    if (tSt.count <= 0) { showToast('🎫 입장권이 부족해요! (2시간마다 +1장)'); return; }
+    if (tSt.count <= 0) { showToast('🎟️ 아레나 입장권이 부족해요! (2시간마다 +1장)'); return; }
     if (!sb) { showToast('서버 연결이 필요해요.'); return; }
     _pvpMatching = true;
     try {
@@ -6987,9 +7054,7 @@
         return;
       }
       const opp = pool[Math.floor(Math.random() * pool.length)];
-      if (tSt.count >= 10) tSt.lastRegenAt = Date.now();
-      tSt.count -= 1;
-      savePvpTickets(tSt);
+      // 🎟️ 입장권은 startPvp 안에서 한 번만 차감된다 (여기서 또 빼지 않는다)
       await startPvp(Object.assign({ weapon: opp.job || '모험가' }, opp));
     } catch (_) {
       showToast('매칭 중 오류가 났어요.');
@@ -7068,10 +7133,36 @@
     if (el) el.remove();
   }
 
+  // 🎟️ 아레나 입장권 1장 확인·차감 (0장이면 차단)
+  function consumePvpTicket() {
+    const tSt = getPvpTickets();
+    if ((tSt.count || 0) <= 0) { showToast('🎟️ 아레나 입장권이 부족해요! (2시간마다 +1장)'); return false; }
+    if (tSt.count >= 10) tSt.lastRegenAt = Date.now();
+    tSt.count -= 1;
+    savePvpTickets(tSt);
+    return true;
+  }
+
   async function startPvp(row) {
+    // 랭킹 > 아레나의 '대결' 버튼은 닉네임 문자열만 넘어온다 → 서버에서 상대 데이터를 불러온다
+    if (typeof row === 'string') {
+      const nick = row.trim();
+      if (!nick) return;
+      let fetched = null;
+      if (sb) {
+        try {
+          const { data } = await sb.from('maple_v2_ranks').select('nick,job,php,pdps').eq('nick', nick).maybeSingle();
+          if (data) fetched = data;
+        } catch (_) {}
+      }
+      row = Object.assign({ weapon: (fetched && fetched.job) || '모험가', php: 1000, pdps: 100 }, fetched || {}, { nick: nick });
+    }
+    if (!row || !row.nick) { showToast('상대 정보를 불러오지 못했어요.'); return; }
     closePvp();
     const me = state.nick || '야동';
     if (row.nick === me) { showToast('본인과는 대결할 수 없어요.'); return; }
+    // 🎟️ 입장권 확인·차감 — 시작 직전에 단 한 번만 (중복 차감 없음)
+    if (!consumePvpTicket()) return;
     const myHp0 = myPvpHp(), myDps = myPvpDps();
     const opHp0 = Math.max(1, Number(row.php) || 1000), opDps = Math.max(1, Number(row.pdps) || 100);
     let myHp = myHp0, opHp = opHp0;
@@ -8363,6 +8454,8 @@
   function startGame() {
     if (window.isV2Blocked && window.isV2Blocked()) return;   // 🔒 오픈 대기 중 게임 시작(자동 로그인·자동 사냥) 금지
     if (!state.nick) state.nick = '모험가';
+    // 🧹 이미 해금한 자쿰·카자쿰 장비의 해금카드 정리 (클라우드 저장본 로드 후에도)
+    try { purgeZakumCards(); } catch (_) {}
     // 🔇 새로고침·클라우드 로그인·초기화 뒤에도 이 기기의 음소거 설정 유지
     try { syncSoundFromLocal(); applySoundBtns(); } catch (_) {}
     if (state.nick !== '테스트봇' && isBeforeOfficialOpen()) {
@@ -8392,7 +8485,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162245';
+  const V2_APP_VER = '202612162335';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -9066,7 +9159,8 @@
               return;
             }
             body.innerHTML = bar +
-              '<div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">이기면 +10점 · 2일마다 초기화 · 2일 1위에게 칭호 「투신」</div>' +
+              '<div style="font-size:11.5px;color:#94a3b8;margin-bottom:4px;">이기면 +10점 · 2일마다 초기화 · 2일 1위에게 칭호 「투신」</div>' +
+              '<div style="font-size:11.5px;color:#fde68a;margin-bottom:8px;">🎟️ 아레나 입장권 <b>' + getPvpTickets().count + ' / 10장</b> · 대결 1회에 1장</div>' +
               ((data || []).map((r, i) =>
                 '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px;">' +
                   '<span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + esc(r.nick) + '</b>' +

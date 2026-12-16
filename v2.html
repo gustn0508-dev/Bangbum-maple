@@ -7586,10 +7586,19 @@
     }
   } catch (_) {}
 
-  // 🧹 [2026-12-16 1회성] 아이유 구버전 Lv.200 로컬/클라우드 저장본 강제 초기화
-  // - 조건에 맞는 '아이유'에게만 1회 동작하며 다른 닉네임에는 영향이 없다.
-  function resetIuOnceIfNeeded(pinOverride) {
-    const IU_RESET_KEY = 'maple_v2_iu_reset_20261216';
+  // 🧹 [2026-12-16 1회성] 구버전 Lv.200 로컬/클라우드 저장본 강제 초기화 (아이유 · 마요)
+  // - 닉네임별로 각각 1회만 동작하며(키 분리), 목록에 없는 다른 닉네임에는 영향이 0이다.
+  const __FORCED_RESET_NICKS = {
+    // 아이유는 이미 1회 초기화를 마쳤고(Lv.78 · Stage 9) 새 버전에서 정상 성장 중이므로,
+    // 재초기화가 필요했던 구버전 구간(Lv.200 · Stage 30)에만 반응하도록 기준을 올렸다.
+    '아이유': { key: 'maple_v2_iu_reset_20261216', minLv: 120, minStage: 20 },
+    '마요': { key: 'maple_v2_mayo_reset_20261216', minLv: 120, minStage: 20 }
+  };
+  function forcedResetTarget(nick) {
+    if (!nick) return null;
+    return __FORCED_RESET_NICKS[nick] || null;
+  }
+  function resetForcedOnceIfNeeded(pinOverride) {
     let pin = '';
     try { pin = (pinOverride || window.__pendingPin || '').toString().trim(); } catch (_) {}
     if (!pin) {
@@ -7600,17 +7609,21 @@
     }
     // PIN을 아직 모르면 1회 플래그를 소진하지 않고, 로그인(v2_load) 시점 가드에서 처리한다.
     if (!pin) return false;
+    let tgt = null, nick = '';
     try {
-      if (!state || state.nick !== '아이유') return false;
-      if (localStorage.getItem(IU_RESET_KEY)) return false;
-      if (!((state.lv || 1) >= 50 || (state.maxStage || 1) >= 10)) return false;
-      localStorage.setItem(IU_RESET_KEY, '1');
+      if (!state) return false;
+      nick = state.nick;
+      tgt = forcedResetTarget(nick);
+      if (!tgt) return false;
+      if (localStorage.getItem(tgt.key)) return false;
+      if (!((state.lv || 1) >= tgt.minLv || (state.maxStage || 1) >= tgt.minStage)) return false;
+      localStorage.setItem(tgt.key, '1');
       ['maple_v2_state', 'maple_v2_jobsel', 'maple_v2_auto_on_mig', 'maple_v2_pvp_tickets']
         .forEach(k => localStorage.removeItem(k));
     } catch (_) { return false; }
     // 완전 초기 상태로 리셋 (닉네임만 유지)
     state = {
-      nick: '아이유',
+      nick: nick,
       job: 'mage',
       jobId: 't1_mage',
       jobPicked: false,
@@ -7651,19 +7664,19 @@
     saveState();
     window.__pendingPin = pin;
     // 스크립트 초기화가 끝난 직후 실행되도록 지연 호출 (초기 로드 시 let 변수 TDZ 방지)
-    setTimeout(() => { try { pushCloud({ nick: '아이유', pin: pin }, true); } catch (_) {} }, 0);
+    setTimeout(() => { try { pushCloud({ nick: nick, pin: pin }, true); } catch (_) {} }, 0);
     return true;
   }
 
   loadState();
-  // 🧹 아이유 1회성 강제 초기화 (로컬 로드 직후)
-  const __iuResetOnLoad = resetIuOnceIfNeeded();
+  // 🧹 아이유·마요 1회성 강제 초기화 (로컬 로드 직후)
+  const __forcedResetOnLoad = resetForcedOnceIfNeeded();
   // ☁️ 이미 이 기기에 저장본과 계정이 있으면 로그인 화면을 건너뛴다 (단, 정식 오픈 전에는 건너뛰지 않음)
   try {
     const _auto = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null');
-    if (!__iuResetOnLoad && _auto && _auto.gameNick && state.nick && state.nick === _auto.gameNick && (!isBeforeOfficialOpen() || state.nick === '테스트봇')) {
+    if (!__forcedResetOnLoad && _auto && _auto.gameNick && state.nick && state.nick === _auto.gameNick && (!isBeforeOfficialOpen() || state.nick === '테스트봇')) {
       // 🧹 강제 초기화 후 직업 선택을 마치기 전에는 자동으로 게임을 시작하지 않고 직업 선택을 연다
-      if (state.nick === '아이유' && !state.jobPicked) {
+      if (forcedResetTarget(state.nick) && !state.jobPicked) {
         document.getElementById('loginScreen').classList.add('hidden');
         setTimeout(() => { try { showJobSelect(true); } catch (_) {} }, 0);
       } else {
@@ -7671,7 +7684,7 @@
       }
     }
   } catch (_) {}
-  if (__iuResetOnLoad) {
+  if (__forcedResetOnLoad) {
     try { document.getElementById('loginScreen').classList.add('hidden'); } catch (_) {}
     setTimeout(() => { try { showJobSelect(true); } catch (_) {} }, 0);
   }
@@ -7769,8 +7782,8 @@
             localStorage.setItem('maple_v2_state', JSON.stringify(res.data));
             state = res.data;
           }
-          // 🧹 아이유 1회성 강제 초기화 (v2_load 성공 직후)
-          if (resetIuOnceIfNeeded(pin)) {
+          // 🧹 아이유·마요 1회성 강제 초기화 (v2_load 성공 직후)
+          if (resetForcedOnceIfNeeded(pin)) {
             setAuto({ nick: v, pin: pin, gameNick: v });
             btn.textContent = '✅ 불러오는 중...';
             document.getElementById('loginScreen').classList.add('hidden');
@@ -7989,7 +8002,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162055';
+  const V2_APP_VER = '202612162115';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

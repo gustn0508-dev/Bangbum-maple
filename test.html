@@ -2464,12 +2464,11 @@
     if (state.lv >= LV_CAP) state.exp = 0;
 
     if (state.wave < 10) {
-      const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 100 : 0;
+      const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 50 : 0;
       const dropRate = 0.10 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0) + couponDropBonus) / 100);
       const procs = Math.floor(dropRate) + (Math.random() < (dropRate - Math.floor(dropRate)) ? 1 : 0);
       if (procs > 0) {
-        const coinBuff = Date.now() < (state.coinBuffUntil || 0) ? 2 : 1;
-        const mobCoin = Math.max(1, Math.round(diffCoinMul() * (1 + ((state.stage || 1) - 1) * 0.25) * coinBuff)) * procs;
+        const mobCoin = Math.max(1, Math.round(diffCoinMul() * (1 + ((state.stage || 1) - 1) * 0.25))) * procs;
         state.coins = (state.coins || 0) + mobCoin;
         const fxLayer = document.getElementById('skillFxLayer');
         if (fxLayer) {
@@ -2495,9 +2494,9 @@
       // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
       const waveCoin = Math.min(14, 2 + 2 * (state.stage - 1));   // 점점 증가, 한 웨이브 최대 14
       const diffMul = diffCoinMul();   // 난이도별 코인 배율
-      const coinBuff = Date.now() < (state.coinBuffUntil || 0) ? 2 : 1;
+      const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 50 : 0;
       const eqCoinPct = (equipPct().coin || 0);
-      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * diffMul * (1 + (coinUpPct('coinDrop') + eqCoinPct) / 100) * coinBuff);
+      const coinGain = Math.round((state.wave === 10 ? waveCoin * 2 : waveCoin) * diffMul * (1 + (coinUpPct('coinDrop') + eqCoinPct + couponDropBonus) / 100));
       state.coins = (state.coins || 0) + coinGain;
 
       const stc = calcStats();
@@ -3509,8 +3508,8 @@
   const BUFF_COUPONS = [
     { id: 'coupon_exp2', name: '경험치 2배 쿠폰 (10분)', price: 1500, icon: '📈', color: '#34d399', buffKey: 'expBuffUntil',
       desc: '사용 즉시 10분간 사냥 경험치 2배 (중복 연장 가능)' },
-    { id: 'coupon_coin2', name: '몬스터코인 드랍 2배 쿠폰 (10분)', price: 1500, icon: '🪙', color: '#f59e0b', buffKey: 'coinBuffUntil',
-      desc: '사용 즉시 10분간 코인 획득 2배 + 몹 드랍확률 +100% 합적용 (중복 연장 가능)' }
+    { id: 'coupon_coin2', name: '몬스터코인 드랍 +50% 쿠폰 (10분)', price: 1500, icon: '🪙', color: '#f59e0b', buffKey: 'coinBuffUntil',
+      desc: '사용 즉시 10분간 코인 드랍률 +50% 합적용 (잠재 200% 상한 시 250% · 중복 연장)' }
   ];
   const COIN_SHOP_ITEMS = STAR_TICKETS.concat(BUFF_COUPONS);
   const SCROLL_SHOP = CUBE_SHOP.concat(COIN_SHOP_ITEMS);
@@ -5073,7 +5072,7 @@
     const buffBar = (expLeft > 0 || coinLeft > 0)
       ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
           (expLeft > 0 ? '<span style="padding:4px 9px;border-radius:999px;background:rgba(52,211,153,0.16);border:1px solid #34d399;color:#6ee7b7;font-size:11px;font-weight:900;">📈 EXP 2배 (' + fmtLeft(expLeft) + ')</span>' : '') +
-          (coinLeft > 0 ? '<span style="padding:4px 9px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid #f59e0b;color:#fde68a;font-size:11px;font-weight:900;">🪙 코인 2배 (' + fmtLeft(coinLeft) + ')</span>' : '') +
+          (coinLeft > 0 ? '<span style="padding:4px 9px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid #f59e0b;color:#fde68a;font-size:11px;font-weight:900;">🪙 드랍 +50% (' + fmtLeft(coinLeft) + ')</span>' : '') +
         '</div>'
       : '';
     bodyEl.innerHTML = coinHeaderHtml() + buffBar +

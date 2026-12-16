@@ -2084,6 +2084,15 @@
     // 제한시간 초과 → 한 단계 아래 웨이브로 내려가서 계속 사냥
     if (fieldMobs.some(m => m.hp > 0) && Date.now() - waveStartedAt > waveLimit()) {
       const failedWave = state.wave;
+      if (failedWave === 10) {
+        state.wave = 1;
+        state.retryGate = null;
+        state.kills = 0;
+        spawnFieldWave();
+        updateHud();
+        showToast('⏱️ 보스 시간 초과! WAVE 1부터 다시 돌아서 도전해요.');
+        return;
+      }
       state.kills = 0;
       if (state.wave > 1) state.wave -= 1;
       state.retryGate = { wave: failedWave, cleared: 0 };
@@ -2142,6 +2151,16 @@
         const dmg = Math.max(1, Math.round(base * bossMul * (1 - cut) * (1 - sigCut)));
         state.hp -= dmg * hits;
         if (state.hp <= 0) {
+          if (state.wave === 10) {
+            state.wave = 1;
+            state.retryGate = null;
+            state.kills = 0;
+            state.hp = st2.hpMax;
+            spawnFieldWave();
+            updateHud();
+            showToast('💀 보스에게 쓰러졌어요! WAVE 1부터 다시 돌아서 도전해요.');
+            return;
+          }
           state.hp = st2.hpMax;
           state.kills = 0;
           spawnFieldWave();
@@ -7967,7 +7986,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162030';
+  const V2_APP_VER = '202612162040';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

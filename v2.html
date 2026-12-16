@@ -699,9 +699,101 @@
   }
   .fx-spark { position: fixed; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; z-index: 9999; }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🔒 [차단 블록 · CSS] 본섭(v2) 오픈 대기 전체 화면 차단
+     - 정식 오픈 시각(window.V2_OPEN_AT = 2026-12-16 20:00 KST) 전까지 모든 조작 차단
+     - 오픈 요청이 오면 이 주석 블록(HTML·CSS·스크립트·JS 가드)만 지우면 바로 열린다
+     ══════════════════════════════════════════════════════════════════ */
+  #v2MaintBlock {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99999;
+    display: flex; align-items: center; justify-content: center; padding: 22px;
+    background: radial-gradient(circle at 50% 16%, #1e293b 0%, #0b1220 56%, #020617 100%);
+    pointer-events: auto; overscroll-behavior: contain; -webkit-user-select: none; user-select: none;
+  }
+  #v2MaintBlock .v2m-card {
+    width: min(430px, 100%); padding: 30px 22px 22px; border-radius: 22px;
+    border: 1.5px solid rgba(251, 191, 36, 0.55);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.97), rgba(2, 6, 23, 0.97));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    text-align: center; animation: v2mIn 0.36s ease-out;
+  }
+  #v2MaintBlock .v2m-ico { font-size: 48px; line-height: 1; margin-bottom: 12px; animation: v2mFloat 2.6s ease-in-out infinite; }
+  #v2MaintBlock .v2m-title { font-size: 21px; font-weight: 900; color: #fde68a; letter-spacing: -0.3px; margin-bottom: 12px; }
+  #v2MaintBlock .v2m-desc { font-size: 13px; color: #e2e8f0; line-height: 1.75; margin-bottom: 16px; }
+  #v2MaintBlock .v2m-open {
+    display: inline-block; padding: 6px 13px; border-radius: 999px; margin-bottom: 14px;
+    border: 1px solid rgba(110, 231, 183, 0.45); background: rgba(16, 185, 129, 0.12);
+    color: #6ee7b7; font-size: 12.5px; font-weight: 900;
+  }
+  #v2MaintBlock .v2m-cd {
+    padding: 14px 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(2, 6, 23, 0.66); color: #cbd5e1; font-size: 12px; font-weight: 800;
+  }
+  #v2MaintBlock .v2m-cd span {
+    display: block; margin-top: 4px; font-size: 27px; font-weight: 900; color: #fbbf24;
+    font-variant-numeric: tabular-nums; letter-spacing: 1px;
+  }
+  #v2MaintBlock .v2m-foot { margin-top: 16px; font-size: 11px; color: #64748b; font-weight: 700; }
+  @keyframes v2mIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes v2mFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
 </style>
 </head>
 <body>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     🔒 [차단 블록 · HTML/JS] 본섭(v2) 오픈 준비 중 — 전체 화면 차단 오버레이
+     · V2_OPEN_AT(2026-12-16 20:00 KST) 전까지 로그인·캐릭터 생성·사냥·랭킹 등 모든 조작 차단
+     · 1초 타이머로 8시 정각에 오버레이 자동 제거(새로고침 불필요)
+     · 【오픈할 때】 이 주석 블록과 아래 <div id="v2MaintBlock">·<script> 부분, 본문 스크립트의
+       isV2Blocked() 가드(로그인/startGame/syncRanksToCloud/pushCloud/autoSave)만 지우면 된다.
+     ══════════════════════════════════════════════════════════════════════ -->
+<div id="v2MaintBlock" role="alertdialog" aria-modal="true" aria-label="오픈 준비 중">
+  <div class="v2m-card">
+    <div class="v2m-ico">🔧</div>
+    <div class="v2m-title">오픈 준비 중입니다</div>
+    <div class="v2m-desc">🔧 공책 메이플 오픈 준비 중 · 정식 오픈 시 길드 공지로 안내드릴게요!<br>잠시만 기다려 주세요.</div>
+    <div class="v2m-open">⏰ 오늘 저녁 8시(20:00) 정식 오픈!</div>
+    <div class="v2m-cd">남은 시간<span id="v2MaintCd">--:--</span></div>
+    <div class="v2m-foot">🍁 소소월드 · 떡잎방범대 공책 메이플</div>
+  </div>
+</div>
+<script>
+  /* 🔒 본섭 오픈 대기 — 정식 오픈 시각: 2026-12-16 20:00 (Asia/Seoul) */
+  window.V2_OPEN_AT = new Date('2026-12-16T20:00:00+09:00').getTime();
+  window.isV2Blocked = function () { return Date.now() < window.V2_OPEN_AT; };
+  (function () {
+    var box = document.getElementById('v2MaintBlock');
+    var cd = document.getElementById('v2MaintCd');
+    if (!box || !cd) return;
+    var timer = null;
+    function close() {
+      if (timer) { clearInterval(timer); timer = null; }
+      window.isV2Blocked = function () { return false; };
+      box.style.transition = 'opacity .36s ease';
+      box.style.opacity = '0';
+      box.style.pointerEvents = 'none';
+      setTimeout(function () { if (box.parentNode) box.remove(); }, 400);
+      window.__v2Opened = true;
+    }
+    function tick() {
+      var rem = window.V2_OPEN_AT - Date.now();
+      if (rem <= 0) {
+        cd.textContent = '00:00';
+        close();
+        try { document.dispatchEvent(new CustomEvent('v2:opened')); } catch (_) {}
+        return;
+      }
+      var total = Math.floor(rem / 1000);
+      var mm = String(Math.floor(total / 60)).padStart(2, '0');
+      var ss = String(total % 60).padStart(2, '0');
+      cd.textContent = mm + ':' + ss;
+    }
+    tick();
+    timer = setInterval(tick, 1000);
+  })();
+</script>
+<!-- ══ 🔒 차단 블록 끝 ══ -->
 
 <!-- ① 로그인 타이틀 화면 -->
 <div id="loginScreen">
@@ -7505,6 +7597,7 @@
   if (state.nick) loginInput.value = state.nick;
 
   document.getElementById('loginStartBtn').addEventListener('click', async () => {
+    if (window.isV2Blocked && window.isV2Blocked()) return;   // 🔒 오픈 대기 중 로그인 금지
     const btn = document.getElementById('loginStartBtn');
     const v = (loginInput.value || '').trim();
     const pinEl = document.getElementById('loginPinInput');
@@ -7660,6 +7753,7 @@
     return Object.values(best);
   }
   async function syncRanksToCloud() {
+    if (window.isV2Blocked && window.isV2Blocked()) return;   // 🔒 오픈 대기 중 랭킹/playersLv 기록 금지
     if (!sb || !state.nick) return;
     try {
       const clears = Object.keys(state.coopCleared || {}).reduce((a, k) => a + (state.coopCleared[k] || 0), 0);
@@ -7753,6 +7847,7 @@
   }
 
   function startGame() {
+    if (window.isV2Blocked && window.isV2Blocked()) return;   // 🔒 오픈 대기 중 게임 시작(자동 로그인·자동 사냥) 금지
     if (!state.nick) state.nick = '모험가';
     if (state.nick !== '테스트봇' && isBeforeOfficialOpen()) {
       showPreOpenModal(false);
@@ -7781,7 +7876,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612161859';
+  const V2_APP_VER = '202612161955';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
@@ -8610,6 +8705,7 @@
   }
   // manual=true: 유저가 직접 저장 (확인창을 거쳐 덮어씀)
   async function pushCloud(acc, manual) {
+    if (window.isV2Blocked && window.isV2Blocked()) return false;   // 🔒 오픈 대기 중 클라우드 저장 금지
     if (!sb) { if (manual) showToast('서버에 연결하지 못했어요.'); return false; }
     if (saving) return false;
     saving = true;
@@ -8665,6 +8761,7 @@
     }
   }
   function autoSave() {
+    if (window.isV2Blocked && window.isV2Blocked()) return;   // 🔒 오픈 대기 중 자동 저장 금지
     const acc = getAuto();
     if (!acc || !state.nick || state.nick !== acc.gameNick || snapshot() === lastSaved) return;
     pushCloud(acc, false);

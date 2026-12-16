@@ -1545,10 +1545,10 @@
   }
   // 회차 = 난이도 (이지 → 노말 → 하드 → 카오스 → 카오스+)
   const DIFFS = [
-    { name: '이지',   mul: 1,    atk: 1,   coin: 1,  color: '#86efac' },
-    { name: '노말',   mul: 2.6,  atk: 2,   coin: 3.2, color: '#fde68a' },
-    { name: '하드',   mul: 6,    atk: 4,   coin: 10,  color: '#fca5a5' },
-    { name: '카오스', mul: 12,   atk: 7,   coin: 30,  color: '#c084fc' }
+    { name: '이지',   mul: 1,    atk: 1,   coin: 1,   color: '#86efac' },
+    { name: '노말',   mul: 2.6,  atk: 2,   coin: 2.5, color: '#fde68a' },
+    { name: '하드',   mul: 6,    atk: 4,   coin: 5,   color: '#fca5a5' },
+    { name: '카오스', mul: 12,   atk: 7,   coin: 12,  color: '#c084fc' }
   ];
   function diffAtkBuff() {
     const r = Math.min(state.round || 0, DIFFS.length - 1);
@@ -2464,7 +2464,7 @@
     if (state.lv >= LV_CAP) state.exp = 0;
 
     if (state.wave < 10) {
-      const dropRate = 0.25 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0)) / 100);
+      const dropRate = 0.10 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0)) / 100);
       const procs = Math.floor(dropRate) + (Math.random() < (dropRate - Math.floor(dropRate)) ? 1 : 0);
       if (procs > 0) {
         const coinBuff = Date.now() < (state.coinBuffUntil || 0) ? 2 : 1;

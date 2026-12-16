@@ -2661,10 +2661,10 @@
     zk_neck:    { name: '자쿰의 목걸이', grade: '110제', kind: 'acc', bossSlot: 'neck1', slots: 3, allStat: 28, def: 20, img: 'boss_items/zakum_neck_real.png' , cardOnly: true },
     zk_cape:    { name: '자쿰의 망토', grade: '110제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 20, def: 22, img: 'boss_items/zakum_cape_real.png' , cardOnly: true },
     zk_belt:    { name: '자쿰의 벨트', grade: '110제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 20, def: 22, img: 'boss_items/zakum_belt_real.png' , cardOnly: true },
-    cz_helmet:  { name: '카오스 자쿰의 투구', grade: '180제', kind: 'acc', bossSlot: 'helmet', slots: 5, allStat: 50, def: 60, atk: 10, img: 'boss_items/czakum_helmet_real.png', chaos: true , cardOnly: true },
+    cz_helmet:  { name: '카오스 자쿰의 투구', grade: '180제', kind: 'acc', bossSlot: 'helmet', slots: 5, allStat: 50, def: 60, img: 'boss_items/czakum_helmet_real.png', chaos: true , cardOnly: true },
     cz_neck:    { name: '카오스 자쿰의 목걸이', grade: '180제', kind: 'acc', bossSlot: 'neck1', slots: 3, allStat: 50, def: 40, img: 'boss_items/czakum_neck_real.png', chaos: true , cardOnly: true },
     cz_cape:    { name: '카오스 자쿰의 망토', grade: '180제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 35, def: 40, pCrit: 5, pCritDmg: 3, img: 'boss_items/czakum_cape_real.png', chaos: true , cardOnly: true },
-    cz_belt:    { name: '카오스 자쿰의 벨트', grade: '180제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 35, def: 40, atk: 5, img: 'boss_items/czakum_belt_real.png', chaos: true , cardOnly: true },
+    cz_belt:    { name: '카오스 자쿰의 벨트', grade: '180제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 35, def: 40, img: 'boss_items/czakum_belt_real.png', chaos: true , cardOnly: true },
     alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1, img: 'rings/alchemy.png' },
     star2:      { name: '빛나는 별의 반지 2캐럿', grade: '70제', kind: 'acc', slots: 2, allStat: 5, img: 'rings/star2.png' },
     sub_shield:  { name: '4차 방패', cls: 'warrior', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_shield.png' },
@@ -2696,7 +2696,7 @@
     sh_shuriken:{ name: '수리검 견장',      grade: '30제', kind: 'acc', slots: 3, allStat: 2, def: 5,  img: 'items/shoulder_shuriken.png' },
     sh_blacktiger:{ name: '흑호 견장',      grade: '30제', kind: 'acc', slots: 3, allStat: 3, def: 6,  img: 'items/shoulder_black_tiger.png' },
     sh_zakum:   { name: '자쿰의 견장',      grade: '110제', kind: 'acc', bossSlot: 'shoulder', slots: 3, allStat: 16, def: 22, img: 'items/shoulder_zakum.png' , cardOnly: true },
-    cz_shoulder:{ name: '카오스 자쿰의 견장', grade: '180제', kind: 'acc', bossSlot: 'shoulder', slots: 3, allStat: 30, def: 40, atk: 5, img: 'boss_items/czakum_shoulder.png', chaos: true , cardOnly: true },
+    cz_shoulder:{ name: '카오스 자쿰의 견장', grade: '180제', kind: 'acc', bossSlot: 'shoulder', slots: 3, allStat: 30, def: 40, img: 'boss_items/czakum_shoulder.png', chaos: true , cardOnly: true },
     goddess_bracelet: { name: '여신의 팔찌', grade: '10제', kind: 'armor', slot: 'glove', slots: 5, def: 20, hp: 0, main: 0, sub: 0, allStat: 0, atk: 1, matk: 1, noPoschaos: true, reqLv: 10, img: 'items/goddess.png' },
     friends_bracelet: { name: '판타스틱 프렌즈 팔찌', grade: '60제', kind: 'armor', slot: 'glove', slots: 5, def: 45, hp: 0, main: 0, sub: 0, allStat: 6, atk: 1, matk: 1, reqLv: 60, img: 'items/friends.png' },
     w_sword1_초보자: { name: '초보자 검', grade: '1제', reqLv: 1, kind: 'weapon', slots: 5, atk: 5, icon: 'items/beginner_1302077.png' },
@@ -3462,41 +3462,41 @@
   // ───────────────────────── 상점 3종 ─────────────────────────
   const ACC_SHOP = [
     // 💍 반지
-    { id: 'alchemy', name: '연금술사의 반지', price: 80, desc: '올스텟 +1 · 업횟 1 · 10제', icon: '💍', img: 'rings/alchemy.png', reqLv: 10, max: 2, slotKeys: ['ring1','ring2'] },
-    { id: 'ifia_ring', name: '이피아의 반지', price: 280, desc: '올스텟 +3 · 업횟 2 · 30제', icon: '💍', img: 'items/ifia_ring.png', reqLv: 30, max: 2, slotKeys: ['ring1','ring2'] },
-    { id: 'star2', name: '빛나는 별의 반지 2캐럿', price: 700, desc: '올스텟 +5 · 업횟 2 · 70제', icon: '💍', img: 'rings/star2.png', reqLv: 70, max: 2, slotKeys: ['ring1','ring2'] },
-    { id: 'moon3', name: '달의 돌 반지 3캐럿', price: 1400, desc: '올스텟 +8 · 업횟 1 · 100제', icon: '💍', img: 'rings/moon3.png', reqLv: 100, max: 2, slotKeys: ['ring1','ring2'] },
+    { id: 'alchemy', name: '연금술사의 반지', price: 80, desc: '올스텟 +1 · 10제', icon: '💍', img: 'rings/alchemy.png', reqLv: 10, max: 2, slotKeys: ['ring1','ring2'] },
+    { id: 'ifia_ring', name: '이피아의 반지', price: 280, desc: '올스텟 +3 · 30제', icon: '💍', img: 'items/ifia_ring.png', reqLv: 30, max: 2, slotKeys: ['ring1','ring2'] },
+    { id: 'star2', name: '빛나는 별의 반지 2캐럿', price: 700, desc: '올스텟 +5 · 70제', icon: '💍', img: 'rings/star2.png', reqLv: 70, max: 2, slotKeys: ['ring1','ring2'] },
+    { id: 'moon3', name: '달의 돌 반지 3캐럿', price: 1400, desc: '올스텟 +8 · 100제', icon: '💍', img: 'rings/moon3.png', reqLv: 100, max: 2, slotKeys: ['ring1','ring2'] },
     // 🎗️ 벨트
-    { id: 'belt_white', name: '화이트 벨트', price: 140, desc: '올스텟 +1 · 업횟 3 · 10제', icon: '🎗️', img: 'belts/white.png', reqLv: 10, max: 1, slotKeys: ['acc'] },
-    { id: 'belt_yellow', name: '옐로우 벨트', price: 320, desc: '올스텟 +2 · 업횟 3 · 20제', icon: '🎗️', img: 'belts/yellow.png', reqLv: 20, max: 1, slotKeys: ['acc'] },
-    { id: 'belt_blue', name: '블루 벨트', price: 630, desc: '올스텟 +3 · 업횟 3 · 30제', icon: '🎗️', img: 'belts/blue.png', reqLv: 30, max: 1, slotKeys: ['acc'] },
-    { id: 'belt_black', name: '블랙 벨트', price: 1050, desc: '올스텟 +5 · 방어 +8 · 업횟 3 · 90제', icon: '🎗️', img: 'belts/black.png', reqLv: 90, max: 1, slotKeys: ['acc'] },
-    { id: 'vl_belt', name: 'VL 벨트', price: 2450, desc: '올스텟 +7 · 방어 14 · 업횟 3 · 100제', icon: '🎗️', img: 'items/vl_belt.png', reqLv: 100, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_white', name: '화이트 벨트', price: 140, desc: '올스텟 +1 · 10제', icon: '🎗️', img: 'belts/white.png', reqLv: 10, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_yellow', name: '옐로우 벨트', price: 320, desc: '올스텟 +2 · 20제', icon: '🎗️', img: 'belts/yellow.png', reqLv: 20, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_blue', name: '블루 벨트', price: 630, desc: '올스텟 +3 · 30제', icon: '🎗️', img: 'belts/blue.png', reqLv: 30, max: 1, slotKeys: ['acc'] },
+    { id: 'belt_black', name: '블랙 벨트', price: 1050, desc: '올스텟 +5 · 방어 +8 · 90제', icon: '🎗️', img: 'belts/black.png', reqLv: 90, max: 1, slotKeys: ['acc'] },
+    { id: 'vl_belt', name: 'VL 벨트', price: 2450, desc: '올스텟 +7 · 방어 14 · 100제', icon: '🎗️', img: 'items/vl_belt.png', reqLv: 100, max: 1, slotKeys: ['acc'] },
     // 📿 목걸이
-    { id: 'spiegel_neck', name: '슈피겔만의 목걸이', price: 350, desc: '올스텟 +2 · 방어 6 · 업횟 2 · 30제', icon: '📿', img: 'items/spiegel_neck.png', reqLv: 30, max: 2, slotKeys: ['neck1','neck2'] },
-    { id: 'neck_ht', name: '혼테일 목걸이', price: 550, desc: '올스텟 +12 · 방어 12 · 업횟 3 · 70제', icon: '📿', img: 'items/htp.png', reqLv: 70, max: 2, slotKeys: ['neck1','neck2'] },
-    { id: 'neck_cht', name: '카오스 혼테일 목걸이', price: 2200, desc: '올스텟 +20 · 방어 20 · 업횟 3 · 120제', icon: '📿', img: 'items/chtp.png', reqLv: 120, max: 2, slotKeys: ['neck1','neck2'] },
+    { id: 'spiegel_neck', name: '슈피겔만의 목걸이', price: 350, desc: '올스텟 +2 · 방어 6 · 30제', icon: '📿', img: 'items/spiegel_neck.png', reqLv: 30, max: 2, slotKeys: ['neck1','neck2'] },
+    { id: 'neck_ht', name: '혼테일 목걸이', price: 550, desc: '올스텟 +12 · 방어 12 · 70제', icon: '📿', img: 'items/htp.png', reqLv: 70, max: 2, slotKeys: ['neck1','neck2'] },
+    { id: 'neck_cht', name: '카오스 혼테일 목걸이', price: 2200, desc: '올스텟 +20 · 방어 20 · 120제', icon: '📿', img: 'items/chtp.png', reqLv: 120, max: 2, slotKeys: ['neck1','neck2'] },
     // 💎 귀걸이
-    { id: 'ifia_ear', name: '이피아의 귀걸이', price: 140, desc: '올스텟 +1 · 방어 4 · 업횟 2 · 10제', icon: '💎', img: 'items/ifia_ear.png', reqLv: 10, max: 1, slotKeys: ['ear'] },
-    { id: 'ear_altair', name: '알타이르 귀걸이', price: 840, desc: '올스텟 +4 · 방어 10 · 업횟 3 · 70제', icon: '💎', img: 'items/altair_ear.png', reqLv: 70, max: 1, slotKeys: ['ear'] },
+    { id: 'ifia_ear', name: '이피아의 귀걸이', price: 140, desc: '올스텟 +1 · 방어 4 · 10제', icon: '💎', img: 'items/ifia_ear.png', reqLv: 10, max: 1, slotKeys: ['ear'] },
+    { id: 'ear_altair', name: '알타이르 귀걸이', price: 840, desc: '올스텟 +4 · 방어 10 · 70제', icon: '💎', img: 'items/altair_ear.png', reqLv: 70, max: 1, slotKeys: ['ear'] },
     // 🧣 망토
-    { id: 'cape_worn', name: '낡은 망토', price: 100, desc: '올스텟 +1 · 방어 3 · 업횟 2 · 10제', icon: '🧣', img: 'items/cape_worn.png', reqLv: 10, max: 1, slotKeys: ['cape'] },
-    { id: 'cape_dokkaebi', name: '도깨비 망토', price: 350, desc: '올스텟 +2 · 방어 6 · 업횟 3 · 30제', icon: '🧣', img: 'items/cape_dokkaebi.png', reqLv: 30, max: 1, slotKeys: ['cape'] },
-    { id: 'cape_icarus', name: '이카루스 망토', price: 840, desc: '올스텟 +4 · 방어 10 · 업횟 3 · 70제', icon: '🧣', img: 'items/cape_icarus.png', reqLv: 70, max: 1, slotKeys: ['cape'] },
-    { id: 'cape_vl', name: 'VL 망토', price: 2100, desc: '올스텟 +7 · 방어 16 · 업횟 3 · 100제', icon: '🧣', img: 'items/cape_vl.png', reqLv: 100, max: 1, slotKeys: ['cape'] },
+    { id: 'cape_worn', name: '낡은 망토', price: 100, desc: '올스텟 +1 · 방어 3 · 10제', icon: '🧣', img: 'items/cape_worn.png', reqLv: 10, max: 1, slotKeys: ['cape'] },
+    { id: 'cape_dokkaebi', name: '도깨비 망토', price: 350, desc: '올스텟 +2 · 방어 6 · 30제', icon: '🧣', img: 'items/cape_dokkaebi.png', reqLv: 30, max: 1, slotKeys: ['cape'] },
+    { id: 'cape_icarus', name: '이카루스 망토', price: 840, desc: '올스텟 +4 · 방어 10 · 70제', icon: '🧣', img: 'items/cape_icarus.png', reqLv: 70, max: 1, slotKeys: ['cape'] },
+    { id: 'cape_vl', name: 'VL 망토', price: 2100, desc: '올스텟 +7 · 방어 16 · 100제', icon: '🧣', img: 'items/cape_vl.png', reqLv: 100, max: 1, slotKeys: ['cape'] },
     // 😷 얼굴
-    { id: 'face_ice', name: '얼음 얼굴장식', price: 630, desc: '올스텟 +3 · 방어 8 · 업횟 3 · 70제', icon: '😷', img: 'items/face_ice.png', reqLv: 70, max: 1, slotKeys: ['face'] },
+    { id: 'face_ice', name: '얼음 얼굴장식', price: 630, desc: '올스텟 +3 · 방어 8 · 70제', icon: '😷', img: 'items/face_ice.png', reqLv: 70, max: 1, slotKeys: ['face'] },
     // 👁️ 눈
-    { id: 'eye_aqua', name: '아쿠아 눈장식', price: 140, desc: '올스텟 +1 · 방어 3 · 업횟 2 · 10제', icon: '👁️', img: 'items/eye_aqua.png', reqLv: 10, max: 1, slotKeys: ['eye'] },
-    { id: 'eye_crack', name: '크랙 눈장식', price: 350, desc: '올스텟 +2 · 방어 6 · 업횟 2 · 30제', icon: '👁️', img: 'items/eye_crack.png', reqLv: 30, max: 1, slotKeys: ['eye'] },
-    { id: 'eye_bean', name: '검은콩 눈장식', price: 840, desc: '올스텟 +4 · 방어 10 · 업횟 3 · 70제', icon: '👁️', img: 'items/eye_blackbean.png', reqLv: 70, max: 1, slotKeys: ['eye'] },
-    { id: 'eye_pap', name: '파풀라투스 눈장식', price: 2450, desc: '올스텟 +7 · 방어 16 · 업횟 3 · 110제', icon: '👁️', img: 'items/eye_pap.png', reqLv: 110, max: 1, slotKeys: ['eye'] },
+    { id: 'eye_aqua', name: '아쿠아 눈장식', price: 140, desc: '올스텟 +1 · 방어 3 · 10제', icon: '👁️', img: 'items/eye_aqua.png', reqLv: 10, max: 1, slotKeys: ['eye'] },
+    { id: 'eye_crack', name: '크랙 눈장식', price: 350, desc: '올스텟 +2 · 방어 6 · 30제', icon: '👁️', img: 'items/eye_crack.png', reqLv: 30, max: 1, slotKeys: ['eye'] },
+    { id: 'eye_bean', name: '검은콩 눈장식', price: 840, desc: '올스텟 +4 · 방어 10 · 70제', icon: '👁️', img: 'items/eye_blackbean.png', reqLv: 70, max: 1, slotKeys: ['eye'] },
+    { id: 'eye_pap', name: '파풀라투스 눈장식', price: 2450, desc: '올스텟 +7 · 방어 16 · 110제', icon: '👁️', img: 'items/eye_pap.png', reqLv: 110, max: 1, slotKeys: ['eye'] },
     // 🎖️ 견장
-    { id: 'sh_blacktiger', name: '흑호 견장', price: 490, desc: '올스텟 +3 · 방어 6 · 업횟 3 · 30제', icon: '🎖️', img: 'items/shoulder_black_tiger.png', reqLv: 30, max: 1, slotKeys: ['shoulder'] },
-    { id: 'sh_zakum', name: '자쿰의 견장', price: 60, cardOnly: true, desc: '올스텟 +16 · 방어 22 · 업횟 3 · 110제', icon: '🎖️', img: 'items/shoulder_zakum.png', reqLv: 110, max: 1, slotKeys: ['shoulder'] },
+    { id: 'sh_blacktiger', name: '흑호 견장', price: 490, desc: '올스텟 +3 · 방어 6 · 30제', icon: '🎖️', img: 'items/shoulder_black_tiger.png', reqLv: 30, max: 1, slotKeys: ['shoulder'] },
+    { id: 'sh_zakum', name: '자쿰의 견장', price: 60, cardOnly: true, desc: '올스텟 +16 · 방어 22 · 110제', icon: '🎖️', img: 'items/shoulder_zakum.png', reqLv: 110, max: 1, slotKeys: ['shoulder'] },
     // 🧤 팔찌 (장갑 슬롯)
-    { id: 'goddess_bracelet', name: '여신의 팔찌', price: 40, desc: '공/마 +1 · 방어 20 · 업횟 5 · 10제 · 놀긍혼 X', icon: '🧤', img: 'items/goddess.png', reqLv: 10, max: 1, slotKeys: ['glove'] },
-    { id: 'friends_bracelet', name: '판타스틱 프렌즈 팔찌', price: 100, desc: '올스텟 +6 · 공/마 +1 · 방어 45 · 업횟 5 · 60제', icon: '🧤', img: 'items/friends.png', reqLv: 60, max: 1, slotKeys: ['glove'] }
+    { id: 'goddess_bracelet', name: '여신의 팔찌', price: 40, desc: '공/마 +1 · 방어 20 · 10제', icon: '🧤', img: 'items/goddess.png', reqLv: 10, max: 1, slotKeys: ['glove'] },
+    { id: 'friends_bracelet', name: '판타스틱 프렌즈 팔찌', price: 100, desc: '올스텟 +6 · 공/마 +1 · 방어 45 · 60제', icon: '🧤', img: 'items/friends.png', reqLv: 60, max: 1, slotKeys: ['glove'] }
   ];
 
   const CUBE_SHOP = [
@@ -3886,7 +3886,7 @@
           return gearCard({
             icon: itemIconHtml(ITEM_DB[it.id]),
             name: it.name, sub: it.grade,
-            stat: (((curJob() || {}).cls === 'mage') ? '마력 ' : '공격력 ') + (ITEM_DB[it.id].atk != null ? ITEM_DB[it.id].atk : (GRADE_ATK[it.grade] || 0)) + ' · 업횟 ' + (ITEM_DB[it.id].slots || 7),
+            stat: (((curJob() || {}).cls === 'mage') ? '마력 ' : '공격력 ') + (ITEM_DB[it.id].atk != null ? ITEM_DB[it.id].atk : (GRADE_ATK[it.grade] || 0)) + ' · 최대 ' + maxStarForItem(it.id) + '성',
             reqLv: reqLv, lvOk: lvOk, score: itemScoreWithUp(it.id), nameColor: nameColor(it.id),
             btnLabel: (equipped ? '장착 중' : owned ? '미착용' : '받기'),
             btnOnclick: "buyGear('" + it.id + "','weapon'," + price + ")",
@@ -3915,8 +3915,7 @@
           if (it.allStat) statParts.push('주/부스텟 +' + it.allStat);
           if (it.main) statParts.push((charStats().mainKey) + ' +' + it.main);
           if (it.atk || it.matk) statParts.push((((curJob() || {}).cls === 'mage') ? '마력 +' : '공격력 +') + (it.atk || it.matk));
-          statParts.push('업횟 ' + it.tuc);
-          if (it.noPoschaos) statParts.push('놀긍혼 X');
+          statParts.push('최대 ' + maxStarForItem(it.id) + '성');
           return gearCard({
             icon: '<img src="' + (it.img || '') + '" alt="" style="width:34px;height:34px;object-fit:contain;image-rendering:pixelated;">',
             name: it.name, sub: it.grade + ' · ' + (ARMOR_PART_NAME[it.slot] || it.slot),
@@ -7140,7 +7139,7 @@
           return '<div style="display:flex;align-items:center;gap:11px;padding:11px;border-radius:12px;border:1px solid ' + col + '44;background:rgba(15,23,42,0.75);margin-bottom:8px;' + (open ? '' : 'opacity:.45;') + '">' +
             '<img src="' + (it.img || '') + '" alt="" style="width:36px;height:36px;image-rendering:pixelated;">' +
             '<div style="flex:1;"><div style="font-weight:900;font-size:12.5px;color:' + col + ';">' + (it.name || id) + '</div>' +
-            '<div style="font-size:10.5px;color:#94a3b8;">' + it.grade + ' · 주/부스텟 +' + (it.allStat || 0) + ' · 업횟 ' + (it.slots || 0) +
+            '<div style="font-size:10.5px;color:#94a3b8;">' + it.grade + ' · 주/부스텟 +' + (it.allStat || 0) + ' · 최대 ' + maxStarForItem(id) + '성' +
               (it.pAtk ? ' · 공마 +' + it.pAtk + '%' : '') + (it.pCrit ? ' · 크확 +' + it.pCrit + '%' : '') +
               (it.pCritDmg ? ' · 크뎀 +' + it.pCritDmg + '%' : '') + (it.pBoss ? ' · 보공 +' + it.pBoss + '%' : '') +
               (it.pIgnore ? ' · 방무 +' + it.pIgnore + '%' : '') +
@@ -8136,17 +8135,15 @@
       '전직하면 스킬 계수가 올라가고, 4차에는 기본 보조무기를 받아요.',
       '광역기는 마법사만 2차부터, 나머지 직업은 3차부터 열립니다.'
     ]],
-    ['5. 장비와 작(주문서)', [
-      '🛡️ 내 장비: 슬롯을 누르면 레벨에 맞는 무기·방어구·장신구를 코인 없이 바로 받고 장착·작까지 한 번에 할 수 있어요. 자쿰·카오스 자쿰 장비만 협동보스 해금카드가 필요합니다.',
-      '무료 주문서(60%·10%·혼돈)는 바르기/연속 버튼으로 편하게 쓸 수 있고, 놀긍혼(50%)·정놀긍(100%)은 코인으로 사요.',
-      '백의 주문서(무제한, 1% 성공 / 2% 파괴)는 업횟이 남아 있어도 언제든 쓸 수 있어요.',
-      '장비가 파괴되거나 리셋(폐기)되면 초보자로 떨어지지 않고, 그 장비 그대로 노작(0강·풀업횟) 상태로 돌아갑니다.',
-      '새로 받은 미착용 장비는 🛡️ 내 장비 탭 아래쪽에서 확인하고 언제든 장착할 수 있어요.',
-      '장비 이름 색이 작이 잘 될수록 바뀝니다 — 흰색 → 파랑 → 보라 → 노랑 → 연두 → 빨강.'
+    ['5. 장비와 스타포스 · 잠재능력', [
+      '🛡️ 내 장비: 슬롯을 누르면 레벨에 맞는 무기·방어구·장신구를 코인 없이 바로 받고 장착·강화까지 한 번에 할 수 있어요. 자쿰·카오스 자쿰 장비만 협동보스 해금카드가 필요합니다.',
+      '⭐ 스타포스: 장비 레벨제에 따라 최대 5~30성까지 강화할 수 있어요. 15성 이상에서 파괴 시 코인으로 12성으로 복구할 수 있고, 5연속 실패 시 100% 찬스타임이 열립니다.',
+      '🔮 잠재능력 & 큐브: 레어→에픽→유니크→레전드리 등급업과 옵션 저격 자동 반복을 지원해요.',
+      '장비 이름 색이 등급·강화 수준에 따라 바뀝니다 — 흰색 → 파랑 → 보라 → 노랑 → 연두 → 빨강.'
     ]],
     ['6. 몬스터 코인', [
-      '웨이브를 깰 때마다 코인을 받아요. 뒤 스테이지일수록 많이 줍니다.',
-      '🪙 코인 상점에서는 놀긍혼(50%)·정놀긍(100%)을 사고, 물약 개수·회복량 강화는 🛡️ 내 장비 탭 아래에서 코인으로 올릴 수 있어요.'
+      '일반 몹과 웨이브·보스를 잡을 때마다 코인을 받아요. 뒤 스테이지·높은 난이도일수록 많이 줍니다.',
+      '🪙 코인 상점에서는 큐브, 15/17성 스타포스 강화권, 경험치 2배 쿠폰, 코인 드랍률 +50% 쿠폰을 살 수 있어요.'
     ]],
     ['7. 난이도', [
       '이지 = 튜토리얼. 10스테이지 한 바퀴면 Lv.120이 찍히고, 그동안 장비·작·전직을 다 만져보는 구간이에요.',

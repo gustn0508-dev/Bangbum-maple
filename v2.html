@@ -455,6 +455,7 @@
     border-radius: 8px; padding: 6px 8px; font-size: 11px; color: #e2e8f0; text-align: left; cursor: pointer;
   }
   .wave-chip.boss-chip { border-color: rgba(245,158,11,0.5); color: #fde68a; }
+  .wave-chip.boss-locked { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
 
   .aoe-ring {
     position: absolute; width: 210px; height: 120px; margin-left: -105px; margin-bottom: -50px;
@@ -7477,10 +7478,16 @@
         const w = idx + 1;
         const mobs = getWaveMobs(st, w).join('·');
         const curWave = isCurrent && (state.wave || 1) === w;
+        // 🐉 보스방(Wave 10)은 월드맵 직접 이동 금지 — Wave 1~9 사냥으로만 진입
+        const isBossWave = w === 10;
+        const canEnter = isUnlocked && !isBossWave;
         const curStyle = curWave ? ' style="border:2px solid #34d399;background:rgba(16,185,129,0.22);box-shadow:0 0 12px rgba(52,211,153,0.45);color:#f8fafc;"' : '';
-        return '<button type="button" class="wave-chip' + (w === 10 ? ' boss-chip' : '') + (curWave ? ' current-wave' : '') + '"' + curStyle + ' ' +
-          (isUnlocked ? 'onclick="goStageWave(' + st.id + ',' + w + ')"' : 'disabled') + '>' +
-          '<strong>' + (curWave ? '📍 ' : '') + 'Wave ' + w + (w === 10 ? ' (보스)' : '') + '</strong><br>' + mobs +
+        const lockNote = (isBossWave && !curWave) ? '<br><span style="font-size:10px;font-weight:800;color:#fca5a5;">🔒 사냥으로만 진입</span>' : '';
+        return '<button type="button" class="wave-chip' + (isBossWave ? ' boss-chip' : '') + (curWave ? ' current-wave' : '') + (isBossWave && !curWave ? ' boss-locked' : '') + '"' + curStyle + ' ' +
+          (canEnter
+            ? 'onclick="goStageWave(' + st.id + ',' + w + ')"'
+            : 'disabled' + (isBossWave ? ' title="보스방은 Wave 1~9 사냥으로만 진입할 수 있어요"' : '')) + '>' +
+          '<strong>' + (curWave ? '📍 ' : (isBossWave ? '🐉 ' : '')) + 'Wave ' + w + (isBossWave ? ' (보스)' : '') + '</strong><br>' + mobs + lockNote +
         '</button>';
       }).join('');
 
@@ -7500,6 +7507,12 @@
   }
 
   window.goStageWave = function(stId, w) {
+    // 🐉 보스방(Wave 10) 직접 이동 원천 차단 (월드맵·콘솔 호출 모두 방어)
+    if (!(Number(w) >= 1)) w = 1;
+    if (Number(w) >= 10) {
+      showToast('🐉 보스방은 Wave 9 사냥 완료 후에만 진입할 수 있어요!');
+      return;
+    }
     state.stage = stId;
     state.wave = w;
     state.kills = 0;
@@ -8287,7 +8300,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612162210';
+  const V2_APP_VER = '202612162225';
   let _patchTimerId = null;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;

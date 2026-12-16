@@ -2586,7 +2586,7 @@
   const GRADE_ATK  = { '1제': 5, '10제': 40, '30제': 70, '70제': 110, '드래곤': 150, '리버스': 175, '타임리스': 200 };
   const GRADE_DEF  = { '1제': 2, '10제': 8,  '30제': 14, '70제': 20, '드래곤': 26, '리버스': 32, '타임리스': 40 };
   const GRADE_ACC  = { '1제': 0, '10제': 2,  '30제': 4,  '70제': 6,  '드래곤': 8,  '리버스': 10, '타임리스': 12 };
-  const GRADE_SUB  = { '1제': 1, '10제': 3,  '30제': 6,  '70제': 10, '드래곤': 14, '리버스': 18, '타임리스': 22, '4차': 10, '중급': 18, '상급': 28 };
+  const GRADE_SUB  = { '1제': 1, '10제': 3,  '30제': 6,  '70제': 10, '드래곤': 14, '리버스': 18, '타임리스': 22, '골드': 10, '플래티넘': 18, '저주받은': 28 };
   const GRADE_HP   = { '1제': 10, '10제': 20, '30제': 40, '70제': 60, '드래곤': 90, '리버스': 120, '타임리스': 150 };
 
 
@@ -2667,21 +2667,21 @@
     cz_belt:    { name: '카오스 자쿰의 벨트', grade: '180제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 35, def: 40, img: 'boss_items/czakum_belt_real.png', chaos: true , cardOnly: true },
     alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1, img: 'rings/alchemy.png' },
     star2:      { name: '빛나는 별의 반지 2캐럿', grade: '70제', kind: 'acc', slots: 2, allStat: 5, img: 'rings/star2.png' },
-    sub_shield:  { name: '4차 방패', cls: 'warrior', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_shield.png' },
-    sub_book:    { name: '4차 마법서', cls: 'mage', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_book.png' },
-    sub_quiver:  { name: '4차 화살통', cls: 'archer', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_quiver.png' },
-    sub_dagger:  { name: '4차 단검', cls: 'thief', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_dagger.png' },
-    sub_gun:     { name: '4차 총', cls: 'pirate', grade: '4차', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_gun.png' },
-    submid_shield: { name: '중급 방패', cls: 'warrior', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_shield.png' },
-    submid_book:   { name: '중급 마법서', cls: 'mage', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_book.png' },
-    submid_quiver: { name: '중급 화살통', cls: 'archer', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_quiver.png' },
-    submid_dagger: { name: '중급 단검', cls: 'thief', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_dagger.png' },
-    submid_gun:    { name: '중급 총', cls: 'pirate', grade: '중급', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_gun.png' },
-    subhigh_shield: { name: '상급 방패', cls: 'warrior', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_shield.png' },
-    subhigh_book:   { name: '상급 마법서', cls: 'mage', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_book.png' },
-    subhigh_quiver: { name: '상급 화살통', cls: 'archer', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_quiver.png' },
-    subhigh_dagger: { name: '상급 단검', cls: 'thief', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_dagger.png' },
-    subhigh_gun:    { name: '상급 총', cls: 'pirate', grade: '상급', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_gun.png' },
+    sub_shield:  { name: '골드 방패', cls: 'warrior', grade: '골드', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_shield.png' },
+    sub_book:    { name: '골드 마법서', cls: 'mage', grade: '골드', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_book.png' },
+    sub_quiver:  { name: '골드 화살통', cls: 'archer', grade: '골드', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_quiver.png' },
+    sub_dagger:  { name: '골드 단검', cls: 'thief', grade: '골드', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_dagger.png' },
+    sub_gun:     { name: '골드 건', cls: 'pirate', grade: '골드', kind: 'sub', slots: 3, allStat: 15, pIgnore: 10, img: 'boss_items/sub_gun.png' },
+    submid_shield: { name: '플래티넘 방패', cls: 'warrior', grade: '플래티넘', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_shield.png' },
+    submid_book:   { name: '플래티넘 마법서', cls: 'mage', grade: '플래티넘', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_book.png' },
+    submid_quiver: { name: '플래티넘 화살통', cls: 'archer', grade: '플래티넘', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_quiver.png' },
+    submid_dagger: { name: '플래티넘 단검', cls: 'thief', grade: '플래티넘', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_dagger.png' },
+    submid_gun:    { name: '플래티넘 건', cls: 'pirate', grade: '플래티넘', kind: 'sub', slots: 3, allStat: 25, pIgnore: 10, pDmg: 10, img: 'boss_items/submid_gun.png' },
+    subhigh_shield: { name: '저주받은 방패', cls: 'warrior', grade: '저주받은', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_shield.png' },
+    subhigh_book:   { name: '저주받은 마법서', cls: 'mage', grade: '저주받은', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_book.png' },
+    subhigh_quiver: { name: '저주받은 화살통', cls: 'archer', grade: '저주받은', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_quiver.png' },
+    subhigh_dagger: { name: '저주받은 단검', cls: 'thief', grade: '저주받은', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_dagger.png' },
+    subhigh_gun:    { name: '저주받은 건', cls: 'pirate', grade: '저주받은', kind: 'sub', slots: 3, allStat: 35, pIgnore: 15, pDmg: 15, img: 'boss_items/subhigh_gun.png' },
     moon3:      { name: '달의 돌 반지 3캐럿', grade: '100제', kind: 'acc', slots: 1, allStat: 8, img: 'rings/moon3.png' },
     belt_white:  { name: '화이트 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 1, img: 'belts/white.png' },
     belt_yellow: { name: '옐로우 벨트',  grade: '10제', kind: 'acc', slots: 3, allStat: 2, img: 'belts/yellow.png' },
@@ -2835,7 +2835,7 @@
     mage:    { name: '우드 마법서', img: 'items/sub_basic_mage.png' },
     archer:  { name: '우드 화살통', img: 'items/sub_basic_archer.png' },
     thief:   { name: '우드 단검',   img: 'items/sub_basic_thief.png' },
-    pirate:  { name: '우드 총',     img: 'items/sub_basic_pirate.png' }
+    pirate:  { name: '우드 건',     img: 'items/sub_basic_pirate.png' }
   };
   function syncWoodSubMeta() {
     const cls = (curJob() || {}).cls || 'mage';
@@ -3090,8 +3090,8 @@
   };
 
   const CARD_DB = {
-    card_sub_high:  { name: '상급 보조무기 해금카드', clsPickHigh: true, desc: '무릉 최종층(50층) 돌파 보상 · 내 직업의 상급 보조무기를 연다' },
-    card_sub_mid:   { name: '중급 보조무기 해금카드', clsPick: true, desc: '무릉 30층 돌파 보상 · 내 직업의 중급 보조무기를 연다' },
+    card_sub_high:  { name: '저주받은 보조무기 해금카드', clsPickHigh: true, desc: '무릉 최종층(50층) 돌파 보상 · 내 직업의 저주받은 보조무기를 연다' },
+    card_sub_mid:   { name: '플래티넘 보조무기 해금카드', clsPick: true, desc: '무릉 30층 돌파 보상 · 내 직업의 플래티넘 보조무기를 연다' },
     card_cz_shoulder:{ name: '카오스 자쿰의 견장 해금카드', target: 'cz_shoulder', desc: '카오스 자쿰 처치 시 35% 확률 · 카오스 자쿰의 견장을 연다' },
     card_zk_helmet: { name: '자쿰의 투구 해금카드', target: 'zk_helmet', desc: '협동보스 자쿰 처치 시 35% 확률 · 자쿰의 투구를 연다' },
     card_zk_neck:   { name: '자쿰의 목걸이 해금카드', target: 'zk_neck', desc: '협동보스 자쿰 처치 시 35% 확률 · 자쿰의 목걸이를 연다' },
@@ -3539,7 +3539,7 @@
   const SCROLL_SHOP = CUBE_SHOP.concat(COIN_SHOP_ITEMS);
   const FREE_SCROLLS = [];
 
-  const GRADE_REQ_LV = { '1제': 1, '10제': 10, '20제': 20, '30제': 30, '60제': 60, '70제': 70, '90제': 90, '100제': 100, '드래곤': 100, '4차': 100, '110제': 110, '리버스': 110, '중급': 110, '120제': 120, '타임리스': 120, '상급': 120, '150제': 150, '180제': 180 };
+  const GRADE_REQ_LV = { '1제': 1, '10제': 10, '20제': 20, '30제': 30, '60제': 60, '70제': 70, '90제': 90, '100제': 100, '드래곤': 100, '골드': 100, '110제': 110, '리버스': 110, '플래티넘': 110, '120제': 120, '타임리스': 120, '저주받은': 120, '150제': 150, '180제': 180 };
   function gradeReqLv(g) { return GRADE_REQ_LV[g] || 10; }
 
   const GEO_PRICE = { '10제': 40, '30제': 80, '60제': 100, '70제': 120, '드래곤': 1200, '리버스': 1800, '타임리스': 2500 };
@@ -7111,7 +7111,7 @@
         if (reached >= 30 && !state.subMidGiven) {
           state.subMidGiven = true;
           grantCard('card_sub_mid', 1);
-          showToast('🎴 무릉 30층 돌파 — 중급 보조무기 해금카드 지급!');
+          showToast('🎴 무릉 30층 돌파 — 플래티넘 보조무기 해금카드 지급!');
         }
         dojoSubmit(state.dojoBest || 0, state.dojoBestSec || sec);
         if (reached >= 30 && typeof claimDojo30Title === 'function') claimDojo30Title(state.nick || '모험가');
@@ -8176,7 +8176,7 @@
       '카드는 🎒 인벤토리 → 해금카드에서 사용하면 장비가 영구히 열립니다.'
     ]],
     ['9. 그 밖에', [
-      '🥋 무릉도장: 1층부터 올라가며 중급·상급 보조무기 해금카드를 노려요.',
+      '🥋 무릉도장: 1층부터 올라가며 플래티넘·저주받은 보조무기 해금카드를 노려요.',
       '🏆 랭킹: 스공 / 스테이지 / 무릉 / 아레나(1:1 PvP) / 직업별 지작 랭킹. 3분마다 자동 갱신됩니다.',
       '🟢 상단 동접자 배지를 누르면 지금 접속 중인 모험가 목록을 볼 수 있어요.',
       '💬 채팅: 길드원과 실시간 대화. 🔊 음향 효과는 ⚙️ 환경설정에서 끌 수 있어요.'

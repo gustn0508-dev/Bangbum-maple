@@ -1581,7 +1581,7 @@
     mage:    { id: 'hyper_infinity', name: '✨ 하이퍼 인피니티',    dur: 12000, cd: 20000, desc: '12초간 마력 +50% · 최종 피해 +30%' },
     archer:  { id: 'hyper_sharp',   name: '🎯 하이퍼 샤프 아이즈', dur: 15000, cd: 20000, desc: '15초간 크확 +50% · 크뎀 +50%' },
     thief:   { id: 'shadow_partner', name: '🌑 쉐도우 파트너',      dur: 15000, cd: 20000, desc: '15초간 기본 공격 2타 · 공속 +40% · 크확 +25%' },
-    pirate:  { id: 'dice',          name: '🎲 럭키 다이스',        dur: 20000, cd: 40000, desc: '20초간 주사위 2개(1~6) 버프 · 효과는 합연산' }
+    pirate:  { id: 'dice',          name: '🎲 럭키 다이스',        dur: 20000, cd: 40000, desc: '20초간 주사위 3개(1~6) 버프 · 효과는 합연산' }
   };
   // 🎲 주사위 눈 효과 (1~3차 1개 / 4차 2개 합연산)
   const DICE_EYES = {
@@ -1593,7 +1593,7 @@
     6: { key: 'boss',  label: '보스 공격력 +5%',  v: 5 }
   };
   const DICE_KEY_LBL = { coin: '🪙 코인드랍', ied: '방무', crit: '크확', cdmg: '크뎀', speed: '공속', boss: '보공' };
-  let sigReadyAt = 0, sigUntil = 0, sigDice = 0, sigDice2 = 0;
+  let sigReadyAt = 0, sigUntil = 0, sigDice = 0, sigDice2 = 0, sigDice3 = 0;
   function sigUpgraded() {
     const j = curJob() || {};
     return ((j.tier || 1) >= 4) || (ultTier() >= 1);
@@ -1605,12 +1605,13 @@
     return SIG_SKILLS[cls] || SIG_SKILLS.warrior;
   }
   function activeSigBuff() { return Date.now() < sigUntil ? sigSpec().id : null; }
-  function diceCount() { return (sigSpec().id === 'dice' && sigUpgraded()) ? 2 : 1; }
+  function diceCount() { return (sigSpec().id === 'dice' && sigUpgraded()) ? 3 : 1; }
   function activeDice() {
     if (Date.now() >= sigUntil || sigSpec().id !== 'dice') return [];
     const out = [];
     if (sigDice) out.push(sigDice);
     if (sigDice2) out.push(sigDice2);
+    if (sigDice3) out.push(sigDice3);
     return out;
   }
   // 액티브 스킬이 지금 주는 전투 보정치 (주사위는 눈을 전부 합연산)
@@ -1653,21 +1654,22 @@
       const n = diceCount();
       sigDice = Math.floor(Math.random() * 6) + 1;
       sigDice2 = n >= 2 ? Math.floor(Math.random() * 6) + 1 : 0;
-      const eyes = sigDice2 ? [sigDice, sigDice2] : [sigDice];
+      sigDice3 = n >= 3 ? Math.floor(Math.random() * 6) + 1 : 0;
+      const eyes = [sigDice, sigDice2, sigDice3].filter(function (v) { return !!v; });
       const sum = {};
       eyes.forEach(function (e) { const d = DICE_EYES[e]; if (d) sum[d.key] = (sum[d.key] || 0) + d.v; });
       const eyeTxt = eyes.map(function (e) { return e + '번(' + DICE_EYES[e].label + ')'; }).join(' + ');
       const sumTxt = Object.keys(sum).map(function (k) { return (DICE_KEY_LBL[k] || k) + ' +' + sum[k] + '%'; }).join(' · ');
       showToast('🎲 주사위 ' + eyeTxt + ' — ' + sumTxt);
-      playSigFx('pirate', sigDice, sigDice2);
+      playSigFx('pirate', sigDice, sigDice2, sigDice3);
     } else {
-      sigDice = 0; sigDice2 = 0;
-      playSigFx(sigCls(), 0, 0);
+      sigDice = 0; sigDice2 = 0; sigDice3 = 0;
+      playSigFx(sigCls(), 0, 0, 0);
       showToast(sp.name + ' 발동! (' + sp.desc + ')');
     }
     updateSigBtn();
   }
-  function playSigFx(cls, diceNum, diceNum2) {
+  function playSigFx(cls, diceNum, diceNum2, diceNum3) {
     const hero = document.getElementById('heroField') || document.getElementById('hero') ||
       (document.getElementById('heroSprite') || {}).parentElement;
     if (!hero) return;
@@ -1696,7 +1698,7 @@
       mk('position:absolute;left:50%;bottom:' + bottom + ';transform:translateX(-50%);font-weight:900;font-size:12px;color:' + color + ';text-shadow:0 2px 6px #000;white-space:nowrap;', txt);
 
     if (cls === 'pirate') {
-      const nums = [diceNum, diceNum2].filter(function (v) { return !!v; });
+      const nums = [diceNum, diceNum2, diceNum3].filter(function (v) { return !!v; });
       const faces = nums.length ? nums : [6];
       faces.forEach(function (face, i) {
         const dx = Math.round((i - (faces.length - 1) / 2) * 46);
@@ -9565,7 +9567,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171428';
+  const V2_APP_VER = '202612171440';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

@@ -242,10 +242,11 @@
   body.mode-phone .arena-topbar { padding: 9px 11px; gap: 6px; }
   body.mode-phone .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
   body.mode-phone .arena-field { min-height: 210px; }
-  body.mode-phone .arena-quick-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; gap: 4px; }
-  body.mode-phone .q-btn { flex: none; width: 100%; flex-direction: column; gap: 1px; padding: 6px 2px; overflow: hidden; }
-  body.mode-phone .q-btn .q-main { font-size: 9.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  body.mode-phone .q-btn .q-sub { font-size: 8.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  /* 📱 폰(430px) 퀵바 — 6칸을 3×2로 놓아 라벨이 잘리지 않게 한다 */
+  body.mode-phone .arena-quick-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; padding: 6px; gap: 5px; }
+  body.mode-phone .q-btn { flex: none; width: 100%; min-height: 42px; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 5px; border-radius: 9px; overflow: hidden; text-align: center; }
+  body.mode-phone .q-btn .q-main { font-size: 10.5px; line-height: 1.2; max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body.mode-phone .q-btn .q-sub { font-size: 9.5px; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .top-hud > *, .arena-topbar > *, .top-center, .top-right-btns,
   .char-pill, .currency-pills, .map-meta, .q-btn { min-width: 0; }
@@ -377,20 +378,20 @@
   .rail-btn .ico { font-size: 19px; line-height: 1; }
   .rail-btn .lbl { font-size: 11.5px; font-weight: 800; line-height: 1.15; word-break: keep-all; text-align: center; }
 
-  /* 하단 빠른 강화 바 (아레나 내부 바닥 아래) */
+  /* 하단 빠른 강화 바 (아레나 내부 바닥 아래) — PC·폰 모두 라벨이 잘리지 않는 2줄(이름/상태) 버튼 */
   .game-shell { padding-bottom: 36px; }
   .arena-quick-bar {
     position: relative; z-index: 6;
-    display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; padding: 9px 12px;
     background: rgba(15,23,42,0.92); border-top: 1px solid rgba(255,255,255,0.12);
   }
   .q-btn {
-    flex: 1 1 130px; min-width: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px;
-    padding: 10px 14px; border-radius: 10px; border: 1.5px solid rgba(245,185,53,0.4);
-    background: rgba(245,158,11,0.16); color: #fde68a; cursor: pointer; line-height: 1.2;
+    min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 7px 8px; min-height: 44px; border-radius: 10px; border: 1.5px solid rgba(245,185,53,0.4);
+    background: rgba(245,158,11,0.16); color: #fde68a; cursor: pointer; line-height: 1.2; text-align: center;
   }
-  .q-btn .q-main { font-size: 14px; font-weight: 900; white-space: nowrap; }
-  .q-btn .q-sub { font-size: 13px; font-weight: 800; opacity: 0.9; white-space: nowrap; }
+  .q-btn .q-main { font-size: 13px; font-weight: 900; line-height: 1.2; max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .q-btn .q-sub { font-size: 12px; font-weight: 800; opacity: 0.9; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .q-btn:hover { background: rgba(245,158,11,0.28); }
   .q-btn.active { border-color: #34d399; background: rgba(16,185,129,0.28); color: #d1fae5; }
   .q-btn.active .q-sub { color: #6ee7b7; opacity: 1; }
@@ -673,10 +674,17 @@
     .arena-topbar { padding: 9px 11px; gap: 6px; }
     .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
     .arena-field { min-height: 210px; }
-    .arena-quick-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; gap: 4px; }
-    .q-btn { flex: none; width: 100%; flex-direction: column; gap: 1px; padding: 6px 2px; overflow: hidden; }
-    .q-btn .q-main { font-size: 9.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-    .q-btn .q-sub { font-size: 8.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .arena-quick-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; padding: 6px; gap: 5px; }
+    .q-btn { flex: none; width: 100%; min-height: 42px; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 5px; border-radius: 9px; overflow: hidden; text-align: center; }
+    .q-btn .q-main { font-size: 10.5px; line-height: 1.2; max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .q-btn .q-sub { font-size: 9.5px; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  /* 좁은 화면(폰·작은 창)에서 퀵바 라벨이 깨지지 않게 3×2 배치 */
+  @media (max-width: 1000px) {
+    .arena-quick-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 5px; }
+    .q-btn { flex: none; width: 100%; min-height: 42px; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 5px; overflow: hidden; text-align: center; }
+    .q-btn .q-main { font-size: 10.5px; line-height: 1.2; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .q-btn .q-sub { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
 
   /* 강화 연출 */
@@ -878,6 +886,7 @@
             <span id="hudNick">모험가</span>
             <span id="hudSg" style="font-size:11px;font-weight:900;color:#6ee7b7;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0;">스공 0</span>
             <span id="hudJob" style="font-size:12px;color:#94a3b8;">(마법사)</span>
+            <span id="hudUlt" style="display:none;font-size:11px;font-weight:900;color:#7dd3fc;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0;" title="궁극의 모험가 · 궁극의 시간 조각">🌿 궁모 0차 · 💠 0</span>
             <span class="auto-chip">🤖 자동 사냥</span>
           </div>
           <div class="currency-pills" style="display:none;"></div>
@@ -911,6 +920,10 @@
           <span class="q-main" id="sigName">🔥 고유 스킬</span>
           <span class="q-sub" id="sigState">사용 가능</span>
         </button>
+        <button type="button" class="q-btn" id="sigAutoBtn" title="기본 스킬 자동 사용 ON/OFF">
+          <span class="q-main" id="sigAutoName">🔄 스킬 자동</span>
+          <span class="q-sub" id="sigAutoState">OFF</span>
+        </button>
         <button type="button" class="q-btn" id="aoeBtn">
           <span class="q-main" id="aoeName">⚡ 광역기</span>
           <span class="q-sub" id="aoeState">2차 전직 후</span>
@@ -923,9 +936,9 @@
           <span class="q-main">⏩ 배속</span>
           <span class="q-sub" id="huntSpeedState">1×</span>
         </button>
-        <button type="button" class="q-btn" id="buffHudBtn" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.12);">
-          <span class="q-main" id="buffExpTxt" style="font-size:11px;">📈 경쿠 OFF</span>
-          <span class="q-sub" id="buffCoinTxt" style="font-size:11px;">🪙 드랍 OFF</span>
+        <button type="button" class="q-btn" id="buffHudBtn" title="경험치 쿠폰 · 코인 드랍 버프 상태" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.12);">
+          <span class="q-main" id="buffExpTxt">📈 경쿠 OFF</span>
+          <span class="q-sub" id="buffCoinTxt">🪙 드랍 OFF</span>
         </button>
       </div>
     </section>
@@ -937,14 +950,13 @@
       <button type="button" class="rail-btn" data-menu="shop"><span class="ico">🪙</span><span class="lbl">코인 상점</span></button>
       <button type="button" class="rail-btn" data-menu="inv"><span class="ico">🎒</span><span class="lbl">인벤토리</span></button>
       <button type="button" class="rail-btn" data-menu="rank"><span class="ico">🏆</span><span class="lbl">내 랭킹정보</span></button>
-      <button type="button" class="rail-btn locked" data-menu="event" disabled><span class="ico">🔒</span><span class="lbl">길드 이벤트</span></button>
       <button type="button" class="rail-btn" data-menu="dojo"><span class="ico">🥋</span><span class="lbl">무릉도장</span></button>
       <button type="button" class="rail-btn" data-menu="coop"><span class="ico">🦁</span><span class="lbl">협동보스</span></button>
+      <button type="button" class="rail-btn" data-menu="arkarium"><span class="ico">☠️</span><span class="lbl">아카이럼</span></button>
       <button type="button" class="rail-btn" data-menu="pvp"><span class="ico">⚔️</span><span class="lbl">1:1 아레나</span></button>
       <button type="button" class="rail-btn" data-menu="job"><span class="ico">👑</span><span class="lbl">전직하기</span></button>
       <button type="button" class="rail-btn" data-menu="titles"><span class="ico">🏷️</span><span class="lbl">칭호</span></button>
       <button type="button" class="rail-btn" data-menu="dummy"><span class="ico">🪵</span><span class="lbl">보스 허수아비</span></button>
-      <button type="button" class="rail-btn locked" data-menu="preset" disabled><span class="ico">🔒</span><span class="lbl">프리셋 불러오기</span></button>
     </aside>
   </main>
 </div>
@@ -1333,6 +1345,7 @@
     maxWaveByStage: {},   // 🗺️ 스테이지별 실제로 밟은 최고 웨이브 (미클리어 스테이지 이동 제한용)
     soundOn: true,
     autoClimb: true,
+    autoSigBuff: false,   // 🔄 기본 스킬 자동 사용
     potions: 5,
     gearUp: {},
     gearSlots: {},
@@ -1344,6 +1357,10 @@
     maxRound: 0,
     slotUnlocks: {},
     equip: {},
+    ultTier: 0,          // 🌿 궁극의 모험가 차수 (0 = 미전직, 1~3)
+    timeShards: 0,       // 💠 궁극의 시간 조각
+    arkariumLastAt: 0,   // ☠️ 아카이럼 마지막 입장 시각 (30분 쿨타임)
+    arkariumClears: 0,   // ☠️ 아카이럼 처치 횟수
     itemUp: {},
     itemUsed: {},
     viewMode: 'pc',
@@ -1493,9 +1510,73 @@
     thief:   { id: 'haste',    name: '💨 헤이스트',    dur: 15000, cd: 40000, desc: '15초간 공속 25% 가속 · 회피 +25%' },
     pirate:  { id: 'dice',     name: '🎲 럭키 다이스', dur: 20000, cd: 40000, desc: '20초간 주사위(1~6) 랜덤 버프' }
   };
-  let sigReadyAt = 0, sigUntil = 0, sigDice = 0;
-  function sigSpec() { const j = curJob(); return SIG_SKILLS[(j && j.cls) || 'warrior'] || SIG_SKILLS.warrior; }
+  // 🌟 4차 전직 완료(또는 궁모 1차) 시 자동으로 승격되는 상위 기본 스킬
+  const SIG_SKILLS_4TH = {
+    warrior: { id: 'enrage',        name: '🔥 인레이지',          dur: 15000, cd: 20000, desc: '15초간 공격력 +50% · 받는 피해 20% 감소 · 공속 +50%' },
+    mage:    { id: 'hyper_infinity', name: '✨ 하이퍼 인피니티',    dur: 12000, cd: 20000, desc: '12초간 마력 +50% · 최종 피해 +30%' },
+    archer:  { id: 'hyper_sharp',   name: '🎯 하이퍼 샤프 아이즈', dur: 15000, cd: 20000, desc: '15초간 크확 +50% · 크뎀 +50%' },
+    thief:   { id: 'shadow_partner', name: '🌑 쉐도우 파트너',      dur: 15000, cd: 20000, desc: '15초간 기본 공격 2타 · 공속 +40% · 크확 +25%' },
+    pirate:  { id: 'dice',          name: '🎲 럭키 다이스',        dur: 20000, cd: 40000, desc: '20초간 주사위 2개(1~6) 버프 · 효과는 합연산' }
+  };
+  // 🎲 주사위 눈 효과 (1~3차 1개 / 4차 2개 합연산)
+  const DICE_EYES = {
+    1: { key: 'coin',  label: '코인 드랍 +15%',   v: 15 },
+    2: { key: 'ied',   label: '방어율 무시 +5%',  v: 5 },
+    3: { key: 'crit',  label: '크리티컬 확률 +5%', v: 5 },
+    4: { key: 'cdmg',  label: '크리티컬 데미지 +5%', v: 5 },
+    5: { key: 'speed', label: '공격 속도 +10%',   v: 10 },
+    6: { key: 'boss',  label: '보스 공격력 +5%',  v: 5 }
+  };
+  const DICE_KEY_LBL = { coin: '🪙 코인드랍', ied: '방무', crit: '크확', cdmg: '크뎀', speed: '공속', boss: '보공' };
+  let sigReadyAt = 0, sigUntil = 0, sigDice = 0, sigDice2 = 0;
+  function sigUpgraded() {
+    const j = curJob() || {};
+    return ((j.tier || 1) >= 4) || (ultTier() >= 1);
+  }
+  function sigCls() { return ((curJob() || {}).cls) || 'warrior'; }
+  function sigSpec() {
+    const cls = sigCls();
+    if (sigUpgraded()) return SIG_SKILLS_4TH[cls] || SIG_SKILLS[cls] || SIG_SKILLS.warrior;
+    return SIG_SKILLS[cls] || SIG_SKILLS.warrior;
+  }
   function activeSigBuff() { return Date.now() < sigUntil ? sigSpec().id : null; }
+  function diceCount() { return (sigSpec().id === 'dice' && sigUpgraded()) ? 2 : 1; }
+  function activeDice() {
+    if (Date.now() >= sigUntil || sigSpec().id !== 'dice') return [];
+    const out = [];
+    if (sigDice) out.push(sigDice);
+    if (sigDice2) out.push(sigDice2);
+    return out;
+  }
+  // 액티브 스킬이 지금 주는 전투 보정치 (주사위는 눈을 전부 합연산)
+  function sigBonus() {
+    const out = { active: false, id: '', up: false, atkMul: 1, dmgAmp: 1, hits: 1,
+                  crit: 0, critDmg: 0, boss: 0, ied: 0, speed: 0, coin: 0, dmgCut: 0, evade: 0, dice: [] };
+    if (Date.now() >= sigUntil) return out;
+    const sp = sigSpec();
+    out.active = true; out.id = sp.id; out.up = sigUpgraded();
+    if (sp.id === 'rage') { out.atkMul *= 1.30; out.dmgCut = 0.20; }
+    else if (sp.id === 'enrage') { out.atkMul *= 1.50; out.dmgCut = 0.20; out.speed += 50; }
+    else if (sp.id === 'infinity') { out.atkMul *= 1.30; out.dmgAmp *= 1.15; }
+    else if (sp.id === 'hyper_infinity') { out.atkMul *= 1.50; out.dmgAmp *= 1.30; }
+    else if (sp.id === 'sharp') { out.crit += 30; out.critDmg += 35; }
+    else if (sp.id === 'hyper_sharp') { out.crit += 50; out.critDmg += 50; }
+    else if (sp.id === 'haste') { out.speed += 25; out.evade = 0.25; }
+    else if (sp.id === 'shadow_partner') { out.hits = 2; out.speed += 40; out.crit += 25; }
+    else if (sp.id === 'dice') {
+      activeDice().forEach(function (e) {
+        const d = DICE_EYES[e]; if (!d) return;
+        out.dice.push(e);
+        if (d.key === 'coin') out.coin += d.v;
+        else if (d.key === 'ied') out.ied += d.v;
+        else if (d.key === 'crit') out.crit += d.v;
+        else if (d.key === 'cdmg') out.critDmg += d.v;
+        else if (d.key === 'speed') out.speed += d.v;
+        else if (d.key === 'boss') out.boss += d.v;
+      });
+    }
+    return out;
+  }
   function castSigSkill() {
     const sp = sigSpec();
     const now = Date.now();
@@ -1504,37 +1585,29 @@
     sigReadyAt = now + sp.cd;
     playSfx('aoe');
     if (sp.id === 'dice') {
+      const n = diceCount();
       sigDice = Math.floor(Math.random() * 6) + 1;
-      const diceMsgs = {
-        1: '🎲 주사위 1 — HP 30% 즉시 회복!',
-        2: '🎲 주사위 2 — 20초간 받는 피해 30% 감소!',
-        3: '🎲 주사위 3 — 20초간 공속 20% 가속!',
-        4: '🎲 주사위 4 — 20초간 크확 +25%!',
-        5: '🎲 주사위 5 — 20초간 공격력 +35%!',
-        6: '🎲 주사위 6 — 20초간 공격력 +35% + 🪙 10코인!'
-      };
-      if (sigDice === 1) {
-        const st = calcStats();
-        state.hp = Math.min(st.hpMax, (state.hp || st.hpMax) + Math.round(st.hpMax * 0.3));
-        updateHud();
-      } else if (sigDice === 6) {
-        state.coins = (state.coins || 0) + 10;
-        saveState(); updateHud();
-      }
-      showToast(diceMsgs[sigDice]);
-      playSigFx('pirate', sigDice);
+      sigDice2 = n >= 2 ? Math.floor(Math.random() * 6) + 1 : 0;
+      const eyes = sigDice2 ? [sigDice, sigDice2] : [sigDice];
+      const sum = {};
+      eyes.forEach(function (e) { const d = DICE_EYES[e]; if (d) sum[d.key] = (sum[d.key] || 0) + d.v; });
+      const eyeTxt = eyes.map(function (e) { return e + '번(' + DICE_EYES[e].label + ')'; }).join(' + ');
+      const sumTxt = Object.keys(sum).map(function (k) { return (DICE_KEY_LBL[k] || k) + ' +' + sum[k] + '%'; }).join(' · ');
+      showToast('🎲 주사위 ' + eyeTxt + ' — ' + sumTxt);
+      playSigFx('pirate', sigDice, sigDice2);
     } else {
-      sigDice = 0;
-      playSigFx((curJob() || {}).cls || 'warrior', 0);
+      sigDice = 0; sigDice2 = 0;
+      playSigFx(sigCls(), 0, 0);
       showToast(sp.name + ' 발동! (' + sp.desc + ')');
     }
     updateSigBtn();
   }
-  function playSigFx(cls, diceNum) {
+  function playSigFx(cls, diceNum, diceNum2) {
     const hero = document.getElementById('heroField') || document.getElementById('hero') ||
       (document.getElementById('heroSprite') || {}).parentElement;
     if (!hero) return;
     hero.querySelectorAll('.sig-fx-layer').forEach(el => el.remove());
+    const up = sigUpgraded();
     const layer = document.createElement('div');
     layer.className = 'sig-fx-layer';
     layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:45;overflow:visible;';
@@ -1558,27 +1631,32 @@
       mk('position:absolute;left:50%;bottom:' + bottom + ';transform:translateX(-50%);font-weight:900;font-size:12px;color:' + color + ';text-shadow:0 2px 6px #000;white-space:nowrap;', txt);
 
     if (cls === 'pirate') {
-      const box = mk('position:absolute;left:50%;bottom:calc(100% + 8px);width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#fef08a,#f59e0b);border:2px solid #fffbeb;box-shadow:0 0 18px rgba(251,191,36,0.9);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#451a03;', '🎲');
-      box.animate([
-        { transform: 'translate(-50%,0) scale(0.7) rotate(0deg)' },
-        { transform: 'translate(-50%,-18px) scale(1.2) rotate(180deg)' },
-        { transform: 'translate(-50%,-26px) scale(1.28) rotate(360deg)' },
-        { transform: 'translate(-50%,-14px) scale(1.15) rotate(540deg)' },
-        { transform: 'translate(-50%,-6px) scale(1.05) rotate(720deg)' }
-      ], { duration: 1050, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
-      let ticks = 0;
-      const rollIv = setInterval(() => {
-        ticks++;
-        box.textContent = String(((ticks * 2 + Math.floor(Math.random() * 5)) % 6) + 1);
-        if (ticks >= 12) {
-          clearInterval(rollIv);
-          box.textContent = String(diceNum || 6);
-          box.style.background = 'linear-gradient(135deg,#fde047,#ea580c)';
-          box.style.color = '#fff';
-          ringOut('#fde047', '#f59e0b', 72, 650);
-          label('🎲 ' + (diceNum || 6) + '!', '#fef08a', 'calc(100% + 50px)');
-        }
-      }, 80);
+      const nums = [diceNum, diceNum2].filter(function (v) { return !!v; });
+      const faces = nums.length ? nums : [6];
+      faces.forEach(function (face, i) {
+        const dx = Math.round((i - (faces.length - 1) / 2) * 46);
+        const box = mk('position:absolute;left:calc(50% + ' + dx + 'px);bottom:calc(100% + 8px);width:' + (faces.length > 1 ? 32 : 36) + 'px;height:' + (faces.length > 1 ? 32 : 36) + 'px;border-radius:9px;background:linear-gradient(135deg,#fef08a,#f59e0b);border:2px solid #fffbeb;box-shadow:0 0 18px rgba(251,191,36,0.9);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:' + (faces.length > 1 ? 17 : 19) + 'px;color:#451a03;', '🎲');
+        box.animate([
+          { transform: 'translate(-50%,0) scale(0.7) rotate(0deg)' },
+          { transform: 'translate(-50%,-18px) scale(1.2) rotate(180deg)' },
+          { transform: 'translate(-50%,-26px) scale(1.28) rotate(360deg)' },
+          { transform: 'translate(-50%,-14px) scale(1.15) rotate(540deg)' },
+          { transform: 'translate(-50%,-6px) scale(1.05) rotate(720deg)' }
+        ], { duration: 1050, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+        let ticks = 0;
+        const rollIv = setInterval(() => {
+          ticks++;
+          box.textContent = String(((ticks + i * 3 + Math.floor(Math.random() * 4)) % 6) + 1);
+          if (ticks >= 12) {
+            clearInterval(rollIv);
+            box.textContent = String(face);
+            box.style.background = 'linear-gradient(135deg,#fde047,#ea580c)';
+            box.style.color = '#fff';
+            ringOut('#fde047', '#f59e0b', faces.length > 1 ? 60 : 72, 650);
+            if (i === faces.length - 1) label('🎲 ' + faces.join(' · ') + '!', '#fef08a', 'calc(100% + 50px)');
+          }
+        }, 80);
+      });
       setTimeout(() => layer.remove(), 2600);
       return;
     }
@@ -1590,7 +1668,7 @@
         { transform: 'translate(-50%,10px) scale(0.75)', opacity: 0.95 },
         { transform: 'translate(-50%,-44px) scale(1.35)', opacity: 0 }
       ], { duration: 900, easing: 'ease-out', fill: 'forwards' });
-      label('🔥 RAGE!', '#fca5a5');
+      label(up ? '🌿 IN RAGE!' : '🔥 RAGE!', '#fca5a5');
     } else if (cls === 'mage') {
       const circle = mk('position:absolute;left:50%;top:72%;width:96px;height:96px;border-radius:50%;border:2px dashed #60a5fa;box-shadow:0 0 24px #818cf8;');
       circle.animate([
@@ -1599,7 +1677,7 @@
         { transform: 'translate(-50%,-50%) rotate(360deg) scale(1.35)', opacity: 0 }
       ], { duration: 1100, easing: 'linear', fill: 'forwards' });
       ringOut('#a78bfa', '#60a5fa', 76, 800);
-      label('✨ INFINITY!', '#bfdbfe');
+      label(up ? '✨ HYPER INFINITY!' : '✨ INFINITY!', '#bfdbfe');
     } else if (cls === 'archer') {
       const tg = mk('position:absolute;left:50%;bottom:calc(100% + 8px);font-size:24px;filter:drop-shadow(0 0 10px #34d399);', '🎯');
       tg.animate([
@@ -1608,7 +1686,7 @@
         { transform: 'translate(-50%,-50%) rotate(360deg) scale(1.3)', opacity: 0 }
       ], { duration: 950, easing: 'ease-out', fill: 'forwards' });
       ringOut('#34d399', '#10b981', 88, 750);
-      label('🎯 SHARP EYES!', '#6ee7b7', 'calc(100% + 36px)');
+      label(up ? '🎯 HYPER SHARP EYES!' : '🎯 SHARP EYES!', '#6ee7b7', 'calc(100% + 36px)');
     } else if (cls === 'thief') {
       [[-34, '#c084fc', '#a855f7'], [34, '#38bdf8', '#0ea5e9']].forEach(([dx, c, sh]) => {
         const g = mk('position:absolute;left:50%;top:50%;width:78px;height:78px;border-radius:50%;border:2px solid ' + c + ';box-shadow:0 0 18px ' + sh + ';');
@@ -1617,7 +1695,7 @@
           { transform: 'translate(-50%,-50%) translateX(' + dx + 'px)', opacity: 0 }
         ], { duration: 650, easing: 'ease-out', fill: 'forwards' });
       });
-      label('💨 HASTE!', '#d8b4fe');
+      label(up ? '🌑 SHADOW PARTNER!' : '💨 HASTE!', '#d8b4fe');
     }
     setTimeout(() => layer.remove(), 1400);
   }
@@ -1629,8 +1707,14 @@
     const sp = sigSpec();
     const now = Date.now();
     nameEl.textContent = sp.name;
+    if (btnEl) btnEl.title = sp.name + ' — ' + sp.desc;
+    let tail = '';
+    if (sp.id === 'dice' && now < sigUntil) {
+      const dice = activeDice();
+      if (dice.length) tail = ' 🎲' + dice.join('+');
+    }
     if (now < sigUntil) {
-      stateEl.textContent = '발동 ' + Math.ceil((sigUntil - now) / 1000) + '초';
+      stateEl.textContent = '발동 ' + Math.ceil((sigUntil - now) / 1000) + '초' + tail;
       if (btnEl) btnEl.style.borderColor = '#fbbf24';
     } else if (now < sigReadyAt) {
       stateEl.textContent = '쿨 ' + Math.ceil((sigReadyAt - now) / 1000) + '초';
@@ -1639,17 +1723,30 @@
       stateEl.textContent = '준비됨';
       if (btnEl) btnEl.style.borderColor = '#34d399';
     }
+    const autoEl = document.getElementById('sigAutoState');
+    const autoBtn = document.getElementById('sigAutoBtn');
+    if (autoEl) autoEl.textContent = state.autoSigBuff ? 'ON' : 'OFF';
+    if (autoBtn) {
+      autoBtn.style.borderColor = state.autoSigBuff ? '#34d399' : '';
+      autoBtn.style.background = state.autoSigBuff ? 'rgba(16,185,129,0.22)' : '';
+    }
   }
   setInterval(updateSigBtn, 500);
+  // 🔄 자동 스킬: ON이면 쿨이 돌아올 때마다 자동 사용
+  setInterval(() => {
+    if (!state.autoSigBuff) return;
+    const login = document.getElementById('loginScreen');
+    if (login && !login.classList.contains('hidden')) return;
+    if (Date.now() < sigReadyAt) return;
+    castSigSkill();
+  }, 800);
 
   // 한 방 피해 = 21.7 × 스공^0.877 × 직업계수 (초반 백 단위 → 후반 10만)
   function calcAtk() {
     const sg = Math.max(1, calcStats().sgMax || 1);
-    let mul = 1;
-    const sb = activeSigBuff();
-    if (sb === 'rage') mul *= 1.30;
-    else if (sb === 'infinity') mul *= 1.30 * 1.15;
-    else if (sb === 'dice' && (sigDice === 5 || sigDice === 6)) mul *= 1.35;
+    const sb = sigBonus();
+    // 🌑 2타(쉐도우 파트너)는 기본 공격(attackMob)에서만 곱한다 — 광역기·보스·무릉·협동보스는 1배 유지
+    const mul = sb.atkMul * sb.dmgAmp;
     return Math.round(21.7 * Math.pow(sg, 0.877) * jobDmgMult() * mul);
   }
   // 회차 = 난이도 (이지 → 노말 → 하드 → 카오스 → 카오스+)
@@ -1993,7 +2090,14 @@
     if (tb && typeof titleBadgesHtml === 'function') tb.innerHTML = titleBadgesHtml(state.nick || '모험가');
     document.getElementById('heroTag').textContent = (state.nick || '모험가') + ' ⚔️';
     const jb = curJob();
-    document.getElementById('hudJob').textContent = jobLabel(jb);
+    document.getElementById('hudJob').textContent = jobLabel(jb) + (ultTier() > 0 ? ' · 궁모 ' + ultTier() + '차' : '');
+    const ultEl = document.getElementById('hudUlt');
+    if (ultEl) {
+      const ut = ultTier();
+      const showUlt = ut > 0 || (state.lv || 1) >= 200 || ultShards() > 0;
+      ultEl.style.display = showUlt ? 'inline-block' : 'none';
+      if (showUlt) ultEl.textContent = '🌿 궁모 ' + ut + '차 · 💠 ' + ultShards();
+    }
     const sp = document.getElementById('heroSprite');
     sp.src = jobImg(jb);
     const av = state.avatar || {};
@@ -2167,9 +2271,9 @@
         const cut = Math.min(0.5, st2.def / (st2.def + 400));  // 방어 ÷ (방어+400), 최대 50%
         const base = (4 + 1.2 * Math.pow(state.stage, 1.9)) * diffAtkBuff();   // 스테이지·난이도에 가파르게
         const bossMul = state.wave === 10 ? 2 : 1;
-        const sb = activeSigBuff();
-        const evade = (sb === 'haste') ? 0.25 : 0;
-        const sigCut = (sb === 'rage') ? 0.20 : ((sb === 'dice' && sigDice === 2) ? 0.30 : 0);
+        const sb = sigBonus();
+        const evade = sb.evade || 0;
+        const sigCut = sb.dmgCut || 0;
         const hits = hitting.filter(() => Math.random() >= evade).length;
         const dmg = Math.max(1, Math.round(base * bossMul * (1 - cut) * (1 - sigCut)));
         state.hp -= dmg * hits;
@@ -2227,10 +2331,9 @@
   function weaponProfile() { return WEAPON_PROFILE[jobWeaponKey()] || WEAPON_PROFILE.sword1; }
   function attackInterval() {
     let sp = weaponProfile().speed || ATTACK_INTERVAL;
-    const sb = activeSigBuff();
-    if (sb === 'haste') sp = Math.round(sp / 1.25);
-    else if (sb === 'dice' && sigDice === 3) sp = Math.round(sp / 1.20);
-    return sp;
+    const sb = sigBonus();
+    if (sb.speed > 0) sp = Math.round(sp / (1 + sb.speed / 100));
+    return Math.max(60, sp);
   }
 
   function attackMob(mob) {
@@ -2238,8 +2341,10 @@
     heroEl.classList.add('attack');
     setTimeout(() => heroEl.classList.remove('attack'), 140);
     const wp = weaponProfile();
-    const total = Math.round(calcAtk() * wp.mult * (0.9 + Math.random() * 0.2));
-    const hits = Math.max(1, wp.hits || 1);
+    const sbA = sigBonus();
+    const sbHits = sbA.hits > 1 ? 2 : 1;   // 🌑 쉐도우 파트너: 사냥 기본 공격만 2타
+    const total = Math.round(calcAtk() * wp.mult * sbHits * (0.9 + Math.random() * 0.2));
+    const hits = Math.max(1, (wp.hits || 1) * sbHits);
     const roll = rollDamage(total, false, state.wave === 10);
     if (roll.miss) { spawnMiss(mob); return; }
     const per = Math.max(1, Math.round(roll.dmg / hits));
@@ -2568,6 +2673,8 @@
       return;
     }
     nameEl.textContent = '⚡ ' + spec.name;
+    const aoeBtnEl = document.getElementById('aoeBtn');
+    if (aoeBtnEl) aoeBtnEl.title = '⚡ ' + spec.name + (spec.targets ? ' — 최대 ' + spec.targets + '마리' : '');
     const left = Math.max(0, aoeReadyAt - Date.now());
     stateEl.textContent = left > 0 ? Math.ceil(left / 1000) + '초' : spec.targets + '마리';
   }
@@ -2583,13 +2690,28 @@
 
     state.kills += 1;
 
-    // 경험치: 일반 몹 8, 보스 300
-    const DIFF_EXP = [1, 1.5, 2, 3];
-    const rIdx = Math.min(state.round || 0, DIFF_EXP.length - 1);
-    const expMul = DIFF_EXP[rIdx] + ((state.round || 0) > 3 ? (state.round - 3) * 0.5 : 0);
-    const EXP_SCALE = 12.5;   // 전 구간 경험치 배율 — 이지 10스테이지 한 바퀴에 Lv.120 목표
+    // 경험치: 이전 난이도 10S < 다음 난이도 1S 계단식 상향 (역전 방지)
+    // 이지(0): 12~50 · 노말(1): 55~100 · 하드(2): 110~180 · 카오스(3): 195~300
+    const rNow = Math.max(0, state.round || 0);
+    const sNow = Math.max(1, Math.min(10, state.stage || 1));
+    const EXP_TIERS = [
+      [12, 50],   // 이지
+      [55, 100],  // 노말
+      [110, 180], // 하드
+      [195, 300]  // 카오스
+    ];
+    let baseMobExp;
+    if (rNow < EXP_TIERS.length) {
+      const [lo, hi] = EXP_TIERS[rNow];
+      baseMobExp = lo + (hi - lo) * ((sNow - 1) / 9);
+    } else {
+      const topPrev = 300 * Math.pow(1.5, rNow - 4);
+      const lo = topPrev * 1.08;
+      const hi = topPrev * 1.5;
+      baseMobExp = lo + (hi - lo) * ((sNow - 1) / 9);
+    }
     const expBuff = Date.now() < (state.expBuffUntil || 0) ? 2 : 1;
-    const expGain = Math.round((state.wave === 10 ? mobExp() * 10 : mobExp()) * expMul * EXP_SCALE * expBuff);
+    const expGain = Math.max(1, Math.round((state.wave === 10 ? baseMobExp * 10 : baseMobExp) * expBuff));
     state.exp = (state.exp || 0) + expGain;
     let leveled = false;
     while (state.exp >= expNeed(state.lv) && state.lv < LV_CAP) {
@@ -2606,7 +2728,7 @@
 
     if (state.wave < 10) {
       const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 50 : 0;
-      const dropRate = 0.10 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0) + couponDropBonus) / 100);
+      const dropRate = 0.10 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0) + couponDropBonus + (sigBonus().coin || 0)) / 100);
       const procs = Math.floor(dropRate) + (Math.random() < (dropRate - Math.floor(dropRate)) ? 1 : 0);
       if (procs > 0) {
         const mobCoin = Math.max(1, Math.round(diffCoinMul() * (1 + ((state.stage || 1) - 1) * 0.25))) * procs;
@@ -2812,6 +2934,10 @@
     cz_neck:    { name: '카오스 자쿰의 목걸이', grade: '180제', kind: 'acc', bossSlot: 'neck1', slots: 3, allStat: 50, def: 40, img: 'boss_items/czakum_neck_real.png', chaos: true , cardOnly: true },
     cz_cape:    { name: '카오스 자쿰의 망토', grade: '180제', kind: 'acc', bossSlot: 'cape', slots: 3, allStat: 35, def: 40, pCrit: 5, pCritDmg: 3, img: 'boss_items/czakum_cape_real.png', chaos: true , cardOnly: true },
     cz_belt:    { name: '카오스 자쿰의 벨트', grade: '180제', kind: 'acc', bossSlot: 'acc', slots: 3, allStat: 35, def: 40, img: 'boss_items/czakum_belt_real.png', chaos: true , cardOnly: true },
+    // 🦁 진 반레온 전용 앰블럼 (200제 · 최대 30성)
+    vonleon_emblem: { name: '반레온의 사자 갈기 앰블럼', grade: '200제', kind: 'emblem', slot: 'emblem', bossSlot: 'emblem', slots: 0,
+                      reqLv: 200, maxStar: 30, allStat: 45, atk: 15, matk: 15, pIgnore: 10, pBoss: 5, pCrit: 5,
+                      cardOnly: true, img: 'items/emblem_vonleon.png' },
     alchemy:    { name: '연금술사의 반지',  grade: '10제', kind: 'acc',    slots: 1, allStat: 1, img: 'rings/alchemy.png' },
     star2:      { name: '빛나는 별의 반지 2캐럿', grade: '70제', kind: 'acc', slots: 2, allStat: 5, img: 'rings/star2.png' },
     sub_shield:  { name: '골드 방패', cls: 'warrior', grade: '골드', kind: 'sub', slots: 3, allStat: 15, img: 'boss_items/sub_shield.png' },
@@ -2916,14 +3042,21 @@
     w_gun_드래곤: { name: '드래곤 세인트', grade: '드래곤', kind: 'weapon', slots: 7 , icon: 'items/dr_gun.png' },
     w_gun_리버스: { name: '리버스 블라인드니스', grade: '리버스', kind: 'weapon', slots: 7 , icon: 'items/rv_gun.png' },
     w_gun_타임리스: { name: '타임리스 블라인드니스', grade: '타임리스', kind: 'weapon', slots: 7 , icon: 'items/tl_gun.png' },
-    medal_peak: { name: '[정점] 훈장',      grade: '타임리스', kind: 'medal', slots: 0 }
+    medal_peak: { name: '[정점] 훈장',      grade: '타임리스', kind: 'medal', slots: 0 },
+    // 🌳 궁극의 모험가 전용 장비 (미트라 슬롯 · 스타포스 30성 / 50성)
+    mitra_2nd:      { name: '미트라', grade: '230제', kind: 'mitra', slot: 'mitra', reqLv: 230, slots: 0,
+                      pMainPct: 6, pSubPct: 6, pBoss: 5, pCrit: 10, maxStar: 30, ultReq: 2,
+                      img: 'items/mitra_2nd.png' },
+    mitra_worldtree: { name: '세계수의 미트라', grade: '250제', kind: 'mitra', slot: 'mitra', reqLv: 250, slots: 0,
+                      pMainPct: 9, pSubPct: 9, pBoss: 10, pCrit: 15, maxStar: 50, ultReq: 3,
+                      img: 'items/mitra_worldtree.png' }
   };
   // 슬롯별 기본 장착 장비
   const DEFAULT_EQUIP = {
     weapon: 'w_basic', helmet: 'h_basic', overall: 'o_basic', glove: 'none',
     shoes: 'none', cape: 'none', sub: 'none', ring1: 'none',
     ring2: 'none', acc: 'none', ear: 'none', face: 'none',
-    eye: 'none', neck1: 'none', neck2: 'none', shoulder: 'none'
+    eye: 'none', neck1: 'none', neck2: 'none', shoulder: 'none', mitra: 'none', emblem: 'none'
   };
 
   // 장비 슬롯 (cost: 0 = 기본 해금, N = 몬스터 코인 N개로 해금)
@@ -2944,15 +3077,18 @@
     { key: 'neck2',   name: '목걸이 2',  icon: '📿', cost: 5400, grade: '리버스', kind: 'acc', slots: 7 },
     { key: 'shoulder',name: '견장',      icon: '🎖️', cost: 3400, grade: '드래곤', kind: 'acc', slots: 7 },
     { key: 'glove',   name: '장갑',      icon: '🧤', cost: 0,    grade: '10제', kind: 'armor' },
-    { key: 'shoes',   name: '신발',      icon: '👟', cost: 300,  grade: '10제', kind: 'armor' }
+    { key: 'shoes',   name: '신발',      icon: '👟', cost: 300,  grade: '10제', kind: 'armor' },
+    // 🌳 궁극의 모험가 전용 슬롯 (2차 궁모 달성 시 해금)
+    { key: 'mitra',   name: '미트라',    icon: '🌳', cost: 0,    grade: '250제', kind: 'acc', slots: 7 },
+    { key: 'emblem',  name: '앰블럼',    icon: '🦁', cost: 0,    grade: '200제', kind: 'acc', slots: 7 }
   ];
   // 5열 격자 배치 (null = 마네킹이 보이는 빈칸)
   const EQUIP_GRID = [
     'helmet', 'medal', 'acc', 'ring1', 'ring2',
     null, 'face', null, 'eye', 'ear',
     'cape', null, 'overall', 'sub', 'weapon',
-    'neck1', 'shoulder', null, 'glove', null,
-    'neck2', null, null, 'shoes', null
+    'neck1', 'shoulder', null, 'glove', 'emblem',
+    'neck2', null, 'mitra', 'shoes', null
   ];
 
   function isSlotUnlocked(s) {
@@ -2975,6 +3111,21 @@
     if (state.equip.shoulder === 'sh_basic') state.equip.shoulder = 'none';
     if (state.equip.ring1 && state.equip.ring1 !== 'none' && state.equip.ring1 === state.equip.ring2) state.equip.ring2 = 'none';
     if (state.equip.neck1 && state.equip.neck1 !== 'none' && state.equip.neck1 === state.equip.neck2) state.equip.neck2 = 'none';
+    // 🌳 궁모 조건을 못 밑도는데 장착된 미트라는 보관함으로 돌려준다
+    if (state.equip.mitra && state.equip.mitra !== 'none' && typeof mitraLocked === 'function' && mitraLocked(state.equip.mitra)) {
+      state.gearBag = state.gearBag || {};
+      state.gearBag[state.equip.mitra] = true;
+      state.equip.mitra = 'none';
+    }
+    if (!state.equip.mitra) state.equip.mitra = 'none';
+    // 🦁 앰블럼 슬롯 기본값 · 해금 전 앰블럼이 장착돼 있으면 보관함으로 돌린다
+    if (!state.equip.emblem) state.equip.emblem = 'none';
+    if (state.equip.emblem && state.equip.emblem !== 'none' &&
+        !(bagMap()['vonleon_emblem'] || (state.unlockedItems || {})['vonleon_emblem'])) {
+      state.gearBag = state.gearBag || {};
+      state.gearBag[state.equip.emblem] = true;
+      state.equip.emblem = 'none';
+    }
   }
 
   const WOOD_SUB_BY_CLS = {
@@ -3079,7 +3230,7 @@
     let mainKey = base.main, subKey = base.sub;
     if (wp0 && wp0.stat && wp0.stat !== base.main) { mainKey = wp0.stat; subKey = base.main; }
     const lv = Math.max(1, state.lv || 1);
-    let bonus = 0, bMain = 0, bSub = 0, potMainPct = 0, potAllPct = 0;
+    let bonus = 0, bMain = 0, bSub = 0, potMainPct = 0, potAllPct = 0, gearMainPct = 0, gearSubPct = 0;
     EQUIP_SLOTS.forEach(sl => {
       if (!isSlotUnlocked(sl)) return;
       const st = equipStats(sl.key);
@@ -3093,6 +3244,9 @@
       const itm = ITEM_DB[eqItemId(sl.key)] || null;
       if (itm && itm.main) bMain += itm.main;
       if (itm && itm.sub) bSub += itm.sub;
+      // 🌳 미트라처럼 장비 자체가 주/부스탯 %를 주는 경우
+      if (itm && itm.pMainPct) gearMainPct += itm.pMainPct;
+      if (itm && itm.pSubPct) gearSubPct += itm.pSubPct;
     });
     const alloc = state.apAlloc || {};
     const apMain = alloc[mainKey] || 0, apSub = alloc[subKey] || 0;
@@ -3100,9 +3254,13 @@
       .reduce((a, k) => a + (alloc[k] || 0), 0);
     const rawMain = 10 + lv * 3 + bonus + bMain + apMain + Math.floor(other / 2);
     const rawSub = 10 + lv * 1 + bonus + bSub + apSub + Math.floor(other / 4);
-    const main = Math.round(rawMain * (1 + (potMainPct + potAllPct) / 100));
-    const sub = Math.round(rawSub * (1 + potAllPct / 100));
-    return { mainKey, subKey, main, sub, ap: state.ap || 0, potMainPct, potAllPct };
+    // 🌿 궁극의 모험가 주/부스탯 % (1·2차 +20%, 3차 +50%) — 잠재%와 합산
+    const ultPct = ultStatPct();
+    const mainPctTotal = potMainPct + potAllPct + gearMainPct + ultPct;
+    const subPctTotal = potAllPct + gearSubPct + ultPct;
+    const main = Math.round(rawMain * (1 + mainPctTotal / 100));
+    const sub = Math.round(rawSub * (1 + subPctTotal / 100));
+    return { mainKey, subKey, main, sub, ap: state.ap || 0, potMainPct, potAllPct, gearMainPct, gearSubPct, ultPct, mainPctTotal, subPctTotal };
   }
   function equipPct() {
     const out = { atk: 0, matk: 0, crit: 0, critDmg: 0, ignore: 0, boss: 0, dmg: 0, hp: 0, def: 0, drop: 0, coin: 0 };
@@ -3203,7 +3361,8 @@
     card_zakum_shoulder: { name: '자쿰의 견장 해금카드', target: 'sh_zakum', desc: '협동보스 자쿰 처치 시 획득 · 자쿰의 견장을 연다' },
     card_coop_ring:  { name: '협동보스 반지 해금카드',  target: '', desc: '협동보스 전용 반지 1종을 연다' },
     card_coop_neck:  { name: '협동보스 목걸이 해금카드', target: '', desc: '협동보스 전용 목걸이 1종을 연다' },
-    card_coop_shoulder: { name: '협동보스 견장 해금카드', target: '', desc: '협동보스 전용 견장 1종을 연다' }
+    card_coop_shoulder: { name: '협동보스 견장 해금카드', target: '', desc: '협동보스 전용 견장 1종을 연다' },
+    card_vonleon_emblem: { name: '반레온의 사자 갈기 앰블럼 해금카드', target: 'vonleon_emblem', desc: '진 반레온 처치 시 35% 확률 · 반레온의 사자 갈기 앰블럼을 연다' }
   };
 
   function cardBag() { state.cards = state.cards || {}; return state.cards; }
@@ -3216,7 +3375,8 @@
 
   // 🃏 자쿰·카오스 자쿰 해금카드 — 한 번 해금했거나 이미 1장 보유 중이면 다시 드랍하지 않는다
   const ZAKUM_CARD_KEYS = ['card_zk_helmet', 'card_zk_neck', 'card_zk_cape', 'card_zk_belt', 'card_zakum_shoulder',
-                           'card_cz_helmet', 'card_cz_neck', 'card_cz_cape', 'card_cz_belt', 'card_cz_shoulder'];
+                           'card_cz_helmet', 'card_cz_neck', 'card_cz_cape', 'card_cz_belt', 'card_cz_shoulder',
+                           'card_vonleon_emblem'];
   function isZakumCardKey(k) { return ZAKUM_CARD_KEYS.indexOf(k) >= 0; }
   function isZakumCardRedundant(k) {
     if (!isZakumCardKey(k)) return false;
@@ -3471,6 +3631,10 @@
   }
 
   window.equipFromBag = function (id, chosenSlot) {
+    // 🌳 궁모 조건 미달 미트라는 장착 불가
+    if (mitraGuard(id)) return;
+    // 🦁 해금 전·레벨 미달 앰블럼은 장착 불가
+    if (emblemGuard(id)) return;
     // 🔒 장비 레벨 제한: reqLv(또는 등급 기준 레벨) 미만이면 장착 불가
     const reqLv = itemReqLv(id);
     if ((state.lv || 1) < reqLv) {
@@ -3724,7 +3888,7 @@
   const SCROLL_SHOP = CUBE_SHOP.concat(COIN_SHOP_ITEMS);
   const FREE_SCROLLS = [];
 
-  const GRADE_REQ_LV = { '1제': 1, '10제': 10, '20제': 20, '30제': 30, '60제': 60, '70제': 70, '90제': 90, '100제': 100, '드래곤': 100, '골드': 100, '110제': 110, '리버스': 110, '플래티넘': 110, '120제': 120, '타임리스': 120, '저주받은': 120, '150제': 150, '180제': 180 };
+  const GRADE_REQ_LV = { '1제': 1, '10제': 10, '20제': 20, '30제': 30, '60제': 60, '70제': 70, '90제': 90, '100제': 100, '드래곤': 100, '골드': 100, '110제': 110, '리버스': 110, '플래티넘': 110, '120제': 120, '타임리스': 120, '저주받은': 120, '150제': 150, '180제': 180, '200제': 200 };
   function gradeReqLv(g) { return GRADE_REQ_LV[g] || 10; }
   // 🔒 장비 레벨 제한: 아이템에 명시된 reqLv → 없으면 등급 기준 레벨 → 1
   function itemReqLv(id) {
@@ -3734,6 +3898,8 @@
   function itemLvOk(id) { return (state.lv || 1) >= itemReqLv(id); }
   // 🔒 레벨 미달 장비는 강화 계열(스타포스·강화권·주문서·큐브·자동큐브) 전부 차단 — 실행 함수 공통 가드
   function enhanceLvGuard(id, silent) {
+    if (mitraGuard(id, silent)) return true;   // 🌳 궁모 조건 미달 미트라는 강화 계열 전부 차단
+    if (emblemGuard(id, silent)) return true;  // 🦁 해금 전·Lv.200 미달 앰블럼은 강화 계열 전부 차단
     if (itemLvOk(id)) return false;
     try { if (typeof window._stopHold === 'function') window._stopHold(); } catch (_) {}
     if (!silent) showToast('🔒 Lv.' + itemReqLv(id) + ' 이상부터 강화할 수 있어요!');
@@ -3747,6 +3913,7 @@
   function maxStarForItem(id) {
     const it = ITEM_DB[id];
     if (!it || id === 'none' || it.kind === 'medal') return 0;
+    if (it.maxStar) return it.maxStar;   // 🌳 미트라 30성 · 세계수의 미트라 50성
     if (it.kind === 'weapon' || it.kind === 'armor') {
       if (it.grade === '1제' || it.reqLv === 1 || id === 'w_basic' || (it.kind === 'weapon' && /_초보자$/.test(id))) return 5;
       if (it.grade === '10제') return 7;
@@ -3781,6 +3948,9 @@
     else if (cur < 15) { succ = 45; down = cur === 10 ? 0 : 1; cost = 80 + (cur - 10) * 20; }
     else if (cur < 20) { succ = 30; down = cur === 15 ? 0 : 1; boom = 2 + Math.floor((cur - 15) / 2); cost = 200 + (cur - 15) * 40; }
     else if (cur < 25) { succ = 25 - (cur - 20) * 2; down = cur === 20 ? 0 : 1; boom = 7 + (cur - 20); cost = 420 + (cur - 20) * 70; }
+    // 🌳 25~49성 (세계수의 미트라 최대 50성) — 25~29성 규칙을 50성까지 그대로 이어간다
+    //    성공률은 25성 12%에서 1성씩 2%p 감소해 3%에서 바닥, 실패 시 1성 하락
+    //    파괴율은 25성 12%에서 1성마다 +1%p, 비용은 25성 800코인에서 1성마다 +150코인
     else { succ = Math.max(3, 12 - (cur - 25) * 2); down = 1; boom = 12 + (cur - 25); cost = 800 + (cur - 25) * 150; }
     const itemKey = id || window._lastStarId || '';
     const failSt = (state.starFailStreak || {})[itemKey] || 0;
@@ -3834,8 +4004,9 @@
     const vCdmg = [4, 8, 12, 16][gi];
     const vDmg = [3, 6, 9, 12][gi];
     const vHp = [4, 7, 10, 14][gi];
-    if (it.kind === 'weapon' || it.kind === 'sub') {
-      const isSub = (it.kind === 'sub');
+    // 🦁 미트라·앰블럼도 보조무기 풀(하향)을 사용한다 — 무기만 무기 풀
+    if (it.kind === 'weapon' || it.kind === 'sub' || it.kind === 'mitra' || it.kind === 'emblem') {
+      const isSub = (it.kind !== 'weapon');
       const wAtk  = isSub ? [5, 3, 2, 1][gi]    : [10, 8, 5, 3][gi];
       const wBoss = isSub ? [7, 5, 3, 2][gi]    : [12, 10, 7, 5][gi];
       const wIed  = isSub ? [10, 8, 6, 4][gi]   : [14, 12, 10, 8][gi];
@@ -4268,6 +4439,8 @@
     if (baseDef) chips.push('방어 +' + baseDef);
     if (baseHp) chips.push('HP +' + baseHp);
     if (base.pDmg) chips.push('뎀증 +' + base.pDmg + '%');
+    if (base.pMainPct) chips.push(cs.mainKey + ' <span style="color:#fde68a;">+' + base.pMainPct + '%</span>');
+    if (base.pSubPct) chips.push(cs.subKey + ' <span style="color:#93c5fd;">+' + base.pSubPct + '%</span>');
     if (base.pBoss) chips.push('보공 +' + base.pBoss + '%');
     const iedV = base.pIed || base.pIgnore || 0;
     if (iedV) chips.push('방무 +' + iedV + '%');
@@ -4336,11 +4509,16 @@
         '</div>');
     const workReqLv = itemReqLv(id);
     const workLvOk = (state.lv || 1) >= workReqLv;
-    const workLocked = !workLvOk;   // 🔒 레벨 미달 → 스펙 조회만, 강화 액션 전부 잠금
+    const workUltLock = mitraLocked(id);   // 🌳 궁모 조건 미달 → 강화 액션 전부 잠금
+    const workLocked = !workLvOk || workUltLock;   // 🔒 레벨/궁모 미달 → 스펙 조회만, 강화 액션 전부 잠금
+    const workLockShort = workUltLock ? ('궁모 ' + ultReqForItem(id) + '차') : ('Lv.' + workReqLv);
+    const workLockMsg = workUltLock
+      ? '🔒 ' + ultReqForItem(id) + '차 궁극의 모험가를 달성해야 장착·강화할 수 있어요 (현재 ' + (ultTier() ? ultTier() + '차' : '미전직') + ')'
+      : ('🔒 Lv.' + workReqLv + ' 미만은 장착·강화할 수 없어요 (현재 Lv.' + (state.lv || 1) + ')');
     const equipBtnHtml = (!isEquippedNow && base.kind !== 'medal')
-      ? (workLvOk
+      ? ((workLvOk && !workUltLock)
           ? '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + activeSlot + '\')" style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11px;cursor:pointer;">🛡️ 장착하기</button>'
-          : '<button type="button" disabled style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.6);color:#94a3b8;font-weight:900;font-size:11px;cursor:not-allowed;">🔒 Lv.' + workReqLv + ' 필요</button>')
+          : '<button type="button" disabled style="flex:0 0 auto;padding:6px 10px;border-radius:9px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.6);color:#94a3b8;font-weight:900;font-size:11px;cursor:not-allowed;">' + (workUltLock ? ('🔒 궁모 ' + ultReqForItem(id) + '차') : ('🔒 Lv.' + workReqLv)) + ' 필요</button>')
       : '';
     updateHud();
     const eqSgEl = document.getElementById('equipSummarySg');
@@ -4370,7 +4548,7 @@
     const mainTag = csLbl.mainKey;
     const bothTag = csLbl.mainKey + '/' + csLbl.subKey;
     const sniperTargets = [ ['sg_up', '📈 현재 스공 초과 시 정지'] ].concat(
-      (base.kind === 'weapon' || base.kind === 'sub')
+      (base.kind === 'weapon' || base.kind === 'sub' || base.kind === 'mitra' || base.kind === 'emblem')
         ? [ ['atk2', '공/마% 2줄↑'], ['atk3', '공/마% 3줄'], ['boss2', '보공+공/마 2줄↑'], ['boss3', '보공+공/마 3줄'], ['ied2', '공/보/방 유효 3줄'] ]
         : (base.slot === 'glove'
             ? [ ['cdmg1', '크뎀 1줄↑'], ['cdmg2', '크뎀 2줄↑'], ['main2', mainTag + '% 2줄↑'] ]
@@ -4388,7 +4566,7 @@
           sniperTargets.map(([k, lbl]) => '<option value="' + k + '"' + (curSniperT === k ? ' selected' : '') + '>' + lbl + '</option>').join('') +
         '</select>' +
         (workLocked
-          ? '<button type="button" disabled style="padding:5px 8px;border-radius:7px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-size:10.5px;font-weight:900;cursor:not-allowed;">🔒 자동큐브 (Lv.' + workReqLv + ' 필요)</button>'
+          ? '<button type="button" disabled style="padding:5px 8px;border-radius:7px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-size:10.5px;font-weight:900;cursor:not-allowed;">🔒 자동큐브 (' + workLockShort + ' 필요)</button>'
           : (sniperRun
             ? '<button type="button" onpointerdown="window._autoStopRunNow(\'cube\',\'' + id + '\',event)" onclick="window._autoStopRunNow(\'cube\',\'' + id + '\',event)" style="padding:5px 10px;border-radius:7px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:900;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;">⏹️ 중지 (' + (window._cubeSniperTries || 0) + '회)</button>'
             : '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_red\')" style="padding:5px 8px;border-radius:7px;border:none;background:#f87171;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🟥 레드 자동</button>' +
@@ -4416,7 +4594,7 @@
             return '<div style="display:flex;flex-direction:column;">' +
               '<button type="button" disabled style="padding:8px 6px;border-radius:10px;border:1px solid rgba(100,116,139,0.55);background:rgba(51,65,85,0.7);color:#94a3b8;cursor:not-allowed;text-align:center;">' +
                 '<div style="font-size:12px;font-weight:900;">🔒 ' + cb.icon + ' ' + cb.short + '</div>' +
-                '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">Lv.' + workReqLv + ' 필요</div>' +
+                '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">' + workLockShort + ' 필요</div>' +
               '</button>' +
               (cb.choose
                 ? '<div style="margin-top:4px;font-size:9.5px;color:#64748b;padding:4px 0;text-align:center;">전후 선택</div>'
@@ -4437,28 +4615,28 @@
     const autoGoal = (window._starGoalItem === id) ? Number(window._starGoalTarget || 0) : 0;
     const autoRunning = !!(window._autoStarTimer && window._autoStarItemId === id);
     const autoReached = autoGoal > 0 && star >= autoGoal;
-    const autoChips = [15, 20, 25, 30].map(function (t) {
+    const autoChips = (maxS > 30 ? [10, 15, 20, 25, 30].concat([35, 40, 45, 50].filter(t => t <= maxS)) : [10, 15, 20, 25, 30]).map(function (t) {
       const tooHigh = t > maxS;
       const dis = workLocked || tooHigh || autoRunning;
       const sel = autoGoal === t;
       const tip = tooHigh ? ('최대 ' + maxS + '성 장비') : (t + '성 목표');
-      return '<button type="button" data-star-goal="' + t + '" title="' + tip + '" ' + (dis ? 'disabled ' : '') + 'onclick="selectStarGoal(\'' + id + '\',' + t + ')" style="flex:1;padding:7px 0;border-radius:8px;border:1px solid ' + (sel ? '#fbbf24' : (dis ? 'rgba(100,116,139,0.45)' : 'rgba(251,191,36,0.45)')) + ';background:' + (sel ? 'linear-gradient(90deg,#fbbf24,#f59e0b)' : (dis ? 'rgba(51,65,85,0.55)' : 'rgba(15,23,42,0.85)')) + ';color:' + (sel ? '#1e293b' : (dis ? '#64748b' : '#fde68a')) + ';font-size:11.5px;font-weight:900;cursor:' + (dis ? 'not-allowed' : 'pointer') + ';">' + t + '★</button>';
+      return '<button type="button" data-star-goal="' + t + '" title="' + tip + '" ' + (dis ? 'disabled ' : '') + 'onclick="selectStarGoal(\'' + id + '\',' + t + ')" style="flex:1 1 52px;min-width:46px;padding:7px 0;border-radius:8px;border:1px solid ' + (sel ? '#fbbf24' : (dis ? 'rgba(100,116,139,0.45)' : 'rgba(251,191,36,0.45)')) + ';background:' + (sel ? 'linear-gradient(90deg,#fbbf24,#f59e0b)' : (dis ? 'rgba(51,65,85,0.55)' : 'rgba(15,23,42,0.85)')) + ';color:' + (sel ? '#1e293b' : (dis ? '#64748b' : '#fde68a')) + ';font-size:11.5px;font-weight:900;cursor:' + (dis ? 'not-allowed' : 'pointer') + ';">' + t + '★</button>';
     }).join('');
     const autoBtnHtml = workLocked
-      ? '<button type="button" disabled style="width:100%;padding:9px;border-radius:9px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12px;cursor:not-allowed;">🔒 자동 강화 (Lv.' + workReqLv + ' 필요)</button>'
+      ? '<button type="button" disabled style="width:100%;padding:9px;border-radius:9px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12px;cursor:not-allowed;">🔒 자동 강화 (' + workLockShort + ' 필요)</button>'
       : (autoRunning
         ? '<button type="button" onpointerdown="window._autoStopRunNow(\'star\',\'' + id + '\',event)" onclick="window._autoStopRunNow(\'star\',\'' + id + '\',event)" style="width:100%;padding:9px;border-radius:9px;border:none;background:#ef4444;color:#fff;font-weight:900;font-size:12px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;">⏹ 자동 강화 중지 (목표 ' + window._autoStarTarget + '★) · ' + (window._autoStarTries || 0) + '회</button>'
         : '<button type="button" onclick="startAutoStarforce(\'' + id + '\')" style="width:100%;padding:9px;border-radius:9px;border:none;background:' + (autoGoal ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : '#334155') + ';color:' + (autoGoal ? '#1e293b' : '#94a3b8') + ';font-weight:900;font-size:12px;cursor:pointer;">⚡ 자동 강화 시작' + (autoGoal ? ' (목표 ' + autoGoal + '★)' : '') + '</button>');
     const autoHtml = '<div id="starAutoPanel" style="margin:8px 0;padding:9px;border-radius:10px;border:1px dashed rgba(251,191,36,0.5);background:rgba(15,23,42,0.6);">' +
       '<div style="font-size:11px;font-weight:900;color:#fde68a;margin-bottom:6px;">⚡ 목표 성급 자동 강화 <span style="font-weight:700;color:#94a3b8;">(이 장비 최대 ' + maxS + '성)</span></div>' +
-      '<div style="display:flex;gap:5px;">' + autoChips + '</div>' +
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;">' + autoChips + '</div>' +
       (autoReached ? '<div style="margin-top:5px;font-size:10.5px;font-weight:900;color:#6ee7b7;">✅ 이미 목표 성급(' + autoGoal + '★)에 도달했어요!</div>' : '') +
       (autoRunning ? '<div style="margin-top:5px;font-size:10.5px;font-weight:800;color:#fbbf24;">🔄 자동 강화 실행 중 · 목표 ' + window._autoStarTarget + '★ · ' + (window._autoStarTries || 0) + '회</div>' : '') +
       '<div style="margin-top:6px;">' + autoBtnHtml + '</div>' +
       '</div>';
     setWorkHtml(coinHeaderHtml() +
       (workLocked
-        ? '<div style="padding:10px 12px;border-radius:11px;border:1.5px solid rgba(248,113,113,0.65);background:rgba(127,29,29,0.35);color:#fecaca;font-size:12px;font-weight:900;margin-bottom:10px;line-height:1.5;">🔒 Lv.' + workReqLv + ' 미만은 장착·강화할 수 없어요 (현재 Lv.' + (state.lv || 1) + ')</div>'
+        ? '<div style="padding:10px 12px;border-radius:11px;border:1.5px solid rgba(248,113,113,0.65);background:rgba(127,29,29,0.35);color:#fecaca;font-size:12px;font-weight:900;margin-bottom:10px;line-height:1.5;">' + workLockMsg + '</div>'
         : '') +
       '<div style="padding:12px;border-radius:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.35);margin-bottom:10px;">' +
         '<div style="display:flex;align-items:center;gap:10px;">' +
@@ -4487,7 +4665,7 @@
                 '<div style="font-size:12.5px;font-weight:900;color:#fca5a5;margin-bottom:4px;">💥 장비가 파괴되어 흔적만 남았어요</div>' +
                 '<div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">잠재능력은 그대로 유지돼요. 복구 코인을 내면 <b>12성</b>으로 복구됩니다.</div>' +
                 (workLocked
-                  ? '<button type="button" disabled style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12.5px;cursor:not-allowed;">🔒 장비 복구 → 12성 (Lv.' + workReqLv + ' 필요)</button>'
+                  ? '<button type="button" disabled style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12.5px;cursor:not-allowed;">🔒 장비 복구 → 12성 (' + workLockShort + ' 필요)</button>'
                   : '<button type="button" onclick="repairBoomItem(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;background:linear-gradient(90deg,#f87171,#ef4444);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer;">🔧 장비 복구 → 12성 (🪙 ' + rCost.toLocaleString() + ')</button>') +
               '</div>';
             })()
@@ -4505,7 +4683,7 @@
                   '</label>'
                 : '') +
               (workLocked
-                ? '<button type="button" disabled style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12.5px;cursor:not-allowed;">🔒 스타포스 강화 (Lv.' + workReqLv + ' 필요)</button>'
+                ? '<button type="button" disabled style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.7);color:#94a3b8;font-weight:900;font-size:12.5px;cursor:not-allowed;">🔒 스타포스 강화 (' + workLockShort + ' 필요)</button>'
                 : '<button type="button" onclick="doStarforce(\'' + id + '\')" style="width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
                   ((state.coins || 0) >= rule.cost ? 'background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#1e293b;cursor:pointer;' : 'background:#334155;color:#94a3b8;') + '">⭐ 스타포스 강화 (🪙 ' + rule.cost.toLocaleString() + ')</button>') +
               (function () {
@@ -5031,6 +5209,7 @@
 
   window.useWhiteScroll = function (itemId, mode) {
     if (enhanceLvGuard(itemId)) return;   // 🔒 Lv.미달 장비는 주문서 불가
+    if (!((ITEM_DB[itemId] || {}).slots || 0)) { showToast('📜 이 장비는 주문서를 쓸 수 없어요.'); return; }
     // 백의 주문서 1%: 1% 성공(업횟 +1) · 2% 장비 파괴(노작 리셋) · 97% 실패 (횟수 제한 없음)
     const base = ITEM_DB[itemId] || {};
     const slotKey = slotKeyForItem(itemId);
@@ -5317,7 +5496,7 @@
   }
   function effMobDefPct() {
     const ep = equipPct();
-    const totalIed = Math.min(99, (coinUpPct('ignoreDef') || 0) + (ep.ignore || 0));
+    const totalIed = Math.min(99, (coinUpPct('ignoreDef') || 0) + (ep.ignore || 0) + (sigBonus().ied || 0));
     return Math.min(95, Math.max(0, +(mobDefPct() * (1 - totalIed / 100)).toFixed(1)));
   }
 
@@ -5352,15 +5531,13 @@
   function rollDamage(raw, forceNoCrit, isBoss) {
     if (Math.random() > hitRate()) return { dmg: 0, crit: false, miss: true };
     const pct = equipPct();
+    const sb = sigBonus();
     const def = effMobDefPct();
-    const vs = (isBoss ? coinUpPct('bossDmg') + pct.boss : coinUpPct('mobDmg')) + (pct.dmg || 0);
+    const vs = (isBoss ? coinUpPct('bossDmg') + pct.boss + sb.boss : coinUpPct('mobDmg')) + (pct.dmg || 0);
     let d = raw * (1 + (pct.atk + pct.matk) / 100) * (1 + vs / 100) * (1 - def / 100);
-    const sb = activeSigBuff();
-    const sigCrit = (sb === 'sharp') ? 30 : ((sb === 'dice' && sigDice === 4) ? 25 : 0);
-    const sigCritDmg = (sb === 'sharp') ? 35 : 0;
-    const critChance = coinUpPct('crit') + pct.crit + sigCrit;
+    const critChance = coinUpPct('crit') + pct.crit + sb.crit;
     const isCrit = !forceNoCrit && Math.random() * 100 < critChance;
-    if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100 + (pct.critDmg + sigCritDmg) / 100);
+    if (isCrit) d *= (1.5 + coinUpPct('critDmg') / 100 + (pct.critDmg + sb.critDmg) / 100);
     return { dmg: Math.max(1, Math.round(d)), crit: isCrit };
   }
 
@@ -5488,14 +5665,14 @@
     const cs = charStats();
     const pct = equipPct();
     const isMage = ((curJob() || {}).cls === 'mage');
-    const sb = activeSigBuff();
-    const sigCrit = (sb === 'sharp') ? 30 : ((sb === 'dice' && sigDice === 4) ? 25 : 0);
-    const sigCritDmg = (sb === 'sharp') ? 35 : 0;
+    const sb = sigBonus();
+    const sigCrit = sb.crit;
+    const sigCritDmg = sb.critDmg;
 
     const critRate = +(coinUpPct('crit') + (pct.crit || 0) + sigCrit).toFixed(1);
     const critDmg = +(150 + coinUpPct('critDmg') + (pct.critDmg || 0) + sigCritDmg).toFixed(1);
-    const bossDmg = +(coinUpPct('bossDmg') + (pct.boss || 0)).toFixed(1);
-    const ied = +(coinUpPct('ignoreDef') + (pct.ignore || 0)).toFixed(1);
+    const bossDmg = +(coinUpPct('bossDmg') + (pct.boss || 0) + sb.boss).toFixed(1);
+    const ied = +(coinUpPct('ignoreDef') + (pct.ignore || 0) + sb.ied).toFixed(1);
     const dmgPct = +(pct.dmg || 0).toFixed(1);
     const mobDmg = +(coinUpPct('mobDmg')).toFixed(1);
     const atkPct = isMage ? ((pct.matk || 0) + (pct.atk || 0)) : (pct.atk || 0);
@@ -5535,8 +5712,8 @@
 
       '<div style="font-size:11.5px;font-weight:900;color:#93c5fd;margin:6px 0;">📊 기본 스탯</div>' +
       '<div style="border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.75);margin-bottom:12px;">' +
-        row(cs.mainKey + ' (주스탯)', cs.main.toLocaleString(), (cs.potMainPct + cs.potAllPct) ? ('잠재 +' + (cs.potMainPct + cs.potAllPct) + '%') : '') +
-        row(cs.subKey + ' (부스탯)', cs.sub.toLocaleString(), cs.potAllPct ? ('잠재 +' + cs.potAllPct + '%') : '') +
+        row(cs.mainKey + ' (주스탯)', cs.main.toLocaleString(), (cs.mainPctTotal) ? ('잠재 +' + (cs.potMainPct + cs.potAllPct) + '% · 장비 +' + (cs.gearMainPct || 0) + '% · 궁모 +' + (cs.ultPct || 0) + '%') : '') +
+        row(cs.subKey + ' (부스탯)', cs.sub.toLocaleString(), (cs.subPctTotal) ? ('잠재 +' + cs.potAllPct + '%' + ((cs.gearSubPct || 0) ? ' · 장비 +' + cs.gearSubPct + '%' : '') + ((cs.ultPct || 0) ? ' · 궁모 +' + cs.ultPct + '%' : '')) : '') +
         row(isMage ? '마력 % (잠재)' : '공격력 % (잠재)', '+' + atkPct + '%', '장비 총 ' + (isMage ? '마력' : '공격력') + ' ' + Math.round(stc.weaponAtk).toLocaleString()) +
         row('최대 HP / 방어력', stc.hpMax.toLocaleString() + ' / ' + stc.def.toLocaleString(), '명중률 ' + Math.round(hitRate() * 100) + '%') +
       '</div>' +
@@ -5545,8 +5722,8 @@
       '<div style="border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.75);margin-bottom:12px;">' +
         row('🎯 크리티컬 확률', critRate + '%', '하이퍼 ' + coinUpPct('crit') + '% · 장비 ' + (pct.crit || 0) + '%' + (sigCrit ? (' · 버프 +' + sigCrit + '%') : '')) +
         row('💥 크리티컬 데미지', critDmg + '%', '기본 150% + 하이퍼 ' + coinUpPct('critDmg') + '% + 장비 ' + (pct.critDmg || 0) + '%' + (sigCritDmg ? (' + 버프 ' + sigCritDmg + '%') : '')) +
-        row('👑 보스 공격력', '+' + bossDmg + '%', '하이퍼 ' + coinUpPct('bossDmg') + '% · 장비 ' + (pct.boss || 0) + '%') +
-        row('🛡️ 방어력 무시', '+' + ied + '%', '하이퍼 ' + coinUpPct('ignoreDef') + '% · 장비 ' + (pct.ignore || 0) + '%') +
+        row('👑 보스 공격력', '+' + bossDmg + '%', '하이퍼 ' + coinUpPct('bossDmg') + '% · 장비 ' + (pct.boss || 0) + '%' + (sb.boss ? ' · 버프 +' + sb.boss + '%' : '')) +
+        row('🛡️ 방어력 무시', '+' + ied + '%', '하이퍼 ' + coinUpPct('ignoreDef') + '% · 장비 ' + (pct.ignore || 0) + '%' + (sb.ied ? ' · 버프 +' + sb.ied + '%' : '')) +
         row('⚡ 데미지 %', '+' + dmgPct + '%', '장비/잠재 합산') +
         row('⚔️ 일반몹 데미지', '+' + mobDmg + '%', '하이퍼 스탯') +
       '</div>' +
@@ -5556,6 +5733,12 @@
         row('🪙 코인 드랍률%', '+' + totalCoinPct + '%', '잠재 ' + gearCoinPct + '% (상한 200%)' + (coinBuffOn ? ' + 쿠폰 +50%' : '') + ' → 몹 드랍 ' + realMobDropRate + '%') +
         row('📈 경험치 버프', expBuffOn ? '2배 ON' : 'OFF', '') +
         row('⏩ 사냥 배속', ((typeof curHuntSpeed === 'function') ? curHuntSpeed() : 1) + '×', '') +
+      '</div>' +
+
+      '<div style="font-size:11.5px;font-weight:900;color:#6ee7b7;margin:6px 0;">🌿 궁극의 모험가</div>' +
+      '<div style="border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.75);margin-bottom:10px;">' +
+        row('🌿 궁모 차수', (ultTier() ? ultTier() + '차' : '미전직'), ultTier() ? ('주/부스탯 +' + ultStatPct() + '%') : '4차 전직 후 Lv.200부터') +
+        row('💠 궁극의 시간 조각', ultShards() + '개', '아카이럼 처치 보상') +
       '</div>';
   }
   window.renderMyInfo = renderMyInfo;
@@ -5582,11 +5765,12 @@
     if (!bodyEl) return;
     const st = calcStats();
     const ep = equipPct();
-    const bossPct = (ep.boss || 0) + (typeof coinUpPct === 'function' ? coinUpPct('bossDmg') : 0);
+    const sgb = sigBonus();
+    const bossPct = (ep.boss || 0) + (typeof coinUpPct === 'function' ? coinUpPct('bossDmg') : 0) + sgb.boss;
     const dmgPct = (ep.dmg || 0);
-    const iedPct = Math.min(99, (ep.ignore || 0) + (typeof coinUpPct === 'function' ? coinUpPct('ignoreDef') : 0));
-    const critPct = Math.min(100, (ep.crit || 0) + (typeof coinUpPct === 'function' ? coinUpPct('crit') : 0));
-    const cdmgPct = 150 + (ep.critDmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('critDmg') : 0);
+    const iedPct = Math.min(99, (ep.ignore || 0) + (typeof coinUpPct === 'function' ? coinUpPct('ignoreDef') : 0) + sgb.ied);
+    const critPct = Math.min(100, (ep.crit || 0) + (typeof coinUpPct === 'function' ? coinUpPct('crit') : 0) + sgb.crit);
+    const cdmgPct = 150 + (ep.critDmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('critDmg') : 0) + sgb.critDmg;
     const def = window._dummyDef || 100;
     bodyEl.innerHTML =
       '<div style="padding:12px;border-radius:14px;border:1px solid rgba(167,139,250,0.45);background:rgba(15,23,42,0.85);margin-bottom:10px;">' +
@@ -5596,8 +5780,9 @@
           '<button type="button" onclick="window._dummyDef=100;renderDummyTest()" style="flex:1;padding:7px;border-radius:8px;border:1px solid ' + (def === 100 ? '#f87171' : 'rgba(148,163,184,0.3)') + ';background:' + (def === 100 ? 'rgba(248,113,113,0.18)' : 'transparent') + ';color:#e2e8f0;font-size:11.5px;font-weight:800;cursor:pointer;">카오스 보스 (방어 100%)</button>' +
         '</div>' +
         '<div style="font-size:11px;color:#cbd5e1;line-height:1.6;">' +
-          '스공 <b style="color:#fde68a;">' + st.sgMax.toLocaleString() + '</b> · 보공 <b style="color:#fca5a5;">+' + bossPct + '%</b> · 뎀증 <b style="color:#6ee7b7;">+' + dmgPct + '%</b><br>' +
-          '방무 <b style="color:#93c5fd;">' + iedPct + '%</b> · 크확 <b>' + critPct + '%</b> · 크뎀 <b>' + cdmgPct + '%</b>' +
+          '스공 <b style="color:#fde68a;">' + st.sgMax.toLocaleString() + '</b> · 보공 <b style="color:#fca5a5;">+' + Math.round(bossPct) + '%</b> · 뎀증 <b style="color:#6ee7b7;">+' + dmgPct + '%</b><br>' +
+          '방무 <b style="color:#93c5fd;">' + Math.round(iedPct) + '%</b> · 크확 <b>' + Math.round(critPct) + '%</b> · 크뎀 <b>' + Math.round(cdmgPct) + '%</b>' +
+          (sgb.active ? '<br>🌟 기본 스킬 <b style="color:#fde047;">' + sigSpec().name + '</b> 발동 중' : '') +
         '</div>' +
       '</div>' +
       '<div style="padding:14px;border-radius:14px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.75);text-align:center;margin-bottom:10px;">' +
@@ -5620,11 +5805,12 @@
     if (btn) { btn.disabled = true; btn.style.opacity = '0.55'; btn.textContent = '⚔️ 측정 중...'; }
     const st = calcStats();
     const ep = equipPct();
-    const bossPct = (ep.boss || 0) + (typeof coinUpPct === 'function' ? coinUpPct('bossDmg') : 0);
+    const sgd = sigBonus();
+    const bossPct = (ep.boss || 0) + (typeof coinUpPct === 'function' ? coinUpPct('bossDmg') : 0) + sgd.boss;
     const dmgPct = (ep.dmg || 0);
-    const iedPct = Math.min(99, (ep.ignore || 0) + (typeof coinUpPct === 'function' ? coinUpPct('ignoreDef') : 0));
-    const critPct = Math.min(100, (ep.crit || 0) + (typeof coinUpPct === 'function' ? coinUpPct('crit') : 0));
-    const cdmgPct = 150 + (ep.critDmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('critDmg') : 0);
+    const iedPct = Math.min(99, (ep.ignore || 0) + (typeof coinUpPct === 'function' ? coinUpPct('ignoreDef') : 0) + sgd.ied);
+    const critPct = Math.min(100, (ep.crit || 0) + (typeof coinUpPct === 'function' ? coinUpPct('crit') : 0) + sgd.crit);
+    const cdmgPct = 150 + (ep.critDmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('critDmg') : 0) + sgd.critDmg;
     const def = window._dummyDef || 100;
     const defMult = Math.max(0.05, 1 - (def / 100) * (1 - iedPct / 100));
     const bossMult = 1 + (bossPct + dmgPct) / 100;
@@ -5635,7 +5821,7 @@
     window._dummyTimer = setInterval(() => {
       if (!document.getElementById('dummyTotalTxt')) { clearInterval(window._dummyTimer); window._dummyTimer = null; return; }
       ticks++;
-      const skillMult = (st.wp && st.wp.mult ? st.wp.mult : 1.5) * 2.2;
+      const skillMult = (st.wp && st.wp.mult ? st.wp.mult : 1.5) * 2.2 * sgd.atkMul * sgd.dmgAmp;   // 🌑 2타는 기본 공격 전용
       const baseHit = st.sgMax * skillMult * bossMult * defMult * avgCritMult * (0.94 + Math.random() * 0.12);
       total += Math.round(baseHit);
       const sec = ticks * 0.4;
@@ -5657,6 +5843,166 @@
       }
     }, 400);
   };
+
+  // ───────────────────────── ☠️ 아카이럼 (솔로 보스 · Lv.200 이상) ─────────────────────────
+  const ARKARIUM = {
+    id: 'arkarium', name: '아카이럼', img: 'items/boss_arkarium.png',
+    reqLv: 200, hp: 3000000000, limit: 300, defPct: 110, cdMs: 30 * 60 * 1000,
+    coin: 500, exp: 0
+  };
+  window._arkTimer = null;
+  window._arkFight = null;
+  function arkariumCdLeft() {
+    return Math.max(0, (Number(state.arkariumLastAt || 0) + ARKARIUM.cdMs) - Date.now());
+  }
+  function arkariumFmtCd(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  // 보스 허수아비와 같은 딜 모델 · 방어율 110%는 방무로 겁는다
+  function arkariumDpsInfo() {
+    const st = calcStats();
+    const ep = equipPct();
+    const sg = sigBonus();
+    const bossPct = (ep.boss || 0) + (typeof coinUpPct === 'function' ? coinUpPct('bossDmg') : 0) + sg.boss;
+    const dmgPct = (ep.dmg || 0);
+    const iedPct = Math.min(99, (ep.ignore || 0) + (typeof coinUpPct === 'function' ? coinUpPct('ignoreDef') : 0) + sg.ied);
+    const critPct = Math.min(100, (ep.crit || 0) + (typeof coinUpPct === 'function' ? coinUpPct('crit') : 0) + sg.crit);
+    const cdmgPct = 150 + (ep.critDmg || 0) + (typeof coinUpPct === 'function' ? coinUpPct('critDmg') : 0) + sg.critDmg;
+    const defMult = Math.max(0.05, 1 - (ARKARIUM.defPct / 100) * (1 - iedPct / 100));
+    const bossMult = 1 + (bossPct + dmgPct) / 100;
+    const avgCrit = (1 - critPct / 100) + (critPct / 100) * (cdmgPct / 100);
+    const skillMult = (st.wp && st.wp.mult ? st.wp.mult : 1.5) * 2.2;
+    const perTick = st.sgMax * skillMult * bossMult * defMult * avgCrit * sg.atkMul * sg.dmgAmp;   // 🌑 2타는 기본 공격 전용
+    const tickSec = Math.max(0.2, (attackInterval() || 400) / 1000);
+    return { dps: Math.max(1, Math.round(perTick / tickSec)), perTick: perTick, tickSec: tickSec, defMult, bossPct, dmgPct, iedPct, critPct, cdmgPct, sg: st.sgMax };
+  }
+  function renderArkarium() {
+    const bodyEl = document.getElementById('menuModalBody');
+    if (!bodyEl) return;
+    if (window._arkTimer) { clearInterval(window._arkTimer); window._arkTimer = null; }
+    window._arkFight = null;
+    const lv = state.lv || 1;
+    const lvOk = lv >= ARKARIUM.reqLv;
+    const cdLeft = arkariumCdLeft();
+    const d = arkariumDpsInfo();
+    const total30 = Math.round(d.dps * ARKARIUM.limit);
+    const pct30 = Math.min(999, Math.round((total30 / ARKARIUM.hp) * 1000) / 10);
+    const clears = state.arkariumClears || 0;
+    const dropRows = [
+      ['🪙', '몬스터 코인 <b>500개</b>', '고정 지급'],
+      ['💠', '궁극의 시간 조각', '<b>1개 90%</b> · 2개 10%'],
+      ['🎫', '스타포스 15성 강화권', '<b>10%</b>'],
+      ['🌟', '스타포스 17성 강화권', '<b>5%</b>']
+    ].map(function (r) {
+      return '<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:11.5px;color:#cbd5e1;">' +
+        '<span style="font-size:14px;">' + r[0] + '</span><span style="flex:1;">' + r[1] + '</span><span style="color:#fde68a;font-weight:900;">' + r[2] + '</span></div>';
+    }).join('');
+    let head;
+    if (!lvOk) {
+      head = '<div style="padding:11px 12px;border-radius:12px;border:1.5px solid rgba(248,113,113,0.6);background:rgba(127,29,29,0.32);color:#fecaca;font-size:12.5px;font-weight:900;margin-bottom:10px;line-height:1.5;">🔒 Lv.' + ARKARIUM.reqLv + ' 이상만 입장할 수 있어요 (현재 Lv.' + lv + ')</div>';
+    } else if (cdLeft > 0) {
+      head = '<div style="padding:11px 12px;border-radius:12px;border:1.5px solid rgba(251,191,36,0.55);background:rgba(120,53,15,0.32);color:#fde68a;font-size:12.5px;font-weight:900;margin-bottom:10px;">⏳ 입장 쿨타임 ' + arkariumFmtCd(cdLeft) + ' 남았어요 (30분마다 1회)</div>';
+    } else {
+      head = '<div style="padding:11px 12px;border-radius:12px;border:1.5px solid rgba(52,211,153,0.55);background:rgba(6,78,59,0.32);color:#a7f3d0;font-size:12.5px;font-weight:900;margin-bottom:10px;">✅ 지금 입장할 수 있어요 · 솔로 전투 · 제한 ' + Math.round(ARKARIUM.limit / 60) + '분</div>';
+    }
+    bodyEl.innerHTML =
+      '<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1.5px solid rgba(239,68,68,0.5);background:radial-gradient(circle at 20% 0%, rgba(127,29,29,0.55), rgba(2,6,23,0.95));margin-bottom:10px;">' +
+        '<img src="' + ARKARIUM.img + '" alt="아카이럼" style="width:64px;height:85px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(239,68,68,0.55));">' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:15px;font-weight:900;color:#fecaca;">☠️ 아카이럼 <span style="font-size:10.5px;color:#94a3b8;font-weight:700;">Lv.' + ARKARIUM.reqLv + ' · 솔로 보스</span></div>' +
+          '<div style="font-size:11.5px;color:#e2e8f0;margin-top:4px;line-height:1.6;">HP <b style="color:#fca5a5;">' + fmtKo(ARKARIUM.hp) + '</b> · 제한 <b>' + ARKARIUM.limit + '초</b> · 방어율 <b style="color:#93c5fd;">' + ARKARIUM.defPct + '%</b><br>경험치 <b>0</b> · 처치 기록 <b>' + clears + '회</b></div>' +
+        '</div>' +
+      '</div>' +
+      head +
+      '<div style="padding:11px 12px;border-radius:13px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.8);margin-bottom:10px;">' +
+        '<div style="font-size:12px;font-weight:900;color:#e9d5ff;margin-bottom:5px;">🪙 클리어 보상</div>' + dropRows +
+      '</div>' +
+      '<div style="padding:11px 12px;border-radius:13px;border:1px solid rgba(56,189,248,0.35);background:rgba(15,23,42,0.8);margin-bottom:10px;font-size:11.5px;color:#cbd5e1;line-height:1.65;">' +
+        '내 예상 딜 <b style="color:#fde68a;">' + fmtKo(d.dps) + ' / 초</b> · 5분 환산 <b>' + fmtKo(total30) + '</b> (' + pct30 + '%)<br>' +
+        '스공 <b>' + fmtKo(d.sg) + '</b> · 보공 <b style="color:#fca5a5;">+' + Math.round(d.bossPct + d.dmgPct) + '%</b> · 방무 <b style="color:#93c5fd;">' + Math.round(d.iedPct) + '%</b> · 크확 <b>' + Math.round(d.critPct) + '%</b> · 크뎀 <b>' + Math.round(d.cdmgPct) + '%</b><br>' +
+        '방어율 ' + ARKARIUM.defPct + '% 적용 후 실제 딜 배율 <b>' + (Math.round(d.defMult * 1000) / 10) + '%</b>' +
+      '</div>' +
+      '<button type="button" id="arkStartBtn" onclick="window.startArkarium()" ' + ((!lvOk || cdLeft > 0) ? 'disabled ' : '') +
+        'style="width:100%;padding:12px;border-radius:11px;border:none;font-weight:900;font-size:13.5px;' +
+        ((!lvOk || cdLeft > 0) ? 'background:#334155;color:#94a3b8;cursor:not-allowed;' : 'background:linear-gradient(90deg,#ef4444,#b91c1c);color:#fff;cursor:pointer;') + '">' +
+        (lvOk ? (cdLeft > 0 ? '⏳ 쿨타임 ' + arkariumFmtCd(cdLeft) : '☠️ 아카이럼 입장 (30분 쿨타임 시작)') : '🔒 Lv.' + ARKARIUM.reqLv + ' 필요') + '</button>' +
+      '<div id="arkFightBox" style="margin-top:10px;"></div>';
+  }
+  window.startArkarium = function () {
+    if ((state.lv || 1) < ARKARIUM.reqLv) { showToast('🔒 Lv.' + ARKARIUM.reqLv + ' 이상부터 도전할 수 있어요!'); return; }
+    if (arkariumCdLeft() > 0) { showToast('⏳ 아카이럼 입장 쿨타임 ' + arkariumFmtCd(arkariumCdLeft()) + ' 남았어요!'); return; }
+    const box = document.getElementById('arkFightBox');
+    if (!box) return;
+    state.arkariumLastAt = Date.now();
+    saveState();
+    const info = arkariumDpsInfo();
+    const btn = document.getElementById('arkStartBtn');
+    if (btn) { btn.disabled = true; btn.style.background = '#334155'; btn.style.color = '#94a3b8'; btn.textContent = '⏳ 쿨타임 ' + arkariumFmtCd(arkariumCdLeft()); }
+    const f = { hp: ARKARIUM.hp, elapsed: 0, perTick: info.perTick, total: 0, done: false };
+    window._arkFight = f;
+    box.innerHTML =
+      '<div style="padding:13px;border-radius:14px;border:1.5px solid rgba(239,68,68,0.6);background:radial-gradient(circle at 50% 0%, rgba(127,29,29,0.55), rgba(2,6,23,0.96));text-align:center;">' +
+        '<img src="' + ARKARIUM.img + '" alt="" style="width:84px;height:112px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 14px rgba(239,68,68,0.65));margin-bottom:6px;">' +
+        '<div style="height:16px;border-radius:99px;background:#0f172a;border:1px solid #7f1d1d;overflow:hidden;margin:6px 0;"><div id="arkHpFill" style="height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f97316);transition:width .2s;"></div></div>' +
+        '<div id="arkHpText" style="font-size:11.5px;font-weight:900;color:#fecaca;">HP ' + fmtKo(ARKARIUM.hp) + ' / ' + fmtKo(ARKARIUM.hp) + '</div>' +
+        '<div id="arkTimeText" style="font-size:12.5px;font-weight:900;color:#fde68a;margin-top:4px;">⏱️ 05:00</div>' +
+        '<div id="arkDmgText" style="font-size:11.5px;color:#94a3b8;margin-top:3px;font-weight:800;">누적 ' + fmtKo(0) + ' 데미지</div>' +
+      '</div>';
+    const hpFill = document.getElementById('arkHpFill');
+    const hpText = document.getElementById('arkHpText');
+    const timeText = document.getElementById('arkTimeText');
+    const dmgText = document.getElementById('arkDmgText');
+    f.tick = function () {
+      if (f.done) return;
+      const dmg = Math.round(f.perTick * (0.94 + Math.random() * 0.12));
+      f.hp = Math.max(0, f.hp - dmg);
+      f.total += dmg;
+      f.elapsed = Math.round((f.elapsed + 0.4) * 10) / 10;
+      const left = Math.max(0, ARKARIUM.limit - f.elapsed);
+      if (hpFill) hpFill.style.width = Math.max(0, (f.hp / ARKARIUM.hp) * 100) + '%';
+      if (hpText) hpText.textContent = 'HP ' + fmtKo(f.hp) + ' / ' + fmtKo(ARKARIUM.hp) + ' (' + (Math.round((f.hp / ARKARIUM.hp) * 1000) / 10) + '%)';
+      if (timeText) timeText.textContent = '⏱️ ' + arkariumFmtCd(left * 1000);
+      if (dmgText) dmgText.textContent = '누적 ' + fmtKo(f.total) + ' 데미지 · ' + fmtKo(f.perTick / 0.4) + '/초';
+      if (f.hp <= 0) { arkariumClear(f); return; }
+      if (f.elapsed >= ARKARIUM.limit) {
+        f.done = true;
+        if (window._arkTimer) { clearInterval(window._arkTimer); window._arkTimer = null; }
+        box.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(248,113,113,0.55);background:rgba(127,29,29,0.32);">' +
+          '<div style="font-weight:900;color:#fca5a5;font-size:13px;">⌛ 시간 초과 — 아카이럼 처치 실패</div>' +
+          '<div style="font-size:11.5px;color:#e2e8f0;margin-top:4px;line-height:1.6;">5분 동안 <b>' + fmtKo(f.total) + '</b> 데미지 (남은 HP <b>' + Math.round((f.hp / ARKARIUM.hp) * 1000) / 10 + '%</b>)<br>보상은 없어요. 30분 뒤 다시 도전할 수 있어요.</div></div>';
+        showToast('⌛ 아카이럼 처치 실패 — 남은 HP ' + Math.round((f.hp / ARKARIUM.hp) * 1000) / 10 + '%');
+      }
+    };
+    window._arkTimer = setInterval(f.tick, 400);
+  };
+  function arkariumClear(f) {
+    f.done = true;
+    if (window._arkTimer) { clearInterval(window._arkTimer); window._arkTimer = null; }
+    const shards = Math.random() < 0.90 ? 1 : 2;
+    state.timeShards = ultShards() + shards;
+    state.coins = (state.coins || 0) + ARKARIUM.coin;
+    state.scrolls = state.scrolls || {};
+    const got15 = Math.random() < 0.10;
+    const got17 = Math.random() < 0.05;
+    if (got15) state.scrolls.star15 = (state.scrolls.star15 || 0) + 1;
+    if (got17) state.scrolls.star17 = (state.scrolls.star17 || 0) + 1;
+    state.arkariumClears = (state.arkariumClears || 0) + 1;
+    saveState();
+    updateHud();
+    try { playUpgradeFx('success', '☠️ 아카이럼 처치!'); } catch (_) {}
+    const drops = ['🪙 몬스터 코인 500개', '💠 궁극의 시간 조각 ' + shards + '개'];
+    if (got15) drops.push('🎫 15성 강화권 1장');
+    if (got17) drops.push('🌟 17성 강화권 1장');
+    const box = document.getElementById('arkFightBox');
+    if (box) {
+      box.innerHTML = '<div style="padding:12px;border-radius:12px;border:1.5px solid rgba(110,231,183,0.6);background:rgba(6,78,59,0.32);">' +
+        '<div style="font-weight:900;color:#6ee7b7;font-size:14px;">🏆 아카이럼 처치!</div>' +
+        '<div style="font-size:11.5px;color:#e2e8f0;margin-top:5px;line-height:1.75;">' + drops.map(function (x) { return '· ' + x; }).join('<br>') + '</div>' +
+        '<div style="font-size:11px;color:#94a3b8;margin-top:5px;">경과 ' + f.elapsed + '초 · 총 ' + fmtKo(f.total) + ' 데미지<br>💠 보유 조각 <b style="color:#bae6fd;">' + ultShards() + '개</b></div></div>';
+    }
+    showToast('🏆 아카이럼 처치! 코인 500 · 시간 조각 ' + shards + '개' + (got15 ? ' · 15성권' : '') + (got17 ? ' · 17성권' : ''));
+  }
 
   function renderCoinShop() {
     const bodyEl = document.getElementById('menuModalBody');
@@ -5740,9 +6086,10 @@
     const hasMedal = (s.key === 'medal' && (state.medalPeak || !!eqTitleMeta));
     const isEmpty = !hasMedal && (!curId || curId === 'none');
     if (isEmpty) {
+      const emptyCond = (s.key === 'mitra' && ultTier() < 2) ? '🔒 2차 궁모' : '미장착';
       return '<div class="eq-cell eq-slot empty" style="background:rgba(15,23,42,0.32);border:1.5px dashed rgba(100,116,139,0.3);opacity:0.46;box-shadow:none;" onclick="showEquipDetail(\'' + s.key + '\')">' +
         '<div class="eq-name" style="color:#64748b;font-size:9.5px;">' + s.name + '</div>' +
-        '<div class="eq-cond" style="color:#475569;font-size:7.5px;">미장착</div>' +
+        '<div class="eq-cond" style="color:#475569;font-size:7.5px;">' + emptyCond + '</div>' +
       '</div>';
     }
     const st = equipStats(s.key);
@@ -5816,6 +6163,11 @@
       Object.keys(ITEM_DB).forEach(id => {
         const it = ITEM_DB[id];
         if (it && it.kind === 'sub' && id !== 'sub_basic' && (!it.cls || it.cls === cls)) add(id);
+      });
+    } else if (key === 'emblem') {
+      Object.keys(ITEM_DB).forEach(id => {
+        const it = ITEM_DB[id];
+        if (it && it.kind === 'emblem') add(id);
       });
     } else {
       const targetGroup = (key === 'ring1' || key === 'ring2') ? 'ring1'
@@ -5909,7 +6261,9 @@
       const equipped = curId === id;
       const owned = !!bagMap()[id] || equipped;
       const lockedCard = !!(it.cardOnly && !(state.unlockedItems || {})[id]);
-      const lvOk = myLv >= reqLv;
+      const ultOk = !mitraLocked(id);
+      const lvOk = myLv >= reqLv && ultOk;
+      const lockLbl = ultOk ? ('Lv.' + reqLv) : ('궁모 ' + ultReqForItem(id) + '차');
       const up = (state.itemUp || {})[id] || 0;
       const left = Math.max(0, (it.slots || 0) - ((state.itemUsed || {})[id] || 0));
       const col = nameColor(id);
@@ -5921,12 +6275,12 @@
       } else if (owned) {
         btns = (lvOk
           ? '<button type="button" onclick="equipSlotItem(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#34d399;color:#052e16;font-weight:900;font-size:11.5px;cursor:pointer;">장착</button>'
-          : '<button type="button" disabled style="padding:6px 9px;border-radius:8px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.6);color:#94a3b8;font-weight:900;font-size:11.5px;cursor:not-allowed;">🔒 Lv.' + reqLv + ' 필요</button>') +
+          : '<button type="button" disabled style="padding:6px 9px;border-radius:8px;border:1px solid rgba(100,116,139,0.6);background:rgba(51,65,85,0.6);color:#94a3b8;font-weight:900;font-size:11.5px;cursor:not-allowed;">🔒 ' + lockLbl + ' 필요</button>') +
           '<button type="button" onclick="openInlineWork(\'' + id + '\',\'' + key + '\')" style="padding:6px 9px;border-radius:8px;border:none;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">⭐ 강화</button>';
       } else if (lockedCard) {
         btns = '<span style="font-size:10.5px;color:#94a3b8;font-weight:800;">🎴 해금필요</span>';
       } else if (!lvOk) {
-        btns = '<span style="font-size:10.5px;color:#64748b;font-weight:800;">🔒 Lv.' + reqLv + '</span>';
+        btns = '<span style="font-size:10.5px;color:#64748b;font-weight:800;">🔒 ' + lockLbl + '</span>';
       } else {
         btns = '<button type="button" onclick="claimGearInSlot(\'' + id + '\',\'' + key + '\')" style="padding:6px 10px;border-radius:8px;border:none;background:#38bdf8;color:#082f49;font-weight:900;font-size:11.5px;cursor:pointer;">받기</button>';
       }
@@ -6281,7 +6635,11 @@
       limit: 180, rewards: ['zk_helmet', 'zk_neck', 'zk_cape', 'zk_belt', 'sh_zakum'] },
     { id: 'czakum', name: '카오스 자쿰', emoji: '👹', img: 'bosses/czakum.png', reqLv: 180, color: '#c084fc',
       phases: [ { name: '팔', hp: 2000000000 }, { name: '몸통', hp: 3000000000 }, { name: '머리', hp: 5000000000 } ],
-      limit: 240, rewards: ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt', 'cz_shoulder'] }
+      limit: 240, rewards: ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt', 'cz_shoulder'], coin: 2000 },
+    // 🦁 진 반레온 — 카오스 자쿰 상위 연합보스 (총 300억 · 4,000코인 + 35% 앰블럼 해금카드)
+    { id: 'vonleon', name: '진 반레온', emoji: '🦁', img: 'bosses/vonleon.png', reqLv: 200, color: '#f87171',
+      phases: [ { name: '1페이즈', hp: 5000000000 }, { name: '2페이즈', hp: 10000000000 }, { name: '3페이즈', hp: 15000000000 } ],
+      limit: 180, rewards: ['vonleon_emblem'], rewardCards: { vonleon_emblem: 'card_vonleon_emblem' }, coin: 4000 }
   ];
   let coopTimer = null;
 
@@ -6317,7 +6675,7 @@
     if (!coopUnlocked()) {
       bodyEl.innerHTML = '<div style="padding:16px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);">' +
         '<div style="font-weight:900;font-size:14px;color:#fde68a;margin-bottom:6px;">🔒 Lv.50부터 도전 가능</div>' +
-        '<div style="font-size:12px;color:#cbd5e1;line-height:1.6;">자쿰은 최소 <b>Lv.50</b>, 카오스 자쿰은 최소 <b>Lv.120</b>부터 입장할 수 있어요.<br>3페이즈(팔 · 몸통 · 머리)로 이어지고, 각 페이즈 제한시간이 있어요.</div>' +
+        '<div style="font-size:12px;color:#cbd5e1;line-height:1.6;">자쿰은 최소 <b>Lv.50</b>, 카오스 자쿰은 최소 <b>Lv.120</b>, 진 반레온은 최소 <b>Lv.200</b>부터 입장할 수 있어요.<br>각 보스는 3페이즈로 이어지고, 페이즈당 제한시간이 있어요.</div>' +
       '</div>';
       return;
     }
@@ -6343,7 +6701,7 @@
           '<div style="font-weight:900;font-size:14px;color:' + b.color + ';">' + b.name + ' <span style="font-size:11px;color:#94a3b8;">(Lv.' + (b.reqLv || 50) + '+)</span></div>' +
           '<div style="font-size:10.5px;color:#94a3b8;">클리어 ' + c + '회</div>' +
           '<div id="coopCount_' + b.id + '" style="margin-left:auto;font-size:10.5px;color:#94a3b8;">대기 확인 중…</div></div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + fmtKo(p.hp)).join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 트라이 1회 후 쿨타임 30분 · 보상 ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + fmtKo(p.hp)).join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 트라이 1회 후 쿨타임 30분 · 보상 🪙 ' + (b.coin || (b.id === 'czakum' ? 2000 : 500)).toLocaleString() + '코인 + ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
         btnHtml +
       '</div>';
     }).join('') +
@@ -6368,7 +6726,7 @@
   let coopPoll = null, coopFightTimer = null;
 
   async function coopActiveCode(bossId) {
-    const base = bossId === 'czakum' ? 'CZAKUM' : 'ZAKUM';
+    const base = bossId === 'czakum' ? 'CZAKUM' : (bossId === 'vonleon' ? 'VONLEON' : 'ZAKUM');
     try {
       const sb = getSb();
       if (sb) {
@@ -6388,7 +6746,7 @@
       const st = (data && data.state) ? Object.assign({}, data.state) : {};
       const seqMap = Object.assign({}, st.coopSeq || {});
       const curSeq = Number(seqMap[bossId]) || 1;
-      const base = bossId === 'czakum' ? 'CZAKUM' : 'ZAKUM';
+      const base = bossId === 'czakum' ? 'CZAKUM' : (bossId === 'vonleon' ? 'VONLEON' : 'ZAKUM');
       const expectedCode = curSeq > 1 ? (base + '_' + curSeq) : base;
       if (curCode === expectedCode) {
         seqMap[bossId] = curSeq + 1;
@@ -6635,11 +6993,25 @@
       if (!state.coopRewarded[room.code]) { state.coopRewarded[room.code] = true; coopClear(b); }
       showToast('🏆 ' + b.name + ' 클리어!');
     }
+    // ⏱️ 페이즈 제한시간 초과 → 강제 실패 종료 (보상 없음)
+    else if ((r.elapsed || 0) >= (b.limit || 180)) {
+      closeArena();
+      showToast('⏱️ 제한시간 초과! 보스 공략에 실패했어요.');
+      coopLeave();
+    }
   }
 
-  function coopLeave() {
+  async function coopLeave() {
+    const room = state.coopRoom;
     if (coopPoll) { clearInterval(coopPoll); coopPoll = null; }
     if (coopFightTimer) { clearInterval(coopFightTimer); coopFightTimer = null; }
+    // 🧹 대기방·전투방에서 나가면 서버 인원 목록에서도 본인을 제거한다 (유령 인원 → 2명 출발 방지)
+    if (room && room.code) {
+      try {
+        const s = getSb();
+        if (s) { const p = s.rpc('v2_coop_leave', { p_code: room.code, p_nick: state.nick || '나' }); if (p && typeof p.catch === 'function') p.catch(() => {}); }
+      } catch (_) {}
+    }
     state.coopRoom = null; saveState();
     renderCoopBoss();
   }
@@ -6702,6 +7074,15 @@
         state.coopRoom = null; saveState();
         return;
       }
+      // ⏱️ 페이즈 제한시간 초과 → 강제 실패 종료 (보상 없음)
+      else if ((r.elapsed || 0) >= (b.limit || 180)) {
+        if (coopPoll) { clearInterval(coopPoll); coopPoll = null; }
+        if (coopFightTimer) { clearInterval(coopFightTimer); coopFightTimer = null; }
+        if (arenaOpen) closeArena();
+        showToast('⏱️ 제한시간 초과! 보스 공략에 실패했어요.');
+        coopLeave();
+        return;
+      }
     }
   }
 
@@ -6715,8 +7096,9 @@
 
   function coopMyDps() {
     const pct = equipPct();
-    const critAvg = 1 + (coinUpPct('crit') + pct.crit) / 100 * (0.5 + coinUpPct('critDmg') / 100 + pct.critDmg / 100);
-    const bossBonus = 1 + (coinUpPct('bossDmg') + (pct.boss || 0) + (pct.dmg || 0)) / 100;
+    const sb = sigBonus();
+    const critAvg = 1 + (coinUpPct('crit') + pct.crit + sb.crit) / 100 * (0.5 + coinUpPct('critDmg') / 100 + pct.critDmg / 100 + sb.critDmg / 100);
+    const bossBonus = 1 + (coinUpPct('bossDmg') + (pct.boss || 0) + (pct.dmg || 0) + sb.boss) / 100;
     return Math.round(calcAtk() * 2.9 * hitRate() * critAvg * (1 + (pct.atk + pct.matk) / 100) * bossBonus);
   }
 
@@ -6724,7 +7106,9 @@
     const room = state.coopRoom;
     if (!room) return;
     const b = COOP_BOSSES.find(v => v.id === room.boss);
-    await coopRpc('v2_coop_hit', { p_code: room.code, p_dmg: coopMyDps(), p_phase_hp: b.phases.map(p => p.hp) });
+    // ⏱️ 제한시간 초과 후에는 데미지를 보내지 않는다 (아레나 시작 기준 경과시간 판정)
+    if (arenaOpen && (Date.now() - arenaStart) >= (b.limit || 180) * 1000) return;
+    await coopRpc('v2_coop_hit', { p_code: room.code, p_dmg: coopMyDps(), p_phase_hp: b.phases.map(p => p.hp), p_limit: b.limit || 180 });
   }
 
   function coopRenderFight(r) {
@@ -6749,7 +7133,7 @@
     // 🃏 아직 해금 안 됐고 인벤토리에도 없는 카드만 35% 확률로 드랍 (중복 카드 차단)
     const drops = [];
     b.rewards.forEach(id => {
-      const key = (id === 'sh_zakum') ? 'card_zakum_shoulder' : (prefix + id.replace(b.id === 'czakum' ? 'cz_' : 'zk_', ''));
+      const key = ((b.rewardCards || {})[id]) || ((id === 'sh_zakum') ? 'card_zakum_shoulder' : (prefix + id.replace(b.id === 'czakum' ? 'cz_' : 'zk_', '')));
       if (!CARD_DB[key]) return;
       if (isItemUnlocked(id)) return;           // 이미 해금한 장비는 카드가 필요 없다
       if (isZakumCardRedundant(key)) return;    // 이미 1장 보유 중이면 중복 드랍 없음
@@ -6758,7 +7142,7 @@
     });
     const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 50 : 0;
     const dropMul = 1 + ((typeof coinUpPct === 'function' ? coinUpPct('coinDrop') : 0) + ((typeof equipPct === 'function' ? equipPct().coin : 0) || 0) + couponDropBonus) / 100;
-    const coinReward = Math.round((b.id === 'czakum' ? 2000 : 500) * dropMul);
+    const coinReward = Math.round((b.coin || (b.id === 'czakum' ? 2000 : 500)) * dropMul);
     state.coins = (state.coins || 0) + coinReward;
     state.coopCleared = state.coopCleared || {};
     state.coopCleared[b.id] = (state.coopCleared[b.id] || 0) + 1;
@@ -6798,6 +7182,146 @@
     document.getElementById('stageNoticeModal').classList.add('open');
   }
 
+  // ───────────────────────── 🌿 궁극의 모험가 (Lv.200 이후 전직) ─────────────────────────
+  // 4차 전직 완료 후 1차 → 2차 → 3차 순서로만 진행할 수 있다.
+  //  · 1차: Lv.200 + 궁극의 시간 조각 10개 → 주/부스탯 +20%
+  //  · 2차: Lv.225 + 조각 30개 → +20% 유지 + 미트라 해금
+  //  · 3차: Lv.250 + 조각 50개 → 주/부스탯 +50% + 세계수의 미트라 해금
+  const ULT_TIERS = [
+    { tier: 1, lv: 200, shards: 10, statPct: 20, name: '1차 궁극의 모험가', gear: '' },
+    { tier: 2, lv: 225, shards: 30, statPct: 20, name: '2차 궁극의 모험가', gear: 'mitra_2nd' },
+    { tier: 3, lv: 250, shards: 50, statPct: 50, name: '3차 궁극의 모험가', gear: 'mitra_worldtree' }
+  ];
+  const ULT_MAX = 3;
+  function ultTier() { return Math.max(0, Math.min(ULT_MAX, Number(state.ultTier) || 0)); }
+  function ultShards() { return Math.max(0, Math.floor(Number(state.timeShards) || 0)); }
+  function ultStatPct() { const t = ultTier(); return t >= 3 ? 50 : (t >= 1 ? 20 : 0); }
+  function ultJobLabel(jobName) { return (jobName || '') + (ultTier() > 0 ? '(궁모 ' + ultTier() + '차)' : ''); }
+  function ultNeedFor(tier) { return ULT_TIERS.find(v => v.tier === tier) || null; }
+  function ultReqForItem(id) { const it = ITEM_DB[id] || {}; return Number(it.ultReq) || 0; }
+  function mitraLocked(id) { const need = ultReqForItem(id); return need > 0 && ultTier() < need; }
+  function mitraLockMsg(id) {
+    const need = ultReqForItem(id);
+    if (!need) return '';
+    return '🔒 ' + ((ITEM_DB[id] || {}).name || '미트라') + ' — ' + need + '차 궁극의 모험가부터 장착·강화할 수 있어요';
+  }
+  // 🔒 미트라 해금 조건 미달 → 장착·강화·큐브·강화권·복구 전부 차단 (공통 가드)
+  function mitraGuard(id, silent) {
+    if (!mitraLocked(id)) return false;
+    try { if (typeof window._stopHold === 'function') window._stopHold(); } catch (_) {}
+    if (!silent) showToast(mitraLockMsg(id));
+    return true;
+  }
+  // 🦁 앰블럼 가드 — 진 반레온 해금 전·Lv.200 미달이면 장착·강화 계열 전부 차단 (공통 가드)
+  function emblemGuard(id, silent) {
+    if (id !== 'vonleon_emblem') return false;
+    const has = !!(bagMap()['vonleon_emblem'] || (state.unlockedItems || {})['vonleon_emblem']);
+    if (!has) {
+      try { if (typeof window._stopHold === 'function') window._stopHold(); } catch (_) {}
+      if (!silent) showToast('🔒 진 반레온의 해금카드로 열어야 장착·강화할 수 있어요!');
+      return true;
+    }
+    if (!itemLvOk(id)) {
+      try { if (typeof window._stopHold === 'function') window._stopHold(); } catch (_) {}
+      if (!silent) showToast('🔒 Lv.' + itemReqLv(id) + ' 이상부터 장착·강화할 수 있어요!');
+      return true;
+    }
+    return false;
+  }
+  function ultStepState(tier) {
+    const d = ultNeedFor(tier);
+    if (!d) return null;
+    const cur = ultTier();
+    const lvOk = (state.lv || 1) >= d.lv;
+    const shardOk = ultShards() >= d.shards;
+    const prevOk = cur >= tier - 1;
+    const already = cur >= tier;
+    return { need: d, lvOk, shardOk, prevOk, already, can: (!already && prevOk && lvOk && shardOk) };
+  }
+  window.doUltUpgrade = function (tier) {
+    const s = ultStepState(tier);
+    if (!s) return;
+    const d = s.need;
+    if (s.already) { showToast('✅ 이미 ' + d.name + ' 단계예요.'); return; }
+    if (((curJob() || {}).tier || 1) < 4) { showToast('🔒 4차 전직을 먼저 완료해 주세요!'); return; }
+    if (!s.prevOk) { showToast('🔒 ' + (tier - 1) + '차 궁극의 모험가를 먼저 완료해 주세요!'); return; }
+    if (!s.lvOk) { showToast('🔒 Lv.' + d.lv + ' 이상부터 전직할 수 있어요. (현재 Lv.' + (state.lv || 1) + ')'); return; }
+    if (!s.shardOk) { showToast('💠 궁극의 시간 조각이 ' + (d.shards - ultShards()) + '개 부족해요. (보유 ' + ultShards() + ' / ' + d.shards + '개)'); return; }
+    state.timeShards = ultShards() - d.shards;
+    state.ultTier = tier;
+    if (d.gear && ITEM_DB[d.gear]) {
+      bagMap()[d.gear] = true;
+      setPermaUnlock(d.gear);
+    }
+    saveState();
+    updateHud();
+    try { playUpgradeFx('success', '🌿 ' + d.name + ' 달성!'); } catch (_) {}
+    showToast('🌿 ' + d.name + ' 전직 완료!' + (d.gear ? ' ' + ((ITEM_DB[d.gear] || {}).name || '') + ' 지급!' : ''));
+    const bodyEl = document.getElementById('menuModalBody');
+    if (bodyEl) bodyEl.innerHTML = jobTabHtml();
+  };
+  function ultSectionHtml() {
+    const cur = curJob();
+    const t4 = ((cur || {}).tier || 1) >= 4;
+    const curT = ultTier();
+    let html = '<div style="margin-top:14px;padding:12px;border-radius:14px;border:1.5px solid rgba(52,211,153,0.45);background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(15,23,42,0.92));">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+        '<div style="font-size:13px;font-weight:900;color:#6ee7b7;">🌿 궁극의 모험가 <span style="font-size:10.5px;color:#94a3b8;font-weight:700;">(4차 전직 후 · Lv.200~250)</span></div>' +
+        '<div style="display:flex;align-items:center;gap:5px;background:rgba(2,6,23,0.6);border:1px solid rgba(147,197,253,0.45);border-radius:999px;padding:3px 9px;">' +
+          '<img src="items/time_shard.png" alt="" style="width:15px;height:15px;image-rendering:pixelated;">' +
+          '<span style="font-size:11.5px;font-weight:900;color:#bae6fd;">궁극의 시간 조각 ' + ultShards() + '개</span>' +
+        '</div>' +
+      '</div>' +
+      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:5px;line-height:1.6;">현재 <b style="color:#fde68a;">' + (curT ? curT + '차 궁극의 모험가' : '미전직') + '</b>' +
+        (ultStatPct() ? ' · 주/부스탯 <b style="color:#6ee7b7;">+' + ultStatPct() + '%</b>' : '') + '</div>';
+    if (!t4) {
+      return html +
+        '<div style="margin-top:9px;padding:9px 10px;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(251,191,36,0.35);font-size:11.5px;color:#fbbf24;font-weight:800;line-height:1.6;">🔒 4차 전직을 마치면 1차 궁극의 모험가부터 차례대로 도전할 수 있어요.</div></div>';
+    }
+    html += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">';
+    ULT_TIERS.forEach(d => {
+      const s = ultStepState(d.tier);
+      const done = s.already, canNow = s.can;
+      const col = done ? '#34d399' : (canNow ? '#fbbf24' : 'rgba(148,163,184,0.32)');
+      const glow = canNow ? 'box-shadow:0 0 0 2px rgba(251,191,36,0.22);' : '';
+      const badge = done
+        ? '<span style="font-size:10px;font-weight:900;color:#6ee7b7;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.5);border-radius:999px;padding:2px 7px;white-space:nowrap;">✅ 완료</span>'
+        : (canNow
+            ? '<span style="font-size:10px;font-weight:900;color:#fde047;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.55);border-radius:999px;padding:2px 7px;white-space:nowrap;">✨ 지금 전직 가능</span>'
+            : '<span style="font-size:10px;font-weight:900;color:#94a3b8;background:rgba(51,65,85,0.6);border:1px solid rgba(100,116,139,0.5);border-radius:999px;padding:2px 7px;white-space:nowrap;">🔒 잠김</span>');
+      const conds = [
+        (s.prevOk ? '✅' : '⬜') + (d.tier === 1 ? ' 4차 전직 완료' : ' ' + (d.tier - 1) + '차 궁모 완료'),
+        (s.lvOk ? '✅' : '⬜') + ' Lv.' + d.lv + ' <span style="color:#64748b;">(현재 ' + (state.lv || 1) + ')</span>',
+        (s.shardOk ? '✅' : '⬜') + ' 조각 <b style="color:' + (s.shardOk ? '#6ee7b7' : '#fca5a5') + ';">보유 ' + ultShards() + ' / ' + d.shards + '개</b>'
+      ].join(' &nbsp;');
+      const eff = d.tier === 1 ? '주/부스탯 +20%'
+        : (d.tier === 2 ? '주/부스탯 +20% 유지 · 전용 장비 <b style="color:#7dd3fc;">미트라</b> 해금'
+                        : '주/부스탯 <b style="color:#6ee7b7;">+50%</b> · 전용 장비 <b style="color:#7dd3fc;">세계수의 미트라</b> 해금');
+      let btn;
+      if (done) {
+        btn = '<button type="button" disabled style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(52,211,153,0.5);background:rgba(16,185,129,0.16);color:#6ee7b7;font-weight:900;font-size:12px;cursor:default;">✅ ' + d.name + ' 완료</button>';
+      } else if (canNow) {
+        btn = '<button type="button" onclick="window.doUltUpgrade(' + d.tier + ')" style="width:100%;padding:9px;border-radius:10px;border:none;background:linear-gradient(90deg,#34d399,#10b981);color:#052e16;font-weight:900;font-size:12.5px;cursor:pointer;">🌿 ' + d.name + ' 전직하기 (' + ultShards() + '/' + d.shards + '개)</button>';
+      } else {
+        const why = !s.prevOk ? ((d.tier - 1) + '차 궁모 필요')
+          : (!s.lvOk ? ('Lv.' + d.lv + ' 필요')
+            : ('조각 ' + (d.shards - ultShards()) + '개 부족'));
+        btn = '<button type="button" disabled style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(100,116,139,0.55);background:rgba(51,65,85,0.65);color:#94a3b8;font-weight:900;font-size:12px;cursor:not-allowed;">🔒 ' + d.name + ' · ' + why + ' (' + ultShards() + '/' + d.shards + '개)</button>';
+      }
+      html += '<div style="padding:10px;border-radius:12px;border:1.5px solid ' + col + ';background:rgba(2,6,23,0.55);' + glow + '">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+          '<div style="font-size:12.5px;font-weight:900;color:' + (done ? '#6ee7b7' : (canNow ? '#fde68a' : '#cbd5e1')) + ';">' + d.tier + '차 · ' + d.name + '</div>' + badge +
+        '</div>' +
+        '<div style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.55;">' + eff + '</div>' +
+        '<div style="font-size:10.5px;color:#94a3b8;margin-top:3px;line-height:1.6;">' + conds + '</div>' +
+        '<div style="margin-top:7px;">' + btn + '</div>' +
+      '</div>';
+    });
+    return html + '</div>' +
+      '<div style="font-size:10.5px;color:#94a3b8;margin-top:7px;line-height:1.6;">💠 궁극의 시간 조각은 ☠️ 아카이럼 처치 보상으로 모을 수 있어요. (1개 90% · 2개 10%)</div>' +
+      '</div>';
+  }
+
   function jobTabHtml() {
     const cur = curJob();
     const cleared = state.clearedStages || [];
@@ -6827,6 +7351,10 @@
         (spec
           ? '<div>⚡ <b>광역기</b> ' + spec.name + ' — 한 번에 최대 <b>' + spec.targets + '마리</b> · 쿨 ' + Math.round(spec.cd / 1000) + '초</div>'
           : '<div style="color:#fbbf24;">⚡ <b>광역기</b> ' + (cur.cls === 'mage' ? (cur.tier < 2 ? '2차 전직부터 쓸 수 있어요.' : '사용할 수 없어요.') : (cur.tier < 3 ? '마법사 외 직업은 3차 전직부터 열립니다.' : '사용할 수 없어요.')) + '</div>') +
+        '<div>🌟 <b>기본 스킬</b> ' + sigSpec().name + ' — ' + sigSpec().desc +
+          (sigUpgraded()
+            ? ' <span style="color:#6ee7b7;font-weight:900;">(4차 업그레이드 적용)</span>'
+            : ' <span style="color:#94a3b8;">(4차 전직하면 ' + ((SIG_SKILLS_4TH[cur.cls] || {}).name || '상위 스킬') + '로 승격)</span>') + '</div>',
       '</div>';
 
     // 다음 전직
@@ -6858,6 +7386,9 @@
     } else {
       html += '<div style="font-size:12.5px;color:#6ee7b7;font-weight:900;">🏆 4차 전직 완료 — 최종 직업이에요!</div>';
     }
+
+    // 🌿 궁극의 모험가 1~3차 — 4차 전직 후 순서대로
+    html += ultSectionHtml();
 
     html += '<button type="button" onclick="openJobTree()" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid rgba(148,163,184,0.4);background:rgba(30,41,59,0.9);color:#cbd5e1;font-weight:800;font-size:12.5px;cursor:pointer;">📓 공책 메이플 전직트리 보기</button>';
 
@@ -6897,7 +7428,8 @@
 
   const BOSS_ITEM_IDS = {
     '자쿰': ['zk_helmet', 'zk_neck', 'zk_cape', 'zk_belt', 'sh_zakum'],
-    '카오스 자쿰': ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt', 'cz_shoulder']
+    '카오스 자쿰': ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt', 'cz_shoulder'],
+    '진 반레온': ['vonleon_emblem']
   };
   let upgradeTab = 'normal';
 
@@ -8722,28 +9254,61 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612170015';
+  const V2_APP_VER = '202612171005';
   let _patchTimerId = null;
+  let _patchApplying = false;
+  // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.
+  //    사냥 중 주기 저장과 겹치지 않게 자동저장을 잠깐 잠그고, 저장 완료(또는 최대 2.5초)까지만 기다린다.
+  async function flushCloudBeforeReload(reason) {
+    try { saveState(); } catch (_) {}
+    let acc = null;
+    try { acc = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null'); } catch (_) { acc = null; }
+    if (!acc || !acc.nick || !acc.pin || typeof pushCloud !== 'function') {
+      window.__preReloadSave = { reason: reason || '', skipped: true, at: Date.now() };
+      return false;
+    }
+    window.__preReloadLock = true;                 // 🔒 자동저장(autoSave) 잠금 — 저장이 겹쳐 취소되지 않게
+    try {
+      for (let i = 0; i < 8 && saving; i++) await new Promise(r => setTimeout(r, 150));   // 진행 중 저장 끝나길 대기(최대 1.2초)
+      const t0 = Date.now();
+      const ok = await Promise.race([
+        Promise.resolve().then(() => pushCloud(acc, false)).then(v => v === true, () => false),
+        new Promise(r => setTimeout(() => r(false), 2500))                                // ⏱️ 안전장치 2.5초
+      ]);
+      window.__preReloadSave = { reason: reason || '', ok: ok === true, nick: acc.nick, ms: Date.now() - t0, at: Date.now() };
+      return ok === true;
+    } finally {
+      window.__preReloadLock = false;
+    }
+  }
+  window.flushCloudBeforeReload = flushCloudBeforeReload;
   function showV2PatchBanner(ver, msg, applyAtMs) {
     if (document.getElementById('v2PatchBanner')) return;
     const b = document.createElement('div');
     b.id = 'v2PatchBanner';
     b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + 64px);left:50%;transform:translateX(-50%);z-index:10060;width:min(420px,92vw);padding:11px 14px;border-radius:14px;border:1.5px solid #fbbf24;background:rgba(15,23,42,0.96);color:#f8fafc;box-shadow:0 12px 32px rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;';
     const doApply = async () => {
+      if (_patchApplying) return;                       // 버튼 더블클릭·카운트다운 중복 실행 방지
+      _patchApplying = true;
+      const btnEl = document.getElementById('v2PatchNowBtn');
+      const cdEl = document.getElementById('v2PatchCd');
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '☁️ 저장 중…'; }
+      if (cdEl) cdEl.textContent = '저장 중…';
       try { sessionStorage.setItem('v2_patched_ver', ver); } catch (_) {}
       try { saveState(); } catch (_) {}
-      try {
-        const auto = JSON.parse(localStorage.getItem('maple_v2_auto_cloud') || 'null');
-        if (auto && typeof pushCloud === 'function') {
-          for (let i = 0; i < 15 && saving; i++) await new Promise(r => setTimeout(r, 150));
-          await pushCloud(auto, false);
-        }
-      } catch (_) {}
+      // ⬅️ 리로드(location.replace) 전에 서버 저장을 반드시 await — 백섭 방지
+      try { await flushCloudBeforeReload('patch'); } catch (_) {}
       const u = new URL(location.href);
       u.searchParams.set('v', ver);
       u.searchParams.delete('reset');
       u.searchParams.delete('new');
       location.replace(u.toString());
+      // 리로드가 먹지 않는 환경(임베디드 웹뷰 등) 안전장치 — 버튼이 '저장 중'에 갇히지 않게
+      setTimeout(() => {
+        _patchApplying = false;
+        const b2 = document.getElementById('v2PatchNowBtn');
+        if (b2) { b2.disabled = false; b2.textContent = '지금 적용하기'; }
+      }, 4000);
     };
     const isOp = (state && state.nick === '야동');
     b.innerHTML =
@@ -9081,8 +9646,31 @@
   document.getElementById('openGuideBtn').addEventListener('click', openGuide);
 
   document.getElementById('openPatchBtn').addEventListener('click', () => {
-    document.getElementById('menuModalTitle').textContent = '📢 패치노트 (2026.12.16)';
+    document.getElementById('menuModalTitle').textContent = '📢 패치노트 (2026.12.17)'; 
     document.getElementById('menuModalBody').innerHTML =
+      '<div style="font-weight:900;color:#fecaca;margin-bottom:6px;">☠️ 2026-12-17 아카이럼 · 궁극의 모험가 · 4차 스킬 업데이트</div>' +
+      '• <b>☠️ 아카이럼 (솔로 보스)</b>: <b>Lv.200 이상 · 30분 쿨타임</b>으로 도전. HP <b>30억</b> · 제한 <b>5분</b> · <b>방어율 110%</b>(방무로 관통) · 경험치 0<br>' +
+      '&nbsp;&nbsp;→ 클리어 보상: <b>몬스터 코인 500개 고정</b> · <b>궁극의 시간 조각 1개 90% / 2개 10%</b> · <b>15성 강화권 10%</b> · <b>17성 강화권 5%</b><br>' +
+      '• <b>🌿 궁극의 모험가 1~3차</b> (4차 전직 후 · <b>전직하기 탭</b>에서 1→2→3차 순서로)<br>' +
+      '&nbsp;&nbsp;1차 <b>Lv.200 · 조각 10개</b> → 주/부스탯 <b>+20%</b> · 2차 <b>Lv.225 · 조각 30개</b> → +20% 유지 + <b>미트라 해금</b> · 3차 <b>Lv.250 · 조각 50개</b> → 주/부스탯 <b>+50%</b> + <b>세계수의 미트라 해금</b><br>' +
+      '• <b>🌳 미트라 슬롯</b>: 전용 장비 슬롯 신설 — <b>미트라</b>(230제 · 주/부 +6% · 보공 +5% · 크확 +10% · <b>최대 30성</b>) / <b>세계수의 미트라</b>(250제 · 주/부 +9% · 보공 +10% · 크확 +15% · <b>최대 50성</b>)<br>' +
+      '&nbsp;&nbsp;→ 스타포스 <b>25~50성 구간</b> 확장 (기존 구간과 같은 주/부스탯 상승폭 · <b>25~29성 규칙이 50성까지 동일</b> — 실패 시 <b>1성 하락</b> · 성수에 따라 <b>파괴 확률 상승</b>) · 궁모 조건·레벨 미달 시 장착·스타포스·잠재·강화권·복구 전부 잠금<br>' +
+      '• <b>🦁 진 반레온 (연합보스)</b>: <b>Lv.200 이상</b> 입장 · 3페이즈 <b>50억 → 100억 → 150억</b> (총 300억) · 페이즈당 <b>180초</b> · 보상 <b>몬스터 코인 4,000개</b> + <b>35% 확률로 반레온의 사자 갈기 앰블럼 해금카드</b> (해금·보유 시 중복 드랍 없음)<br>' +
+      '• <b>🦁 앰블럼 슬롯 신설</b>: <b>반레온의 사자 갈기 앰블럼</b>(200제 · 주/부스탯 +45 · 공/마 +15 · 방무 +10% · 보공 +5% · 크확 +5% · <b>최대 30성</b>) — 진 반레온 해금카드 · <b>Lv.200</b>부터 장착·강화 (미달 시 전부 잠금)<br>' +
+      '• <b>🎲 미트라·앰블럼 큐브 풀 통일</b>: 미트라·앰블럼 잠재능력이 <b>보조무기 풀(하향)</b>로 동작 — 공/마% · 보공% · 방무% · 크확% · 주스탯% 저격이 보조무기와 동일한 확률표로 나옴<br>' +
+      '• <b>⚡ 10성 자동 강화</b>: 목표 성급 자동 강화 칩에 <b>10★</b> 추가 (10제·30제·70제 등 10성 장비까지 자동 강화 가능)<br>' +
+      '• <b>⏱️ 연합보스 제한시간 초과 처리</b>: 자쿰·카오스 자쿰·진 반레온 모두 페이즈 제한시간이 넘으면 <b>강제 실패 종료</b> (보상 없음 · 초과 후 데미지 전송 차단)<br>' +
+      '• <b>🧹 연합보스 나가기 정리</b>: 대기방·전투방에서 나가면 서버 인원 목록에서도 <b>본인이 바로 제거</b>돼서 유령 인원으로 2명이 3명처럼 출발하는 문제 수정 (서버 <code>v2_coop_leave</code> RPC 필요 — sql/v2_coop_party.sql 갱신)<br>' +
+      '• <b>📈 난이도별 경험치 계단식 개편</b>: 이지(12~50) → 노말(55~100) → 하드(110~180) → 카오스(195~300)로 이전 난이도 10S보다 다음 난이도 1S가 높게 이어지도록 수정<br>' +
+      '• <b>🌟 4차 기본 스킬 업그레이드</b> (4차 전직 또는 궁모 1차 시 자동 승격 · 유지/쿨 20초)<br>' +
+      '&nbsp;&nbsp;전사 <b>🔥 인레이지</b>(공격력 +50% · 피해 -20% · 공속 +50%) · 마법사 <b>✨ 하이퍼 인피니티</b>(마력 +50% · 최종 피해 +30%) · 궁수 <b>🎯 하이퍼 샤프 아이즈</b>(크확 +50% · 크뎀 +50%) · 도적 <b>🌑 쉐도우 파트너</b>(<b>사냥 기본 공격만 2타</b> · 공속 +40% · 크확 +25%)<br>' +
+      '• <b>🎲 더블 럭키 다이스</b> (해적): 주사위 눈 개편 — 1 코인드랍 +15% · 2 방무 +5% · 3 크확 +5% · 4 크뎀 +5% · 5 공속 +10% · 6 보공 +5% (지속 20초/쿨 40초)<br>' +
+      '&nbsp;&nbsp;→ 4차(바이퍼·캡틴)는 <b>주사위 2개</b>를 굴려 효과를 <b>합연산</b>으로 받습니다 (예: 5+5 = 공속 +20%, 2+6 = 방무 +5% · 보공 +5%)<br>' +
+      '• <b>🔄 자동 스킬 ON/OFF</b>: 전투 HUD의 스킬 버튼 옆 토글 — 켜두면 쿨타임마다 기본 스킬을 자동으로 사용(설정 유지)<br>' +
+      '• <b>💬 길드 채팅 표기</b>: <b>칭호/닉네임/직업(궁모 N차)</b> 형식으로 표시 (예: <b>야동/비숍(궁모 2차)</b>)<br>' +
+      '• <b>🧹 빈 탭 정리</b>: 비어 있던 <b>길드 이벤트 · 프리셋 불러오기</b> 탭을 메뉴에서 제거<br>' +
+      '• <b>🛠️ 밸런스·편의 수정</b>: 🌑 쉐도우 파트너 2타는 <b>사냥 기본 공격 전용</b>(광역기·보스·무릉·협동보스는 1배) · ⭐ 스타포스 <b>25~50성 확률 통일</b> · 🔄 <b>패치 적용 전 서버 자동 저장</b>(새로고침으로 인한 백섭 방지) · 📱 폰 퀵바 <b>3×2 배치</b>로 라벨 잘림 없음<br>' +
+      '<hr style="border:none;border-top:1px solid rgba(148,163,184,0.2);margin:10px 0;">' +
       '<div style="font-weight:900;color:#fde68a;margin-bottom:6px;">🆕 2026-12-16 스타포스 & 잠재능력 개편</div>' +
       '• <b>⭐ 스타포스 전환</b>: 기존 주문서 작을 폐기하고 <b>10제 10성 · 30제 20성 · 70제 25성 · 120제 30성</b> 스타포스로 개편! (10~15성 45% 동일 확률 · 비용 상승)<br>' +
       '• <b>🪙 코인 상점 개편</b>: 큐브 제거 후 <b>15성 강화권(2만) · 17성 강화권(5만) · 경험치 2배(10분) · 코인 드랍 2배(10분)</b> 추가!<br>' +
@@ -9205,6 +9793,12 @@
 
   // 🌟 고유 액티브 스킬 & ⚡ 광역기 버튼
   document.getElementById('sigBtn').addEventListener('click', castSigSkill);
+  document.getElementById('sigAutoBtn').addEventListener('click', () => {
+    state.autoSigBuff = !state.autoSigBuff;
+    saveState();
+    updateSigBtn();
+    showToast(state.autoSigBuff ? '🔄 자동 스킬 ON — 쿨이 돌아오면 자동으로 발동해요!' : '🔄 자동 스킬 OFF');
+  });
   updateSigBtn();
   document.getElementById('aoeBtn').addEventListener('click', castAoe);
   updateAoeBtn();
@@ -9214,6 +9808,7 @@
     btn.addEventListener('click', async () => {
       if (btn.disabled || btn.classList.contains('locked')) return;
       if (window._autoStarTimer && window.stopAutoStarforce) window.stopAutoStarforce(null, true);
+      if (window._arkTimer) { clearInterval(window._arkTimer); window._arkTimer = null; }
       const m = btn.dataset.menu;
       const titleEl = document.getElementById('menuModalTitle');
       const bodyEl = document.getElementById('menuModalBody');
@@ -9484,15 +10079,15 @@
       } else {
         const map = {
           gear: ['🛡️ 내 장비', '장비·강화 시스템은 다음 업데이트에서 연결됩니다.'],
-          event: ['🎪 떡잎마을 길드 이벤트', '운영자 핫타임 · 럭키 보물상자 이벤트 탭입니다.'],
           dojo: ['🥋 무릉도장 (허수아비)', ''],
           coop: ['🦁 협동보스', ''],
-          dummy: ['🪵 보스 허수아비', ''],
-          preset: ['💾 프리셋 불러오기', '저장된 장비·직업 프리셋 전환 탭입니다.']
+          arkarium: ['☠️ 아카이럼', ''],
+          dummy: ['🪵 보스 허수아비', '']
         };
         titleEl.textContent = map[m][0];
         bodyEl.innerHTML = map[m][1];
         if (m === 'coop') renderCoopBoss();
+        if (m === 'arkarium') renderArkarium();
         if (m === 'dojo') renderDojo();
         if (m === 'dummy') renderDummyTest();
       }
@@ -9661,6 +10256,7 @@
   }
   function autoSave() {
     if (window.isV2Blocked && window.isV2Blocked()) return;   // 🔒 오픈 대기 중 자동 저장 금지
+    if (window.__preReloadLock) return;                        // 🛡️ 패치 적용 직전에는 자동저장을 비켜준다
     const acc = getAuto();
     if (!acc || !state.nick || state.nick !== acc.gameNick || snapshot() === lastSaved) return;
     pushCloud(acc, false);
@@ -9756,11 +10352,14 @@
       }).join('');
       html += '<div class="jt-class">' +
         '<div class="jt-class-title" style="color:' + meta.color + '">' + meta.emoji + ' ' + meta.name + '</div>' +
-        '<div class="jt-t1">1차 · ' + t1.name + ' <span style="color:#fde68a;font-size:10px;">· ' + (SIG_SKILLS[cls] ? SIG_SKILLS[cls].name + ' (' + SIG_SKILLS[cls].desc + ')' : '') + '</span></div>' + branches +
+        '<div class="jt-t1">1차 · ' + t1.name + ' <span style="color:#fde68a;font-size:10px;">· ' + (SIG_SKILLS[cls] ? SIG_SKILLS[cls].name + ' (' + SIG_SKILLS[cls].desc + ')' : '') + (SIG_SKILLS_4TH[cls] ? ' → <b style="color:#6ee7b7;">' + SIG_SKILLS_4TH[cls].name + '</b> (4차)' : '') + '</span></div>' + branches +
       '</div>';
     });
     html += '<div class="jt-note">전직 조건 · 2차 <b>Stage 3</b> · 3차 <b>Stage 6</b> · 4차 <b>Stage 10</b> 클리어<br>' +
-      '2차 광역기는 <b>마법사 계열만</b> 있고, 나머지는 3차부터 열려요.</div>';
+      '2차 광역기는 <b>마법사 계열만</b> 있고, 나머지는 3차부터 열려요.</div>' +
+      '<div class="jt-note" style="border-color:rgba(52,211,153,0.45);color:#a7f3d0;">🌿 <b>궁극의 모험가</b> (4차 전직 후 · 전직하기 탭에서 진행)<br>' +
+      '1차 <b>Lv.200 · 조각 10</b> → 2차 <b>Lv.225 · 조각 30</b> → 3차 <b>Lv.250 · 조각 50</b><br>' +
+      '주/부스탯 1·2차 <b>+20%</b> / 3차 <b>+50%</b> · 2차부터 <b>미트라</b>, 3차부터 <b>세계수의 미트라</b> 슬롯 장비가 열려요.</div>';
     return html;
   }
 
@@ -9796,6 +10395,7 @@
     btn.addEventListener('click', () => {
       document.getElementById(btn.dataset.close).classList.remove('open');
       if (btn.dataset.close === 'menuModal' && window.stopAutoStarforce) window.stopAutoStarforce(null, true);
+      if (btn.dataset.close === 'menuModal' && window._arkTimer) { clearInterval(window._arkTimer); window._arkTimer = null; }
     });
   });
   document.querySelectorAll('.modal-backdrop').forEach(bg => {
@@ -9803,6 +10403,7 @@
       if (e.target === bg) {
         bg.classList.remove('open');
         if (bg.id === 'menuModal' && window.stopAutoStarforce) window.stopAutoStarforce(null, true);
+        if (bg.id === 'menuModal' && window._arkTimer) { clearInterval(window._arkTimer); window._arkTimer = null; }
       }
     });
   });
@@ -9889,10 +10490,29 @@
       renderMute();
     });
 
+    function chatWhoHtml(m) {
+      // 칭호/닉네임/직업(궁모 N차) — 옛 메시지(title·ultTier 없음)도 그대로 읽힌다
+      const nick = escHtml(m.nick || '익명');
+      const job = escHtml(m.job || '');
+      const ut = Math.max(0, Math.min(3, Number(m.ultTier) || 0));
+      const ttl = escHtml(m.title || '');
+      let s = '';
+      if (ttl) s += '<span style="color:#fbbf24;font-weight:900;">' + ttl + '</span>/';
+      s += '<span style="color:#e2e8f0;font-weight:900;">' + nick + '</span>';
+      if (job) s += '/<span style="color:#93c5fd;">' + job + (ut > 0 ? '(궁모 ' + ut + '차)' : '') + '</span>';
+      else if (ut > 0) s += '/<span style="color:#93c5fd;">(궁모 ' + ut + '차)</span>';
+      return s;
+    }
+    // 옛 메시지에는 칭호 문자열이 없다 → 현재 장착 칭호 배지로 대신 보여 준다 (중복 방지)
+    function chatTitleFallbackHtml(m) {
+      if (m.title) return '';
+      return (typeof window.titleBadgesHtml === 'function') ? (window.titleBadgesHtml(m.nick) + ' ') : '';
+    }
+
     function showChatToast(msg) {
       if (muted) return;
       if (toastTimer) clearTimeout(toastTimer);
-      chatToastSenderEl.innerHTML = '💬 ' + (typeof window.titleBadgesHtml === 'function' ? window.titleBadgesHtml(msg.nick) + ' ' : '') + escHtml(msg.nick || '익명') + (msg.lv ? ' · Lv.' + escHtml(msg.lv) : '') + (msg.stage ? ' · Stage ' + escHtml(msg.stage) : '');
+      chatToastSenderEl.innerHTML = '💬 ' + chatTitleFallbackHtml(msg) + chatWhoHtml(msg) + (msg.lv ? ' <span style="color:#64748b;">Lv.' + escHtml(msg.lv) + '</span>' : '') + (msg.stage ? ' <span style="color:#64748b;">Stage ' + escHtml(msg.stage) + '</span>' : '');
       chatToastBodyEl.textContent = msg.text || '';
       chatToastEl.style.display = 'block';
       toastTimer = setTimeout(() => { chatToastEl.style.display = 'none'; }, 4500);
@@ -9921,7 +10541,7 @@
         const isMe = m.nick && m.nick === myNick;
         return '<div style="padding:5px 8px;border-radius:8px;background:' + (isMe ? 'rgba(251,191,36,0.14)' : 'rgba(255,255,255,0.05)') + ';border:1px solid ' + (isMe ? 'rgba(251,191,36,0.32)' : 'rgba(255,255,255,0.07)') + ';word-break:break-word;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px;">' +
-            '<span style="font-size:11px;font-weight:800;color:' + (isMe ? '#fbbf24' : '#93c5fd') + ';display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">' + (typeof window.titleBadgesHtml === 'function' ? window.titleBadgesHtml(m.nick) : '') + '<span>' + escHtml(m.nick || '익명') + '</span>' + (m.lv ? '<span>· Lv.' + escHtml(m.lv) + '</span>' : '') + (m.stage ? '<span>· Stage ' + escHtml(m.stage) + '</span>' : '') + '</span>' +
+            '<span style="font-size:11px;font-weight:800;color:' + (isMe ? '#fbbf24' : '#93c5fd') + ';display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">' + chatTitleFallbackHtml(m) + chatWhoHtml(m) + (m.lv ? '<span style="color:#64748b;font-weight:700;">· Lv.' + escHtml(m.lv) + '</span>' : '') + (m.stage ? '<span style="color:#64748b;font-weight:700;">· Stage ' + escHtml(m.stage) + '</span>' : '') + '</span>' +
             '<span style="font-size:10px;color:#64748b;">' + escHtml(m.time || '') + '</span>' +
           '</div>' +
           '<div style="color:#f1f5f9;">' + escHtml(m.text || '') + '</div>' +
@@ -9968,12 +10588,19 @@
       const tStr = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       const j = (typeof curJob === 'function' ? curJob() : null) || {};
       const myNick = (window.state && window.state.nick) || localStorage.getItem('maple_v2_nick') || '모험가';
+      let myTitle = '';
+      try {
+        const tid = (typeof getEquippedTitleId === 'function') ? getEquippedTitleId(myNick) : '';
+        if (tid && TITLE_META[tid]) myTitle = TITLE_META[tid].name;
+      } catch (_) {}
       const msgObj = {
         id: 'v2_' + now + '_' + Math.random().toString(36).slice(2, 6),
         nick: myNick,
         lv: (window.state && window.state.lv) || 1,
         stage: (window.state && window.state.stage) || 1,
         job: j.name || '',
+        ultTier: (typeof ultTier === 'function' ? ultTier() : 0),
+        title: myTitle,
         text: txt.slice(0, 150),
         time: tStr,
         ts: now

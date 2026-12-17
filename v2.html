@@ -231,14 +231,16 @@
   body.mode-phone .patch-btn { font-size: 11px; padding: 3px 10px; }
   body.mode-phone .wave-box { font-size: 12.5px; padding: 3px 10px; }
   body.mode-phone .icon-pill-btn { width: 38px; height: 38px; font-size: 17px; }
-  body.mode-phone .main-stage-row { grid-template-columns: 1fr 88px; gap: 7px; padding: 8px; }
-  body.mode-phone .rail-btn { min-height: 44px; }
-  body.mode-phone .rail-btn .lbl { font-size: 10px; }
+  body.mode-phone .main-stage-row { grid-template-columns: 1fr 88px; gap: 7px; padding: 8px; grid-template-rows: minmax(0, 1fr); }
+  body.mode-phone .rail-btn { min-height: 34px; padding: 3px 3px; gap: 1px; }
+  body.mode-phone .rail-btn .ico { font-size: 14px; }
+  body.mode-phone .rail-btn .lbl { font-size: 9px; line-height: 1.1; }
   body.mode-phone .hero-sprite { width: 64px; height: 64px; }
   body.mode-phone .field-mob img { width: 46px; height: 46px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
   body.mode-phone .field-mob .emoji-mob { width: 46px; height: 46px; font-size: 29px; }
   body.mode-phone .mob-hp-mini { width: 42px; }
-  body.mode-phone #hudJob, body.mode-phone .auto-chip { display: none; }
+  body.mode-phone .auto-chip { display: none; }
+  body.mode-phone #hudJob { display: inline-block; font-size: 10px; }
   body.mode-phone .arena-topbar { padding: 9px 11px; gap: 6px; }
   body.mode-phone .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
   body.mode-phone .arena-field { min-height: 210px; }
@@ -268,7 +270,9 @@
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     padding: 12px 16px; background: rgba(2,6,23,0.82); z-index: 6;
   }
-  .char-pill { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; color: #fde68a; }
+  .char-pill { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; color: #fde68a;
+    flex-wrap: wrap; row-gap: 4px; min-width: 0; max-width: 100%; }
+  .char-pill > * { min-width: 0; }
   .char-lv { background: #f59e0b; color: #451a03; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 900; }
   .currency-pills { display: flex; gap: 8px; font-size: 12.5px; font-weight: 800; }
   .curr-item {
@@ -365,7 +369,7 @@
   }
 
   /* 우측 세로 메뉴 탭 (a~g) */
-  .side-menu-rail { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .side-menu-rail { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; }
   .rail-btn {
     flex: 1; min-height: 52px; background: rgba(30,41,59,0.92);
     border: 1.5px solid rgba(255,255,255,0.14); border-radius: 14px;
@@ -435,6 +439,14 @@
   .jt-note { font-size: 11.5px; color: #94a3b8; line-height: 1.75; margin-top: 4px; }
 
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-card input:not([type="range"]), .modal-card select, .modal-card textarea {
+    min-width: 0; max-width: 100%; box-sizing: border-box;
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); color: #451a03;
+    border: none; border-radius: 10px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 #92400e;
+  }
   .modal-title { font-size: 20px; font-weight: 900; color: #fde68a; }
   .modal-close { background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; }
 
@@ -662,15 +674,17 @@
     .patch-btn { font-size: 11px; padding: 3px 10px; }
     .wave-box { font-size: 12.5px; padding: 3px 10px; }
     .icon-pill-btn { width: 38px; height: 38px; font-size: 17px; }
-    .main-stage-row { grid-template-columns: 1fr 88px; gap: 7px; padding: 8px; }
-    .rail-btn { min-height: 44px; }
-    .rail-btn .lbl { font-size: 10px; }
+    .main-stage-row { grid-template-columns: 1fr 88px; gap: 7px; padding: 8px; grid-template-rows: minmax(0, 1fr); }
+    .rail-btn { min-height: 34px; padding: 3px 3px; gap: 1px; }
+    .rail-btn .ico { font-size: 14px; }
+    .rail-btn .lbl { font-size: 9px; line-height: 1.1; }
     .hero-sprite { width: 64px; height: 64px; }
     .field-mob img { width: 46px; height: 46px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
     .field-mob .emoji-mob { width: 46px; height: 46px; font-size: 29px; }
     .field-mob.boss-mob img { width: 92px; height: 92px; }
     .mob-hp-mini { width: 42px; }
-    #hudJob, .auto-chip { display: none; }
+    .auto-chip { display: none; }
+    #hudJob { display: inline-block; font-size: 10px; }
     .arena-topbar { padding: 9px 11px; gap: 6px; }
     .wave-progress-strip { padding: 7px 11px; gap: 8px; font-size: 11px; }
     .arena-field { min-height: 210px; }
@@ -679,6 +693,57 @@
     .q-btn .q-main { font-size: 10.5px; line-height: 1.2; max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .q-btn .q-sub { font-size: 9.5px; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
+  /* ───── 📱 폰(≤600px) 마무리 보정 — 가로 잘림·메뉴 잘림 없이 한 화면에 ───── */
+  @media (max-width: 600px) {
+    .game-shell { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .main-stage-row {
+      grid-template-columns: minmax(0, 1fr) 78px; grid-template-rows: minmax(0, 1fr);
+      gap: 6px; padding: 7px 7px max(7px, env(safe-area-inset-bottom, 0px)); overflow: hidden;
+    }
+    .side-menu-rail { gap: 4px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .rail-btn { flex: 1 1 0; min-height: 32px; padding: 3px 3px; gap: 1px; border-radius: 10px; }
+    .rail-btn .ico { font-size: 14px; }
+    .rail-btn .lbl { font-size: 9px; line-height: 1.1; letter-spacing: -0.2px; }
+    /* 캐릭터 상태 줄 — 칭호·레벨·닉·스공·직업·궁모가 줄바꿈되더라도 전부 보이게 */
+    .arena-topbar { flex-wrap: wrap; row-gap: 6px; padding: 8px 9px; }
+    .char-pill { flex: 1 1 100%; flex-wrap: wrap; row-gap: 4px; gap: 5px; font-size: 12px; max-width: 100%; }
+    .char-pill .char-lv { font-size: 10px; padding: 1px 6px; }
+    .char-pill #hudNick { max-width: 84px; font-size: 12px; }
+    .char-pill #hudSg, .char-pill #hudUlt, .char-pill #hudJob { font-size: 9.5px !important; padding: 1px 5px !important; }
+    .char-pill #hudTitleBadges { flex-wrap: wrap; }
+    .char-pill #hudTitleBadges span { font-size: 9px !important; padding: 0 5px !important; }
+    .char-pill #hudTitleBadges img { width: 11px !important; height: 11px !important; }
+    .arena-quick-bar { padding: 6px 7px; gap: 5px; }
+    .q-btn .q-sub { font-size: 9px; letter-spacing: -0.2px; }
+    .arena-field { min-height: 180px; }
+    /* 상단 헤더: 지도 버튼과 우측 배지 4개가 360px에서도 겹치지 않게 */
+    .top-hud { padding: 8px 9px 7px; gap: 5px; grid-template-columns: minmax(0, 1fr) auto; }
+    .top-right-btns { gap: 6px; }
+    .icon-pill-btn { width: 36px; height: 36px; font-size: 16px; }
+    #onlineBadge { width: auto !important; padding: 0 6px !important; font-size: 10px !important; }
+    .map-btn { max-width: 100%; overflow: hidden; padding: 5px 10px 5px 7px; gap: 6px; }
+    .map-btn .map-meta { min-width: 0; }
+    .map-circle { width: 30px; height: 30px; font-size: 14px; }
+    .map-name { font-size: 11px; }
+    .map-stage { font-size: 10px; }
+  }
+
+  /* 🦁 연합보스 아레나 상단 — 나가기 버튼과 보스 이름/HP바가 절대 겹치지 않게 */
+  .arena-top-hud {
+    position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); left: 50%;
+    transform: translateX(-50%); width: min(960px, 84%); text-align: center; z-index: 5;
+  }
+  .arena-quit-btn {
+    position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: 14px; z-index: 6;
+    padding: 8px 12px; border-radius: 10px; border: 1px solid #475569;
+    background: rgba(15,23,42,.88); color: #94a3b8; font-weight: 900; font-size: 11.5px; cursor: pointer;
+  }
+  @media (max-width: 600px) {
+    .arena-top-hud { left: 10px; right: 76px; width: auto; transform: none; }
+    .arena-quit-btn { top: max(10px, env(safe-area-inset-top, 0px)); right: 8px; padding: 7px 10px; font-size: 11px; }
+    #arenaPlayers { bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important; padding: 4px 8px !important; }
+  }
+
   /* 좁은 화면(폰·작은 창)에서 퀵바 라벨이 깨지지 않게 3×2 배치 */
   @media (max-width: 1000px) {
     .arena-quick-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 5px; }
@@ -1846,6 +1911,22 @@
   }
   function stageExpPerRun(stage) { return 210 * Math.pow(1.26, stage - 1); }
   function mobExp() { return Math.max(1, Math.round(stageExpPerRun(state.stage) / 420)); }
+  // 🧮 난이도·스테이지별 기본 몹 경험치 (사냥·방치 공용) — 이지 4~20 · 노말 40~100 · 하드 120~200 · 카오스 230~350
+  const EXP_TIERS = [[4, 20], [40, 100], [120, 200], [230, 350]];
+  function calcTierMobExp(rVal, sVal) {
+    const rNow = Math.max(0, Math.floor(Number(rVal) || 0));
+    const sNow = Math.max(1, Math.min(10, Math.floor(Number(sVal) || 1)));
+    let lo, hi;
+    if (rNow < EXP_TIERS.length) {
+      lo = EXP_TIERS[rNow][0]; hi = EXP_TIERS[rNow][1];
+    } else {
+      const topPrev = EXP_TIERS[EXP_TIERS.length - 1][1] * Math.pow(1.5, rNow - EXP_TIERS.length);
+      lo = topPrev * 1.08;
+      hi = topPrev * 1.5;
+    }
+    return lo + (hi - lo) * ((sNow - 1) / 9);
+  }
+  window.calcTierMobExp = calcTierMobExp;
   const POTION_BASE_COUNT = 3;      // 웨이브마다 지급되는 기본 물약 개수
   const POTION_COUNT_MAX = 6;       // 코인 강화로 늘릴 수 있는 최대 개수
   function potionCap() { return Math.min(POTION_COUNT_MAX, POTION_BASE_COUNT + (state.potionCountUp || 0)); }
@@ -2090,7 +2171,7 @@
     if (tb && typeof titleBadgesHtml === 'function') tb.innerHTML = titleBadgesHtml(state.nick || '모험가');
     document.getElementById('heroTag').textContent = (state.nick || '모험가') + ' ⚔️';
     const jb = curJob();
-    document.getElementById('hudJob').textContent = jobLabel(jb) + (ultTier() > 0 ? ' · 궁모 ' + ultTier() + '차' : '');
+    document.getElementById('hudJob').textContent = jobLabel(jb);   // 궁모 차수는 아래 궁모 배지(hudUlt)에만 표시
     const ultEl = document.getElementById('hudUlt');
     if (ultEl) {
       const ut = ultTier();
@@ -2690,26 +2771,8 @@
 
     state.kills += 1;
 
-    // 경험치: 이전 난이도 10S < 다음 난이도 1S 계단식 상향 (역전 방지)
-    // 이지(0): 12~50 · 노말(1): 55~100 · 하드(2): 110~180 · 카오스(3): 195~300
-    const rNow = Math.max(0, state.round || 0);
-    const sNow = Math.max(1, Math.min(10, state.stage || 1));
-    const EXP_TIERS = [
-      [12, 50],   // 이지
-      [55, 100],  // 노말
-      [110, 180], // 하드
-      [195, 300]  // 카오스
-    ];
-    let baseMobExp;
-    if (rNow < EXP_TIERS.length) {
-      const [lo, hi] = EXP_TIERS[rNow];
-      baseMobExp = lo + (hi - lo) * ((sNow - 1) / 9);
-    } else {
-      const topPrev = 300 * Math.pow(1.5, rNow - 4);
-      const lo = topPrev * 1.08;
-      const hi = topPrev * 1.5;
-      baseMobExp = lo + (hi - lo) * ((sNow - 1) / 9);
-    }
+    // 경험치: 난이도·스테이지별 공용 계수(calcTierMobExp) — 이지 4~20 → 노말 40~100 → 하드 120~200 → 카오스 230~350
+    const baseMobExp = calcTierMobExp(state.round || 0, state.stage || 1);
     const expBuff = Date.now() < (state.expBuffUntil || 0) ? 2 : 1;
     const expGain = Math.max(1, Math.round((state.wave === 10 ? baseMobExp * 10 : baseMobExp) * expBuff));
     state.exp = (state.exp || 0) + expGain;
@@ -6650,14 +6713,93 @@
       const code = await coopActiveCode(b.id);
       const r = await coopRpc('v2_coop_state', { p_code: code });
       const el = document.getElementById('coopCount_' + b.id);
+      const listEl = document.getElementById('coopPlayers_' + b.id);
+      const defWrap = document.getElementById('coopBtnDefault_' + b.id);
+      const liveWrap = document.getElementById('coopBtnLive_' + b.id);
       if (!el) continue;
-      if (!r || !r.ok) { el.textContent = '대기 0/3'; el.style.color = '#94a3b8'; continue; }
-      const n = r.count || 0;
-      el.textContent = '대기 ' + n + '/3' + (n >= 3 ? ' · 활성' : '');
-      el.style.color = n >= 3 ? '#6ee7b7' : '#94a3b8';
-      el.style.fontWeight = n >= 3 ? '900' : '700';
+      const canLv = (state.lv || 1) >= (b.reqLv || 50);
+      const onCd = coopCdLeftMs() > 0;
+      if (!r || !r.ok) {
+        el.textContent = '대기 0/3'; el.style.color = '#94a3b8'; el.style.fontWeight = '700';
+        if (listEl) { listEl.style.display = 'none'; listEl.innerHTML = ''; }
+        if (defWrap) defWrap.style.display = '';
+        if (liveWrap) { liveWrap.style.display = 'none'; liveWrap.innerHTML = ''; }
+        continue;
+      }
+      const names = Array.isArray(r.players) ? r.players.slice() : [];
+      const n = r.count || names.length;
+      const live = coopRoomInProgress(r, b);
+      const ph = Math.min(r.phase || 0, b.phases.length - 1);
+      if (live) {
+        el.textContent = '⚔️ 전투 중 ' + n + '명';
+        el.style.color = '#f87171'; el.style.fontWeight = '900';
+      } else if (coopRoomDead(r, b)) {
+        el.textContent = '방 정리 중';
+        el.style.color = '#94a3b8'; el.style.fontWeight = '700';
+      } else {
+        el.textContent = '대기 ' + n + '/3' + (n >= 3 ? ' · 활성' : '');
+        el.style.color = n >= 3 ? '#6ee7b7' : '#94a3b8';
+        el.style.fontWeight = n >= 3 ? '900' : '700';
+      }
+      // 👥 참여자 명단 — 대기·전투 중 모두 카드 안에 바로 보여 준다
+      if (listEl) {
+        if (names.length) {
+          listEl.style.display = 'block';
+          listEl.innerHTML =
+            '<span style="color:' + (live ? '#fca5a5' : '#fde68a') + ';font-weight:900;">👥 ' + (live ? '전투 참여 중' : '대기 중') + ' (' + n + '명)</span>' +
+            (live ? '<span style="color:#94a3b8;"> · ' + coopPhaseLabel(b, ph) + '</span>' : '') +
+            '<br>' + coopPlayerNamesHtml(names);
+        } else {
+          listEl.style.display = 'none'; listEl.innerHTML = '';
+        }
+      }
+      // ⚔️ 전투 중이면 '중간 합류하기' 버튼으로 바꿔 준다
+      if (defWrap) defWrap.style.display = live ? 'none' : '';
+      if (liveWrap) {
+        if (live) {
+          const joined = !!(state.coopRoom && state.coopRoom.code === code);
+          const clickable = canLv && !onCd && !joined;
+          const label = joined
+            ? '⚔️ 전투 참여 중 (' + n + '명)'
+            : (!canLv
+              ? '🔒 Lv.' + (b.reqLv || 50) + ' 필요'
+              : (onCd
+                ? '⏳ 쿨타임 ' + fmtCoopCd(coopCdLeftMs()) + ' — 합류 불가'
+                : '⚔️ 전투 진행 중 (' + n + '명) — 중간 합류하기'));
+          liveWrap.style.display = 'block';
+          liveWrap.innerHTML = '<button type="button" ' + (clickable ? 'onclick="coopJoinActive(\'' + b.id + '\')"' : 'disabled') +
+            ' style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
+            (clickable ? 'background:linear-gradient(90deg,#f87171,#dc2626);color:#fff;cursor:pointer;' : 'background:#334155;color:#94a3b8;cursor:not-allowed;') +
+            '">' + label + '</button>';
+        } else {
+          liveWrap.style.display = 'none'; liveWrap.innerHTML = '';
+        }
+      }
     }
   }
+
+  // ⚔️ 이미 출발한 방에 중간 합류 (끝난 방·시간 초과 방이면 새 방으로)
+  async function coopJoinActive(bossId) {
+    const b = COOP_BOSSES.find(v => v.id === bossId);
+    if (!b) return;
+    if ((state.lv || 1) < (b.reqLv || 50)) { showToast('🔒 ' + b.name + '은(는) Lv.' + (b.reqLv || 50) + '부터 입장할 수 있어요.'); return; }
+    const left = coopCdLeftMs();
+    if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
+    let code = await coopActiveCode(bossId);
+    let r = await coopRpc('v2_coop_state', { p_code: code });
+    if (r && r.ok && coopRoomDead(r, b)) {
+      await coopBumpSeq(bossId, code);
+      code = await coopActiveCode(bossId);
+      r = await coopRpc('v2_coop_state', { p_code: code });
+    }
+    if (!r || !r.ok || !coopRoomInProgress(r, b)) { await coopCreate(bossId); return; }
+    state.coopRoom = { code: code, boss: bossId, hp: r.hp, phase: r.phase };
+    saveState();
+    renderCoopBoss();
+    coopEnterRoom();
+    showToast('⚔️ ' + b.name + ' 전투에 중간 합류했어요!');
+  }
+  window.coopJoinActive = coopJoinActive;
 
   const COOP_CD_MS = 30 * 60 * 1000;   // 연합보스 1회 트라이 후 쿨타임 30분
   function coopCdLeftMs() {
@@ -6669,6 +6811,26 @@
     return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
   }
   let _coopCdTimer = null;
+  let _coopLiveTimer = null;
+
+  // ⚔️ 진행 중(전투) 방 판별 — 끝났거나 제한시간이 지난 방은 중간 합류 대상이 아니다
+  function coopRoomInProgress(r, b) {
+    if (!r || !r.ok || !r.started) return false;
+    if (r.phase >= 2 && (r.hp || 0) <= 0) return false;
+    if ((r.elapsed || 0) >= (b.limit || 180)) return false;
+    return true;
+  }
+  function coopRoomDead(r, b) {
+    if (!r || !r.ok || !r.started) return false;
+    if (r.phase >= 2 && (r.hp || 0) <= 0) return true;
+    return (r.elapsed || 0) >= (b.limit || 180);
+  }
+  function coopPlayerNamesHtml(names) {
+    const nick = state.nick || '나';
+    return (names || []).map(nm => String(nm) === nick
+      ? '<b style="color:#fde68a;">' + esc(nm) + ' (나)</b>'
+      : esc(nm)).join(' · ');
+  }
 
   function renderCoopBoss() {
     const bodyEl = document.getElementById('menuModalBody');
@@ -6696,13 +6858,15 @@
           ? '<button type="button" class="coop-cd-btn" onclick="showToast(\'⏳ 연합보스 쿨타임 ' + fmtCoopCd(cdMs) + ' 남았어요.\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:#334155;color:#fde68a;cursor:not-allowed;">⏳ 쿨타임 ' + fmtCoopCd(cdMs) + '</button>'
           : '<button type="button" onclick="coopPrompt(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (최소 3인)</button>');
       return '<div style="padding:14px;border-radius:14px;border:1px solid ' + b.color + '55;background:rgba(15,23,42,0.78);margin-bottom:10px;' + (canEnter ? '' : 'opacity:0.65;') + '">' +
-        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
           '<img src="' + b.img + '" alt="' + b.name + '" style="width:42px;height:42px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;">' +
-          '<div style="font-weight:900;font-size:14px;color:' + b.color + ';">' + b.name + ' <span style="font-size:11px;color:#94a3b8;">(Lv.' + (b.reqLv || 50) + '+)</span></div>' +
-          '<div style="font-size:10.5px;color:#94a3b8;">클리어 ' + c + '회</div>' +
-          '<div id="coopCount_' + b.id + '" style="margin-left:auto;font-size:10.5px;color:#94a3b8;">대기 확인 중…</div></div>' +
+          '<div style="font-weight:900;font-size:14px;color:' + b.color + ';min-width:0;flex:1 1 120px;">' + b.name + ' <span style="font-size:11px;color:#94a3b8;">(Lv.' + (b.reqLv || 50) + '+)</span></div>' +
+          '<div style="font-size:10.5px;color:#94a3b8;white-space:nowrap;">클리어 ' + c + '회</div>' +
+          '<div id="coopCount_' + b.id + '" style="margin-left:auto;font-size:10.5px;color:#94a3b8;white-space:nowrap;">대기 확인 중…</div></div>' +
         '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + fmtKo(p.hp)).join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 트라이 1회 후 쿨타임 30분 · 보상 🪙 ' + (b.coin || (b.id === 'czakum' ? 2000 : 500)).toLocaleString() + '코인 + ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
-        btnHtml +
+        '<div id="coopBtnDefault_' + b.id + '">' + btnHtml + '</div>' +
+        '<div id="coopBtnLive_' + b.id + '" style="display:none;"></div>' +
+        '<div id="coopPlayers_' + b.id + '" style="display:none;margin-top:8px;padding:7px 9px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:rgba(2,6,23,0.45);font-size:11px;color:#cbd5e1;line-height:1.5;word-break:break-all;"></div>' +
       '</div>';
     }).join('') +
       '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">3명 이상 모이면 그 보스가 활성화돼요. 버튼을 누르면 대기방으로 들어가요.</div>' +
@@ -6720,6 +6884,13 @@
       }, 1000);
     }
     setTimeout(coopRefreshCounts, 60);
+    if (_coopLiveTimer) { clearInterval(_coopLiveTimer); _coopLiveTimer = null; }
+    _coopLiveTimer = setInterval(() => {
+      const mm = document.getElementById('menuModal');
+      const stillOpen = mm && mm.classList.contains('open') && document.getElementById('coopCount_zakum');
+      if (!stillOpen) { clearInterval(_coopLiveTimer); _coopLiveTimer = null; return; }
+      coopRefreshCounts();
+    }, 8000);
   }
 
   // ── 파티 방 ──
@@ -6764,7 +6935,7 @@
     const nick = state.nick || '나';
     state.coopRoom = { code: code, boss: bossId, hp: b.phases[0].hp, phase: 0 };
     let r = await coopRpc('v2_coop_create', { p_code: code, p_boss: bossId, p_nick: nick, p_hp: b.phases[0].hp });
-    if (r && r.ok && r.started && r.phase >= 2 && r.hp <= 0) {
+    if (r && r.ok && coopRoomDead(r, b)) {
       await coopBumpSeq(bossId, code);
       code = await coopActiveCode(bossId);
       state.coopRoom.code = code;
@@ -6849,7 +7020,7 @@
     el.id = 'coopArena';
     el.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:9998;background:radial-gradient(circle at 50% 28%,#1e1b3a,#020617 72%);overflow:hidden;box-sizing:border-box;';
     el.innerHTML =
-      '<div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(960px,84%);text-align:center;z-index:5;">' +
+      '<div id="arenaTopHud" class="arena-top-hud">' +
         '<div id="arenaBossName" style="font-weight:900;color:#fca5a5;font-size:' + (isWide ? '16px' : '13px') + ';"></div>' +
         '<div style="height:' + (isWide ? '20px' : '16px') + ';border-radius:99px;background:#0f172a;border:1px solid #475569;overflow:hidden;margin-top:6px;">' +
           '<div id="arenaHpBar" style="height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .4s;"></div></div>' +
@@ -6858,33 +7029,68 @@
       '</div>' +
       '<div id="arenaBoss" style="position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 26px rgba(248,113,113,.6));pointer-events:none;"><img src="' + b.img + '" alt="' + b.name + '" style="width:clamp(124px,20vw,260px);height:clamp(124px,20vw,260px);object-fit:contain;image-rendering:pixelated;display:block;"></div>' +
       '<div id="arenaPlayers" style="position:absolute;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));width:min(1320px,96%);max-height:44dvh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(' + (isWide ? '108px' : '74px') + ',1fr));gap:' + (isWide ? '14px 12px' : '10px 6px') + ';padding:6px 12px;justify-items:center;align-items:end;box-sizing:border-box;"></div>' +
-      '<button type="button" onclick="closeArena();coopLeave();" style="position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:6;padding:8px 12px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,.88);color:#94a3b8;font-weight:900;font-size:11.5px;cursor:pointer;">나가기</button>';
+      '<button type="button" id="arenaQuitBtn" class="arena-quit-btn" onclick="closeArena();coopLeave();">나가기</button>';
     document.body.appendChild(el);
+    try { coopLoadPlayersLv(); } catch (_) {}
     arenaTimer = setInterval(arenaTick, 120);
     arenaSync = setInterval(arenaSync_, 1000);
     arenaSync_();
   }
 
-  function arenaPlayersHtml(states, b) {
+  // 🧑‍🤝‍🧑 파티원 레벨 캐시 — states에 아직 없는 참가자도 실제 레벨로 보여 준다 (guild event 196 state.playersLv)
+  let coopPlayersLv = {};
+  async function coopLoadPlayersLv() {
+    try {
+      const s = getSb();
+      if (!s) return;
+      const { data } = await s.from('maple_guild_event').select('state').eq('id', 196).maybeSingle();
+      const map = data && data.state && data.state.playersLv;
+      if (map && typeof map === 'object') coopPlayersLv = map;
+    } catch (_) {}
+  }
+  function coopAvatarForJobName(jobName) {
+    const j = (typeof JOB_LIST !== 'undefined' ? JOB_LIST : []).find(v => v.name === jobName);
+    return (j && JOB_CLASS[j.cls]) ? JOB_CLASS[j.cls].img : '';
+  }
+  // 🦁 페이즈 표기 — phases 이름이 이미 '1페이즈'면 '진 반레온 · 1페이즈 1페이즈'처럼 겹치지 않게
+  function coopPhaseLabel(b, ph) {
+    const p = (b && b.phases && b.phases[ph]) || {};
+    const n = String(p.name || '').trim();
+    const head = (b && b.name ? b.name : '보스') + ' · ' + (ph + 1) + '페이즈';
+    if (!n) return head;
+    if (n === (ph + 1) + '페이즈' || n === String(ph + 1)) return head;
+    return head + ' ' + n;
+  }
+  // players(r.players)와 states 키를 합쳐 전원을 표시한다 (닉네임 본인 우선 → 파티 순서 → 상태 키)
+  function arenaPlayersHtml(states, b, players, lvMap) {
     const nick = state.nick || '나';
-    const keys = Object.keys(states || {});
-    if (keys.indexOf(nick) < 0) keys.unshift(nick);
-    const compact = keys.length > 5;
+    const stMap = states || {};
+    const lvSrc = lvMap || coopPlayersLv || {};
+    const order = [];
+    const addNick = n => {
+      const v = String(n == null ? '' : n).trim();
+      if (v && order.indexOf(v) < 0) order.push(v);
+    };
+    addNick(nick);
+    (Array.isArray(players) ? players : []).forEach(addNick);
+    Object.keys(stMap).forEach(addNick);
+    const compact = order.length > 5;
     const isWide = window.innerWidth >= 768;
     const sz = isWide ? (compact ? 60 : 70) : (compact ? 40 : 48);
-    return keys.map(n => {
-      const st = (states || {})[n] || {};
+    return order.map(n => {
+      const st = stMap[n] || {};
       const isMe = n === nick;
-      const lv = st.lv || (isMe ? (state.lv || 1) : 1);
-      const job = st.job || (isMe ? ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가') : '모험가');
-      const avImg = st.avatarImg || (isMe ? jobImg(curJob()) : '');
+      const lv = st.lv || (isMe ? (state.lv || 1) : (Number(lvSrc[n]) || 1));
+      const jobName = st.job || (isMe ? ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가') : '');
+      const avImg = st.avatarImg || (isMe ? jobImg(curJob()) : coopAvatarForJobName(jobName));
       const heroVisual = avImg
         ? '<img src="' + esc(avImg) + '" alt="' + esc(n) + '" style="width:' + sz + 'px;height:' + sz + 'px;border-radius:12px;object-fit:cover;display:block;margin:0 auto;border:1.5px solid ' + (isMe ? '#fbbf24' : 'rgba(148,163,184,0.4)') + ';">'
         : '<div style="font-size:' + (compact ? 32 : 40) + 'px;line-height:1;">' + (isMe ? '🧑‍🚀' : '🧙') + '</div>';
       return '<div style="text-align:center;width:100%;max-width:' + (isWide ? '130px' : '96px') + ';overflow:hidden;">' +
         '<div class="arena-hero" data-nick="' + esc(n) + '" style="transition:transform .1s;' + (st.atk ? 'transform:translateY(-8px) scale(1.06);' : '') + '">' + heroVisual + '</div>' +
         '<div style="display:flex;justify-content:center;gap:2px;flex-wrap:wrap;margin-top:3px;">' + (typeof titleBadgesHtml === 'function' ? titleBadgesHtml(n) : '') + '</div>' +
-        '<div style="font-size:10.5px;color:#e2e8f0;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(n) + '</div>' +
+        '<div style="font-size:10.5px;color:#e2e8f0;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(n) + (isMe ? ' <span style="color:#fbbf24;">(나)</span>' : '') + '</div>' +
+        (jobName ? '<div style="font-size:9.5px;color:#94a3b8;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(jobName) + '</div>' : '') +
         '<div style="font-size:10px;color:#f87171;font-weight:900;">Lv.' + lv + '</div></div>';
     }).join('');
   }
@@ -6964,7 +7170,7 @@
     const txt = document.getElementById('arenaHpText');
     const timerEl = document.getElementById('arenaTimerBadge');
     const pl = document.getElementById('arenaPlayers');
-    if (nameEl) nameEl.textContent = b.name + ' · ' + (ph + 1) + '페이즈 ' + b.phases[ph].name;
+    if (nameEl) nameEl.textContent = coopPhaseLabel(b, ph);
     if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * r.hp / b.phases[ph].hp)) + '%';
     if (txt) txt.textContent = '남은 HP ' + Math.max(0, r.hp).toLocaleString() + ' / ' + b.phases[ph].hp.toLocaleString();
     if (timerEl) {
@@ -6985,7 +7191,7 @@
           arenaLocal.lastSeen[n] = st.fx;
         }
       });
-      pl.innerHTML = arenaPlayersHtml(r.states, b);
+      pl.innerHTML = arenaPlayersHtml(r.states, b, r.players, coopPlayersLv);
     }
     if (r.phase >= 2 && r.hp <= 0) {
       closeArena();
@@ -6996,6 +7202,8 @@
     // ⏱️ 페이즈 제한시간 초과 → 강제 실패 종료 (보상 없음)
     else if ((r.elapsed || 0) >= (b.limit || 180)) {
       closeArena();
+      // 🧹 시간 초과 방은 끝난 방으로 넘겨 다음 입장이 새 방으로 가게 한다
+      coopBumpSeq(b.id, room.code);
       showToast('⏱️ 제한시간 초과! 보스 공략에 실패했어요.');
       coopLeave();
     }
@@ -7079,6 +7287,7 @@
         if (coopPoll) { clearInterval(coopPoll); coopPoll = null; }
         if (coopFightTimer) { clearInterval(coopFightTimer); coopFightTimer = null; }
         if (arenaOpen) closeArena();
+        coopBumpSeq(b.id, room.code);
         showToast('⏱️ 제한시간 초과! 보스 공략에 실패했어요.');
         coopLeave();
         return;
@@ -7118,7 +7327,7 @@
     const ph = Math.min(r.phase, b.phases.length - 1);
     const left = Math.max(0, Math.min(1, r.hp / b.phases[ph].hp));
     box.innerHTML = '<div style="margin-top:10px;">' +
-      '<div style="font-weight:900;font-size:13px;color:#fde68a;">' + b.name + ' · ' + (ph + 1) + '페이즈 ' + b.phases[ph].name + '</div>' +
+      '<div style="font-weight:900;font-size:13px;color:#fde68a;">' + coopPhaseLabel(b, ph) + '</div>' +
       '<div style="height:14px;border-radius:99px;background:#0f172a;border:1px solid #334155;overflow:hidden;margin:8px 0;">' +
         '<div style="height:100%;width:' + (left * 100) + '%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .4s;"></div></div>' +
       '<div style="font-size:11.5px;color:#cbd5e1;">남은 HP ' + fmtKo(Math.max(0, r.hp)) + ' · 경과 ' + (r.elapsed || 0) + '초 / ' + b.limit + '초 · 내 딜 ' + fmtKo(coopMyDps()) + '/초</div></div>';
@@ -7310,7 +7519,7 @@
       }
       html += '<div style="padding:10px;border-radius:12px;border:1.5px solid ' + col + ';background:rgba(2,6,23,0.55);' + glow + '">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
-          '<div style="font-size:12.5px;font-weight:900;color:' + (done ? '#6ee7b7' : (canNow ? '#fde68a' : '#cbd5e1')) + ';">' + d.tier + '차 · ' + d.name + '</div>' + badge +
+          '<div style="font-size:12.5px;font-weight:900;color:' + (done ? '#6ee7b7' : (canNow ? '#fde68a' : '#cbd5e1')) + ';">' + ((String(d.name).indexOf(d.tier + '차') === 0) ? d.name : (d.tier + '차 · ' + d.name)) + '</div>' + badge +
         '</div>' +
         '<div style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.55;">' + eff + '</div>' +
         '<div style="font-size:10.5px;color:#94a3b8;margin-top:3px;line-height:1.6;">' + conds + '</div>' +
@@ -8481,9 +8690,11 @@
     }).join(' · ');
   }
 
+  let lastMailRestoreLv = 0;   // 🧾 방금 우편에서 복구한 레벨 (토스트 표시용)
   function applyMailRestore(m) {
     if (!m || m.claimed) return 0;
     let gotCoin = 0;
+    lastMailRestoreLv = 0;
     if (m.resetExp) { state.exp = 0; }
     if (m.coin) { state.coins = (state.coins || 0) + m.coin; gotCoin = m.coin; }
     if (m.scrolls && typeof m.scrolls === 'object') {
@@ -8499,6 +8710,31 @@
       state.exp = 0;
       state.pts = (state.pts || 0) + diff * 5;
       if (typeof calcStats === 'function') state.hp = calcStats().hpMax;
+    }
+    // 🧾 Lv·AP·하이퍼 스탯 복구 우편 (백섭 복구 — restoreLv: 200)
+    if (m.restoreLv && Number(m.restoreLv) > (state.lv || 1)) {
+      const targetLv = Math.max(1, Math.min(LV_CAP, Math.floor(Number(m.restoreLv))));
+      state.lv = targetLv;
+      state.exp = 0;
+      // AP: (레벨-1)×5 가 총 지급량 — 이미 찍은 AP를 뺀 나머지를 미분배로 준다
+      const usedAp = Object.values(state.apAlloc || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+      const totalAp = Math.max(0, (targetLv - 1) * 5);
+      state.ap = Math.max(state.ap || 0, Math.max(0, totalAp - usedAp));
+      // 하이퍼: 총 포인트는 레벨에서 계산되므로(Lv.10당 +1) 이미 찍은 포인트를 뺀 나머지가 자동 반영된다
+      state.hyper = state.hyper || {};
+      try {
+        const usedHyper = Object.keys(state.hyper).reduce((a, k) => a + (Number(state.hyper[k]) || 0), 0);
+        state.hyperPts = Math.max(0, Math.floor(targetLv / 10) - usedHyper);
+      } catch (_) {}
+      try { if (typeof calcStats === 'function') state.hp = calcStats().hpMax; } catch (_) {}
+      try { if (targetLv >= 200 && typeof claimUltimatePathTitle === 'function') claimUltimatePathTitle(state.nick || '모험가'); } catch (_) {}
+      lastMailRestoreLv = targetLv;
+      // ☁️ 복구 결과를 서버에도 바로 저장 (PIN을 알고 있을 때만)
+      try {
+        if (typeof pushCloud === 'function' && window.__pendingPin) {
+          setTimeout(() => { try { pushCloud({ nick: state.nick, pin: window.__pendingPin }, true); } catch (_) {} }, 0);
+        }
+      } catch (_) {}
     }
     if (m.round != null && m.round >= 0 && (m.round > (state.round || 0) || m.round > (state.maxRound || 0))) {
       state.round = m.round;
@@ -8610,11 +8846,17 @@
     if (!m) return;
     const gotScrolls = hasMailScrolls(m);
     const scrollTxt = gotScrolls ? mailScrollsLabel(m.scrolls) : '';
+    lastMailRestoreLv = 0;
     const gotCoin = applyMailRestore(m);
     m.read = true;
     saveState(); updateHud(); renderMails();
     if (typeof syncRanksToCloud === 'function') syncRanksToCloud();
-    if (gotScrolls) showToast('🎁 ' + scrollTxt + ' 받았어요!' + (gotCoin > 0 ? (' · 코인 +' + gotCoin + '개') : ''));
+    if (lastMailRestoreLv) {
+      showToast('🧾 백섭 복구 완료! Lv.' + lastMailRestoreLv + ' · AP ' + (state.ap || 0) + 'p · 하이퍼 ' + hyperPts() + 'p'
+        + (gotCoin > 0 ? (' · 코인 +' + gotCoin) : '')
+        + (gotScrolls ? (' · ' + scrollTxt) : ''));
+    }
+    else if (gotScrolls) showToast('🎁 ' + scrollTxt + ' 받았어요!' + (gotCoin > 0 ? (' · 코인 +' + gotCoin + '개') : ''));
     else if (m.lv || m.stage) showToast('🎁 복구 완료! Lv.' + (state.lv || 1) + ' · Stage ' + (state.stage || 1) + (gotCoin > 0 ? (' · 코인 +' + gotCoin) : ''));
     else if (gotCoin > 0) showToast('🎁 몬스터 코인 ' + gotCoin + '개를 받았어요!');
   }
@@ -8628,17 +8870,20 @@
     }
     body.innerHTML = state.mails.map(m => {
       const hasScrolls = hasMailScrolls(m);
-      const hasGift = !!((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) && !m.claimed);
+      const hasGift = !!((m.coin || m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) && !m.claimed);
       const rName = (m.round != null && m.round > 0 && DIFFS[m.round]) ? (DIFFS[m.round].name + ' ') : '';
       const scrollTxt = hasScrolls ? mailScrollsLabel(m.scrolls) : '';
-      const giftLabel = hasScrolls
+      const lvTxt = m.restoreLv ? ('Lv.' + m.restoreLv + ' 복구') : (m.lv ? ('Lv.' + m.lv + ' 복구') : '');
+      const giftLabel = (lvTxt && hasScrolls)
+        ? ('🎁 ' + lvTxt + ' · ' + scrollTxt + ' 받기')
+        : hasScrolls
         ? ('🎁 ' + scrollTxt + ' 받기')
-        : ((m.lv || m.stage || (m.round != null && m.round > 0))
-            ? ('🎁 복구 받기 (' + (m.lv ? 'Lv.' + m.lv + ' ' : '') + rName + (m.stage ? 'Stage ' + m.stage + ' ' : '') + (m.coin ? '코인 ' + m.coin : '') + ')').trim()
+        : ((m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0))
+            ? ('🎁 복구 받기 (' + (m.restoreLv ? 'Lv.' + m.restoreLv + ' ' : (m.lv ? 'Lv.' + m.lv + ' ' : '')) + rName + (m.stage ? 'Stage ' + m.stage + ' ' : '') + (m.coin ? '코인 ' + m.coin : '') + ')').trim()
             : (m.restoreItem ? '🎁 아이템 받기' : ('🎁 코인 ' + m.coin + '개 받기')));
       const btn = hasGift
         ? '<button type="button" onclick="claimOneMail(\'' + m.id + '\')" style="margin-top:8px;padding:7px 14px;border-radius:8px;border:none;background:' + (hasScrolls ? '#38bdf8' : '#f59e0b') + ';color:' + (hasScrolls ? '#082f49' : '#1f2937') + ';font-weight:900;font-size:12px;cursor:pointer;">' + giftLabel + '</button>'
-        : ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료</div>' : '');
+        : ((m.coin || m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료</div>' : '');
       return '<div style="background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;margin-bottom:8px;">' +
         '<div style="font-size:13.5px;font-weight:800;color:' + (m.read ? '#94a3b8' : '#fde68a') + ';">' + (m.read ? '[읽음] ' : '') + m.title + '</div>' +
         '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">' + m.desc + '</div>' +
@@ -9175,10 +9420,7 @@
     const coinPerMin = waveCoin * 1.1 * (typeof diffCoinMul === 'function' ? diffCoinMul() : 1) * (1 + coinDropPct / 100);
     const rewardCoin = Math.max(1, Math.round(coinPerMin * mins));
 
-    const DIFF_EXP = [1, 1.5, 2, 3];
-    const rIdx = Math.min(state.round || 0, DIFF_EXP.length - 1);
-    const expMul = DIFF_EXP[rIdx] + ((state.round || 0) > 3 ? (state.round - 3) * 0.5 : 0);
-    const expPerMin = (typeof mobExp === 'function' ? mobExp() : 10) * 16 * expMul * 12.5;
+    const expPerMin = calcTierMobExp(state.round || 0, state.stage || 1) * 16;
     const rewardExp = (state.lv >= LV_CAP) ? 0 : Math.max(1, Math.round(expPerMin * mins));
 
     const hrs = Math.floor(mins / 60), remM = mins % 60;
@@ -9254,7 +9496,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171005';
+  const V2_APP_VER = '202612171036';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.
@@ -9408,6 +9650,7 @@
             desc: g.desc || '운영자가 보낸 몬스터 코인 선물입니다. 아래 버튼을 눌러 수령해 주세요!',
             coin: Number(g.coin) || 0,
             lv: Number(g.lv) || 0,
+            restoreLv: Number(g.restoreLv) || 0,
             stage: Number(g.stage) || 0,
             round: g.round != null ? Number(g.round) : null,
             jobId: g.jobId || null,
@@ -9661,7 +9904,7 @@
       '• <b>⚡ 10성 자동 강화</b>: 목표 성급 자동 강화 칩에 <b>10★</b> 추가 (10제·30제·70제 등 10성 장비까지 자동 강화 가능)<br>' +
       '• <b>⏱️ 연합보스 제한시간 초과 처리</b>: 자쿰·카오스 자쿰·진 반레온 모두 페이즈 제한시간이 넘으면 <b>강제 실패 종료</b> (보상 없음 · 초과 후 데미지 전송 차단)<br>' +
       '• <b>🧹 연합보스 나가기 정리</b>: 대기방·전투방에서 나가면 서버 인원 목록에서도 <b>본인이 바로 제거</b>돼서 유령 인원으로 2명이 3명처럼 출발하는 문제 수정 (서버 <code>v2_coop_leave</code> RPC 필요 — sql/v2_coop_party.sql 갱신)<br>' +
-      '• <b>📈 난이도별 경험치 계단식 개편</b>: 이지(12~50) → 노말(55~100) → 하드(110~180) → 카오스(195~300)로 이전 난이도 10S보다 다음 난이도 1S가 높게 이어지도록 수정<br>' +
+      '• <b>📈 난이도별 경험치 개편</b>: 이지(4~20) → 노말(40~100) → 하드(120~200) → 카오스(230~350) — 사냥·방치 보상 동일 기준<br>' +
       '• <b>🌟 4차 기본 스킬 업그레이드</b> (4차 전직 또는 궁모 1차 시 자동 승격 · 유지/쿨 20초)<br>' +
       '&nbsp;&nbsp;전사 <b>🔥 인레이지</b>(공격력 +50% · 피해 -20% · 공속 +50%) · 마법사 <b>✨ 하이퍼 인피니티</b>(마력 +50% · 최종 피해 +30%) · 궁수 <b>🎯 하이퍼 샤프 아이즈</b>(크확 +50% · 크뎀 +50%) · 도적 <b>🌑 쉐도우 파트너</b>(<b>사냥 기본 공격만 2타</b> · 공속 +40% · 크확 +25%)<br>' +
       '• <b>🎲 더블 럭키 다이스</b> (해적): 주사위 눈 개편 — 1 코인드랍 +15% · 2 방무 +5% · 3 크확 +5% · 4 크뎀 +5% · 5 공속 +10% · 6 보공 +5% (지속 20초/쿨 40초)<br>' +
@@ -9685,11 +9928,13 @@
   });
 
   document.getElementById('mailClaimAllBtn').addEventListener('click', () => {
-    let cnt = 0, gotCoin = 0, gotScrolls = [];
+    let cnt = 0, gotCoin = 0, gotScrolls = [], gotLv = 0;
     state.mails.forEach(m => {
-      if ((m.coin || m.lv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasMailScrolls(m)) && !m.claimed) {
+      if ((m.coin || m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasMailScrolls(m)) && !m.claimed) {
         if (hasMailScrolls(m)) gotScrolls.push(mailScrollsLabel(m.scrolls));
+        lastMailRestoreLv = 0;
         gotCoin += applyMailRestore(m);
+        if (lastMailRestoreLv) gotLv = Math.max(gotLv, lastMailRestoreLv);
         cnt++;
       } else if (!m.read) {
         m.read = true;
@@ -9697,8 +9942,8 @@
       }
     });
     saveState(); updateHud(); renderMails();
-    if (gotCoin > 0 || gotScrolls.length) {
-      const parts = gotScrolls.concat(gotCoin > 0 ? ['코인 ' + gotCoin + '개'] : []).join(' · ');
+    if (gotLv || gotCoin > 0 || gotScrolls.length) {
+      const parts = (gotLv ? ['Lv.' + gotLv + ' 복구'] : []).concat(gotScrolls, gotCoin > 0 ? ['코인 ' + gotCoin + '개'] : []).join(' · ');
       showToast('🎁 우편 ' + cnt + '건 수령 · ' + parts + ' 획득!');
     }
     else showToast(cnt > 0 ? '📥 우편 ' + cnt + '건 수령 완료!' : '받을 새 우편이 없어요.');
@@ -10180,6 +10425,7 @@
   offBtn.type = 'button';
   offBtn.textContent = '자동저장 끄기';
   offBtn.className = document.getElementById('loadCloudBtn').className;
+  offBtn.style.cssText = 'margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.45);background:rgba(15,23,42,0.85);color:#cbd5e1;font-weight:900;font-size:12px;cursor:pointer;';
   document.getElementById('loadCloudBtn').after(offBtn);
   function getAuto() {
     try { return JSON.parse(localStorage.getItem(AUTO_KEY)); } catch (_) { return null; }

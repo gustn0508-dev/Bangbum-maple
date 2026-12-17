@@ -6884,18 +6884,62 @@
     if (autoWorkId) openInlineWork(autoWorkId, key);
   }
 
+  window.saveEquipPreset = function (idx) {
+    state.equipPresets = Array.isArray(state.equipPresets) ? state.equipPresets : [{}, {}, {}];
+    while (state.equipPresets.length < 3) state.equipPresets.push({});
+    state.equipPresets[idx] = JSON.parse(JSON.stringify(state.eq || {}));
+    state.activeEquipPreset = idx;
+    saveState();
+    showToast('💾 장비 프리셋 ' + (idx + 1) + '번에 현재 장착 세팅을 저장했어요!');
+    renderEquipWindow();
+  };
+  window.applyEquipPreset = function (idx) {
+    state.equipPresets = Array.isArray(state.equipPresets) ? state.equipPresets : [{}, {}, {}];
+    const p = state.equipPresets[idx];
+    if (!p || !Object.keys(p).length) {
+      saveEquipPreset(idx);
+      return;
+    }
+    const nextEq = {};
+    Object.keys(p).forEach(sl => {
+      const id = p[sl];
+      if (id && ITEM_DB[id]) nextEq[sl] = id;
+    });
+    state.eq = nextEq;
+    state.activeEquipPreset = idx;
+    saveState();
+    try { updateHud(); } catch (_) {}
+    showToast('🎒 장비 프리셋 ' + (idx + 1) + '번을 장착했어요!');
+    renderEquipWindow();
+  };
   function renderEquipWindow() {
     const bodyEl = document.getElementById('menuModalBody');
     const jb = curJob();
     const st = calcStats();
     const isMageBar = ((curJob() || {}).cls === 'mage');
+    const presets = Array.isArray(state.equipPresets) ? state.equipPresets : [{}, {}, {}];
+    const presetHtml = '<div style="margin-bottom:10px;padding:9px 11px;border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(15,23,42,0.82);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
+      '<span style="font-size:11.5px;font-weight:900;color:#fde68a;">🎒 장비 프리셋</span>' +
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+        [0, 1, 2].map(i => {
+          const p = presets[i] || {};
+          const cnt = Object.keys(p).length;
+          const isCur = state.activeEquipPreset === i && cnt > 0;
+          return '<div style="display:inline-flex;align-items:center;gap:2px;">' +
+            '<button type="button" onclick="applyEquipPreset(' + i + ')" style="padding:5px 9px;border-radius:' + (cnt ? '8px 0 0 8px' : '8px') + ';border:1px solid ' + (isCur ? '#34d399' : (cnt ? 'rgba(56,189,248,0.5)' : 'rgba(148,163,184,0.3)')) + ';background:' + (isCur ? 'rgba(16,185,129,0.22)' : 'rgba(30,41,59,0.85)') + ';color:' + (cnt ? '#f8fafc' : '#94a3b8') + ';font-size:11px;font-weight:800;cursor:pointer;">' +
+              (cnt ? ((i + 1) + '번 (' + cnt + ')') : ((i + 1) + '번 저장')) +
+            '</button>' +
+            (cnt ? '<button type="button" onclick="saveEquipPreset(' + i + ')" title="현재 장비로 덮어쓰기" style="padding:5px 6px;border-radius:0 8px 8px 0;border:1px solid rgba(148,163,184,0.35);border-left:none;background:rgba(15,23,42,0.95);color:#fbbf24;font-size:10.5px;cursor:pointer;">💾</button>' : '') +
+          '</div>';
+        }).join('') +
+      '</div></div>';
     bodyEl.innerHTML =
       '<div class="equip-statbar">' +
         '<div><span>' + (isMageBar ? '마력' : '공격력') + '</span><b>' + st.atk + '</b></div>' +
         '<div><span>방어력</span><b>' + st.def + '</b></div>' +
         '<div><span>스공</span><b id="equipSummarySg" style="color:#fde68a;">' + st.sgMin.toLocaleString() + ' ~ ' + st.sgMax.toLocaleString() + '</b> <span style="font-size:9.5px;color:#93c5fd;">Lv+' + Math.round((1 + (state.lv || 1) / 300 - 1) * 100) + '%</span></div>' +
         '<div><span>코인</span><b style="color:#fbbf24;">🪙 ' + (state.coins || 0).toLocaleString() + '</b></div>' +
-      '</div>' +
+      '</div>' + presetHtml +
       (function () {
         const bag = scrollBag();
         const owned = STAR_TICKETS.filter(tk => (bag[tk.id] || 0) > 0);
@@ -10087,7 +10131,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612180300';
+  const V2_APP_VER = '202612180310';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

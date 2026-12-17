@@ -3944,7 +3944,7 @@
   const BUFF_COUPONS = [
     { id: 'coupon_exp2', name: '경험치 2배 쿠폰 (10분)', price: 1500, icon: '📈', color: '#34d399', buffKey: 'expBuffUntil',
       desc: '사용 즉시 10분간 사냥 경험치 2배 (중복 연장 가능)' },
-    { id: 'coupon_coin2', name: '몬스터코인 드랍 +50% 쿠폰 (10분)', price: 1500, icon: '🪙', color: '#f59e0b', buffKey: 'coinBuffUntil',
+    { id: 'coupon_coin2', name: '몬스터코인 드랍 +50% 쿠폰 (10분)', price: 500, icon: '🪙', color: '#f59e0b', buffKey: 'coinBuffUntil',
       desc: '사용 즉시 10분간 코인 드랍률 +50% 합적용 (잠재 200% 상한 시 250% · 중복 연장)' }
   ];
   const COIN_SHOP_ITEMS = STAR_TICKETS.concat(BUFF_COUPONS);
@@ -8299,7 +8299,7 @@
     bodyEl.innerHTML =
       '<div style="padding:14px;border-radius:14px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.8);margin-bottom:10px;">' +
         '<div style="font-weight:900;color:#fde68a;font-size:13.5px;">🥋 무릉도장 — 허수아비 (최대 100층)</div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">10초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 12%씩 늘고, 층당 코인 20개를 받아요. (도전 후 10분 쿨타임)</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.7;margin-top:5px;">10초 안에 허수아비를 부수면 다음 층으로 올라가요. 층마다 HP가 12%씩 늘고, 층당 코인 50개를 받아요. (도전 후 10분 쿨타임)</div>' +
         '<div style="display:flex;gap:8px;margin-top:9px;">' +
           '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">최고 기록</div><div style="font-weight:900;color:#fde68a;">' + (best ? best + '층' + (bestSec ? ' · ' + bestSec + '초' : '') : '—') + '</div></div>' +
           '<div style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;"><div style="font-size:10px;color:#94a3b8;">내 DPS</div><div style="font-weight:900;color:#86efac;">' + dps.toLocaleString() + '</div></div>' +
@@ -8393,7 +8393,7 @@
       state.subHighGiven = true;
       grantCard('card_sub_high', 1);
     }
-    // 층당 코인 20개는 도전 중 층을 돌파할 때마다(최종층 포함) 이미 지급됨 — 여기서 중복 지급하지 않음
+    // 층당 코인 50개는 도전 중 층을 돌파할 때마다(최종층 포함) 이미 지급됨 — 여기서 중복 지급하지 않음
     saveState();
     dojoSubmit(state.dojoBest || 0, state.dojoBestSec || sec);
     if (reached >= 30 && typeof claimDojo30Title === 'function') claimDojo30Title(state.nick || '모험가');
@@ -8402,7 +8402,7 @@
     const el = document.getElementById('dojoBox');
     if (el) el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
       '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 ' + (reached >= DOJO_MAX ? '최종층 돌파!' : '돌파') + ' (' + sec + '초)</div>' +
-      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 20).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층' + (state.dojoBestSec ? ' (' + state.dojoBestSec + '초)' : '') + '</div></div>';
+      '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 50).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층' + (state.dojoBestSec ? ' (' + state.dojoBestSec + '초)' : '') + '</div></div>';
     setTimeout(renderDojo, 1500);
   }
 
@@ -8428,7 +8428,7 @@
       const totalSec = Math.round((Date.now() - dojoState.startAt) / 100) / 10;
       dojoState.hp -= dps * 0.15;
       if (dojoState.hp <= 0) {
-        state.coins = (state.coins || 0) + 20;   // 층 돌파 보상(층당 20 · 여기서만 지급)
+        state.coins = (state.coins || 0) + 50;   // 층 돌파 보상(층당 50 · 여기서만 지급)
         if (dojoState.floor >= DOJO_MAX) {
           clearInterval(dojoTimer); dojoTimer = null;
           finishDojo(DOJO_MAX, totalSec);
@@ -8444,7 +8444,7 @@
         '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:12.5px;color:#fde68a;"><span>' + dojoState.floor + '층 허수아비</span><span>남은 ' + (10 - left).toFixed(1) + '초 · 누적 ' + totalSec.toFixed(1) + '초</span></div>' +
         '<div style="height:13px;border-radius:99px;background:#0f172a;border:1px solid #334155;overflow:hidden;margin:8px 0;">' +
           '<div style="height:100%;width:' + (ratio * 100) + '%;background:linear-gradient(90deg,#f59e0b,#fde68a);"></div></div>' +
-        '<div style="font-size:11px;color:#cbd5e1;">남은 HP ' + fmtKo(Math.max(0, Math.round(dojoState.hp))) + ' · 획득 코인 ' + ((dojoState.floor - 1) * 20) + '</div></div>';
+        '<div style="font-size:11px;color:#cbd5e1;">남은 HP ' + fmtKo(Math.max(0, Math.round(dojoState.hp))) + ' · 획득 코인 ' + ((dojoState.floor - 1) * 50) + '</div></div>';
       if (left >= 10) {
         clearInterval(dojoTimer); dojoTimer = null;
         const reached = dojoState.floor - 1;
@@ -8462,11 +8462,11 @@
         if (reached >= 30 && typeof claimDojo30Title === 'function') claimDojo30Title(state.nick || '모험가');
         if (reached >= 50 && typeof claimDojo50Title === 'function') claimDojo50Title(state.nick || '모험가');
         if (reached >= 100 && typeof claimDojo100Title === 'function') claimDojo100Title(state.nick || '모험가');
-        // 층당 코인 20개는 층 돌파 시 이미 지급됨 — 여기서 중복 가산하지 않음
+        // 층당 코인 50개는 층 돌파 시 이미 지급됨 — 여기서 중복 가산하지 않음
         saveState();
         el.innerHTML = '<div style="padding:13px;border-radius:13px;border:1px solid rgba(110,231,183,0.5);background:rgba(110,231,183,0.1);">' +
           '<div style="font-weight:900;color:#6ee7b7;font-size:13.5px;">🥋 ' + reached + '층 돌파! (' + sec + '초)</div>' +
-          '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 20).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층' + (state.dojoBestSec ? ' (' + state.dojoBestSec + '초)' : '') + '</div></div>';
+          '<div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">보상 🪙 ' + (reached * 50).toLocaleString() + ' · 최고 기록 ' + (state.dojoBest || 0) + '층' + (state.dojoBestSec ? ' (' + state.dojoBestSec + '초)' : '') + '</div></div>';
         setTimeout(() => { renderDojo(); }, 1200);
         dojoState = null;
       }
@@ -9519,7 +9519,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171218';
+  const V2_APP_VER = '202612171355';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

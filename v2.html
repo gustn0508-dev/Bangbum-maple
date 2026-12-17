@@ -5959,7 +5959,7 @@
   // ───────────────────────── ☠️ 아카이럼 (솔로 보스 · Lv.200 이상) ─────────────────────────
   const ARKARIUM = {
     id: 'arkarium', name: '아카이럼', img: 'items/boss_arkarium.png',
-    reqLv: 200, hp: 3000000000, limit: 300, defPct: 110, cdMs: 30 * 60 * 1000,
+    reqLv: 200, hp: 1500000000, limit: 300, defPct: 110, cdMs: 30 * 60 * 1000,
     coin: 500, exp: 0
   };
   window._arkTimer = null;
@@ -9567,7 +9567,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171450';
+  const V2_APP_VER = '202612171520';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.
@@ -9963,7 +9963,7 @@
     document.getElementById('menuModalTitle').textContent = '📢 패치노트 (2026.12.17)'; 
     document.getElementById('menuModalBody').innerHTML =
       '<div style="font-weight:900;color:#fecaca;margin-bottom:6px;">☠️ 2026-12-17 아카이럼 · 궁극의 모험가 · 4차 스킬 업데이트</div>' +
-      '• <b>☠️ 아카이럼 (솔로 보스)</b>: <b>Lv.200 이상 · 30분 쿨타임</b>으로 도전. HP <b>30억</b> · 제한 <b>5분</b> · <b>방어율 110%</b>(방무로 관통) · 경험치 0<br>' +
+      '• <b>☠️ 아카이럼 (솔로 보스)</b>: <b>Lv.200 이상 · 30분 쿨타임</b>으로 도전. HP <b>15억</b> · 제한 <b>5분</b> · <b>방어율 110%</b>(방무로 관통) · 경험치 0<br>' +
       '&nbsp;&nbsp;→ 클리어 보상: <b>몬스터 코인 500개 고정</b> · <b>궁극의 시간 조각 1개 90% / 2개 10%</b> · <b>15성 강화권 10%</b> · <b>17성 강화권 5%</b><br>' +
       '• <b>🌿 궁극의 모험가 1~3차</b> (4차 전직 후 · <b>전직하기 탭</b>에서 1→2→3차 순서로)<br>' +
       '&nbsp;&nbsp;1차 <b>Lv.200 · 조각 10개</b> → 주/부스탯 <b>+20%</b> · 2차 <b>Lv.225 · 조각 30개</b> → +20% 유지 + <b>미트라 해금</b> · 3차 <b>Lv.250 · 조각 50개</b> → 주/부스탯 <b>+50%</b> + <b>세계수의 미트라 해금</b><br>' +

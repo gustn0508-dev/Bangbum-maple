@@ -1016,6 +1016,7 @@
       <button type="button" class="rail-btn" data-menu="inv"><span class="ico">🎒</span><span class="lbl">인벤토리</span></button>
       <button type="button" class="rail-btn" data-menu="rank"><span class="ico">🏆</span><span class="lbl">내 랭킹정보</span></button>
       <button type="button" class="rail-btn" data-menu="dojo"><span class="ico">🥋</span><span class="lbl">무릉도장</span></button>
+      <button type="button" class="rail-btn" data-menu="coindungeon"><span class="ico">💰</span><span class="lbl">코인 던전</span></button>
       <button type="button" class="rail-btn" data-menu="coop"><span class="ico">🦁</span><span class="lbl">협동보스</span></button>
       <button type="button" class="rail-btn" data-menu="arkarium"><span class="ico">☠️</span><span class="lbl">아카이럼</span></button>
       <button type="button" class="rail-btn" data-menu="pvp"><span class="ico">⚔️</span><span class="lbl">1:1 아레나</span></button>
@@ -1426,6 +1427,7 @@
     timeShards: 0,       // 💠 궁극의 시간 조각
     arkariumLastAt: 0,   // ☠️ 아카이럼 마지막 입장 시각 (30분 쿨타임)
     arkariumClears: 0,   // ☠️ 아카이럼 처치 횟수
+    coinDungeon: { tickets: 3, resetDay: '', lastAt: 0, clears: 0, bestStage: 0 }, // 💰 코인 던전 (매일 00시 KST 3장 · 20분 쿨타임)
     itemUp: {},
     itemUsed: {},
     viewMode: 'pc',
@@ -6116,6 +6118,195 @@
     showToast('🏆 아카이럼 처치! 코인 500 · 시간 조각 ' + shards + '개' + (got15 ? ' · 15성권' : '') + (got17 ? ' · 17성권' : ''));
   }
 
+  // ───────────────────────── 💰 코인 던전 (일일 3장 · 1→4단계 연속 돌파) ─────────────────────────
+  const COIN_DUNGEON_TIERS = [
+    { stage: 1, name: '1단계 · 황금 슬라임 숲',   recSg: 3000,   recLbl: '3,000', mobs: 15, totalHp: 180000,   limit: 20, coin: 1500,  color: '#6ee7b7' },
+    { stage: 2, name: '2단계 · 빛나는 보물 창고', recSg: 15000,  recLbl: '1.5만', mobs: 15, totalHp: 900000,   limit: 20, coin: 3500,  color: '#7dd3fc' },
+    { stage: 3, name: '3단계 · 고대 황금 제단',   recSg: 50000,  recLbl: '5만',   mobs: 15, totalHp: 3000000,  limit: 20, coin: 7000,  color: '#fcd34d' },
+    { stage: 4, name: '4단계 · 황금 제왕의 방',   recSg: 200000, recLbl: '20만',  mobs: 15, totalHp: 12000000, limit: 25, coin: 12000, color: '#f87171' }
+  ];
+  window._cdTimer = null;
+  window._cdFight = null;
+  const COIN_DUNGEON_CD_MS = 20 * 60 * 1000;
+  function coinDungeonDayKey() {
+    return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  }
+  function coinDungeonSync() {
+    const today = coinDungeonDayKey();
+    if (!state.coinDungeon || typeof state.coinDungeon !== 'object') {
+      state.coinDungeon = { tickets: 3, resetDay: today, lastAt: 0, clears: 0, bestStage: 0 };
+    }
+    if (state.coinDungeon.resetDay !== today) {
+      state.coinDungeon.tickets = 3;
+      state.coinDungeon.resetDay = today;
+    }
+    if (state.coinDungeon.tickets == null) state.coinDungeon.tickets = 3;
+    return state.coinDungeon;
+  }
+  function coinDungeonCdLeft() {
+    const cd = coinDungeonSync();
+    return Math.max(0, (Number(cd.lastAt || 0) + COIN_DUNGEON_CD_MS) - Date.now());
+  }
+  function coinDungeonNextResetText() {
+    const kstNow = new Date(Date.now() + 9 * 3600000);
+    const secLeft = Math.max(0, 86400 - (kstNow.getUTCHours() * 3600 + kstNow.getUTCMinutes() * 60 + kstNow.getUTCSeconds()));
+    const h = Math.floor(secLeft / 3600), m = Math.floor((secLeft % 3600) / 60);
+    return h + '시간 ' + m + '분 뒤 00시 초기화';
+  }
+  function coinDungeonDpsInfo() {
+    const d = arkariumDpsInfo();
+    const rawDps = d.defMult > 0 ? (d.dps / d.defMult) : d.dps;
+    return { sg: d.sg, dps: Math.round(rawDps), perTick: Math.max(10, rawDps * d.tickSec) };
+  }
+  function renderCoinDungeon() {
+    const bodyEl = document.getElementById('menuModalBody');
+    if (!bodyEl) return;
+    if (window._cdTimer) { clearInterval(window._cdTimer); window._cdTimer = null; }
+    window._cdFight = null;
+    const cd = coinDungeonSync();
+    const tickets = Math.max(0, Number(cd.tickets || 0));
+    const cdLeft = coinDungeonCdLeft();
+    const d = coinDungeonDpsInfo();
+    const totalFull = COIN_DUNGEON_TIERS.reduce((a, t) => a + t.coin, 0);
+    const stageCards = COIN_DUNGEON_TIERS.map(t => {
+      const ok = d.sg >= t.recSg;
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid rgba(251,191,36,0.22);background:rgba(15,23,42,0.75);font-size:11.5px;">' +
+        '<div><b style="color:' + t.color + ';">' + t.name + '</b> <span style="color:#94a3b8;">· 추천 스공 ' + (t.recLbl || fmtKo(t.recSg)) + ' ' + (ok ? '<b style="color:#6ee7b7;">(달성)</b>' : '') + '</span><br>' +
+        '<span style="font-size:10.5px;color:#cbd5e1;">황금 몹 ' + t.mobs + '마리 · 제한 ' + t.limit + '초 · 총 HP ' + fmtKo(t.totalHp) + '</span></div>' +
+        '<div style="text-align:right;font-weight:900;color:#fde68a;">+' + t.coin.toLocaleString() + '🪙</div>' +
+      '</div>';
+    }).join('');
+
+    const canEnter = tickets > 0 && cdLeft <= 0;
+    const head = tickets <= 0
+      ? '<div style="padding:10px 12px;border-radius:12px;border:1.5px solid rgba(248,113,113,0.55);background:rgba(127,29,29,0.32);color:#fecaca;font-size:12px;font-weight:900;margin-bottom:10px;">⏳ 오늘 입장권을 모두 사용했어요 (0 / 3장 · ' + coinDungeonNextResetText() + ')</div>'
+      : (cdLeft > 0
+        ? '<div style="padding:10px 12px;border-radius:12px;border:1.5px solid rgba(251,191,36,0.55);background:rgba(120,53,15,0.32);color:#fde68a;font-size:12px;font-weight:900;margin-bottom:10px;">⏳ 재입장 쿨타임 <b>' + arkariumFmtCd(cdLeft) + '</b> 남았어요 (남은 입장권 ' + tickets + ' / 3장)</div>'
+        : '<div style="padding:10px 12px;border-radius:12px;border:1.5px solid rgba(52,211,153,0.55);background:rgba(6,78,59,0.32);color:#a7f3d0;font-size:12.5px;font-weight:900;margin-bottom:10px;">🎫 오늘 남은 입장권 <b>' + tickets + ' / 3장</b> · 쿨타임 20분 · 1→4단계 연속 도전</div>');
+
+    bodyEl.innerHTML =
+      '<div style="padding:12px;border-radius:14px;border:1.5px solid rgba(251,191,36,0.5);background:radial-gradient(circle at 20% 0%, rgba(120,53,15,0.55), rgba(2,6,23,0.96));margin-bottom:10px;">' +
+        '<div style="font-size:15px;font-weight:900;color:#fde68a;">💰 코인 던전 <span style="font-size:10.5px;color:#cbd5e1;font-weight:700;">일일 3회 · 쿨타임 20분 · 1→4단계</span></div>' +
+        '<div style="font-size:11.5px;color:#e2e8f0;margin-top:4px;line-height:1.6;">입장권 1장으로 1단계부터 4단계까지 연속 돌파!<br>클리어 종료 시 깬 단계 보상 일괄 지급 (풀 완주 <b style="color:#fde68a;">' + totalFull.toLocaleString() + '코인</b>) · 중도 이탈/1단계 실패 시 미차감</div>' +
+        '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">내 스공 <b style="color:#bae6fd;">' + fmtKo(d.sg) + '</b> · 최고 기록 <b>' + (cd.bestStage || 0) + '단계</b> · 누적 클리어 <b>' + (cd.clears || 0) + '회</b></div>' +
+      '</div>' +
+      head +
+      '<div style="display:grid;gap:6px;margin-bottom:10px;">' + stageCards + '</div>' +
+      '<button id="cdStartBtn" type="button" onclick="startCoinDungeon()" ' + (!canEnter ? 'disabled' : '') + ' style="width:100%;padding:12px;border-radius:12px;border:none;font-weight:900;font-size:13.5px;cursor:' + (!canEnter ? 'not-allowed' : 'pointer') + ';background:' + (!canEnter ? '#334155' : 'linear-gradient(135deg,#f59e0b,#eab308)') + ';color:' + (!canEnter ? '#94a3b8' : '#111827') + ';margin-bottom:10px;">' + (tickets <= 0 ? '오늘 입장권 소진 (0 / 3)' : (cdLeft > 0 ? ('⏳ 쿨타임 ' + arkariumFmtCd(cdLeft) + ' 남음') : '💰 코인 던전 입장하기 (입장권 1장 사용)')) + '</button>' +
+      '<div id="cdFightBox"></div>';
+  }
+
+  window.startCoinDungeon = function () {
+    const cd = coinDungeonSync();
+    if ((cd.tickets || 0) <= 0) { showToast('⏳ 오늘 코인 던전 입장권을 모두 사용했어요!'); return; }
+    const cdLeft = coinDungeonCdLeft();
+    if (cdLeft > 0) { showToast('⏳ 코인 던전 쿨타임 ' + arkariumFmtCd(cdLeft) + ' 남았어요!'); return; }
+    if (window._cdTimer) { clearInterval(window._cdTimer); window._cdTimer = null; }
+    const box = document.getElementById('cdFightBox');
+    if (!box) return;
+    const btn = document.getElementById('cdStartBtn');
+    if (btn) { btn.disabled = true; btn.style.background = '#334155'; btn.style.color = '#94a3b8'; btn.textContent = '⚔️ 코인 던전 진행 중... (중도 이탈 시 보상/차감 없음)'; }
+
+    const info = coinDungeonDpsInfo();
+    const f = {
+      idx: 0,
+      hp: COIN_DUNGEON_TIERS[0].totalHp,
+      elapsed: 0,
+      clearedStages: 0,
+      earnedCoins: 0,
+      perTick: info.perTick,
+      done: false
+    };
+    window._cdFight = f;
+
+    function finishRun(fullClear) {
+      f.done = true;
+      if (window._cdTimer) { clearInterval(window._cdTimer); window._cdTimer = null; }
+      if (f.clearedStages <= 0) {
+        box.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(248,113,113,0.55);background:rgba(127,29,29,0.32);">' +
+          '<div style="font-weight:900;color:#fca5a5;font-size:13px;">⌛ 1단계 시간 초과 — 도전 실패</div>' +
+          '<div style="font-size:11.5px;color:#e2e8f0;margin-top:4px;">1단계를 돌파하지 못해 보상이 없으며, <b>입장권도 차감되지 않았어요</b>.</div></div>';
+        if (btn) { btn.disabled = false; btn.style.background = 'linear-gradient(135deg,#f59e0b,#eab308)'; btn.style.color = '#111827'; btn.textContent = '💰 다시 도전하기 (남은 입장권 ' + cd.tickets + ' / 3)'; }
+        return;
+      }
+      cd.tickets = Math.max(0, (cd.tickets || 0) - 1);
+      cd.lastAt = Date.now();
+      cd.clears = (cd.clears || 0) + 1;
+      cd.bestStage = Math.max(cd.bestStage || 0, f.clearedStages);
+      state.coins = (state.coins || 0) + f.earnedCoins;
+      saveState();
+      updateHud();
+      try { if (typeof pushCloud === 'function') pushCloud(); } catch (_) {}
+      try { playUpgradeFx('success', fullClear ? '💰 코인 던전 풀 완주!' : ('💰 ' + f.clearedStages + '단계까지 돌파!')); } catch (_) {}
+      box.innerHTML = '<div style="padding:13px;border-radius:12px;border:1.5px solid rgba(251,191,36,0.7);background:rgba(120,53,15,0.35);">' +
+        '<div style="font-weight:900;color:#fde68a;font-size:14px;">' + (fullClear ? '🏆 1~4단계 풀 완주!' : ('⚔️ ' + f.clearedStages + '단계까지 클리어! (' + (f.clearedStages + 1) + '단계 시간 초과)')) + '</div>' +
+        '<div style="font-size:12px;color:#e2e8f0;margin-top:6px;line-height:1.7;">• 지급 보상: <b style="color:#fde68a;">+' + f.earnedCoins.toLocaleString() + ' 몬스터 코인</b> (일괄 지급)<br>• 남은 입장권: <b>' + cd.tickets + ' / 3장</b></div></div>';
+      if (btn) {
+        if (cd.tickets > 0) { btn.disabled = true; btn.style.background = '#334155'; btn.style.color = '#94a3b8'; btn.textContent = '⏳ 재입장 쿨타임 20:00 남음 (남은 입장권 ' + cd.tickets + ' / 3)'; }
+        else { btn.disabled = true; btn.textContent = '오늘 입장권 소진 (0 / 3)'; }
+      }
+      showToast('💰 코인 던전 ' + f.clearedStages + '단계 돌파! +' + f.earnedCoins.toLocaleString() + '코인 (입장권 ' + cd.tickets + '/3)');
+    }
+
+    function renderBox() {
+      const t = COIN_DUNGEON_TIERS[f.idx];
+      const mobsLeft = Math.max(0, Math.ceil((f.hp / t.totalHp) * t.mobs));
+      const hpPct = Math.max(0, (f.hp / t.totalHp) * 100);
+      const timeLeft = Math.max(0, t.limit - f.elapsed);
+      box.innerHTML =
+        '<div style="padding:12px;border-radius:13px;border:1.5px solid rgba(251,191,36,0.55);background:rgba(15,23,42,0.92);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:900;color:' + t.color + ';">' +
+            '<span>' + t.name + '</span>' +
+            '<span style="color:#fde68a;">⏱️ ' + timeLeft.toFixed(1) + '초</span>' +
+          '</div>' +
+          '<div style="height:14px;border-radius:99px;background:#0f172a;border:1px solid #78350f;overflow:hidden;margin:8px 0;">' +
+            '<div style="height:100%;width:' + hpPct + '%;background:linear-gradient(90deg,#f59e0b,#fde047);transition:width .2s;"></div>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;font-weight:800;">' +
+            '<span>남은 황금 몹 <b>' + mobsLeft + ' / ' + t.mobs + '마리</b> (HP ' + fmtKo(f.hp) + ')</span>' +
+            '<span style="color:#fde68a;">누적 확보 +' + f.earnedCoins.toLocaleString() + '🪙</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    renderBox();
+    window._cdTimer = setInterval(function () {
+      if (f.done) return;
+      const modalOpen = document.getElementById('menuModal') && document.getElementById('menuModal').classList.contains('open');
+      if (!modalOpen || !document.getElementById('cdFightBox')) {
+        f.done = true;
+        clearInterval(window._cdTimer);
+        window._cdTimer = null;
+        return;
+      }
+      const t = COIN_DUNGEON_TIERS[f.idx];
+      const dmg = Math.round(f.perTick * (0.94 + Math.random() * 0.12));
+      f.hp = Math.max(0, f.hp - dmg);
+      f.elapsed = Math.round((f.elapsed + 0.4) * 10) / 10;
+
+      if (f.hp <= 0) {
+        f.clearedStages = t.stage;
+        f.earnedCoins += t.coin;
+        if (f.idx + 1 < COIN_DUNGEON_TIERS.length) {
+          f.idx += 1;
+          f.hp = COIN_DUNGEON_TIERS[f.idx].totalHp;
+          f.elapsed = 0;
+          showToast('✨ ' + t.stage + '단계 돌파 (+' + t.coin.toLocaleString() + '코인 확보) → ' + (f.idx + 1) + '단계 진입!');
+          renderBox();
+          return;
+        } else {
+          finishRun(true);
+          return;
+        }
+      }
+      if (f.elapsed >= t.limit) {
+        finishRun(false);
+        return;
+      }
+      renderBox();
+    }, 400);
+  };
+
   function renderCoinShop() {
     const bodyEl = document.getElementById('menuModalBody');
     const coins = state.coins || 0;
@@ -7314,12 +7505,31 @@
     const isHost = host && host === (state.nick || '나');
     if (!r.started && lob) {
       const listTxt = players.map((n, idx) => idx === 0 ? ('👑 ' + esc(n)) : esc(n)).join(', ');
+      const need = Math.floor(players.length / 2) + 1;
+      const myNick = state.nick || '나';
+      let votes = [];
+      try {
+        const res196 = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
+        if (res196.ok) {
+          const rows196 = await res196.json();
+          const cv = (rows196[0] && rows196[0].state && rows196[0].state.coopVotes) || {};
+          votes = Array.isArray(cv[room.code]) ? cv[room.code].filter(v => players.indexOf(v) >= 0) : [];
+        }
+      } catch (_) {}
+      const voted = votes.indexOf(myNick) >= 0;
+      if (r.count >= 3 && votes.length >= need) {
+        const bStart = COOP_BOSSES.find(v => v.id === room.boss);
+        if (bStart) {
+          await coopRpc('v2_coop_start', { p_code: room.code, p_hp: bStart.phases[0].hp });
+          return;
+        }
+      }
+      const voteNames = votes.length ? (' · 투표: ' + votes.map(esc).join(', ')) : '';
       lob.innerHTML = '👥 참가자 ' + r.count + '명 (최소 3명 · 상한 없음) — ' + listTxt +
         (r.count >= 3
-          ? (isHost
-              ? '<br><button type="button" onclick="coopStart()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:none;background:#22c55e;color:#052e16;font-weight:900;font-size:12.5px;cursor:pointer;">🚀 보스 출발하기 (' + r.count + '명 준비됨)</button>'
-              : '<br><div style="margin-top:8px;color:#fde68a;font-weight:800;">⏳ 파티장(<b>' + esc(host) + '</b>)이 출발 버튼을 누르면 시작해요!</div>')
-          : '<br><span style="color:#94a3b8;">최소 3명이 모이면 파티장(<b>' + esc(host || '방장') + '</b>)이 출발할 수 있어요</span>');
+          ? ('<br><div style="margin-top:6px;font-size:11.5px;color:#fde68a;font-weight:800;">🗳️ 출발 투표 <b>' + votes.length + ' / ' + need + '명</b> (과반수 달성 시 자동 출발)' + voteNames + '</div>' +
+             '<button type="button" onclick="coopToggleVote()" style="margin-top:6px;padding:9px 14px;border-radius:10px;border:none;background:' + (voted ? '#334155' : '#22c55e') + ';color:' + (voted ? '#e2e8f0' : '#052e16') + ';font-weight:900;font-size:12.5px;cursor:pointer;">' + (voted ? '✅ 투표 완료 (다시 누르면 취소)' : '🚀 출발 투표하기 (' + votes.length + '/' + need + ')') + '</button>')
+          : '<br><span style="color:#94a3b8;">최소 3명이 모이면 과반수 투표로 출발할 수 있어요</span>');
       return;
     }
     // 전투 중
@@ -7359,20 +7569,47 @@
     }
   }
 
-  async function coopStart() {
+  async function coopToggleVote() {
     const room = state.coopRoom;
     if (!room) return;
     const st = await coopRpc('v2_coop_state', { p_code: room.code });
-    const host = (st && Array.isArray(st.players) && st.players[0]) || '';
-    if (host && host !== (state.nick || '나')) {
-      showToast('👑 파티장(' + host + ')만 출발할 수 있어요!');
-      return;
+    if (!st || !st.ok || st.started) { coopTick(); return; }
+    const players = Array.isArray(st.players) ? st.players : [];
+    if (players.length < 3) { showToast('최소 3명 이상 모여야 투표할 수 있어요!'); return; }
+    const myNick = state.nick || '나';
+    const need = Math.floor(players.length / 2) + 1;
+    let curState = {};
+    try {
+      const g = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
+      if (g.ok) { const rows = await g.json(); curState = (rows[0] && rows[0].state) || {}; }
+    } catch (_) {}
+    const cv = Object.assign({}, curState.coopVotes || {});
+    let votes = Array.isArray(cv[room.code]) ? cv[room.code].filter(v => players.indexOf(v) >= 0) : [];
+    if (votes.indexOf(myNick) >= 0) votes = votes.filter(v => v !== myNick);
+    else votes.push(myNick);
+    cv[room.code] = votes;
+    // 최근 20개 방만 보관
+    const keys = Object.keys(cv);
+    if (keys.length > 20) keys.slice(0, keys.length - 20).forEach(k => delete cv[k]);
+    curState.coopVotes = cv;
+    try {
+      await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196', {
+        method: 'PATCH',
+        headers: sbHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ state: curState })
+      });
+    } catch (_) {}
+    if (votes.length >= need) {
+      const b = COOP_BOSSES.find(v => v.id === room.boss);
+      const r = await coopRpc('v2_coop_start', { p_code: room.code, p_hp: b.phases[0].hp });
+      if (!r || !r.ok) { showToast((r && r.error) || '시작 실패'); }
+      else showToast('🚀 과반수 투표(' + votes.length + '/' + need + ') 달성! 보스 출발!');
+    } else {
+      showToast('🗳️ 출발 투표 반영 (' + votes.length + ' / ' + need + '명)');
     }
-    const b = COOP_BOSSES.find(v => v.id === room.boss);
-    const r = await coopRpc('v2_coop_start', { p_code: room.code, p_hp: b.phases[0].hp });
-    if (!r || !r.ok) { showToast((r && r.error) || '시작 실패'); return; }
     coopTick();
   }
+  function coopStart() { return coopToggleVote(); }
 
   function coopMyDps() {
     const pct = equipPct();
@@ -9567,7 +9804,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171520';
+  const V2_APP_VER = '202612171745';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.
@@ -10396,6 +10633,7 @@
         const map = {
           gear: ['🛡️ 내 장비', '장비·강화 시스템은 다음 업데이트에서 연결됩니다.'],
           dojo: ['🥋 무릉도장 (허수아비)', ''],
+          coindungeon: ['💰 코인 던전', ''],
           coop: ['🦁 협동보스', ''],
           arkarium: ['☠️ 아카이럼', ''],
           dummy: ['🪵 보스 허수아비', '']
@@ -10405,6 +10643,7 @@
         if (m === 'coop') renderCoopBoss();
         if (m === 'arkarium') renderArkarium();
         if (m === 'dojo') renderDojo();
+        if (m === 'coindungeon') renderCoinDungeon();
         if (m === 'dummy') renderDummyTest();
       }
       document.getElementById('menuModal').classList.add('open');

@@ -4622,6 +4622,7 @@
     const curSniperT = window._cubeSniperTarget || sniperTargets[0][0];
     if (window._cubeSniperStopOnSgUp === undefined) window._cubeSniperStopOnSgUp = true;
     const sniperRun = !!window._cubeSniperTimer;
+    const susGradeLocked = !!(pot && (pot.grade === 'unique' || pot.grade === 'legendary'));
     const sniperHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(56,189,248,0.35);">' +
       '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
         '<span style="font-size:10.5px;color:#7dd3fc;font-weight:900;">🎯 옵션 저격 (자동반복):</span>' +
@@ -4633,7 +4634,9 @@
           : (sniperRun
             ? '<button type="button" onpointerdown="window._autoStopRunNow(\'cube\',\'' + id + '\',event)" onclick="window._autoStopRunNow(\'cube\',\'' + id + '\',event)" style="padding:5px 10px;border-radius:7px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:900;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;">⏹️ 중지 (' + (window._cubeSniperTries || 0) + '회)</button>'
             : '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_red\')" style="padding:5px 8px;border-radius:7px;border:none;background:#f87171;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🟥 레드 자동</button>' +
-              '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_sus\')" style="padding:5px 8px;border-radius:7px;border:none;background:#38bdf8;color:#0f172a;font-size:10.5px;font-weight:900;cursor:pointer;">🟦 수상 자동</button>')) +
+              (susGradeLocked
+                ? '<button type="button" disabled style="padding:5px 8px;border-radius:7px;border:1px solid rgba(100,116,139,0.55);background:rgba(51,65,85,0.7);color:#94a3b8;font-size:10.5px;font-weight:900;cursor:not-allowed;">🔒 수상 (에픽이하)</button>'
+                : '<button type="button" onclick="startCubeSniper(\'' + id + '\',\'cube_sus\')" style="padding:5px 8px;border-radius:7px;border:none;background:#38bdf8;color:#0f172a;font-size:10.5px;font-weight:900;cursor:pointer;">🟦 수상 자동</button>'))) +
       '</div>' +
       '<label style="display:flex;align-items:center;gap:5px;margin-top:5px;font-size:10.5px;color:#a7f3d0;font-weight:800;cursor:pointer;">' +
         '<input type="checkbox" ' + (window._cubeSniperStopOnSgUp ? 'checked' : '') + ' onchange="window._cubeSniperStopOnSgUp=this.checked">' +
@@ -4653,11 +4656,13 @@
         CUBE_SHOP.map(cb => {
           const have = scrollBag()[cb.id] || 0;
           const canUse = have > 0 || (state.coins || 0) >= cb.price;
-          if (workLocked) {
+          const susLocked = cb.id === 'cube_sus' && susGradeLocked;
+          if (workLocked || susLocked) {
+            const lockLbl = workLocked ? (workLockShort + ' 필요') : '에픽 이하 전용';
             return '<div style="display:flex;flex-direction:column;">' +
               '<button type="button" disabled style="padding:8px 6px;border-radius:10px;border:1px solid rgba(100,116,139,0.55);background:rgba(51,65,85,0.7);color:#94a3b8;cursor:not-allowed;text-align:center;">' +
                 '<div style="font-size:12px;font-weight:900;">🔒 ' + cb.icon + ' ' + cb.short + '</div>' +
-                '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">' + workLockShort + ' 필요</div>' +
+                '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">' + lockLbl + '</div>' +
               '</button>' +
               (cb.choose
                 ? '<div style="margin-top:4px;font-size:9.5px;color:#64748b;padding:4px 0;text-align:center;">전후 선택</div>'
@@ -5091,8 +5096,17 @@
     window._updateAutoRunBar();
     if (id && document.getElementById('menuModal')?.classList.contains('open')) openItemWork(id);
   };
+  function susCubeBlocked(id, cubeId) {
+    if (cubeId !== 'cube_sus') return false;
+    const g = (itemPot(id) || {}).grade;
+    return g === 'unique' || g === 'legendary';
+  }
   window.startCubeSniper = function (id, cubeId) {
     if (enhanceLvGuard(id)) return;   // 🔒 Lv.미달 장비는 자동큐브 불가
+    if (susCubeBlocked(id, cubeId)) {
+      showToast('🔒 유니크·레전더리 등급에는 수상한 큐브를 사용할 수 없어요!');
+      return;
+    }
     window._stopHold();
     if (window._cubeSniperTimer) { clearInterval(window._cubeSniperTimer); window._cubeSniperTimer = null; }
     const sel = document.getElementById('cubeSniperSel');
@@ -5137,6 +5151,10 @@
 
   window.useCubeMulti = function (id, cubeId, times) {
     if (enhanceLvGuard(id)) return;   // 🔒 Lv.미달 장비는 큐브 ×10 불가
+    if (susCubeBlocked(id, cubeId)) {
+      showToast('🔒 유니크·레전더리 등급에는 수상한 큐브를 사용할 수 없어요!');
+      return;
+    }
     window._stopHold();
     let ran = 0, uppedGrade = null;
     for (let i = 0; i < (times || 10); i++) {
@@ -5155,6 +5173,11 @@
 
   window.useCube = function (id, cubeId, silent) {
     if (enhanceLvGuard(id, silent)) return false;   // 🔒 Lv.미달 장비는 큐브 불가
+    if (susCubeBlocked(id, cubeId)) {
+      window._stopHold();
+      if (!silent) showToast('🔒 유니크·레전더리 등급에는 수상한 큐브를 사용할 수 없어요!');
+      return false;
+    }
     const cb = CUBE_SHOP.find(v => v.id === cubeId);
     if (!cb) return false;
     const bag = scrollBag();
@@ -9496,7 +9519,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171036';
+  const V2_APP_VER = '202612171218';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

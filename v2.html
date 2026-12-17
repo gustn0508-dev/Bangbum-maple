@@ -7501,11 +7501,9 @@
     room.phase = r.phase; room.hp = r.hp;
     const lob = document.getElementById('coopLobby');
     const players = Array.isArray(r.players) ? r.players : [];
-    const host = players[0] || '';
-    const isHost = host && host === (state.nick || '나');
     if (!r.started && lob) {
-      const listTxt = players.map((n, idx) => idx === 0 ? ('👑 ' + esc(n)) : esc(n)).join(', ');
-      const need = Math.floor(players.length / 2) + 1;
+      const listTxt = players.map(n => esc(n)).join(', ');
+      const need = Math.max(2, Math.floor(players.length / 2) + 1);
       const myNick = state.nick || '나';
       let votes = [];
       try {
@@ -7525,11 +7523,10 @@
         }
       }
       const voteNames = votes.length ? (' · 투표: ' + votes.map(esc).join(', ')) : '';
+      const canVote = r.count >= 3;
       lob.innerHTML = '👥 참가자 ' + r.count + '명 (최소 3명 · 상한 없음) — ' + listTxt +
-        (r.count >= 3
-          ? ('<br><div style="margin-top:6px;font-size:11.5px;color:#fde68a;font-weight:800;">🗳️ 출발 투표 <b>' + votes.length + ' / ' + need + '명</b> (과반수 달성 시 자동 출발)' + voteNames + '</div>' +
-             '<button type="button" onclick="coopToggleVote()" style="margin-top:6px;padding:9px 14px;border-radius:10px;border:none;background:' + (voted ? '#334155' : '#22c55e') + ';color:' + (voted ? '#e2e8f0' : '#052e16') + ';font-weight:900;font-size:12.5px;cursor:pointer;">' + (voted ? '✅ 투표 완료 (다시 누르면 취소)' : '🚀 출발 투표하기 (' + votes.length + '/' + need + ')') + '</button>')
-          : '<br><span style="color:#94a3b8;">최소 3명이 모이면 과반수 투표로 출발할 수 있어요</span>');
+        '<br><div style="margin-top:6px;font-size:11.5px;color:#fde68a;font-weight:800;">🗳️ 출발 투표 <b>' + votes.length + ' / ' + need + '명</b> (' + (canVote ? '과반수 달성 시 자동 출발' : '3명 이상 모이면 투표 활성화') + ')' + voteNames + '</div>' +
+        '<button type="button" onclick="coopToggleVote()" ' + (!canVote ? 'disabled' : '') + ' style="margin-top:6px;padding:9px 14px;border-radius:10px;border:none;background:' + (!canVote ? '#334155' : (voted ? '#334155' : '#22c55e')) + ';color:' + (!canVote ? '#94a3b8' : (voted ? '#e2e8f0' : '#052e16')) + ';font-weight:900;font-size:12.5px;cursor:' + (!canVote ? 'not-allowed' : 'pointer') + ';">' + (!canVote ? ('⏳ ' + r.count + '/3명 대기 중 (투표 준비)') : (voted ? '✅ 투표 완료 (다시 누르면 취소)' : '🚀 출발 투표하기 (' + votes.length + '/' + need + ')')) + '</button>';
       return;
     }
     // 전투 중
@@ -9804,7 +9801,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171745';
+  const V2_APP_VER = '202612171750';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

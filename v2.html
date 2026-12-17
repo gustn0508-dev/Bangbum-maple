@@ -1557,7 +1557,7 @@
     fighter: 1.68, page: 1.68, spearman: 1.87,
     cleric: 1.68, fpmage: 1.83, ilmage: 1.83,
     hunter: 1.35, crossbow: 1.86, gunslinger: 1.71,
-    assassin: 1.15
+    infighter: 1.68, assassin: 1.15
   };
   function jobDmgMult() {
     let j = curJob(), guard = 0;
@@ -9567,7 +9567,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171440';
+  const V2_APP_VER = '202612171445';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

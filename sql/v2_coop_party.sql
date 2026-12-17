@@ -85,15 +85,15 @@ begin
   );
 end $$;
 
--- 시작 (3인 이상)
+-- 시작 (1인 이상 — 수락 유저 즉시 출발)
 create or replace function public.v2_coop_start(p_code text, p_hp bigint)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare r public.v2_coop_rooms;
 begin
   select * into r from public.v2_coop_rooms where code = p_code;
   if not found then return jsonb_build_object('ok', false, 'error', '방이 없어요'); end if;
-  if jsonb_array_length(r.players) < 3 then
-    return jsonb_build_object('ok', false, 'error', '3명 이상 모여야 시작할 수 있어요');
+  if jsonb_array_length(r.players) < 1 then
+    return jsonb_build_object('ok', false, 'error', '참가자가 없어요');
   end if;
   update public.v2_coop_rooms
      set started_at = now(), phase_start = now(), phase = 0, hp = p_hp, updated_at = now()

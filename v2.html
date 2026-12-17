@@ -7413,7 +7413,113 @@
   }
   window.coopJoinActive = coopJoinActive;
 
-  const COOP_CD_MS = 30 * 60 * 1000;   // 연합보스 1회 트라이 후 보스별 쿨타임 30분
+  const COOP_CD_MS = 30 * 60 * 1000;   // 연합보스 공용 쿨타임 30분
+
+  // ── 🦁 서버 공용 쿨타임 → 메인 화면 수락/거절 배너 → 수락자 즉시 출발 ──
+  window._coopSeenRounds = window._coopSeenRounds || {};
+  function hideCoopInviteBanner() {
+    const el = document.getElementById('coopInviteBanner');
+    if (el) el.remove();
+  }
+  window.declineCoopInvite = function (bossId, roundId) {
+    window._coopSeenRounds[bossId + ':' + roundId] = 'declined';
+    try { localStorage.setItem('v2_coop_seen_' + bossId, String(roundId)); } catch (_) {}
+    hideCoopInviteBanner();
+    showToast('❌ 이번 연합보스 참여를 거절했어요.');
+  };
+  window.acceptCoopInvite = async function (bossId, roundId, roomCode) {
+    const b = COOP_BOSSES.find(v => v.id === bossId);
+    if (!b) return;
+    window._coopSeenRounds[bossId + ':' + roundId] = 'accepted';
+    try { localStorage.setItem('v2_coop_seen_' + bossId, String(roundId)); } catch (_) {}
+    hideCoopInviteBanner();
+    if ((state.lv || 1) < (b.reqLv || 50)) { showToast('🔒 Lv.' + (b.reqLv || 50) + ' 이상만 참여할 수 있어요!'); return; }
+    const nick = state.nick || '모험가';
+    let r = await coopRpc('v2_coop_join', { p_code: roomCode, p_nick: nick });
+    if (!r || !r.ok) {
+      r = await coopRpc('v2_coop_create', { p_code: roomCode, p_boss: bossId, p_nick: nick, p_hp: b.phases[0].hp });
+    }
+    if (!r || !r.ok) { showToast((r && r.error) || '연합보스 입장 실패'); return; }
+    if (!r.started) {
+      const sr = await coopRpc('v2_coop_start', { p_code: roomCode, p_hp: b.phases[0].hp });
+      if (sr && sr.ok) r = sr;
+    }
+    state.coopRoom = { code: roomCode, boss: bossId, myDmg: 0, phase: r.phase || 0 };
+    if (typeof closeMenuModal === 'function') closeMenuModal();
+    const mm = document.getElementById('menuModal');
+    if (mm) mm.classList.add('open');
+    const titleEl = document.getElementById('menuModalTitle');
+    if (titleEl) titleEl.textContent = '🦁 ' + b.name + ' (공용 레이드)';
+    const bodyEl = document.getElementById('menuModalBody');
+    if (bodyEl && typeof renderCoopArenaInto === 'function') renderCoopArenaInto(bodyEl, b, roomCode);
+    else renderCoopBoss();
+    coopTick();
+  };
+  function showCoopInviteBanner(b, g) {
+    if (document.getElementById('coopInviteBanner')) return;
+    if (state.coopRoom && state.coopRoom.boss === b.id) return;
+    const secLeft = Math.max(1, Math.ceil((g.openUntil - Date.now()) / 1000));
+    const el = document.createElement('div');
+    el.id = 'coopInviteBanner';
+    el.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:9950;width:min(370px,92vw);padding:11px 13px;border-radius:14px;border:1.5px solid rgba(251,191,36,0.75);background:linear-gradient(135deg,rgba(30,41,59,0.97),rgba(15,23,42,0.98));box-shadow:0 12px 32px rgba(0,0,0,0.65);display:flex;align-items:center;gap:10px;';
+    el.innerHTML =
+      '<img src="' + b.img + '" style="width:38px;height:38px;image-rendering:pixelated;border-radius:8px;background:rgba(2,6,23,0.7);padding:3px;">' +
+      '<div style="flex:1;min-width:0;">' +
+        '<div style="font-size:12.5px;font-weight:900;color:#fde68a;">' + b.emoji + ' ' + b.name + ' 공용 레이드 등장!</div>' +
+        '<div style="font-size:11px;color:#cbd5e1;margin-top:2px;">수락한 유저만 즉시 출발 · 남은 ' + secLeft + '초</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:5px;flex-shrink:0;">' +
+        '<button type="button" onclick="acceptCoopInvite(\'' + b.id + '\',' + g.roundId + ',\'' + g.roomCode + '\')" style="padding:7px 11px;border-radius:9px;border:none;background:#22c55e;color:#052e16;font-weight:900;font-size:12px;cursor:pointer;">수락</button>' +
+        '<button type="button" onclick="declineCoopInvite(\'' + b.id + '\',' + g.roundId + ')" style="padding:7px 9px;border-radius:9px;border:1px solid rgba(148,163,184,0.45);background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;cursor:pointer;">거절</button>' +
+      '</div>';
+    document.body.appendChild(el);
+  }
+  async function coopGlobalTick() {
+    if (!state.nick) return;
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const curState = (rows[0] && rows[0].state) || {};
+      const cg = Object.assign({}, curState.coopGlobal || {});
+      const now = Date.now();
+      let changed = false;
+      COOP_BOSSES.forEach((b, idx) => {
+        const g = cg[b.id];
+        if (!g || now >= Number(g.nextAt || 0)) {
+          const rId = now + idx;
+          cg[b.id] = {
+            roundId: rId,
+            roomCode: 'PUB_' + b.id.toUpperCase() + '_' + rId,
+            openUntil: now + 120 * 1000,
+            nextAt: now + COOP_CD_MS
+          };
+          changed = true;
+        }
+      });
+      if (changed) {
+        curState.coopGlobal = cg;
+        fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196', {
+          method: 'PATCH',
+          headers: sbHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ state: curState })
+        }).catch(() => {});
+      }
+      // 현재 수락 창이 열려 있고 내가 아직 응답 안 한 보스 1개 표시
+      for (const b of COOP_BOSSES) {
+        const g = cg[b.id];
+        if (!g || now >= Number(g.openUntil || 0)) continue;
+        if ((state.lv || 1) < (b.reqLv || 50)) continue;
+        const key = b.id + ':' + g.roundId;
+        const lsSeen = (function () { try { return localStorage.getItem('v2_coop_seen_' + b.id); } catch (_) { return null; } })();
+        if (window._coopSeenRounds[key] || String(g.roundId) === lsSeen) continue;
+        showCoopInviteBanner(b, g);
+        break;
+      }
+    } catch (_) {}
+  }
+  if (!window._coopGlobalTimer) window._coopGlobalTimer = setInterval(coopGlobalTick, 6000);
+  setTimeout(coopGlobalTick, 2500);
   function coopCdLeftMs(bossId) {
     const map = state.coopCdUntilByBoss || {};
     if (bossId) return Math.max(0, (Number(map[bossId]) || 0) - Date.now());
@@ -10184,7 +10290,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612180320';
+  const V2_APP_VER = '202612180330';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

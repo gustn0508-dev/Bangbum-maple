@@ -1979,6 +1979,7 @@
   const BOSS_LIMIT = 300000;         // 8~10스테이지 보스 5분
   const BOSS_LIMIT_LATE = 480000;    // 하드·카오스 보스 8분
   let waveStartedAt = Date.now();
+  let waveTransitioning = false;   // 웨이브 전환 대기 중 잔여 몹/광역기 킬 차단용
   // 밀리초로 돌려준다 (사냥 루프가 Date.now() 차이와 비교한다)
   function waveLimit() {
     if (state.wave !== 10) return WAVE_LIMIT;
@@ -2021,6 +2022,7 @@
     el.style.background = urgent ? 'rgba(127,29,29,0.9)' : 'rgba(15,23,42,0.86)';
   }
   function spawnFieldWave() {
+    waveTransitioning = false;
     waveStartedAt = Date.now();
     updateStageTimer();
     setTimeout(() => { if (typeof positionChatFab === 'function') positionChatFab(); }, 60);
@@ -2056,7 +2058,7 @@
         (st.bossImg ? '<img src="' + st.bossImg + '" alt="' + st.boss + '">' : '<div class="emoji-mob" style="font-size:92px;">👹</div>');
       host.appendChild(el);
       attachMobImgFallback(el, st.boss, '👹');
-      fieldMobs.push({ id: 0, el, x: 70, y: 14, hp: mobMaxHp, maxHp: mobMaxHp, name: st.boss, boss: true });
+      fieldMobs.push({ id: 0, el, x: 70, y: 14, hp: mobMaxHp, maxHp: mobMaxHp, name: st.boss, boss: true, wave: state.wave, stage: state.stage });
     } else {
       // 필드 실제 폭에 맞춰 칸 수·줄 간격을 정해 몬스터끼리 겹치지 않게 배치
       const fieldW = host.clientWidth || 380;
@@ -2080,7 +2082,7 @@
           (img ? '<img src="' + img + '" alt="' + name + '">' : '<div class="emoji-mob">' + mobEmoji(name) + '</div>');
         host.appendChild(el);
         attachMobImgFallback(el, name);
-        fieldMobs.push({ id: i, el, x, y, hx: x, hy: y, hp: mobMaxHp, maxHp: mobMaxHp, name });
+        fieldMobs.push({ id: i, el, x, y, hx: x, hy: y, hp: mobMaxHp, maxHp: mobMaxHp, name, boss: false, wave: state.wave, stage: state.stage });
       }
     }
     updateHud();
@@ -2279,6 +2281,7 @@
 
   function fieldTick() {
     if (!state.nick) return;
+    if (waveTransitioning) return;
     const spd = (typeof curHuntSpeed === 'function') ? curHuntSpeed() : 1;
     if (spd > 1) {
       const extraMs = Math.round(FIELD_TICK / spd) * (spd - 1);
@@ -2730,9 +2733,10 @@
     aoeUpgrade(layer, j, inRange, heroPos, P);
     const sigNow = AOE_SIG[j.id];
     const hitAt = sigNow ? sigNow.dur * 1000 : 150;
+    const castStage = state.stage, castWave = state.wave;
     inRange.forEach((o, i) =>
       setTimeout(() => {
-        if (o.m && o.m.hp > 0) {
+        if (!waveTransitioning && state.stage === castStage && state.wave === castWave && o.m && o.m.hp > 0) {
           const r = rollDamage(calcAtk() * focus * nonMageAoeBuff, false, state.wave === 10);
           if (r.miss) spawnMiss(o.m);
           else hitMob(o.m, r.dmg, true, r.crit);
@@ -2763,6 +2767,9 @@
   setInterval(updateAoeBtn, AOE_TICK);
 
   function killMob(mob) {
+    if (!mob || waveTransitioning) return;
+    if (mob.wave !== undefined && (mob.wave !== state.wave || mob.stage !== state.stage)) return;
+    if (state.wave === 10 && !mob.boss) return;
     mob.hp = 0;
     mob.el.classList.add('dead');
     playSfx('kill');
@@ -2816,6 +2823,7 @@
 
     const goal = state.wave === 10 ? 1 : 20;
     if (state.kills >= goal) {
+      waveTransitioning = true;
       state.kills = 0;
       // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
       const waveCoin = 4 + 3 * ((state.stage || 1) - 1);   // Stage 1=4 ~ Stage 10=31
@@ -4683,7 +4691,7 @@
     const autoGoal = (window._starGoalItem === id) ? Number(window._starGoalTarget || 0) : 0;
     const autoRunning = !!(window._autoStarTimer && window._autoStarItemId === id);
     const autoReached = autoGoal > 0 && star >= autoGoal;
-    const autoChips = (maxS > 30 ? [10, 15, 20, 25, 30].concat([35, 40, 45, 50].filter(t => t <= maxS)) : [10, 15, 20, 25, 30]).map(function (t) {
+    const autoChips = (maxS > 30 ? [10, 15, 17, 20, 25, 30].concat([35, 40, 45, 50].filter(t => t <= maxS)) : [10, 15, 17, 20, 25, 30]).map(function (t) {
       const tooHigh = t > maxS;
       const dis = workLocked || tooHigh || autoRunning;
       const sel = autoGoal === t;
@@ -9519,7 +9527,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171355';
+  const V2_APP_VER = '202612171405';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

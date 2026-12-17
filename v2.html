@@ -1021,6 +1021,7 @@
       <button type="button" class="rail-btn" data-menu="arkarium"><span class="ico">☠️</span><span class="lbl">아카이럼</span></button>
       <button type="button" class="rail-btn" data-menu="pvp"><span class="ico">⚔️</span><span class="lbl">1:1 아레나</span></button>
       <button type="button" class="rail-btn" data-menu="job"><span class="ico">👑</span><span class="lbl">전직하기</span></button>
+      <button type="button" class="rail-btn" data-menu="union"><span class="ico">🧩</span><span class="lbl">부캐/유니온</span></button>
       <button type="button" class="rail-btn" data-menu="titles"><span class="ico">🏷️</span><span class="lbl">칭호</span></button>
       <button type="button" class="rail-btn" data-menu="dummy"><span class="ico">🪵</span><span class="lbl">보스 허수아비</span></button>
     </aside>
@@ -1528,6 +1529,7 @@
   }
   function saveState() {
     state.lastSeenAt = Date.now();
+    if (typeof syncActiveAltMeta === 'function') syncActiveAltMeta();
     try { localStorage.setItem('maple_v2_state', JSON.stringify(state)); } catch (_) {}
   }
   function showToast(msg) {
@@ -3321,7 +3323,8 @@
     let mainKey = base.main, subKey = base.sub;
     if (wp0 && wp0.stat && wp0.stat !== base.main) { mainKey = wp0.stat; subKey = base.main; }
     const lv = Math.max(1, state.lv || 1);
-    let bonus = 0, bMain = 0, bSub = 0, potMainPct = 0, potAllPct = 0, gearMainPct = 0, gearSubPct = 0;
+    const _ub = (typeof unionBonus === 'function') ? unionBonus() : { mainStat: 0 };
+    let bonus = 0, bMain = (_ub.mainStat || 0), bSub = 0, potMainPct = 0, potAllPct = 0, gearMainPct = 0, gearSubPct = 0;
     EQUIP_SLOTS.forEach(sl => {
       if (!isSlotUnlocked(sl)) return;
       const st = equipStats(sl.key);
@@ -3376,6 +3379,13 @@
         out.coin += (st.pot.pCoin || 0);
       }
     });
+    const _ub2 = (typeof unionBonus === 'function') ? unionBonus() : { atkPct: 0, crit: 0, critDmg: 0, boss: 0, ied: 0 };
+    out.atk += (_ub2.atkPct || 0);
+    out.matk += (_ub2.atkPct || 0);
+    out.crit += (_ub2.crit || 0);
+    out.critDmg += (_ub2.critDmg || 0);
+    out.boss += (_ub2.boss || 0);
+    out.ignore += (_ub2.ied || 0);
     out.coin = Math.min(200, out.coin);
     return out;
   }
@@ -3408,10 +3418,11 @@
     });
     const chp = CLASS_HP[(curJob() || {}).cls || 'mage'] || CLASS_HP.mage;
     const ep = equipPct();
-    const hpMax = Math.round((chp.base + (state.lv || 1) * chp.grow + armorHp) * (1 + (ep.hp || 0) / 100));
+    const _ub3 = (typeof unionBonus === 'function') ? unionBonus() : { hp: 0, flatAtk: 0 };
+    const hpMax = Math.round((chp.base + (state.lv || 1) * chp.grow + armorHp + (_ub3.hp || 0)) * (1 + (ep.hp || 0) / 100));
     def = Math.round(def * (1 + (ep.def || 0) / 100));
     // 스공 = (주스탯×무기상수 + 부스탯) × 총 장비 공격력(마력) ÷ 100 × 레벨계수 (전 직업 동일 공식)
-    let weaponAtk = 0;
+    let weaponAtk = (_ub3.flatAtk || 0);
     EQUIP_SLOTS.forEach(sl => {
       if (!isSlotUnlocked(sl)) return;
       const stW = equipStats(sl.key);
@@ -5961,7 +5972,7 @@
   // ───────────────────────── ☠️ 아카이럼 (솔로 보스 · Lv.200 이상) ─────────────────────────
   const ARKARIUM = {
     id: 'arkarium', name: '아카이럼', img: 'items/boss_arkarium.png',
-    reqLv: 200, hp: 1500000000, limit: 300, defPct: 110, cdMs: 30 * 60 * 1000,
+    reqLv: 200, hp: 1000000000, limit: 300, defPct: 110, cdMs: 30 * 60 * 1000,
     coin: 500, exp: 0
   };
   window._arkTimer = null;
@@ -6040,7 +6051,7 @@
       '<button type="button" id="arkStartBtn" onclick="window.startArkarium()" ' + ((!lvOk || cdLeft > 0) ? 'disabled ' : '') +
         'style="width:100%;padding:12px;border-radius:11px;border:none;font-weight:900;font-size:13.5px;' +
         ((!lvOk || cdLeft > 0) ? 'background:#334155;color:#94a3b8;cursor:not-allowed;' : 'background:linear-gradient(90deg,#ef4444,#b91c1c);color:#fff;cursor:pointer;') + '">' +
-        (lvOk ? (cdLeft > 0 ? '⏳ 쿨타임 ' + arkariumFmtCd(cdLeft) : '☠️ 아카이럼 입장 (30분 쿨타임 시작)') : '🔒 Lv.' + ARKARIUM.reqLv + ' 필요') + '</button>' +
+        (lvOk ? (cdLeft > 0 ? '⏳ 쿨타임 ' + arkariumFmtCd(cdLeft) : '☠️ 아카이럼 입장 (클리어/시간초과 시 30분 쿨)') : '🔒 Lv.' + ARKARIUM.reqLv + ' 필요') + '</button>' +
       '<div id="arkFightBox" style="margin-top:10px;"></div>';
   }
   window.startArkarium = function () {
@@ -6048,11 +6059,10 @@
     if (arkariumCdLeft() > 0) { showToast('⏳ 아카이럼 입장 쿨타임 ' + arkariumFmtCd(arkariumCdLeft()) + ' 남았어요!'); return; }
     const box = document.getElementById('arkFightBox');
     if (!box) return;
-    state.arkariumLastAt = Date.now();
-    saveState();
+    if (window._arkTimer) { clearInterval(window._arkTimer); window._arkTimer = null; }
     const info = arkariumDpsInfo();
     const btn = document.getElementById('arkStartBtn');
-    if (btn) { btn.disabled = true; btn.style.background = '#334155'; btn.style.color = '#94a3b8'; btn.textContent = '⏳ 쿨타임 ' + arkariumFmtCd(arkariumCdLeft()); }
+    if (btn) { btn.disabled = true; btn.style.background = '#334155'; btn.style.color = '#94a3b8'; btn.textContent = '⚔️ 아카이럼 전투 중…'; }
     const f = { hp: ARKARIUM.hp, elapsed: 0, perTick: info.perTick, total: 0, done: false };
     window._arkFight = f;
     box.innerHTML =
@@ -6082,6 +6092,10 @@
       if (f.elapsed >= ARKARIUM.limit) {
         f.done = true;
         if (window._arkTimer) { clearInterval(window._arkTimer); window._arkTimer = null; }
+        state.arkariumLastAt = Date.now();
+        saveState();
+        const btnCd = document.getElementById('arkStartBtn');
+        if (btnCd) { btnCd.disabled = true; btnCd.style.background = '#334155'; btnCd.style.color = '#94a3b8'; btnCd.textContent = '⏳ 쿨타임 ' + arkariumFmtCd(arkariumCdLeft()); }
         box.innerHTML = '<div style="padding:12px;border-radius:12px;border:1px solid rgba(248,113,113,0.55);background:rgba(127,29,29,0.32);">' +
           '<div style="font-weight:900;color:#fca5a5;font-size:13px;">⌛ 시간 초과 — 아카이럼 처치 실패</div>' +
           '<div style="font-size:11.5px;color:#e2e8f0;margin-top:4px;line-height:1.6;">5분 동안 <b>' + fmtKo(f.total) + '</b> 데미지 (남은 HP <b>' + Math.round((f.hp / ARKARIUM.hp) * 1000) / 10 + '%</b>)<br>보상은 없어요. 30분 뒤 다시 도전할 수 있어요.</div></div>';
@@ -6102,7 +6116,10 @@
     if (got15) state.scrolls.star15 = (state.scrolls.star15 || 0) + 1;
     if (got17) state.scrolls.star17 = (state.scrolls.star17 || 0) + 1;
     state.arkariumClears = (state.arkariumClears || 0) + 1;
+    state.arkariumLastAt = Date.now();
     saveState();
+    const btnCd = document.getElementById('arkStartBtn');
+    if (btnCd) { btnCd.disabled = true; btnCd.style.background = '#334155'; btnCd.style.color = '#94a3b8'; btnCd.textContent = '⏳ 쿨타임 ' + arkariumFmtCd(arkariumCdLeft()); }
     updateHud();
     try { playUpgradeFx('success', '☠️ 아카이럼 처치!'); } catch (_) {}
     const drops = ['🪙 몬스터 코인 500개', '💠 궁극의 시간 조각 ' + shards + '개'];
@@ -6157,6 +6174,264 @@
     const d = arkariumDpsInfo();
     const rawDps = d.defMult > 0 ? (d.dps / d.defMult) : d.dps;
     return { sg: d.sg, dps: Math.round(rawDps), perTick: Math.max(10, rawDps * d.tickSec) };
+  }
+
+  // ───────────────────────── 🧩 부캐(프리셋 최대 5슬롯) & 유니온(전체 합산) ─────────────────────────
+  const ALT_MAX_SLOTS = 5;
+  const ALT_ACCOUNT_KEYS = ['nick','coins','soundOn','autoSigBuff','autoClimb','speedMult','potionPct','claimedGifts','altChars','activeAltIdx','lastSeenAt'];
+  const UNION_TIERS = [
+    { lv: 250, grade: 'SSS', rank: 5, color: '#fbbf24' },
+    { lv: 200, grade: 'SS',  rank: 4, color: '#c084fc' },
+    { lv: 140, grade: 'S',   rank: 3, color: '#38bdf8' },
+    { lv: 100, grade: 'A',   rank: 2, color: '#34d399' },
+    { lv: 60,  grade: 'B',   rank: 1, color: '#94a3b8' }
+  ];
+  const UNION_CLS_EFFECTS = {
+    warrior: { label: '⚔️ 전사',   unit: '주스탯 / HP',   main: [15,30,50,80,120], hp: [300,600,1000,1600,2400] },
+    mage:    { label: '🔮 마법사', unit: '공격력 / 마력', flatAtk: [6,12,20,32,50] },
+    archer:  { label: '🏹 궁수',   unit: '크리티컬 확률', crit: [2,4,6,9,12] },
+    thief:   { label: '🗡️ 도적',   unit: '크리티컬 데미지', critDmg: [3,6,10,15,22] },
+    pirate:  { label: '⚓ 해적',   unit: '보공 / 방무',   boss: [3,6,10,15,22], ied: [2,4,6,9,12] }
+  };
+  function unionTierForLv(lv) {
+    const n = Number(lv || 1);
+    for (let i = 0; i < UNION_TIERS.length; i++) if (n >= UNION_TIERS[i].lv) return UNION_TIERS[i];
+    return null;
+  }
+  function snapCharFromState() {
+    const out = {};
+    Object.keys(state).forEach(k => {
+      if (ALT_ACCOUNT_KEYS.indexOf(k) >= 0) return;
+      try { out[k] = JSON.parse(JSON.stringify(state[k])); } catch (_) {}
+    });
+    return out;
+  }
+  function ensureAltInit() {
+    if (!Array.isArray(state.altChars) || !state.altChars.length) {
+      state.altChars = [{
+        slot: 0,
+        lv: state.lv || 1,
+        jobId: state.jobId || 't1_mage',
+        weaponKey: state.weaponKey || 'staff',
+        data: snapCharFromState()
+      }];
+      state.activeAltIdx = 0;
+    }
+    if (typeof state.activeAltIdx !== 'number' || state.activeAltIdx < 0 || state.activeAltIdx >= state.altChars.length) {
+      state.activeAltIdx = 0;
+    }
+  }
+  function syncActiveAltMeta() {
+    if (!Array.isArray(state.altChars) || !state.altChars.length) return;
+    const idx = Math.max(0, Math.min(state.altChars.length - 1, Number(state.activeAltIdx || 0)));
+    const cur = state.altChars[idx];
+    if (cur) {
+      cur.lv = state.lv || 1;
+      cur.jobId = state.jobId || 't1_mage';
+      cur.weaponKey = state.weaponKey || cur.weaponKey || 'staff';
+    }
+  }
+  function syncActiveAltSnapshot() {
+    ensureAltInit();
+    const idx = state.activeAltIdx || 0;
+    state.altChars[idx] = {
+      slot: idx,
+      lv: state.lv || 1,
+      jobId: state.jobId || 't1_mage',
+      weaponKey: state.weaponKey || 'staff',
+      data: snapCharFromState()
+    };
+  }
+  function unionBonus() {
+    if (window._inUnionCalc) return { totalLv: 0, count: 0, mainStat: 0, hp: 0, flatAtk: 0, crit: 0, critDmg: 0, boss: 0, ied: 0, atkPct: 0, list: [] };
+    window._inUnionCalc = true;
+    try {
+      ensureAltInit();
+      const idx = state.activeAltIdx || 0;
+      const out = { totalLv: 0, count: state.altChars.length, mainStat: 0, hp: 0, flatAtk: 0, crit: 0, critDmg: 0, boss: 0, ied: 0, atkPct: 0, list: [] };
+      state.altChars.forEach((c, i) => {
+        const lv = (i === idx) ? (state.lv || 1) : (c.lv || 1);
+        const jId = (i === idx) ? (state.jobId || 't1_mage') : (c.jobId || 't1_mage');
+        const jb = JOB_BY_ID[jId] || { cls: 'mage', name: '모험가' };
+        out.totalLv += lv;
+        const t = unionTierForLv(lv);
+        if (t) {
+          const ef = UNION_CLS_EFFECTS[jb.cls] || UNION_CLS_EFFECTS.mage;
+          const ri = t.rank - 1;
+          if (ef.main) out.mainStat += ef.main[ri];
+          if (ef.hp) out.hp += ef.hp[ri];
+          if (ef.flatAtk) out.flatAtk += ef.flatAtk[ri];
+          if (ef.crit) out.crit += ef.crit[ri];
+          if (ef.critDmg) out.critDmg += ef.critDmg[ri];
+          if (ef.boss) out.boss += ef.boss[ri];
+          if (ef.ied) out.ied += ef.ied[ri];
+        }
+        out.list.push({ idx: i, lv, jobId: jId, jobName: jb.name, cls: jb.cls, tier: t, active: i === idx });
+      });
+      if (out.totalLv >= 1000) { out.atkPct += 22; out.boss += 25; out.critDmg += 30; out.ied += 15; }
+      else if (out.totalLv >= 800) { out.atkPct += 15; out.boss += 15; out.critDmg += 20; out.ied += 10; }
+      else if (out.totalLv >= 500) { out.atkPct += 10; out.boss += 10; out.critDmg += 10; }
+      else if (out.totalLv >= 300) { out.atkPct += 5; out.boss += 5; }
+      return out;
+    } finally {
+      window._inUnionCalc = false;
+    }
+  }
+  window.switchAltChar = function (idx) {
+    ensureAltInit();
+    if (idx === state.activeAltIdx || !state.altChars[idx]) return;
+    syncActiveAltSnapshot();
+    const target = state.altChars[idx];
+    const savedData = (target && target.data) || {};
+    Object.keys(state).forEach(k => { if (ALT_ACCOUNT_KEYS.indexOf(k) < 0) delete state[k]; });
+    Object.keys(savedData).forEach(k => { if (ALT_ACCOUNT_KEYS.indexOf(k) < 0) state[k] = JSON.parse(JSON.stringify(savedData[k])); });
+    state.lv = state.lv || target.lv || 1;
+    state.jobId = state.jobId || target.jobId || 't1_mage';
+    state.weaponKey = state.weaponKey || target.weaponKey || 'staff';
+    state.activeAltIdx = idx;
+    saveState();
+    try { updateHud(); } catch (_) {}
+    try { updateAoeBtn(); } catch (_) {}
+    try { updateSigBtn(); } catch (_) {}
+    try { renderDiffBar(); } catch (_) {}
+    try { spawnFieldWave(); } catch (_) {}
+    const jn = (JOB_BY_ID[state.jobId] || {}).name || '모험가';
+    showToast('🔄 ' + (idx === 0 ? '본캐' : '부캐 ' + idx) + ' [' + jn + ' Lv.' + state.lv + '] 전환 완료!');
+    renderUnionTab();
+  };
+  function unlockedAltSlots() {
+    ensureAltInit();
+    const idx = state.activeAltIdx || 0;
+    let lv200 = 0;
+    state.altChars.forEach((c, i) => {
+      const lv = (i === idx) ? (state.lv || 1) : (c.lv || 1);
+      if (lv >= 200) lv200++;
+    });
+    return Math.min(ALT_MAX_SLOTS, 1 + lv200);
+  }
+  window.createAltChar = function (jobId, wKey) {
+    ensureAltInit();
+    const maxAllowed = unlockedAltSlots();
+    if (state.altChars.length >= ALT_MAX_SLOTS) { showToast('최대 ' + ALT_MAX_SLOTS + '개까지만 만들 수 있어요!'); return; }
+    if (state.altChars.length >= maxAllowed) { showToast('🔒 캐릭터 ' + state.altChars.length + '개를 Lv.200 이상 찍으면 다음 부캐 슬롯이 열려요!'); return; }
+    syncActiveAltSnapshot();
+    Object.keys(state).forEach(k => { if (ALT_ACCOUNT_KEYS.indexOf(k) < 0) delete state[k]; });
+    state.lv = 1;
+    state.exp = 0;
+    state.jobId = jobId || 't1_warrior';
+    state.weaponKey = wKey || 'sword1';
+    state.round = 0;
+    state.stage = 1;
+    state.maxStage = 1;
+    state.maxRound = 0;
+    state.wave = 1;
+    state.kills = 0;
+    state.ap = 0;
+    state.apMain = 0;
+    state.apSub = 0;
+    state.eq = {};
+    state.inv = [];
+    state.itemStar = {};
+    state.itemPot = {};
+    state.scrolls = {};
+    state.unlockedItems = {};
+    state.coopCleared = {};
+    state.arkariumClears = 0;
+    state.dojoBest = 0;
+    state.potionLv = 0;
+    state.potionCapLv = 0;
+    state.ultTier = 0;
+    state.timeShards = 0;
+    const newIdx = state.altChars.length;
+    state.activeAltIdx = newIdx;
+    state.altChars.push({ slot: newIdx, lv: 1, jobId: state.jobId, weaponKey: state.weaponKey, data: snapCharFromState() });
+    saveState();
+    try { updateHud(); } catch (_) {}
+    try { updateAoeBtn(); } catch (_) {}
+    try { updateSigBtn(); } catch (_) {}
+    try { renderDiffBar(); } catch (_) {}
+    try { spawnFieldWave(); } catch (_) {}
+    const jn = (JOB_BY_ID[state.jobId] || {}).name || '모험가';
+    showToast('✨ 새 부캐 [' + jn + ' Lv.1] 생성 및 전환 완료!');
+    renderUnionTab();
+  };
+  window.deleteAltChar = function (idx) {
+    ensureAltInit();
+    if (idx === 0) { showToast('1번 본캐는 삭제할 수 없어요!'); return; }
+    if (idx === state.activeAltIdx) { showToast('현재 접속 중인 캐릭터는 삭제할 수 없어요. 다른 캐릭터로 전환 후 삭제해 주세요!'); return; }
+    if (!state.altChars[idx]) return;
+    state.altChars.splice(idx, 1);
+    if (state.activeAltIdx > idx) state.activeAltIdx -= 1;
+    state.altChars.forEach((c, i) => { c.slot = i; });
+    saveState();
+    showToast('🗑️ 부캐 슬롯을 삭제했어요.');
+    renderUnionTab();
+  };
+  function renderUnionTab() {
+    const bodyEl = document.getElementById('menuModalBody');
+    if (!bodyEl) return;
+    ensureAltInit();
+    const ub = unionBonus();
+    const effLines = [];
+    if (ub.mainStat) effLines.push('주스탯 <b>+' + ub.mainStat + '</b>');
+    if (ub.hp) effLines.push('HP <b>+' + ub.hp.toLocaleString() + '</b>');
+    if (ub.flatAtk) effLines.push('공/마 <b>+' + ub.flatAtk + '</b>');
+    if (ub.atkPct) effLines.push('공/마 <b>+' + ub.atkPct + '%</b>');
+    if (ub.crit) effLines.push('크확 <b>+' + ub.crit + '%</b>');
+    if (ub.critDmg) effLines.push('크뎀 <b>+' + ub.critDmg + '%</b>');
+    if (ub.boss) effLines.push('보공 <b>+' + ub.boss + '%</b>');
+    if (ub.ied) effLines.push('방무 <b>+' + ub.ied + '%</b>');
+
+    const slotCards = ub.list.map(c => {
+      const tBadge = c.tier
+        ? '<span style="font-size:10px;font-weight:900;color:' + c.tier.color + ';border:1px solid ' + c.tier.color + '88;padding:1px 6px;border-radius:999px;">' + c.tier.grade + '등급</span>'
+        : '<span style="font-size:10px;color:#64748b;">Lv.60 미만</span>';
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;border:1.5px solid ' + (c.active ? '#34d399' : 'rgba(148,163,184,0.28)') + ';background:' + (c.active ? 'rgba(16,185,129,0.14)' : 'rgba(15,23,42,0.75)') + ';margin-bottom:7px;">' +
+        '<div style="min-width:0;">' +
+          '<div style="font-size:12.5px;font-weight:900;color:#f8fafc;">' + (c.idx === 0 ? '👑 본캐' : '👤 부캐 ' + c.idx) + ' · ' + esc(c.jobName) + ' ' + tBadge + '</div>' +
+          '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">Lv.' + c.lv + (c.active ? ' · <b style="color:#6ee7b7;">현재 접속 중</b>' : '') + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:5px;flex-shrink:0;">' +
+          (c.active
+            ? '<span style="font-size:11px;font-weight:900;color:#6ee7b7;padding:6px 10px;">접속중</span>'
+            : '<button type="button" onclick="switchAltChar(' + c.idx + ')" style="padding:6px 10px;border-radius:8px;border:none;background:#38bdf8;color:#0f172a;font-weight:900;font-size:11.5px;cursor:pointer;">전환</button>' +
+              (c.idx > 0 ? '<button type="button" onclick="deleteAltChar(' + c.idx + ')" style="padding:6px 8px;border-radius:8px;border:1px solid rgba(248,113,113,0.45);background:transparent;color:#fca5a5;font-weight:900;font-size:11px;cursor:pointer;">삭제</button>' : '')) +
+        '</div></div>';
+    }).join('');
+
+    const createPresets = [
+      ['t1_warrior', 'sword1', '⚔️ 전사 (주스탯·HP)'],
+      ['t1_mage', 'staff', '🔮 마법사 (공/마)'],
+      ['t1_archer', 'bow', '🏹 궁수 (크확%)'],
+      ['t1_thief', 'claw', '🗡️ 도적 (크뎀%)'],
+      ['t1_pirate', 'knuckle', '⚓ 해적 (보공·방무)']
+    ];
+    const maxAllowed = unlockedAltSlots();
+    const canAdd = ub.count < maxAllowed;
+    const addBox = ub.count >= ALT_MAX_SLOTS
+      ? '<div style="margin-top:8px;font-size:11px;color:#94a3b8;text-align:center;">최대 5슬롯이 모두 찼어요.</div>'
+      : (canAdd
+        ? '<div style="margin-top:10px;padding:11px;border-radius:12px;border:1px dashed rgba(56,189,248,0.45);background:rgba(15,23,42,0.7);">' +
+            '<div style="font-size:12px;font-weight:900;color:#7dd3fc;margin-bottom:7px;">➕ 새 부캐 만들기 (' + ub.count + ' / ' + maxAllowed + '슬롯 해금 · 최대 ' + ALT_MAX_SLOTS + ')</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+              createPresets.map(([j, w, lbl]) =>
+                '<button type="button" onclick="createAltChar(\'' + j + '\',\'' + w + '\')" style="padding:8px 6px;border-radius:9px;border:1px solid rgba(148,163,184,0.3);background:rgba(30,41,59,0.85);color:#f1f5f9;font-size:11px;font-weight:800;cursor:pointer;">' + lbl + '</button>'
+              ).join('') +
+            '</div></div>'
+        : '<div style="margin-top:10px;padding:11px;border-radius:12px;border:1px dashed rgba(251,191,36,0.45);background:rgba(120,53,15,0.2);font-size:11.5px;color:#fde68a;font-weight:800;text-align:center;">🔒 현재 <b>' + ub.count + ' / ' + ALT_MAX_SLOTS + '슬롯</b> 해금 중 · 보유 캐릭터 <b>' + ub.count + '명 모두 Lv.200</b> 달성 시 다음 슬롯이 열려요!</div>');
+
+    bodyEl.innerHTML =
+      '<div style="padding:12px;border-radius:13px;border:1.5px solid rgba(251,191,36,0.45);background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(15,23,42,0.92));margin-bottom:10px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<span style="font-size:13.5px;font-weight:900;color:#fde68a;">🧩 유니온 총 레벨 <b>Lv.' + ub.totalLv + '</b></span>' +
+          '<span style="font-size:11px;color:#cbd5e1;">보유 ' + ub.count + ' / ' + ALT_MAX_SLOTS + '캐릭</span>' +
+        '</div>' +
+        '<div style="font-size:11.5px;color:#e2e8f0;margin-top:6px;line-height:1.6;">' +
+          (effLines.length ? '적용 중 (전부 합산): ' + effLines.join(' · ') : 'Lv.60 이상 캐릭터부터 유니온 효과가 적용돼요!') +
+        '</div>' +
+        '<div style="font-size:10.5px;color:#94a3b8;margin-top:5px;">등급: Lv.60 B · Lv.100 A · Lv.140 S · Lv.200 SS · Lv.250 SSS / 총합 보너스: 300 · 500 · 800 · 1,000</div>' +
+      '</div>' +
+      slotCards + addBox;
   }
   function renderCoinDungeon() {
     const bodyEl = document.getElementById('menuModalBody');
@@ -7503,30 +7778,31 @@
     const players = Array.isArray(r.players) ? r.players : [];
     if (!r.started && lob) {
       const listTxt = players.map(n => esc(n)).join(', ');
-      const need = Math.max(2, Math.floor(players.length / 2) + 1);
+      const need = 2;
       const myNick = state.nick || '나';
-      let votes = [];
+      let allVotes = [];
       try {
         const res196 = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
         if (res196.ok) {
           const rows196 = await res196.json();
           const cv = (rows196[0] && rows196[0].state && rows196[0].state.coopVotes) || {};
-          votes = Array.isArray(cv[room.code]) ? cv[room.code].filter(v => players.indexOf(v) >= 0) : [];
+          allVotes = Array.isArray(cv[room.code]) ? cv[room.code] : [];
         }
       } catch (_) {}
-      const voted = votes.indexOf(myNick) >= 0;
-      if (r.count >= 3 && votes.length >= need) {
+      const activeVotes = allVotes.filter(v => players.indexOf(v) >= 0);
+      const voted = allVotes.indexOf(myNick) >= 0;
+      if (r.count >= 3 && activeVotes.length >= need) {
         const bStart = COOP_BOSSES.find(v => v.id === room.boss);
         if (bStart) {
           await coopRpc('v2_coop_start', { p_code: room.code, p_hp: bStart.phases[0].hp });
           return;
         }
       }
-      const voteNames = votes.length ? (' · 투표: ' + votes.map(esc).join(', ')) : '';
+      const voteNames = activeVotes.length ? (' · 투표: ' + activeVotes.map(esc).join(', ')) : '';
       const canVote = r.count >= 3;
       lob.innerHTML = '👥 참가자 ' + r.count + '명 (최소 3명 · 상한 없음) — ' + listTxt +
-        '<br><div style="margin-top:6px;font-size:11.5px;color:#fde68a;font-weight:800;">🗳️ 출발 투표 <b>' + votes.length + ' / ' + need + '명</b> (' + (canVote ? '과반수 달성 시 자동 출발' : '3명 이상 모이면 투표 활성화') + ')' + voteNames + '</div>' +
-        '<button type="button" onclick="coopToggleVote()" ' + (!canVote ? 'disabled' : '') + ' style="margin-top:6px;padding:9px 14px;border-radius:10px;border:none;background:' + (!canVote ? '#334155' : (voted ? '#334155' : '#22c55e')) + ';color:' + (!canVote ? '#94a3b8' : (voted ? '#e2e8f0' : '#052e16')) + ';font-weight:900;font-size:12.5px;cursor:' + (!canVote ? 'not-allowed' : 'pointer') + ';">' + (!canVote ? ('⏳ ' + r.count + '/3명 대기 중 (투표 준비)') : (voted ? '✅ 투표 완료 (다시 누르면 취소)' : '🚀 출발 투표하기 (' + votes.length + '/' + need + ')')) + '</button>';
+        '<br><div style="margin-top:6px;font-size:11.5px;color:#fde68a;font-weight:800;">🗳️ 출발 투표 <b>' + activeVotes.length + ' / ' + need + '명</b> (' + (canVote ? '2명 이상 투표 시 자동 출발 · 나갔다 와도 유지' : '3명 이상 모이면 출발 · 미리 투표 가능') + ')' + voteNames + '</div>' +
+        '<button type="button" onclick="coopToggleVote()" style="margin-top:6px;padding:9px 14px;border-radius:10px;border:none;background:' + (voted ? '#334155' : '#22c55e') + ';color:' + (voted ? '#e2e8f0' : '#052e16') + ';font-weight:900;font-size:12.5px;cursor:pointer;">' + (voted ? '✅ 투표 유지 중 (다시 누르면 취소)' : '🚀 출발 투표하기 (' + activeVotes.length + '/' + need + ')') + '</button>';
       return;
     }
     // 전투 중
@@ -7572,16 +7848,15 @@
     const st = await coopRpc('v2_coop_state', { p_code: room.code });
     if (!st || !st.ok || st.started) { coopTick(); return; }
     const players = Array.isArray(st.players) ? st.players : [];
-    if (players.length < 3) { showToast('최소 3명 이상 모여야 투표할 수 있어요!'); return; }
     const myNick = state.nick || '나';
-    const need = Math.floor(players.length / 2) + 1;
+    const need = 2;
     let curState = {};
     try {
       const g = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
       if (g.ok) { const rows = await g.json(); curState = (rows[0] && rows[0].state) || {}; }
     } catch (_) {}
     const cv = Object.assign({}, curState.coopVotes || {});
-    let votes = Array.isArray(cv[room.code]) ? cv[room.code].filter(v => players.indexOf(v) >= 0) : [];
+    let votes = Array.isArray(cv[room.code]) ? cv[room.code].slice() : [];
     if (votes.indexOf(myNick) >= 0) votes = votes.filter(v => v !== myNick);
     else votes.push(myNick);
     cv[room.code] = votes;
@@ -7596,11 +7871,12 @@
         body: JSON.stringify({ state: curState })
       });
     } catch (_) {}
-    if (votes.length >= need) {
+    const activeVotes = votes.filter(v => players.indexOf(v) >= 0);
+    if (players.length >= 3 && activeVotes.length >= need) {
       const b = COOP_BOSSES.find(v => v.id === room.boss);
       const r = await coopRpc('v2_coop_start', { p_code: room.code, p_hp: b.phases[0].hp });
       if (!r || !r.ok) { showToast((r && r.error) || '시작 실패'); }
-      else showToast('🚀 과반수 투표(' + votes.length + '/' + need + ') 달성! 보스 출발!');
+      else showToast('🚀 출발 투표(' + activeVotes.length + '/' + need + ') 달성! 보스 출발!');
     } else {
       showToast('🗳️ 출발 투표 반영 (' + votes.length + ' / ' + need + '명)');
     }
@@ -7787,7 +8063,8 @@
         '</div>' +
       '</div>' +
       '<div style="font-size:11.5px;color:#cbd5e1;margin-top:5px;line-height:1.6;">현재 <b style="color:#fde68a;">' + (curT ? curT + '차 궁극의 모험가' : '미전직') + '</b>' +
-        (ultStatPct() ? ' · 주/부스탯 <b style="color:#6ee7b7;">+' + ultStatPct() + '%</b>' : '') + '</div>';
+        (ultStatPct() ? ' · 주/부스탯 <b style="color:#6ee7b7;">+' + ultStatPct() + '%</b>' : '') + '</div>' +
+      '<div style="margin-top:7px;padding:7px 9px;border-radius:9px;background:rgba(2,6,23,0.55);border:1px solid rgba(56,189,248,0.3);font-size:11px;color:#bae6fd;line-height:1.5;">💠 <b>궁극의 시간 조각</b>은 우측 메뉴 <b>☠️ 아카이럼</b>(Lv.200+ 솔로 보스) 클리어 시 <b>1개(90%) · 2개(10%)</b>를 획득할 수 있어요!</div>';
     if (!t4) {
       return html +
         '<div style="margin-top:9px;padding:9px 10px;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(251,191,36,0.35);font-size:11.5px;color:#fbbf24;font-weight:800;line-height:1.6;">🔒 4차 전직을 마치면 1차 궁극의 모험가부터 차례대로 도전할 수 있어요.</div></div>';
@@ -8271,10 +8548,12 @@
 
   let _pvpMatching = false;
   async function renderPvpArenaTab() {
+    const reqSeq = window._menuReqSeq || 0;
     const bodyEl = document.getElementById('menuModalBody');
     if (!bodyEl) return;
     bodyEl.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12.5px;">⚔️ 아레나 시즌 정보를 불러오는 중…</div>';
     await syncPvpSeasonFromCloud();
+    if (reqSeq !== (window._menuReqSeq || 0)) return;
     const ps = window.__v2PvpState;
     const tSt = getPvpTickets();
     const rem = Math.max(0, (ps.seasonEndAt || Date.now()) - Date.now());
@@ -8448,6 +8727,9 @@
     const myHp0 = myPvpHp(), myDps = myPvpDps();
     const opHp0 = Math.max(1, Number(row.php) || 1000), opDps = Math.max(1, Number(row.pdps) || 100);
     let myHp = myHp0, opHp = opHp0;
+    // 약 8초 공방이 되도록 틱당 데미지 배율 조정 (첫 틱 동시 즉사 방지)
+    const tLose = Math.min(myHp0 / opDps, opHp0 / myDps);
+    const dmgScale = tLose > 0 ? (tLose / 8) : 1;
 
     const el = document.createElement('div');
     el.id = 'pvpArena';
@@ -8472,8 +8754,8 @@
     document.body.appendChild(el);
 
     pvpTimer = setInterval(() => {
-      myHp -= opDps * 0.3;
-      opHp -= myDps * 0.3;
+      myHp -= opDps * 0.3 * dmgScale;
+      opHp -= myDps * 0.3 * dmgScale;
       const meBar = el.querySelector('#pvpMeBar > div');
       const opBar = el.querySelector('#pvpOpBar > div');
       if (meBar) meBar.style.width = Math.max(0, 100 * myHp / myHp0) + '%';
@@ -8483,7 +8765,7 @@
 
       if (myHp <= 0 || opHp <= 0) {
         clearInterval(pvpTimer); pvpTimer = null;
-        const win = opHp <= 0 && myHp > 0;
+        const win = (opHp <= 0 && myHp > 0) || (myHp <= 0 && opHp <= 0 && (myHp / myHp0) > (opHp / opHp0));
         if (log) log.innerHTML = win
           ? '<b style="color:#6ee7b7;font-size:15px;">🏆 승리!</b>'
           : '<b style="color:#f87171;font-size:15px;">💀 패배…</b>';
@@ -9002,6 +9284,10 @@
     lastMailRestoreLv = 0;
     if (m.resetExp) { state.exp = 0; }
     if (m.coin) { state.coins = (state.coins || 0) + m.coin; gotCoin = m.coin; }
+    const tsAmt = Math.max(0, Math.floor(Number(m.timeShards) || 0));
+    if (tsAmt > 0) {
+      state.timeShards = ultShards() + tsAmt;
+    }
     if (m.scrolls && typeof m.scrolls === 'object') {
       const bag = scrollBag();
       Object.keys(m.scrolls).forEach(k => {
@@ -9175,7 +9461,7 @@
     }
     body.innerHTML = state.mails.map(m => {
       const hasScrolls = hasMailScrolls(m);
-      const hasGift = !!((m.coin || m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) && !m.claimed);
+      const hasGift = !!((m.coin || m.timeShards || m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) && !m.claimed);
       const rName = (m.round != null && m.round > 0 && DIFFS[m.round]) ? (DIFFS[m.round].name + ' ') : '';
       const scrollTxt = hasScrolls ? mailScrollsLabel(m.scrolls) : '';
       const lvTxt = m.restoreLv ? ('Lv.' + m.restoreLv + ' 복구') : (m.lv ? ('Lv.' + m.lv + ' 복구') : '');
@@ -9185,10 +9471,10 @@
         ? ('🎁 ' + scrollTxt + ' 받기')
         : ((m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0))
             ? ('🎁 복구 받기 (' + (m.restoreLv ? 'Lv.' + m.restoreLv + ' ' : (m.lv ? 'Lv.' + m.lv + ' ' : '')) + rName + (m.stage ? 'Stage ' + m.stage + ' ' : '') + (m.coin ? '코인 ' + m.coin : '') + ')').trim()
-            : (m.restoreItem ? '🎁 아이템 받기' : ('🎁 코인 ' + m.coin + '개 받기')));
+            : (m.restoreItem ? '🎁 아이템 받기' : (m.timeShards ? '💠 시간 조각 ' + m.timeShards + '개 받기' : ('🎁 코인 ' + m.coin + '개 받기'))));
       const btn = hasGift
         ? '<button type="button" onclick="claimOneMail(\'' + m.id + '\')" style="margin-top:8px;padding:7px 14px;border-radius:8px;border:none;background:' + (hasScrolls ? '#38bdf8' : '#f59e0b') + ';color:' + (hasScrolls ? '#082f49' : '#1f2937') + ';font-weight:900;font-size:12px;cursor:pointer;">' + giftLabel + '</button>'
-        : ((m.coin || m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료</div>' : '');
+        : ((m.coin || m.timeShards || m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasScrolls) ? '<div style="margin-top:6px;font-size:11px;color:#34d399;font-weight:800;">✅ 수령 완료</div>' : '');
       return '<div style="background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;margin-bottom:8px;">' +
         '<div style="font-size:13.5px;font-weight:800;color:' + (m.read ? '#94a3b8' : '#fde68a') + ';">' + (m.read ? '[읽음] ' : '') + m.title + '</div>' +
         '<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">' + m.desc + '</div>' +
@@ -9801,7 +10087,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171750';
+  const V2_APP_VER = '202612180300';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.
@@ -9954,6 +10240,7 @@
             title: g.title || ('🎁 운영자 선물 · 몬스터 코인 ' + (g.coin || 0) + '개'),
             desc: g.desc || '운영자가 보낸 몬스터 코인 선물입니다. 아래 버튼을 눌러 수령해 주세요!',
             coin: Number(g.coin) || 0,
+            timeShards: Math.max(0, Math.floor(Number(g.timeShards) || 0)),
             lv: Number(g.lv) || 0,
             restoreLv: Number(g.restoreLv) || 0,
             stage: Number(g.stage) || 0,
@@ -10197,7 +10484,7 @@
     document.getElementById('menuModalTitle').textContent = '📢 패치노트 (2026.12.17)'; 
     document.getElementById('menuModalBody').innerHTML =
       '<div style="font-weight:900;color:#fecaca;margin-bottom:6px;">☠️ 2026-12-17 아카이럼 · 궁극의 모험가 · 4차 스킬 업데이트</div>' +
-      '• <b>☠️ 아카이럼 (솔로 보스)</b>: <b>Lv.200 이상 · 30분 쿨타임</b>으로 도전. HP <b>15억</b> · 제한 <b>5분</b> · <b>방어율 110%</b>(방무로 관통) · 경험치 0<br>' +
+      '• <b>☠️ 아카이럼 (솔로 보스)</b>: <b>Lv.200 이상 · 30분 쿨타임</b>으로 도전. HP <b>10억</b> · 제한 <b>5분</b> · <b>방어율 110%</b>(방무로 관통) · 경험치 0<br>' +
       '&nbsp;&nbsp;→ 클리어 보상: <b>몬스터 코인 500개 고정</b> · <b>궁극의 시간 조각 1개 90% / 2개 10%</b> · <b>15성 강화권 10%</b> · <b>17성 강화권 5%</b><br>' +
       '• <b>🌿 궁극의 모험가 1~3차</b> (4차 전직 후 · <b>전직하기 탭</b>에서 1→2→3차 순서로)<br>' +
       '&nbsp;&nbsp;1차 <b>Lv.200 · 조각 10개</b> → 주/부스탯 <b>+20%</b> · 2차 <b>Lv.225 · 조각 30개</b> → +20% 유지 + <b>미트라 해금</b> · 3차 <b>Lv.250 · 조각 50개</b> → 주/부스탯 <b>+50%</b> + <b>세계수의 미트라 해금</b><br>' +
@@ -10235,7 +10522,7 @@
   document.getElementById('mailClaimAllBtn').addEventListener('click', () => {
     let cnt = 0, gotCoin = 0, gotScrolls = [], gotLv = 0;
     state.mails.forEach(m => {
-      if ((m.coin || m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasMailScrolls(m)) && !m.claimed) {
+      if ((m.coin || m.timeShards || m.lv || m.restoreLv || m.stage || (m.round != null && m.round > 0) || m.restoreItem || hasMailScrolls(m)) && !m.claimed) {
         if (hasMailScrolls(m)) gotScrolls.push(mailScrollsLabel(m.scrolls));
         lastMailRestoreLv = 0;
         gotCoin += applyMailRestore(m);
@@ -10330,6 +10617,7 @@
     btn.classList.toggle('active', eSec > 0 || cSec > 0);
   }
   function openMenu(title, renderFn) {
+    window._menuReqSeq = (window._menuReqSeq || 0) + 1;
     const titleEl = document.getElementById('menuModalTitle');
     if (titleEl) titleEl.textContent = title;
     const mm = document.getElementById('menuModal');
@@ -10357,8 +10645,10 @@
   document.querySelectorAll('.rail-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       if (btn.disabled || btn.classList.contains('locked')) return;
+      window._menuReqSeq = (window._menuReqSeq || 0) + 1;
       if (window._autoStarTimer && window.stopAutoStarforce) window.stopAutoStarforce(null, true);
       if (window._arkTimer) { clearInterval(window._arkTimer); window._arkTimer = null; }
+      window._arkFight = null;
       const m = btn.dataset.menu;
       const titleEl = document.getElementById('menuModalTitle');
       const bodyEl = document.getElementById('menuModalBody');
@@ -10433,6 +10723,7 @@
         window.setJobRankCls = function (c) { jobRankCls = c; renderRankTab('job'); };
         window.setCraftFilter = function (c, s) { craftCls = c; if (s) craftSub = s; else craftSub = 'all'; renderRankTab('craft'); };
         window.renderRankTab = async function (tab) {
+          const reqSeq = window._menuReqSeq || 0;
           const body = document.getElementById('menuModalBody');
           const bar = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">' +
             RANK_TABS.map(t =>
@@ -10442,11 +10733,13 @@
               (tab === t.id ? '#fde68a' : '#94a3b8') + ';font-weight:900;font-size:11.5px;cursor:pointer;">' + t.label + '</button>'
             ).join('') + '</div>';
           if (!sb) { body.innerHTML = bar + '서버에 연결하지 못했어요. 새로고침 해주세요.'; return; }
+          body.innerHTML = bar + '<div style="padding:16px;text-align:center;color:#94a3b8;font-size:12px;">🏆 랭킹 불러오는 중…</div>';
 
           const cur = RANK_TABS.find(t => t.id === tab) || RANK_TABS[0];
 
           // 내 기록 올리기
           await syncRanksToCloud();
+          if (reqSeq !== (window._menuReqSeq || 0)) return;
 
           if (tab === 'job') {
             const JOB_FILTERS = [['all','전체'],['warrior','⚔️ 전사'],['mage','🔮 마법사'],['archer','🏹 궁수'],['thief','🗡️ 도적'],['pirate','⚓ 해적']];
@@ -10633,6 +10926,7 @@
           coindungeon: ['💰 코인 던전', ''],
           coop: ['🦁 협동보스', ''],
           arkarium: ['☠️ 아카이럼', ''],
+          union: ['🧩 부캐 / 유니온', ''],
           dummy: ['🪵 보스 허수아비', '']
         };
         titleEl.textContent = map[m][0];
@@ -10641,6 +10935,7 @@
         if (m === 'arkarium') renderArkarium();
         if (m === 'dojo') renderDojo();
         if (m === 'coindungeon') renderCoinDungeon();
+        if (m === 'union') renderUnionTab();
         if (m === 'dummy') renderDummyTest();
       }
       document.getElementById('menuModal').classList.add('open');

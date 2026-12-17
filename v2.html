@@ -7427,6 +7427,22 @@
     hideCoopInviteBanner();
     showToast('❌ 이번 연합보스 참여를 거절했어요.');
   };
+  window.coopGlobalEnter = async function (bossId) {
+    const b = COOP_BOSSES.find(v => v.id === bossId);
+    if (!b) return;
+    let g = null;
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
+      if (res.ok) {
+        const rows = await res.json();
+        g = rows[0] && rows[0].state && rows[0].state.coopGlobal && rows[0].state.coopGlobal[bossId];
+      }
+    } catch (_) {}
+    const now = Date.now();
+    const roundId = (g && g.roundId) || now;
+    const roomCode = (g && g.roomCode) || ('PUB_' + bossId.toUpperCase() + '_' + roundId);
+    return window.acceptCoopInvite(bossId, roundId, roomCode);
+  };
   window.acceptCoopInvite = async function (bossId, roundId, roomCode) {
     const b = COOP_BOSSES.find(v => v.id === bossId);
     if (!b) return;
@@ -7449,11 +7465,9 @@
     const mm = document.getElementById('menuModal');
     if (mm) mm.classList.add('open');
     const titleEl = document.getElementById('menuModalTitle');
-    if (titleEl) titleEl.textContent = '🦁 ' + b.name + ' (공용 레이드)';
-    const bodyEl = document.getElementById('menuModalBody');
-    if (bodyEl && typeof renderCoopArenaInto === 'function') renderCoopArenaInto(bodyEl, b, roomCode);
-    else renderCoopBoss();
-    coopTick();
+    if (titleEl) titleEl.textContent = '🦁 협동보스';
+    renderCoopBoss();
+    setTimeout(coopTick, 40);
   };
   function showCoopInviteBanner(b, g) {
     if (document.getElementById('coopInviteBanner')) return;
@@ -7576,7 +7590,7 @@
         ? '<button type="button" onclick="showToast(\'🔒 Lv.' + (b.reqLv || 50) + '부터 입장할 수 있어요.\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:#334155;color:#94a3b8;cursor:not-allowed;">🔒 Lv.' + (b.reqLv || 50) + ' 필요</button>'
         : (onCd
           ? '<button type="button" class="coop-cd-btn" data-boss-cd="' + b.id + '" onclick="showToast(\'⏳ ' + b.name + ' 쿨타임 ' + fmtCoopCd(cdMs) + ' 남았어요.\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:#334155;color:#fde68a;cursor:not-allowed;">⏳ 쿨타임 ' + fmtCoopCd(cdMs) + '</button>'
-          : '<button type="button" onclick="coopPrompt(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (최소 3인 · 상한 없음)</button>');
+          : '<button type="button" onclick="coopGlobalEnter(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">✅ 공용 레이드 참여 수락 (즉시 출발)</button>');
       return '<div style="padding:14px;border-radius:14px;border:1px solid ' + b.color + '55;background:rgba(15,23,42,0.78);margin-bottom:10px;' + (canEnter ? '' : 'opacity:0.65;') + '">' +
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
           '<img src="' + b.img + '" alt="' + b.name + '" style="width:42px;height:42px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;">' +
@@ -7589,7 +7603,7 @@
         '<div id="coopPlayers_' + b.id + '" style="display:none;margin-top:8px;padding:7px 9px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:rgba(2,6,23,0.45);font-size:11px;color:#cbd5e1;line-height:1.5;word-break:break-all;"></div>' +
       '</div>';
     }).join('') +
-      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">최소 3명부터 모이면 파티장이 출발할 수 있어요 (최대 인원 제한 없음 · 보스별 쿨타임 별도).</div>' +
+      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">30분 공용 쿨타임마다 메인 화면에 수락/거절 배너가 뜨며, 수락한 유저끼리 기다림 없이 즉시 출발해요!</div>' +
       '<div id="coopFight"></div>';
     if (_coopCdTimer) { clearInterval(_coopCdTimer); _coopCdTimer = null; }
     if (anyCd) {
@@ -10290,7 +10304,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612180330';
+  const V2_APP_VER = '202612180340';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

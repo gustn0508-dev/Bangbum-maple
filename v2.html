@@ -2048,13 +2048,9 @@
     const pool = getWaveMobs(st, state.wave);
     const isBoss = state.wave === 10;
     if (isBoss) {
-      // 🐉 WAVE 10 보스 진입 시(웨이브 진행·맵 이동·접속 복귀 등) 자동 등반 자동 OFF
-      state.autoClimb = false;
-      try { renderAutoClimbBtn(); } catch (_) {}
-      const bossMsg = '🐉 보스 등장! 자동 등반 OFF · 처치 시 다음 스테이지로 이동합니다';
+      const bossMsg = '🐉 보스 등장! 처치 시 ' + (state.autoClimb ? '다음 스테이지로 이동합니다' : '현재 스테이지 WAVE 1로 돌아갑니다');
       const toastEl = document.getElementById('toastMsg');
       if (!(toastEl && toastEl.style.display === 'block' && toastEl.textContent === bossMsg)) showToast(bossMsg);
-      try { saveState(); } catch (_) {}
     }
     const count = isBoss ? 1 : 20;
     mobMaxHp = calcMobMaxHp();
@@ -2876,10 +2872,7 @@
         // 🗺️ 밟은 최고 웨이브 기록 (보스 Wave 10은 9로 기록)
         noteReachedWave(state.stage, state.wave);
         if (state.wave === 10) {
-          // 🐉 보스 웨이브 진입 시 자동 등반 자동 OFF (보스 무한 반복 차단)
-          state.autoClimb = false;
-          try { renderAutoClimbBtn(); } catch (_) {}
-          showToast('🐉 보스 등장! 자동 등반 OFF · 처치 시 다음 스테이지로 이동합니다');
+          showToast('🐉 보스 등장! 처치 시 ' + (state.autoClimb ? '다음 스테이지로 이동합니다' : '현재 스테이지 WAVE 1로 돌아갑니다'));
         } else {
           showToast('🌊 WAVE ' + state.wave + ' 진입!');
         }
@@ -2896,12 +2889,16 @@
       }
         }
         clearNotice(state.stage);
-        if (state.stage < 10) {
+        if (state.stage < 10) state.maxStage = Math.max(state.maxStage, state.stage + 1);
+        if (!state.autoClimb) {
+          state.wave = 1;
+          showToast('🏆 보스 처치! 자동 등반 OFF — 현재 스테이지 WAVE 1부터 다시 사냥해요');
+        } else if (state.stage < 10) {
           state.stage += 1;
           state.wave = 1;
           state.maxStage = Math.max(state.maxStage, state.stage);
           noteReachedWave(state.stage, 1);
-          showToast(state.autoClimb ? ('🧗 Stage ' + state.stage + ' 자동 등반!') : ('🏆 보스 처치! Stage ' + state.stage + '로 이동'));
+          showToast('🧗 Stage ' + state.stage + ' 자동 등반!');
           notifyStageEntry(state.stage);
         } else {
           state.round = (state.round || 0) + 1;
@@ -6764,7 +6761,7 @@
       const liveWrap = document.getElementById('coopBtnLive_' + b.id);
       if (!el) continue;
       const canLv = (state.lv || 1) >= (b.reqLv || 50);
-      const onCd = coopCdLeftMs() > 0;
+      const onCd = coopCdLeftMs(b.id) > 0;
       if (!r || !r.ok) {
         el.textContent = '대기 0/3'; el.style.color = '#94a3b8'; el.style.fontWeight = '700';
         if (listEl) { listEl.style.display = 'none'; listEl.innerHTML = ''; }
@@ -6810,7 +6807,7 @@
             : (!canLv
               ? '🔒 Lv.' + (b.reqLv || 50) + ' 필요'
               : (onCd
-                ? '⏳ 쿨타임 ' + fmtCoopCd(coopCdLeftMs()) + ' — 합류 불가'
+                ? '⏳ 쿨타임 ' + fmtCoopCd(coopCdLeftMs(b.id)) + ' — 합류 불가'
                 : '⚔️ 전투 진행 중 (' + n + '명) — 중간 합류하기'));
           liveWrap.style.display = 'block';
           liveWrap.innerHTML = '<button type="button" ' + (clickable ? 'onclick="coopJoinActive(\'' + b.id + '\')"' : 'disabled') +
@@ -6829,8 +6826,8 @@
     const b = COOP_BOSSES.find(v => v.id === bossId);
     if (!b) return;
     if ((state.lv || 1) < (b.reqLv || 50)) { showToast('🔒 ' + b.name + '은(는) Lv.' + (b.reqLv || 50) + '부터 입장할 수 있어요.'); return; }
-    const left = coopCdLeftMs();
-    if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
+    const left = coopCdLeftMs(bossId);
+    if (left > 0) { showToast('⏳ ' + b.name + ' 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
     let code = await coopActiveCode(bossId);
     let r = await coopRpc('v2_coop_state', { p_code: code });
     if (r && r.ok && coopRoomDead(r, b)) {
@@ -6847,9 +6844,12 @@
   }
   window.coopJoinActive = coopJoinActive;
 
-  const COOP_CD_MS = 30 * 60 * 1000;   // 연합보스 1회 트라이 후 쿨타임 30분
-  function coopCdLeftMs() {
-    return Math.max(0, (state.coopCdUntil || 0) - Date.now());
+  const COOP_CD_MS = 30 * 60 * 1000;   // 연합보스 1회 트라이 후 보스별 쿨타임 30분
+  function coopCdLeftMs(bossId) {
+    const map = state.coopCdUntilByBoss || {};
+    if (bossId) return Math.max(0, (Number(map[bossId]) || 0) - Date.now());
+    const vals = Object.values(map).map(v => Number(v) || 0);
+    return vals.length ? Math.max(0, Math.max(...vals) - Date.now()) : 0;
   }
   function fmtCoopCd(ms) {
     const s = Math.ceil(ms / 1000);
@@ -6889,44 +6889,46 @@
     }
     const done = state.coopCleared || {};
     const myLv = state.lv || 1;
-    const cdMs = coopCdLeftMs();
-    const onCd = cdMs > 0;
-    bodyEl.innerHTML = (onCd
-      ? '<div id="coopCdBanner" style="padding:10px 12px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.1);color:#fde68a;font-size:12px;font-weight:800;margin-bottom:10px;text-align:center;">⏳ 연합보스 재입장 쿨타임 <span id="coopCdClock">' + fmtCoopCd(cdMs) + '</span> 남음 (1회 트라이 후 30분)</div>'
-      : '') +
+    const anyCd = COOP_BOSSES.some(b => coopCdLeftMs(b.id) > 0);
+    bodyEl.innerHTML =
       COOP_BOSSES.map(b => {
       const c = done[b.id] || 0;
       const canLv = myLv >= (b.reqLv || 50);
+      const cdMs = coopCdLeftMs(b.id);
+      const onCd = cdMs > 0;
       const canEnter = canLv && !onCd;
       const btnHtml = !canLv
         ? '<button type="button" onclick="showToast(\'🔒 Lv.' + (b.reqLv || 50) + '부터 입장할 수 있어요.\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:#334155;color:#94a3b8;cursor:not-allowed;">🔒 Lv.' + (b.reqLv || 50) + ' 필요</button>'
         : (onCd
-          ? '<button type="button" class="coop-cd-btn" onclick="showToast(\'⏳ 연합보스 쿨타임 ' + fmtCoopCd(cdMs) + ' 남았어요.\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:#334155;color:#fde68a;cursor:not-allowed;">⏳ 쿨타임 ' + fmtCoopCd(cdMs) + '</button>'
-          : '<button type="button" onclick="coopPrompt(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (최소 3인)</button>');
+          ? '<button type="button" class="coop-cd-btn" data-boss-cd="' + b.id + '" onclick="showToast(\'⏳ ' + b.name + ' 쿨타임 ' + fmtCoopCd(cdMs) + ' 남았어요.\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:#334155;color:#fde68a;cursor:not-allowed;">⏳ 쿨타임 ' + fmtCoopCd(cdMs) + '</button>'
+          : '<button type="button" onclick="coopPrompt(\'' + b.id + '\')" style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;background:' + b.color + ';color:#1e293b;cursor:pointer;">👥 파티 방 만들기 (최소 3인 · 상한 없음)</button>');
       return '<div style="padding:14px;border-radius:14px;border:1px solid ' + b.color + '55;background:rgba(15,23,42,0.78);margin-bottom:10px;' + (canEnter ? '' : 'opacity:0.65;') + '">' +
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
           '<img src="' + b.img + '" alt="' + b.name + '" style="width:42px;height:42px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;">' +
           '<div style="font-weight:900;font-size:14px;color:' + b.color + ';min-width:0;flex:1 1 120px;">' + b.name + ' <span style="font-size:11px;color:#94a3b8;">(Lv.' + (b.reqLv || 50) + '+)</span></div>' +
           '<div style="font-size:10.5px;color:#94a3b8;white-space:nowrap;">클리어 ' + c + '회</div>' +
           '<div id="coopCount_' + b.id + '" style="margin-left:auto;font-size:10.5px;color:#94a3b8;white-space:nowrap;">대기 확인 중…</div></div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + fmtKo(p.hp)).join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 트라이 1회 후 쿨타임 30분 · 보상 🪙 ' + (b.coin || (b.id === 'czakum' ? 2000 : 500)).toLocaleString() + '코인 + ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + fmtKo(p.hp)).join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 보스별 개별 쿨타임 30분 · 보상 🪙 ' + (b.coin || (b.id === 'czakum' ? 2000 : 500)).toLocaleString() + '코인 + ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
         '<div id="coopBtnDefault_' + b.id + '">' + btnHtml + '</div>' +
         '<div id="coopBtnLive_' + b.id + '" style="display:none;"></div>' +
         '<div id="coopPlayers_' + b.id + '" style="display:none;margin-top:8px;padding:7px 9px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:rgba(2,6,23,0.45);font-size:11px;color:#cbd5e1;line-height:1.5;word-break:break-all;"></div>' +
       '</div>';
     }).join('') +
-      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">3명 이상 모이면 그 보스가 활성화돼요. 버튼을 누르면 대기방으로 들어가요.</div>' +
+      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">최소 3명부터 모이면 파티장이 출발할 수 있어요 (최대 인원 제한 없음 · 보스별 쿨타임 별도).</div>' +
       '<div id="coopFight"></div>';
     if (_coopCdTimer) { clearInterval(_coopCdTimer); _coopCdTimer = null; }
-    if (onCd) {
+    if (anyCd) {
       _coopCdTimer = setInterval(() => {
-        const clk = document.getElementById('coopCdClock');
-        if (!clk) { clearInterval(_coopCdTimer); _coopCdTimer = null; return; }
-        const left = coopCdLeftMs();
-        if (left <= 0) { clearInterval(_coopCdTimer); _coopCdTimer = null; renderCoopBoss(); return; }
-        const s = fmtCoopCd(left);
-        clk.textContent = s;
-        document.querySelectorAll('.coop-cd-btn').forEach(btn => { btn.textContent = '⏳ 쿨타임 ' + s; });
+        const btns = document.querySelectorAll('.coop-cd-btn[data-boss-cd]');
+        if (!btns.length) { clearInterval(_coopCdTimer); _coopCdTimer = null; return; }
+        let clearedAny = false;
+        btns.forEach(btn => {
+          const bid = btn.getAttribute('data-boss-cd');
+          const left = coopCdLeftMs(bid);
+          if (left <= 0) { clearedAny = true; return; }
+          btn.textContent = '⏳ 쿨타임 ' + fmtCoopCd(left);
+        });
+        if (clearedAny) { clearInterval(_coopCdTimer); _coopCdTimer = null; renderCoopBoss(); }
       }, 1000);
     }
     setTimeout(coopRefreshCounts, 60);
@@ -6974,8 +6976,8 @@
   }
 
   async function coopCreate(bossId) {
-    const left = coopCdLeftMs();
-    if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
+    const left = coopCdLeftMs(bossId);
+    if (left > 0) { showToast('⏳ 해당 보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
     let code = await coopActiveCode(bossId);
     const b = COOP_BOSSES.find(v => v.id === bossId);
     const nick = state.nick || '나';
@@ -6997,11 +6999,14 @@
   }
 
   async function coopJoin() {
-    const left = coopCdLeftMs();
-    if (left > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
     const el = document.getElementById('coopCode');
     const code = (el && el.value || '').trim();
     if (code.length !== 4) { showToast('4자리 코드를 입력해 주세요.'); return; }
+    const r0 = await coopRpc('v2_coop_state', { p_code: code });
+    if (r0 && r0.ok && r0.boss) {
+      const left = coopCdLeftMs(r0.boss);
+      if (left > 0) { showToast('⏳ 해당 보스 쿨타임 ' + fmtCoopCd(left) + ' 남았어요.'); return; }
+    }
     const r = await coopRpc('v2_coop_join', { p_code: code, p_nick: state.nick || '나' });
     if (!r || !r.ok) { showToast((r && r.error) || '참가 실패'); return; }
     state.coopRoom = { code: code, boss: r.boss, hp: r.hp, phase: r.phase };
@@ -7015,8 +7020,8 @@
   function coopPrompt(bossId) {
     const _cb = COOP_BOSSES.find(v => v.id === bossId);
     if (_cb && (state.lv || 1) < (_cb.reqLv || 50)) { showToast('🔒 ' + _cb.name + '은(는) Lv.' + (_cb.reqLv || 50) + '부터 입장할 수 있어요.'); return; }
-    const cdLeft = coopCdLeftMs();
-    if (cdLeft > 0) { showToast('⏳ 연합보스 쿨타임 ' + fmtCoopCd(cdLeft) + ' 남았어요.'); return; }
+    const cdLeft = coopCdLeftMs(bossId);
+    if (cdLeft > 0) { showToast('⏳ ' + (_cb ? _cb.name : '보스') + ' 쿨타임 ' + fmtCoopCd(cdLeft) + ' 남았어요.'); return; }
     const b = COOP_BOSSES.find(v => v.id === bossId);
     document.querySelectorAll('.coop-prompt').forEach(el => el.remove());
     const wrap = document.createElement('div');
@@ -7298,19 +7303,26 @@
     }
     room.phase = r.phase; room.hp = r.hp;
     const lob = document.getElementById('coopLobby');
-    if (!r.started && r.count >= 3) { coopStart(); return; }
+    const players = Array.isArray(r.players) ? r.players : [];
+    const host = players[0] || '';
+    const isHost = host && host === (state.nick || '나');
     if (!r.started && lob) {
-      lob.innerHTML = '👥 참가자 ' + r.count + '명 (최소 3명 · 상한 없음) — ' + (r.players || []).join(', ') +
+      const listTxt = players.map((n, idx) => idx === 0 ? ('👑 ' + esc(n)) : esc(n)).join(', ');
+      lob.innerHTML = '👥 참가자 ' + r.count + '명 (최소 3명 · 상한 없음) — ' + listTxt +
         (r.count >= 3
-          ? '<br><button type="button" onclick="coopStart()" style="margin-top:8px;padding:9px 13px;border-radius:10px;border:none;background:#22c55e;color:#052e16;font-weight:900;font-size:12px;cursor:pointer;">🚀 보스 입장 (' + r.count + '명 준비됨)</button>'
-          : '<br><span style="color:#94a3b8;">3명이 모이면 자동으로 시작해요</span>');
+          ? (isHost
+              ? '<br><button type="button" onclick="coopStart()" style="margin-top:8px;padding:10px 14px;border-radius:10px;border:none;background:#22c55e;color:#052e16;font-weight:900;font-size:12.5px;cursor:pointer;">🚀 보스 출발하기 (' + r.count + '명 준비됨)</button>'
+              : '<br><div style="margin-top:8px;color:#fde68a;font-weight:800;">⏳ 파티장(<b>' + esc(host) + '</b>)이 출발 버튼을 누르면 시작해요!</div>')
+          : '<br><span style="color:#94a3b8;">최소 3명이 모이면 파티장(<b>' + esc(host || '방장') + '</b>)이 출발할 수 있어요</span>');
       return;
     }
     // 전투 중
     if (r.started) {
-      if (state.coopCdRoom !== room.code) {
-        state.coopCdRoom = room.code;
-        state.coopCdUntil = Date.now() + COOP_CD_MS;
+      state.coopCdRoomByBoss = state.coopCdRoomByBoss || {};
+      state.coopCdUntilByBoss = state.coopCdUntilByBoss || {};
+      if (state.coopCdRoomByBoss[room.boss] !== room.code) {
+        state.coopCdRoomByBoss[room.boss] = room.code;
+        state.coopCdUntilByBoss[room.boss] = Date.now() + COOP_CD_MS;
         saveState();
       }
       if (!arenaOpen) openArena();
@@ -7343,6 +7355,13 @@
 
   async function coopStart() {
     const room = state.coopRoom;
+    if (!room) return;
+    const st = await coopRpc('v2_coop_state', { p_code: room.code });
+    const host = (st && Array.isArray(st.players) && st.players[0]) || '';
+    if (host && host !== (state.nick || '나')) {
+      showToast('👑 파티장(' + host + ')만 출발할 수 있어요!');
+      return;
+    }
     const b = COOP_BOSSES.find(v => v.id === room.boss);
     const r = await coopRpc('v2_coop_start', { p_code: room.code, p_hp: b.phases[0].hp });
     if (!r || !r.ok) { showToast((r && r.error) || '시작 실패'); return; }
@@ -9542,7 +9561,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171412';
+  const V2_APP_VER = '202612171420';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

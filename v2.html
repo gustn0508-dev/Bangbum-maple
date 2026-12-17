@@ -1927,6 +1927,22 @@
     return lo + (hi - lo) * ((sNow - 1) / 9);
   }
   window.calcTierMobExp = calcTierMobExp;
+  // 🪙 난이도·스테이지별 완만 계단식 코인 (사냥·드랍·방치 공용) — 이지 2~11 · 노말 13~31 · 하드 35~62 · 카오스 68~113
+  const COIN_TIERS = [[2, 11], [13, 31], [35, 62], [68, 113]];
+  function calcTierWaveCoin(rVal, sVal) {
+    const rNow = Math.max(0, Math.floor(Number(rVal) || 0));
+    const sNow = Math.max(1, Math.min(10, Math.floor(Number(sVal) || 1)));
+    let lo, hi;
+    if (rNow < COIN_TIERS.length) {
+      lo = COIN_TIERS[rNow][0]; hi = COIN_TIERS[rNow][1];
+    } else {
+      const topPrev = COIN_TIERS[COIN_TIERS.length - 1][1] * Math.pow(1.45, rNow - COIN_TIERS.length);
+      lo = Math.round(topPrev * 1.08);
+      hi = Math.round(topPrev * 1.55);
+    }
+    return Math.round(lo + (hi - lo) * ((sNow - 1) / 9));
+  }
+  window.calcTierWaveCoin = calcTierWaveCoin;
   const POTION_BASE_COUNT = 3;      // 웨이브마다 지급되는 기본 물약 개수
   const POTION_COUNT_MAX = 6;       // 코인 강화로 늘릴 수 있는 최대 개수
   function potionCap() { return Math.min(POTION_COUNT_MAX, POTION_BASE_COUNT + (state.potionCountUp || 0)); }
@@ -2801,7 +2817,7 @@
       const dropRate = 0.10 * (1 + (coinUpPct('coinDrop') + (equipPct().coin || 0) + couponDropBonus + (sigBonus().coin || 0)) / 100);
       const procs = Math.floor(dropRate) + (Math.random() < (dropRate - Math.floor(dropRate)) ? 1 : 0);
       if (procs > 0) {
-        const mobCoin = Math.max(1, Math.round(diffCoinMul() * (1 + ((state.stage || 1) - 1) * 0.25))) * procs;
+        const mobCoin = Math.max(1, Math.round(calcTierWaveCoin(state.round || 0, state.stage || 1) / 10)) * procs;
         state.coins = (state.coins || 0) + mobCoin;
         const fxLayer = document.getElementById('skillFxLayer');
         if (fxLayer) {
@@ -2825,12 +2841,11 @@
     if (state.kills >= goal) {
       waveTransitioning = true;
       state.kills = 0;
-      // 코인은 처치 수와 무관하게 웨이브 종료 시 고정 지급 (직업별 사냥 속도 차이 보정)
-      const waveCoin = 4 + 3 * ((state.stage || 1) - 1);   // Stage 1=4 ~ Stage 10=31
-      const diffMul = diffCoinMul();   // 난이도별 코인 배율
+      // 코인은 난이도·스테이지별 완만 계단식 고정 지급 (직업별 사냥 속도 차이 보정)
+      const waveCoin = calcTierWaveCoin(state.round || 0, state.stage || 1);
       const couponDropBonus = Date.now() < (state.coinBuffUntil || 0) ? 50 : 0;
       const eqCoinPct = (equipPct().coin || 0);
-      const coinGain = Math.round((state.wave === 10 ? waveCoin * 3 : waveCoin) * diffMul * (1 + (coinUpPct('coinDrop') + eqCoinPct + couponDropBonus) / 100));
+      const coinGain = Math.round((state.wave === 10 ? waveCoin * 3 : waveCoin) * (1 + (coinUpPct('coinDrop') + eqCoinPct + couponDropBonus) / 100));
       state.coins = (state.coins || 0) + coinGain;
 
       const stc = calcStats();
@@ -2886,7 +2901,7 @@
           state.wave = 1;
           state.maxStage = Math.max(state.maxStage, state.stage);
           noteReachedWave(state.stage, 1);
-          showToast('🧗 Stage ' + state.stage + ' 자동 등반!');
+          showToast(state.autoClimb ? ('🧗 Stage ' + state.stage + ' 자동 등반!') : ('🏆 보스 처치! Stage ' + state.stage + '로 이동'));
           notifyStageEntry(state.stage);
         } else {
           state.round = (state.round || 0) + 1;
@@ -9446,9 +9461,9 @@
     const mins = Math.floor(elapsedMs / 60000);
     if (mins < 5) { state.lastSeenAt = now; return; }
     const stg = state.stage || 1;
-    const waveCoin = 4 + 3 * (stg - 1);
+    const waveCoin = calcTierWaveCoin(state.round || 0, stg);
     const coinDropPct = (typeof coinUpPct === 'function' ? coinUpPct('coinDrop') : 0) + ((typeof equipPct === 'function' ? equipPct().coin : 0) || 0);
-    const coinPerMin = waveCoin * 1.1 * (typeof diffCoinMul === 'function' ? diffCoinMul() : 1) * (1 + coinDropPct / 100);
+    const coinPerMin = waveCoin * 1.1 * (1 + coinDropPct / 100);
     const rewardCoin = Math.max(1, Math.round(coinPerMin * mins));
 
     const expPerMin = calcTierMobExp(state.round || 0, state.stage || 1) * 16;
@@ -9527,7 +9542,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171405';
+  const V2_APP_VER = '202612171412';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

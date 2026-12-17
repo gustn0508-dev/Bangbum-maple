@@ -2145,6 +2145,7 @@
     const el = document.getElementById('diffBar');
     if (!el) return;
     const cur = state.round || 0;
+    if (Array.isArray(state.clearedStages) && state.clearedStages.includes(10)) state.maxRound = Math.max(state.maxRound || 0, cur + 1);
     const maxR = state.maxRound || 0;
     el.innerHTML = DIFFS.map((d, i) => {
       const done = maxR > i, now = cur === i, open = i <= maxR;
@@ -2890,9 +2891,12 @@
         }
         clearNotice(state.stage);
         if (state.stage < 10) state.maxStage = Math.max(state.maxStage, state.stage + 1);
+        else state.maxRound = Math.max(state.maxRound || 0, (state.round || 0) + 1);
         if (!state.autoClimb) {
           state.wave = 1;
-          showToast('🏆 보스 처치! 자동 등반 OFF — 현재 스테이지 WAVE 1부터 다시 사냥해요');
+          showToast(state.stage === 10
+            ? ('🏆 Stage 10 보스 처치! [' + (DIFFS[(state.round || 0) + 1] ? DIFFS[(state.round || 0) + 1].name : '다음') + '] 난이도가 열렸어요 (자동 등반 OFF · WAVE 1 복귀)')
+            : '🏆 보스 처치! 자동 등반 OFF — 현재 스테이지 WAVE 1부터 다시 사냥해요');
         } else if (state.stage < 10) {
           state.stage += 1;
           state.wave = 1;
@@ -9561,7 +9565,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612171420';
+  const V2_APP_VER = '202612171428';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

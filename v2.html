@@ -2037,6 +2037,9 @@
     const leftMs = Math.max(0, waveLimit() - (Date.now() - waveStartedAt));
     const sec = Math.ceil(leftMs / 1000);
     const isBoss = state.wave === 10;
+    const __stk = sec + '|' + (isBoss ? 1 : 0);
+    if (window.__stageTimerK === __stk) return;   // 초가 바뀔 때만 그린다
+    window.__stageTimerK = __stk;
     el.textContent = (isBoss ? '👑 보스 남은 시간 ' : '⏱️ ') + fmtSec(sec);
     const urgent = sec <= 15;
     el.style.borderColor = urgent ? '#ef4444' : (isBoss ? '#f59e0b' : 'rgba(251,191,36,0.55)');
@@ -2174,7 +2177,17 @@
     updateHud();
   }
 
+  // 🔥 모바일 발열 완화: HUD는 160ms에 한 번만 갱신한다 (3배속에서도 초당 6번)
+  let __hudLastAt = 0, __hudPendingT = null;
   function updateHud() {
+    const now = Date.now();
+    const gap = 160;
+    if (now - __hudLastAt >= gap) { __hudLastAt = now; updateHudCore(); return; }
+    if (!__hudPendingT) {
+      __hudPendingT = setTimeout(() => { __hudPendingT = null; __hudLastAt = Date.now(); try { updateHudCore(); } catch (_) {} }, gap - (now - __hudLastAt));
+    }
+  }
+  function updateHudCore() {
     try { renderDiffBar(); } catch (e) {}
     const st = STAGES[state.stage - 1];
     document.getElementById('hudMapName').textContent = st.id + '단계 · ' + st.name;
@@ -2189,7 +2202,10 @@
     }
     document.getElementById('hudNick').textContent = state.nick || '모험가';
     const tb = document.getElementById('hudTitleBadges');
-    if (tb && typeof titleBadgesHtml === 'function') tb.innerHTML = titleBadgesHtml(state.nick || '모험가');
+    if (tb && typeof titleBadgesHtml === 'function') {
+      const tbHtml = titleBadgesHtml(state.nick || '모험가');
+      if (window.__hudTbHtml !== tbHtml) { window.__hudTbHtml = tbHtml; tb.innerHTML = tbHtml; }
+    }
     document.getElementById('heroTag').textContent = (state.nick || '모험가') + ' ⚔️';
     const jb = curJob();
     document.getElementById('hudJob').textContent = jobLabel(jb);   // 궁모 차수는 아래 궁모 배지(hudUlt)에만 표시
@@ -2201,15 +2217,20 @@
       if (showUlt) ultEl.textContent = '🌿 궁모 ' + ut + '차 · 💠 ' + ultShards();
     }
     const sp = document.getElementById('heroSprite');
-    sp.src = jobImg(jb);
+    const spImg = jobImg(jb);
+    if (sp.getAttribute('src') !== spImg) sp.src = spImg;   // 같은 이미지면 다시 안 넣는다 (매 틱 이미지 재디코딩 방지)
     const av = state.avatar || {};
     const fObj = AV_FILTERS[(av.avFilter || 0) % AV_FILTERS.length] || AV_FILTERS[0];
     const aObj = AV_AURAS[(av.avAura || 0) % AV_AURAS.length] || AV_AURAS[0];
     const dObj = AV_DECOS[(av.avDeco || 0) % AV_DECOS.length] || AV_DECOS[0];
-    sp.style.filter = fObj.css === 'none' ? '' : fObj.css;
-    sp.style.borderRadius = aObj.border === 'none' ? '' : '14px';
-    sp.style.border = aObj.border === 'none' ? '' : aObj.border;
-    sp.style.boxShadow = aObj.border === 'none' ? '' : aObj.shadow;
+    const spKey = (fObj.css || '') + '|' + (aObj.border || '');
+    if (window.__hudSpKey !== spKey) {
+      window.__hudSpKey = spKey;
+      sp.style.filter = fObj.css === 'none' ? '' : fObj.css;
+      sp.style.borderRadius = aObj.border === 'none' ? '' : '14px';
+      sp.style.border = aObj.border === 'none' ? '' : aObj.border;
+      sp.style.boxShadow = aObj.border === 'none' ? '' : aObj.shadow;
+    }
     const hf = document.getElementById('heroField');
     if (hf) {
       let dc = document.getElementById('heroDecoBadge');
@@ -10239,7 +10260,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612181145';
+  const V2_APP_VER = '202612182035';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.
@@ -10762,6 +10783,9 @@
     const now = Date.now();
     const eSec = Math.max(0, Math.ceil(((state.expBuffUntil || 0) - now) / 1000));
     const cSec = Math.max(0, Math.ceil(((state.coinBuffUntil || 0) - now) / 1000));
+    const __bk = eSec + '|' + cSec;
+    if (window.__buffHudK === __bk) return;   // 초가 바뀔 때만 그린다
+    window.__buffHudK = __bk;
     expEl.textContent = eSec > 0 ? ('📈 ' + fmtSec(eSec)) : '📈 경쿠 OFF';
     expEl.style.color = eSec > 0 ? '#6ee7b7' : '#94a3b8';
     coinEl.textContent = cSec > 0 ? ('🪙 ' + fmtSec(cSec)) : '🪙 드랍 OFF';
@@ -11204,7 +11228,13 @@
   }
   function snapshot() {
     try { if (typeof syncActiveAltSnapshot === 'function') syncActiveAltSnapshot(); } catch (_) {}
-    return JSON.stringify(Object.assign({}, state, { cloudRev: 0 }));
+    // 💾 클라우드 저장본은 '지금 키우는 캐릭터'의 데이터를 altChars 안에 또 저장하지 않는다 (맨 바깥 state가 이미 그 캐릭터라서 두 벌이 된다 → 50KB 한도 초과 방지)
+    const compact = Object.assign({}, state, { cloudRev: 0 });
+    if (Array.isArray(state.altChars) && state.altChars.length) {
+      const _ai = Math.max(0, Math.min(state.altChars.length - 1, Number(state.activeAltIdx || 0)));
+      compact.altChars = state.altChars.map((c, i) => (i === _ai && c) ? Object.assign({}, c, { data: null }) : c);
+    }
+    return JSON.stringify(compact);
   }
   async function rpc(fn, args) {
     const { data, error } = await sb.rpc(fn, args);

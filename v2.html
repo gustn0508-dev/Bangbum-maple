@@ -6335,6 +6335,9 @@
     const jbNew = JOB_BY_ID[jobId || 't1_warrior'] || { cls: 'warrior' };
     state.lv = 1;
     state.exp = 0;
+    state.tier = 1;
+    state.ultTier = 0;
+    state.equipPresets = {};
     state.job = jbNew.cls || 'warrior';
     state.jobId = jobId || 't1_warrior';
     state.weaponKey = wKey || 'sword1';
@@ -7724,35 +7727,13 @@
   }
 
 
-  // ── 8초 참여 확인 ──
+  // ── 제한시간 없이 바로 파티 방 입장 ──
   function coopPrompt(bossId) {
     const _cb = COOP_BOSSES.find(v => v.id === bossId);
     if (_cb && (state.lv || 1) < (_cb.reqLv || 50)) { showToast('🔒 ' + _cb.name + '은(는) Lv.' + (_cb.reqLv || 50) + '부터 입장할 수 있어요.'); return; }
     const cdLeft = coopCdLeftMs(bossId);
     if (cdLeft > 0) { showToast('⏳ ' + (_cb ? _cb.name : '보스') + ' 쿨타임 ' + fmtCoopCd(cdLeft) + ' 남았어요.'); return; }
-    const b = COOP_BOSSES.find(v => v.id === bossId);
-    document.querySelectorAll('.coop-prompt').forEach(el => el.remove());
-    const wrap = document.createElement('div');
-    wrap.className = 'coop-prompt';
-    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.72);';
-    wrap.innerHTML = '<div style="width:min(420px,90vw);padding:20px;border-radius:16px;border:1px solid ' + b.color + ';background:#0f172a;color:#e2e8f0;text-align:center;">' +
-      '<img src="' + b.img + '" alt="' + b.name + '" style="width:54px;height:54px;object-fit:contain;image-rendering:pixelated;margin:0 auto 6px;display:block;">' +
-      '<div style="font-weight:900;font-size:14.5px;color:' + b.color + ';line-height:1.5;">8초간 협동보스 ' + b.name + '이 활성화 되었습니다.<br>참여하시겠습니까?</div>' +
-      '<div id="coopPromptSec" style="font-size:12px;color:#94a3b8;margin:10px 0 14px;">8초</div>' +
-      '<div style="display:flex;gap:10px;">' +
-        '<button type="button" id="coopAccept" style="flex:1;padding:12px;border-radius:11px;border:none;background:' + b.color + ';color:#1e293b;font-weight:900;font-size:13px;cursor:pointer;">수락</button>' +
-        '<button type="button" id="coopDecline" style="flex:1;padding:12px;border-radius:11px;border:1px solid #475569;background:transparent;color:#94a3b8;font-weight:900;font-size:13px;cursor:pointer;">거절</button>' +
-      '</div></div>';
-    document.body.appendChild(wrap);
-    let left = 8;
-    const secEl = wrap.querySelector('#coopPromptSec');
-    const t = setInterval(() => {
-      left -= 1;
-      if (secEl) secEl.textContent = left + '초';
-      if (left <= 0) { clearInterval(t); wrap.remove(); }
-    }, 1000);
-    wrap.querySelector('#coopDecline').onclick = () => { clearInterval(t); wrap.remove(); };
-    wrap.querySelector('#coopAccept').onclick = () => { clearInterval(t); wrap.remove(); coopCreate(bossId); };
+    coopCreate(bossId);
   }
 
   // ── 아레나 ──
@@ -8007,7 +7988,11 @@
     const room = state.coopRoom;
     if (!room) { if (coopPoll) clearInterval(coopPoll); coopPoll = null; return; }
     const b = COOP_BOSSES.find(v => v.id === room.boss);
-    const r = await coopRpc('v2_coop_state', { p_code: room.code });
+    const r = await coopRpc('v2_coop_sync', {
+      p_code: room.code, p_nick: state.nick || '나',
+      p_state: { vote: !!room.myVote, t: Date.now(), lv: state.lv || 1, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가'), avatarImg: jobImg(curJob()) },
+      p_dmg: 0, p_phase_hp: b.phases.map(p => p.hp)
+    });
     if (!r || !r.ok) {
       const lob = document.getElementById('coopLobby');
       if (lob) lob.innerHTML = '<span style="color:#f87171;">' + ((r && r.error) || '방을 찾을 수 없어요') + '</span>';
@@ -8017,20 +8002,14 @@
     const lob = document.getElementById('coopLobby');
     const players = Array.isArray(r.players) ? r.players : [];
     if (!r.started && lob) {
-      const listTxt = players.map(n => esc(n)).join(', ');
       const need = 2;
       const myNick = state.nick || '나';
-      let allVotes = [];
-      try {
-        const res196 = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
-        if (res196.ok) {
-          const rows196 = await res196.json();
-          const cv = (rows196[0] && rows196[0].state && rows196[0].state.coopVotes) || {};
-          allVotes = Array.isArray(cv[room.code]) ? cv[room.code] : [];
-        }
-      } catch (_) {}
-      const activeVotes = allVotes.filter(v => players.indexOf(v) >= 0);
-      const voted = allVotes.indexOf(myNick) >= 0;
+      const stMap = r.states || {};
+      if (room.myVote === undefined && stMap[myNick] && stMap[myNick].vote !== undefined) {
+        room.myVote = !!stMap[myNick].vote;
+      }
+      const activeVotes = players.filter(n => n === myNick ? !!room.myVote : !!(stMap[n] && stMap[n].vote));
+      const voted = !!room.myVote;
       if (r.count >= 3 && activeVotes.length >= need) {
         const bStart = COOP_BOSSES.find(v => v.id === room.boss);
         if (bStart) {
@@ -8038,11 +8017,15 @@
           return;
         }
       }
-      const voteNames = activeVotes.length ? (' · 투표: ' + activeVotes.map(esc).join(', ')) : '';
+      const statusChips = players.map(n => {
+        const isV = (n === myNick) ? voted : !!(stMap[n] && stMap[n].vote);
+        return '<span style="display:inline-block;padding:3px 7px;border-radius:7px;font-size:11px;font-weight:800;border:1px solid ' + (isV ? '#22c55e' : '#475569') + ';background:' + (isV ? 'rgba(34,197,94,0.16)' : 'rgba(15,23,42,0.7)') + ';color:' + (isV ? '#86efac' : '#94a3b8') + ';">' + esc(n) + (n === myNick ? '(나)' : '') + ' ' + (isV ? '✅ 투표' : '⏳ 대기') + '</span>';
+      }).join(' ');
       const canVote = r.count >= 3;
-      lob.innerHTML = '👥 참가자 ' + r.count + '명 (최소 3명 · 상한 없음) — ' + listTxt +
-        '<br><div style="margin-top:6px;font-size:11.5px;color:#fde68a;font-weight:800;">🗳️ 출발 투표 <b>' + activeVotes.length + ' / ' + need + '명</b> (' + (canVote ? '2명 이상 투표 시 자동 출발 · 나갔다 와도 유지' : '3명 이상 모이면 출발 · 미리 투표 가능') + ')' + voteNames + '</div>' +
-        '<button type="button" onclick="coopToggleVote()" style="margin-top:6px;padding:9px 14px;border-radius:10px;border:none;background:' + (voted ? '#334155' : '#22c55e') + ';color:' + (voted ? '#e2e8f0' : '#052e16') + ';font-weight:900;font-size:12.5px;cursor:pointer;">' + (voted ? '✅ 투표 유지 중 (다시 누르면 취소)' : '🚀 출발 투표하기 (' + activeVotes.length + '/' + need + ')') + '</button>';
+      lob.innerHTML = '👥 참가자 ' + r.count + '명 (최소 3명 · 제한시간 없음)' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">' + statusChips + '</div>' +
+        '<div style="margin-top:7px;font-size:11.5px;color:#fde68a;font-weight:800;">🗳️ 출발 투표 <b>' + activeVotes.length + ' / ' + need + '명</b> (' + (canVote ? '2명 이상 투표 시 자동 출발 · 전원 공유' : '3명 이상 모이면 출발 · 미리 투표 가능') + ')</div>' +
+        '<button type="button" onclick="coopToggleVote()" style="margin-top:6px;padding:9px 14px;border-radius:10px;border:none;background:' + (voted ? '#334155' : '#22c55e') + ';color:' + (voted ? '#e2e8f0' : '#052e16') + ';font-weight:900;font-size:12.5px;cursor:pointer;">' + (voted ? '✅ 내 투표 완료 (누르면 취소)' : '🚀 출발 투표하기 (' + activeVotes.length + '/' + need + ')') + '</button>';
       return;
     }
     // 전투 중
@@ -8085,40 +8068,27 @@
   async function coopToggleVote() {
     const room = state.coopRoom;
     if (!room) return;
-    const st = await coopRpc('v2_coop_state', { p_code: room.code });
-    if (!st || !st.ok || st.started) { coopTick(); return; }
-    const players = Array.isArray(st.players) ? st.players : [];
+    const b = COOP_BOSSES.find(v => v.id === room.boss);
+    if (!b) return;
+    room.myVote = !room.myVote;
     const myNick = state.nick || '나';
+    const r = await coopRpc('v2_coop_sync', {
+      p_code: room.code, p_nick: myNick,
+      p_state: { vote: !!room.myVote, voteAt: Date.now(), lv: state.lv || 1, job: ((JOB_LIST.find(v => v.id === state.jobId) || {}).name || '모험가'), avatarImg: jobImg(curJob()) },
+      p_dmg: 0, p_phase_hp: b.phases.map(p => p.hp)
+    });
+    if (!r || !r.ok) { showToast('투표 반영 실패, 다시 눌러 주세요!'); return; }
+    if (r.started) { coopTick(); return; }
+    const players = Array.isArray(r.players) ? r.players : [];
+    const stMap = r.states || {};
     const need = 2;
-    let curState = {};
-    try {
-      const g = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
-      if (g.ok) { const rows = await g.json(); curState = (rows[0] && rows[0].state) || {}; }
-    } catch (_) {}
-    const cv = Object.assign({}, curState.coopVotes || {});
-    let votes = Array.isArray(cv[room.code]) ? cv[room.code].slice() : [];
-    if (votes.indexOf(myNick) >= 0) votes = votes.filter(v => v !== myNick);
-    else votes.push(myNick);
-    cv[room.code] = votes;
-    // 최근 20개 방만 보관
-    const keys = Object.keys(cv);
-    if (keys.length > 20) keys.slice(0, keys.length - 20).forEach(k => delete cv[k]);
-    curState.coopVotes = cv;
-    try {
-      await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196', {
-        method: 'PATCH',
-        headers: sbHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ state: curState })
-      });
-    } catch (_) {}
-    const activeVotes = votes.filter(v => players.indexOf(v) >= 0);
+    const activeVotes = players.filter(n => n === myNick ? !!room.myVote : !!(stMap[n] && stMap[n].vote));
     if (players.length >= 3 && activeVotes.length >= need) {
-      const b = COOP_BOSSES.find(v => v.id === room.boss);
-      const r = await coopRpc('v2_coop_start', { p_code: room.code, p_hp: b.phases[0].hp });
-      if (!r || !r.ok) { showToast((r && r.error) || '시작 실패'); }
+      const sr = await coopRpc('v2_coop_start', { p_code: room.code, p_hp: b.phases[0].hp });
+      if (!sr || !sr.ok) { showToast((sr && sr.error) || '시작 실패'); }
       else showToast('🚀 출발 투표(' + activeVotes.length + '/' + need + ') 달성! 보스 출발!');
     } else {
-      showToast('🗳️ 출발 투표 반영 (' + votes.length + ' / ' + need + '명)');
+      showToast(room.myVote ? ('✅ 내 투표 완료 (' + activeVotes.length + '/' + need + '명)') : '투표를 취소했어요.');
     }
     coopTick();
   }
@@ -10327,7 +10297,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612180350';
+  const V2_APP_VER = '202612181045';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

@@ -7308,14 +7308,14 @@
 
   // ── 협동보스 (자쿰 · 카오스 자쿰) ──
   const COOP_BOSSES = [
-    { id: 'zakum', name: '자쿰', emoji: '🦁', img: 'bosses/zakum.png', reqLv: 50, color: '#fbbf24',
+    { id: 'zakum', name: '자쿰', emoji: '🦁', img: 'bosses/zakum.png', reqLv: 50, color: '#fbbf24', cdMs: 10 * 60 * 1000,
       phases: [ { name: '팔', hp: 300000000 }, { name: '몸통', hp: 450000000 }, { name: '머리', hp: 750000000 } ],
       limit: 180, rewards: ['zk_helmet', 'zk_neck', 'zk_cape', 'zk_belt', 'sh_zakum'] },
-    { id: 'czakum', name: '카오스 자쿰', emoji: '👹', img: 'bosses/czakum.png', reqLv: 180, color: '#c084fc',
+    { id: 'czakum', name: '카오스 자쿰', emoji: '👹', img: 'bosses/czakum.png', reqLv: 180, color: '#c084fc', cdMs: 20 * 60 * 1000,
       phases: [ { name: '팔', hp: 2000000000 }, { name: '몸통', hp: 3000000000 }, { name: '머리', hp: 5000000000 } ],
       limit: 240, rewards: ['cz_helmet', 'cz_neck', 'cz_cape', 'cz_belt', 'cz_shoulder'], coin: 2000 },
     // 🦁 진 반레온 — 카오스 자쿰 상위 연합보스 (총 300억 · 4,000코인 + 35% 앰블럼 해금카드)
-    { id: 'vonleon', name: '진 반레온', emoji: '🦁', img: 'bosses/vonleon.png', reqLv: 200, color: '#f87171',
+    { id: 'vonleon', name: '진 반레온', emoji: '🦁', img: 'bosses/vonleon.png', reqLv: 200, color: '#f87171', cdMs: 40 * 60 * 1000,
       phases: [ { name: '1페이즈', hp: 5000000000 }, { name: '2페이즈', hp: 10000000000 }, { name: '3페이즈', hp: 15000000000 } ],
       limit: 180, rewards: ['vonleon_emblem'], rewardCards: { vonleon_emblem: 'card_vonleon_emblem' }, coin: 4000 }
   ];
@@ -7325,70 +7325,26 @@
 
   async function coopRefreshCounts() {
     for (const b of COOP_BOSSES) {
-      const code = await coopActiveCode(b.id);
+      const g = window._coopGlobalCache && window._coopGlobalCache[b.id];
+      const code = (g && g.roomCode) ? g.roomCode : await coopActiveCode(b.id);
       const r = await coopRpc('v2_coop_state', { p_code: code });
       const el = document.getElementById('coopCount_' + b.id);
       const listEl = document.getElementById('coopPlayers_' + b.id);
       const defWrap = document.getElementById('coopBtnDefault_' + b.id);
       const liveWrap = document.getElementById('coopBtnLive_' + b.id);
+      if (listEl) { listEl.style.display = 'none'; listEl.innerHTML = ''; }
+      if (defWrap) defWrap.style.display = '';
+      if (liveWrap) { liveWrap.style.display = 'none'; liveWrap.innerHTML = ''; }
       if (!el) continue;
-      const canLv = (state.lv || 1) >= (b.reqLv || 50);
-      const onCd = coopCdLeftMs(b.id) > 0;
-      if (!r || !r.ok) {
-        el.textContent = '대기 0/3'; el.style.color = '#94a3b8'; el.style.fontWeight = '700';
-        if (listEl) { listEl.style.display = 'none'; listEl.innerHTML = ''; }
-        if (defWrap) defWrap.style.display = '';
-        if (liveWrap) { liveWrap.style.display = 'none'; liveWrap.innerHTML = ''; }
-        continue;
-      }
-      const names = Array.isArray(r.players) ? r.players.slice() : [];
-      const n = r.count || names.length;
-      const live = coopRoomInProgress(r, b);
-      const ph = Math.min(r.phase || 0, b.phases.length - 1);
-      if (live) {
+      if (r && r.ok && coopRoomInProgress(r, b)) {
+        const n = r.count || (Array.isArray(r.players) ? r.players.length : 0);
         el.textContent = '⚔️ 전투 중 ' + n + '명';
         el.style.color = '#f87171'; el.style.fontWeight = '900';
-      } else if (coopRoomDead(r, b)) {
-        el.textContent = '방 정리 중';
-        el.style.color = '#94a3b8'; el.style.fontWeight = '700';
       } else {
-        el.textContent = '대기 ' + n + '/3' + (n >= 3 ? ' · 활성' : '');
-        el.style.color = n >= 3 ? '#6ee7b7' : '#94a3b8';
-        el.style.fontWeight = n >= 3 ? '900' : '700';
-      }
-      // 👥 참여자 명단 — 대기·전투 중 모두 카드 안에 바로 보여 준다
-      if (listEl) {
-        if (names.length) {
-          listEl.style.display = 'block';
-          listEl.innerHTML =
-            '<span style="color:' + (live ? '#fca5a5' : '#fde68a') + ';font-weight:900;">👥 ' + (live ? '전투 참여 중' : '대기 중') + ' (' + n + '명)</span>' +
-            (live ? '<span style="color:#94a3b8;"> · ' + coopPhaseLabel(b, ph) + '</span>' : '') +
-            '<br>' + coopPlayerNamesHtml(names);
-        } else {
-          listEl.style.display = 'none'; listEl.innerHTML = '';
-        }
-      }
-      // ⚔️ 전투 중이면 '중간 합류하기' 버튼으로 바꿔 준다
-      if (defWrap) defWrap.style.display = live ? 'none' : '';
-      if (liveWrap) {
-        if (live) {
-          const joined = !!(state.coopRoom && state.coopRoom.code === code);
-          const clickable = canLv && !onCd && !joined;
-          const label = joined
-            ? '⚔️ 전투 참여 중 (' + n + '명)'
-            : (!canLv
-              ? '🔒 Lv.' + (b.reqLv || 50) + ' 필요'
-              : (onCd
-                ? '⏳ 쿨타임 ' + fmtCoopCd(coopCdLeftMs(b.id)) + ' — 합류 불가'
-                : '⚔️ 전투 진행 중 (' + n + '명) — 중간 합류하기'));
-          liveWrap.style.display = 'block';
-          liveWrap.innerHTML = '<button type="button" ' + (clickable ? 'onclick="coopJoinActive(\'' + b.id + '\')"' : 'disabled') +
-            ' style="width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:12.5px;' +
-            (clickable ? 'background:linear-gradient(90deg,#f87171,#dc2626);color:#fff;cursor:pointer;' : 'background:#334155;color:#94a3b8;cursor:not-allowed;') +
-            '">' + label + '</button>';
-        } else {
-          liveWrap.style.display = 'none'; liveWrap.innerHTML = '';
-        }
+        const cdMs = coopCdLeftMs(b.id);
+        el.textContent = cdMs > 0 ? ('⏳ 다음 오픈 ' + fmtCoopCd(cdMs)) : '🔥 참여 가능';
+        el.style.color = cdMs > 0 ? '#94a3b8' : '#6ee7b7';
+        el.style.fontWeight = cdMs > 0 ? '700' : '900';
       }
     }
   }
@@ -7520,17 +7476,19 @@
       let changed = false;
       COOP_BOSSES.forEach((b, idx) => {
         const g = cg[b.id];
+        const cdDur = b.cdMs || COOP_CD_MS;
         if (!g || now >= Number(g.nextAt || 0)) {
           const rId = now + idx;
           cg[b.id] = {
             roundId: rId,
             roomCode: 'PUB_' + b.id.toUpperCase() + '_' + rId,
-            openUntil: now + COOP_CD_MS,
-            nextAt: now + COOP_CD_MS
+            openUntil: now + cdDur,
+            nextAt: now + cdDur
           };
           changed = true;
         }
       });
+      window._coopGlobalCache = cg;
       if (changed) {
         curState.coopGlobal = cg;
         fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196', {
@@ -7556,7 +7514,15 @@
   setTimeout(coopGlobalTick, 2500);
   function coopCdLeftMs(bossId) {
     const map = state.coopCdUntilByBoss || {};
-    if (bossId) return Math.max(0, (Number(map[bossId]) || 0) - Date.now());
+    if (bossId) {
+      const b = COOP_BOSSES.find(v => v.id === bossId);
+      const localLeft = Math.max(0, (Number(map[bossId]) || 0) - Date.now());
+      const g = window._coopGlobalCache && window._coopGlobalCache[bossId];
+      if (g && g.nextAt && localLeft > 0) {
+        return Math.max(0, Math.min(Number(g.nextAt) - Date.now(), b && b.cdMs ? b.cdMs : COOP_CD_MS));
+      }
+      return localLeft;
+    }
     const vals = Object.values(map).map(v => Number(v) || 0);
     return vals.length ? Math.max(0, Math.max(...vals) - Date.now()) : 0;
   }
@@ -7617,13 +7583,13 @@
           '<div style="font-weight:900;font-size:14px;color:' + b.color + ';min-width:0;flex:1 1 120px;">' + b.name + ' <span style="font-size:11px;color:#94a3b8;">(Lv.' + (b.reqLv || 50) + '+)</span></div>' +
           '<div style="font-size:10.5px;color:#94a3b8;white-space:nowrap;">클리어 ' + c + '회</div>' +
           '<div id="coopCount_' + b.id + '" style="margin-left:auto;font-size:10.5px;color:#94a3b8;white-space:nowrap;">대기 확인 중…</div></div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + fmtKo(p.hp)).join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 보스별 개별 쿨타임 30분 · 보상 🪙 ' + (b.coin || (b.id === 'czakum' ? 2000 : 500)).toLocaleString() + '코인 + ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">페이즈 ' + b.phases.map(p => p.name + ' ' + fmtKo(p.hp)).join(' → ') + '<br>페이즈당 ' + b.limit + '초 · 서버 타이머 ' + Math.round((b.cdMs || COOP_CD_MS) / 60000) + '분 · 보상 🪙 ' + (b.coin || (b.id === 'czakum' ? 2000 : 500)).toLocaleString() + '코인 + ' + b.rewards.map(id => (ITEM_DB[id]||{}).name || id).join(', ') + '</div>' +
         '<div id="coopBtnDefault_' + b.id + '">' + btnHtml + '</div>' +
         '<div id="coopBtnLive_' + b.id + '" style="display:none;"></div>' +
         '<div id="coopPlayers_' + b.id + '" style="display:none;margin-top:8px;padding:7px 9px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:rgba(2,6,23,0.45);font-size:11px;color:#cbd5e1;line-height:1.5;word-break:break-all;"></div>' +
       '</div>';
     }).join('') +
-      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">30분 공용 쿨타임마다 전체 화면 "가시겠습니까?" 팝업이 뜨고, 수락을 누른 유저끼리 대기 없이 즉시 출발·합류해요!</div>' +
+      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">서버 타이머(자쿰 10분 · 카자쿰 20분 · 진 반레온 40분)마다 전체 화면 "가시겠습니까?" 팝업이 뜨고, 수락한 유저끼리 즉시 출발·합류해요!</div>' +
       '<div id="coopFight"></div>';
     if (_coopCdTimer) { clearInterval(_coopCdTimer); _coopCdTimer = null; }
     if (anyCd) {
@@ -8010,7 +7976,7 @@
       state.coopCdUntilByBoss = state.coopCdUntilByBoss || {};
       if (state.coopCdRoomByBoss[room.boss] !== room.code) {
         state.coopCdRoomByBoss[room.boss] = room.code;
-        state.coopCdUntilByBoss[room.boss] = Date.now() + COOP_CD_MS;
+        state.coopCdUntilByBoss[room.boss] = Date.now() + ((b && b.cdMs) || COOP_CD_MS);
         saveState();
       }
       if (!arenaOpen) openArena();
@@ -10298,7 +10264,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612181115';
+  const V2_APP_VER = '202612181130';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

@@ -7402,21 +7402,22 @@
     renderCoopBoss();
     setTimeout(coopTick, 40);
   };
+  function serverCoopSlot(b, nowMs) {
+    const cdDur = (b && b.cdMs) || COOP_CD_MS;
+    const now = nowMs || Date.now();
+    const slot = Math.floor(now / cdDur);
+    return {
+      roundId: slot,
+      roomCode: 'PUB_' + b.id.toUpperCase() + '_' + slot,
+      openUntil: (slot + 1) * cdDur,
+      nextAt: (slot + 1) * cdDur
+    };
+  }
   window.coopGlobalEnter = async function (bossId) {
     const b = COOP_BOSSES.find(v => v.id === bossId);
     if (!b) return;
-    let g = null;
-    try {
-      const res = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
-      if (res.ok) {
-        const rows = await res.json();
-        g = rows[0] && rows[0].state && rows[0].state.coopGlobal && rows[0].state.coopGlobal[bossId];
-      }
-    } catch (_) {}
-    const now = Date.now();
-    const roundId = (g && g.roundId) || now;
-    const roomCode = (g && g.roomCode) || ('PUB_' + bossId.toUpperCase() + '_' + roundId);
-    return window.acceptCoopInvite(bossId, roundId, roomCode);
+    const g = serverCoopSlot(b, Date.now());
+    return window.acceptCoopInvite(bossId, g.roundId, g.roomCode);
   };
   window.acceptCoopInvite = async function (bossId, roundId, roomCode) {
     const b = COOP_BOSSES.find(v => v.id === bossId);
@@ -7467,36 +7468,10 @@
   async function coopGlobalTick() {
     if (!state.nick) return;
     try {
-      const res = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196&select=state', { headers: sbHeaders() });
-      if (!res.ok) return;
-      const rows = await res.json();
-      const curState = (rows[0] && rows[0].state) || {};
-      const cg = Object.assign({}, curState.coopGlobal || {});
       const now = Date.now();
-      let changed = false;
-      COOP_BOSSES.forEach((b, idx) => {
-        const g = cg[b.id];
-        const cdDur = b.cdMs || COOP_CD_MS;
-        if (!g || now >= Number(g.nextAt || 0)) {
-          const rId = now + idx;
-          cg[b.id] = {
-            roundId: rId,
-            roomCode: 'PUB_' + b.id.toUpperCase() + '_' + rId,
-            openUntil: now + cdDur,
-            nextAt: now + cdDur
-          };
-          changed = true;
-        }
-      });
+      const cg = {};
+      COOP_BOSSES.forEach(b => { cg[b.id] = serverCoopSlot(b, now); });
       window._coopGlobalCache = cg;
-      if (changed) {
-        curState.coopGlobal = cg;
-        fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.196', {
-          method: 'PATCH',
-          headers: sbHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ state: curState })
-        }).catch(() => {});
-      }
       // 현재 수락 창이 열려 있고 내가 아직 응답 안 한 보스 1개 표시
       for (const b of COOP_BOSSES) {
         const g = cg[b.id];
@@ -10264,7 +10239,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612181130';
+  const V2_APP_VER = '202612181145';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.

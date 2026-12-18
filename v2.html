@@ -7998,36 +7998,29 @@
     const lob = document.getElementById('coopLobby');
     const players = Array.isArray(r.players) ? r.players : [];
     if (!r.started && lob) {
-      const need = 2;
-      const myNick = state.nick || '나';
-      let voteMap = {};
-      try {
-        const res203 = await fetch(SB_URL + '/rest/v1/maple_guild_event?id=eq.203&select=state', { headers: sbHeaders() });
-        if (res203.ok) {
-          const rows203 = await res203.json();
-          const vs = (rows203[0] && rows203[0].state && rows203[0].state.votes) || {};
-          voteMap = (vs[room.code] && typeof vs[room.code] === 'object') ? vs[room.code] : {};
-        }
-      } catch (_) {}
-      const voted = !!voteMap[myNick];
-      room.myVote = voted;
-      const activeVotes = players.filter(n => !!voteMap[n]);
-      if (r.count >= 3 && activeVotes.length >= need) {
-        const bStart = COOP_BOSSES.find(v => v.id === room.boss);
-        if (bStart) {
-          await coopRpc('v2_coop_start', { p_code: room.code, p_hp: bStart.phases[0].hp });
-          return;
-        }
-      }
-      const statusChips = players.map(n => {
-        const isV = !!voteMap[n];
-        return '<span style="display:inline-block;padding:3px 7px;border-radius:7px;font-size:11px;font-weight:800;border:1px solid ' + (isV ? '#22c55e' : '#475569') + ';background:' + (isV ? 'rgba(34,197,94,0.16)' : 'rgba(15,23,42,0.7)') + ';color:' + (isV ? '#86efac' : '#94a3b8') + ';">' + esc(n) + (n === myNick ? '(나)' : '') + ' ' + (isV ? '✅ 투표' : '⏳ 대기') + '</span>';
+      const playersTxt = players.map(n => {
+        const isMe = n === (state.nick || '나');
+        return '<span style="display:inline-block;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800;border:1px solid ' + (isMe ? '#fbbf24' : '#475569') + ';background:rgba(15,23,42,0.7);color:' + (isMe ? '#fde68a' : '#e2e8f0') + ';">' + esc(n) + (isMe ? ' (나)' : '') + '</span>';
       }).join(' ');
-      const canVote = r.count >= 3;
-      lob.innerHTML = '👥 참가자 ' + r.count + '명 (최소 3명 · 제한시간 없음)' +
-        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">' + statusChips + '</div>' +
-        '<div style="margin-top:7px;font-size:11.5px;color:#fde68a;font-weight:800;">🗳️ 출발 투표 <b>' + activeVotes.length + ' / ' + need + '명</b> (' + (canVote ? '2명 이상 투표 시 자동 출발 · 전원 공유' : '3명 이상 모이면 출발 · 미리 투표 가능') + ')</div>' +
-        '<button type="button" onclick="coopToggleVote()" style="margin-top:6px;padding:9px 14px;border-radius:10px;border:none;background:' + (voted ? '#334155' : '#22c55e') + ';color:' + (voted ? '#e2e8f0' : '#052e16') + ';font-weight:900;font-size:12.5px;cursor:pointer;">' + (voted ? '✅ 내 투표 완료 (누르면 취소)' : '🚀 출발 투표하기 (' + activeVotes.length + '/' + need + ')') + '</button>';
+      if (r.count >= 3) {
+        if (!room.autoStartAt) room.autoStartAt = Date.now() + 10000;
+        const leftSec = Math.max(0, Math.ceil((room.autoStartAt - Date.now()) / 1000));
+        if (leftSec <= 0) {
+          const bStart = COOP_BOSSES.find(v => v.id === room.boss);
+          if (bStart) {
+            await coopRpc('v2_coop_start', { p_code: room.code, p_hp: bStart.phases[0].hp });
+            return;
+          }
+        }
+        lob.innerHTML = '👥 참가자 ' + r.count + '명 (최소 3명 달성 · 중간 합류 가능)' +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">' + playersTxt + '</div>' +
+          '<div style="margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(34,197,94,0.16);border:1px solid #22c55e;font-size:12px;color:#86efac;font-weight:900;">🔥 <b>' + leftSec + '초</b> 뒤 자동으로 출발해요! (중간에 나가기 가능)</div>';
+      } else {
+        room.autoStartAt = 0;
+        lob.innerHTML = '👥 참가자 ' + r.count + ' / 3명 대기 중 (상한 없음 · 중간 합류 가능)' +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">' + playersTxt + '</div>' +
+          '<div style="margin-top:8px;font-size:11.5px;color:#fde68a;font-weight:800;">⏳ 3명 이상 모이면 별도 투표 없이 <b>10초 뒤 자동 출발</b>해요!</div>';
+      }
       return;
     }
     // 전투 중
@@ -10323,7 +10316,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612181050';
+  const V2_APP_VER = '202612181055';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.
@@ -11498,7 +11491,7 @@
     const escHtml = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const wrap = document.createElement('div');
     wrap.innerHTML =
-      '<div id="guildChatToast" style="display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9995;width:min(340px,calc(100vw - 28px));background:linear-gradient(135deg,#1e293b,#0f172a);border:1.5px solid #fbbf24;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,0.75);padding:8px 12px;cursor:pointer;">' +
+      '<div id="guildChatToast" style="display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10070;width:min(340px,calc(100vw - 28px));background:linear-gradient(135deg,#1e293b,#0f172a);border:1.5px solid #fbbf24;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,0.75);padding:8px 12px;cursor:pointer;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px;">' +
           '<span id="chatToastSender" style="font-size:11.5px;font-weight:900;color:#fbbf24;">💬 길드 채팅</span>' +
           '<div style="display:flex;align-items:center;gap:6px;">' +
@@ -11508,10 +11501,10 @@
         '</div>' +
         '<div id="chatToastBody" style="font-size:12.5px;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>' +
       '</div>' +
-      '<button type="button" id="guildChatFab" style="position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 104px);z-index:920;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;border:1.5px solid #fbbf24;background:linear-gradient(135deg,#1e293b,#0f172a);color:#fde68a;font-family:inherit;font-size:12.5px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.55);cursor:pointer;">' +
+      '<button type="button" id="guildChatFab" style="position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 104px);z-index:10050;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;border:1.5px solid #fbbf24;background:linear-gradient(135deg,#1e293b,#0f172a);color:#fde68a;font-family:inherit;font-size:12.5px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.55);cursor:pointer;">' +
         '💬 채팅 <span id="chatUnreadBadge" style="display:none;background:#ef4444;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;">0</span>' +
       '</button>' +
-      '<div id="guildChatDrawer" style="display:none;position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 152px);z-index:925;width:min(340px,calc(100vw - 24px));background:#0f172a;border:1.5px solid #fbbf24;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.75);overflow:hidden;flex-direction:column;">' +
+      '<div id="guildChatDrawer" style="display:none;position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 152px);z-index:10060;width:min(340px,calc(100vw - 24px));background:#0f172a;border:1.5px solid #fbbf24;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.75);overflow:hidden;flex-direction:column;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:linear-gradient(135deg,#1e293b,#0f172a);border-bottom:1px solid rgba(251,191,36,0.28);">' +
           '<span style="font-size:13px;font-weight:900;color:#fbbf24;">💬 떡잎방범대 실시간 채팅</span>' +
           '<div style="display:flex;align-items:center;gap:6px;">' +

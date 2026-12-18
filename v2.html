@@ -6178,7 +6178,7 @@
 
   // ───────────────────────── 🧩 부캐(프리셋 최대 5슬롯) & 유니온(전체 합산) ─────────────────────────
   const ALT_MAX_SLOTS = 5;
-  const ALT_ACCOUNT_KEYS = ['nick','coins','soundOn','autoSigBuff','autoClimb','speedMult','potionPct','claimedGifts','mails','deliveredGiftIds','viewMode','altChars','activeAltIdx','lastSeenAt'];
+  const ALT_ACCOUNT_KEYS = ['nick','coins','soundOn','autoSigBuff','autoClimb','speedMult','potionPct','claimedGifts','mails','deliveredGiftIds','viewMode','altChars','activeAltIdx','lastSeenAt','cloudRev'];
   const UNION_TIERS = [
     { lv: 250, grade: 'SSS', rank: 5, color: '#fbbf24' },
     { lv: 200, grade: 'SS',  rank: 4, color: '#c084fc' },
@@ -10175,6 +10175,7 @@
   async function syncRanksToCloud() {
     if (window.isV2Blocked && window.isV2Blocked()) return;   // 🔒 오픈 대기 중 랭킹/playersLv 기록 금지
     if (!sb || !state.nick) return;
+    if ((state.activeAltIdx || 0) > 0) return; // 🛡️ 부캐 육성 중에는 본캐 랭킹/레벨을 덮어쓰지 않는다
     try {
       const clears = Object.keys(state.coopCleared || {}).reduce((a, k) => a + (state.coopCleared[k] || 0), 0);
       const stageNum = (state.maxRound || 0) * 10 + (state.maxStage || state.stage || 1);
@@ -10297,7 +10298,7 @@
   }
   window.startGame = startGame;
 
-  const V2_APP_VER = '202612181105';
+  const V2_APP_VER = '202612181115';
   let _patchTimerId = null;
   let _patchApplying = false;
   // 🛡️ 백섭 방지 — 패치 적용(=리로드) 직전에 지금 상태를 서버에 먼저 저장한다.
@@ -11249,7 +11250,21 @@
     } catch (_) {}
     offBtn.style.display = getAuto() ? '' : 'none';
   }
-  function snapshot() { return JSON.stringify(Object.assign({}, state, { cloudRev: 0 })); }
+  function accountMaxLv(d) {
+    if (!d) return 1;
+    let mx = Number(d.lv || 1);
+    if (Array.isArray(d.altChars)) {
+      d.altChars.forEach(c => {
+        const clv = Number((c && (c.lv || (c.data && c.data.lv))) || 1);
+        if (clv > mx) mx = clv;
+      });
+    }
+    return mx;
+  }
+  function snapshot() {
+    try { if (typeof syncActiveAltSnapshot === 'function') syncActiveAltSnapshot(); } catch (_) {}
+    return JSON.stringify(Object.assign({}, state, { cloudRev: 0 }));
+  }
   async function rpc(fn, args) {
     const { data, error } = await sb.rpc(fn, args);
     if (error || !data) throw error || new Error('empty');
@@ -11269,9 +11284,10 @@
         return false;
       }
       const serverRev = (cur.data && cur.data.cloudRev) || 0;
-      const serverLv = (cur.data && cur.data.lv) || 1;
-      // 서버에 더 높은 레벨 저장본이 있으면 Lv.1 빈 화면이 자동저장으로 덮어쓰지 못하게 차단
-      if (!manual && serverLv > (state.lv || 1) + 1) {
+      const serverLv = accountMaxLv(cur.data);
+      const localMaxLv = accountMaxLv(state);
+      // 서버에 더 높은 최고 레벨 저장본이 있으면 Lv.1 빈 화면이 자동저장으로 덮어쓰지 못하게 차단 (부캐 육성 중엔 본캐 최고 레벨로 통과)
+      if (!manual && serverLv > localMaxLv + 1) {
         setAuto(null);
         showToast('🛡️ 서버에 Lv.' + serverLv + ' 저장본이 있어 덮어쓰기를 막았어요. ⚙️ 불러오기로 복구하세요!');
         return false;
